@@ -1,0 +1,12 @@
+# Proxy de entrada para docker-compose-vps.yml
+{$DOMAIN} {
+    reverse_proxy frontend:80
+}
+
+api.{$DOMAIN} {
+    reverse_proxy backend:80
+}
+
+ws.{$DOMAIN} {
+    reverse_proxy reverb:8080
+}

@@ -1,0 +1,153 @@
+# ============================================================
+# Producción en un único servidor (Oracle Cloud, VPS...)
+# Uso: docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
+#
+# Solo el proxy publica puertos (80 y 443). MySQL, Redis, la API y
+# Reverb quedan en la red interna de Docker.
+# ============================================================
+
+name: chaosinc-prod
+
+x-backend: &backend
+  image: chaosinc-backend
+  restart: unless-stopped
+  environment: &backend-env
+    APP_NAME: "Chaos Inc."
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Falta APP_KEY}
+    APP_URL: https://api.${DOMAIN:?Falta DOMAIN}
+    FRONTEND_URL: https://${DOMAIN}
+    APP_TIMEZONE: UTC
+    APP_LOCALE: es
+    LOG_CHANNEL: stack
+    LOG_STACK: single
+    LOG_LEVEL: error
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_DATABASE: ${MYSQL_DATABASE:-chaosinc_game_db}
+    DB_USERNAME: ${MYSQL_USER:-chaosinc_admin}
+    DB_PASSWORD: ${MYSQL_PASSWORD:?Falta MYSQL_PASSWORD}
+    REDIS_CLIENT: phpredis
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Falta REDIS_PASSWORD}
+    REDIS_PREFIX: ""
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: file
+    SESSION_DRIVER: cookie
+    SESSION_DOMAIN: .${DOMAIN}
+    SESSION_SECURE_COOKIE: "true"
+    SANCTUM_STATEFUL_DOMAINS: ${DOMAIN}
+    BROADCAST_CONNECTION: reverb
+    # El backend publica en Reverb por la red interna (el navegador usa ws.DOMAIN)
+    REVERB_APP_ID: ${REVERB_APP_ID:?Falta REVERB_APP_ID}
+    REVERB_APP_KEY: ${REVERB_APP_KEY:?Falta REVERB_APP_KEY}
+    REVERB_APP_SECRET: ${REVERB_APP_SECRET:?Falta REVERB_APP_SECRET}
+    REVERB_HOST: reverb
+    REVERB_PORT: "8080"
+    REVERB_SCHEME: http
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    GOOGLE_REDIRECT_URI: https://api.${DOMAIN}/auth/google/callback
+    DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+    DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+    DISCORD_REDIRECT_URI: https://api.${DOMAIN}/auth/discord/callback
+    SUPER_ADMIN_USERNAME: ${SUPER_ADMIN_USERNAME:?Falta SUPER_ADMIN_USERNAME}
+    SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:?Falta SUPER_ADMIN_EMAIL}
+    SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:?Falta SUPER_ADMIN_PASSWORD}
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  # Único punto de entrada: HTTPS automático con Let's Encrypt
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./docker/Caddyfile.proxy:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - frontend
+      - backend
+      - reverb
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.prod
+      args:
+        VITE_API_URL: https://api.${DOMAIN}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        VITE_REVERB_HOST: ws.${DOMAIN}
+        VITE_REVERB_PORT: "443"
+        VITE_REVERB_SCHEME: https
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.php
+    command: frankenphp run --config /etc/caddy/Caddyfile
+    volumes:
+      # Avatares subidos por los usuarios
+      - storage_data:/var/www/html/storage/app
+
+  reverb:
+    <<: *backend
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    healthcheck:
+      disable: true
+
+  worker:
+    <<: *backend
+    command: php artisan queue:work --tries=3 --timeout=90 --memory=128 --sleep=1
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 2
+
+  scheduler:
+    <<: *backend
+    command: php artisan schedule:work
+    healthcheck:
+      disable: true
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    # performance-schema desactivado para ahorrar memoria en servidores pequeños
+    command: --log_bin_trust_function_creators=1 --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chaosinc_game_db}
+      MYSQL_USER: ${MYSQL_USER:-chaosinc_admin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  redis:
+    image: valkey/valkey:8.0-alpine
+    restart: unless-stopped
+    # Sin persistencia: salas y partidas son efímeras
+    command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD}", "--save", ""]
+
+volumes:
+  db_data:
+  storage_data:
+  caddy_data:

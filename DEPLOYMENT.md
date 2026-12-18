@@ -1,5 +1,47 @@
 # Guía de Despliegue en Producción – Chaos Inc.
 
+## Despliegue recomendado: un solo servidor (Oracle Cloud o VPS)
+
+Usa `docker-compose-vps.yml`: incluye HTTPS automático (Caddy), guarda los avatares en un volumen y solo publica los puertos 80 y 443. Las secciones siguientes describen los otros compose.
+
+### 1. Crear el servidor (Oracle Cloud Always Free)
+
+- Instancia **VM.Standard.A1.Flex** (ARM) con Ubuntu. La pila consume unos 400 MB en reposo; 1 OCPU y 6 GB sobran.
+- En la *Security List* de la red, abre los puertos TCP **80** y **443**. Las imágenes Ubuntu de Oracle traen además reglas propias de `iptables`; como los puertos los publica Docker, normalmente no hace falta tocarlas.
+- Oracle puede recuperar instancias *Always Free* que considere inactivas. Comprueba las condiciones vigentes en tu consola.
+
+### 2. Apuntar el dominio
+
+Crea tres registros DNS de tipo `A` hacia la IP pública: `midominio.com`, `api.midominio.com` y `ws.midominio.com`.
+
+### 3. Instalar y levantar
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+git clone https://github.com/DavidForero22/Chaos-Inc && cd Chaos-Inc
+cp .env.vps.example .env.vps
+nano .env.vps   # rellenar todos los valores obligatorios
+sudo docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
+```
+
+Comprobación: `https://api.midominio.com/api/health`.
+
+Para el acceso con Google o Discord, registra en cada proveedor `https://api.midominio.com/auth/{provider}/callback`.
+
+### 4. Actualizar y copiar la base de datos
+
+```bash
+git pull
+sudo docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
+
+# Copia de seguridad
+sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec -T mysql sh -c 'mysqldump --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > backup.sql
+```
+
+`down -v` borra la base de datos y los avatares: no lo uses en producción.
+
+---
+
 ## Requisitos previos
 
 - **Docker** y **Docker Compose** instalados.

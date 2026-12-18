@@ -1,1 +1,5 @@
 backend/public/storage
+**/.env
+**/.env.vps
+**/node_modules
+backend/vendor

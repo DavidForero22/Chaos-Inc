@@ -6,7 +6,7 @@ services:
       dockerfile: ./docker/Dockerfile.prod
       args:
         - VITE_API_URL=${API_URL}
-        - VITE_REVERB_APP_KEY=tyazklael8i55u4u8d1q
+        - VITE_REVERB_APP_KEY=${REVERB_APP_KEY}
         - VITE_REVERB_HOST=${DOMAIN}
         - VITE_REVERB_PORT=8080 
         - VITE_REVERB_SCHEME=http 
@@ -22,6 +22,8 @@ services:
       dockerfile: ./docker/Dockerfile.php
     ports:
       - "8000:80"
+    volumes:
+      - storage_data:/var/www/html/storage/app
     env_file:
       - ./backend/.env
     environment:
@@ -126,8 +128,6 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -146,8 +146,7 @@ services:
              sleep 2; 
              valkey-cli -a ${REDIS_PASSWORD} flushall; 
              wait"
-    ports:
-      - "6379:6379"
 
 volumes:
   db_data:
+  storage_data:
