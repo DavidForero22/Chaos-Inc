@@ -131,9 +131,6 @@ class GameActionService
             'target'  => $targetId,
         ];
 
-        $newTurnId = uniqid('turn_', true);
-        Redis::hset($roomStateKey, 'current_turn_id', $newTurnId);
-
         // Comprobar si la acción dejó un estado pendiente que requiera reacción
         $needsReaction = Redis::exists("room:{$roomId}:pending_attack") ||
             Redis::exists("room:{$roomId}:pending_sabotage") ||

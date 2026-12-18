@@ -275,37 +275,7 @@ class GameFinalizationService
             return false;
         }
 
-        $playerIds   = Redis::smembers("room:{$roomId}:players");
-        $onlineRoles = [];
-
-        foreach ($playerIds as $playerId) {
-            $pInfo    = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
-
-            $isOnline = ($pInfo['is_online'] ?? '1') !== '0';
-            $isDead   = CastHelper::toBool($pInfo['is_dead'] ?? 0);
-
-            if ($isOnline && !$isDead) {
-                $role = ($pInfo['acting_boss'] ?? '0') === '1' ? 'boss' : ($pInfo['role'] ?? '');
-                $onlineRoles[] = $role;
-            }
-        }
-
-        // Si no hay nadie jugando, no evaluar victoria
-        if (count($onlineRoles) === 0) {
-            return false;
-        }
-
-        $hasUnion     = in_array('union', $onlineRoles);
-        $hasBoss      = in_array('boss', $onlineRoles);
-        $hasSecretary = in_array('secretary', $onlineRoles);
-        $hasIntern    = in_array('intern', $onlineRoles);
-
-        $isVictoryCondition =
-            count($onlineRoles) <= 1 ||
-            (!$hasUnion && !$hasIntern && ($hasBoss || $hasSecretary)) ||
-            (!$hasBoss && !$hasSecretary && $hasUnion);
-
-        if (!$isVictoryCondition) {
+        if ($this->resolveDisconnectionWinner($roomId) === null) {
             RoomLogger::info($roomId, "GameFinalizationService.php::checkDisconnectionVictory: Comprobación de victoria hecha. Todavía no ganó nadie.");
             return false;
         }
@@ -319,6 +289,48 @@ class GameFinalizationService
         event(new RoomStateUpdated($roomId));
         RoomLogger::info($roomId, "GameFinalizationService.php::checkDisconnectionVictory: Condición de victoria detectada, esperando 12s...");
         return true;
+    }
+
+    /**
+     * Bando ganador según los jugadores vivos y conectados, o null si la partida puede continuar.
+     */
+    public function resolveDisconnectionWinner(string $roomId): ?string
+    {
+        $onlineRoles = [];
+
+        foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
+            $pInfo    = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
+
+            $isOnline = ($pInfo['is_online'] ?? '1') !== '0';
+            $isDead   = CastHelper::toBool($pInfo['is_dead'] ?? 0);
+
+            if ($isOnline && !$isDead) {
+                $onlineRoles[] = ($pInfo['acting_boss'] ?? '0') === '1' ? 'boss' : ($pInfo['role'] ?? '');
+            }
+        }
+
+        $hasUnion    = in_array('union', $onlineRoles);
+        $hasIntern   = in_array('intern', $onlineRoles);
+        $hasBossSide = in_array('boss', $onlineRoles) || in_array('secretary', $onlineRoles);
+
+        if ($hasUnion && !$hasBossSide) {
+            return 'union';
+        }
+
+        if ($hasBossSide && !$hasUnion && !$hasIntern) {
+            return 'boss';
+        }
+
+        // Un único superviviente: en este punto solo puede ser uno de estos casos
+        if (count($onlineRoles) === 1) {
+            return match ($onlineRoles[0]) {
+                'intern' => 'intern',
+                'union' => 'union',
+                default => 'boss',
+            };
+        }
+
+        return null;
     }
 
     public function finalizeVictory(string $roomId, string $winnerRole, bool $isDisconnection = false): void

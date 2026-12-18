@@ -23,7 +23,8 @@ class AutoEndTurnJob implements ShouldQueue
     public function __construct(
         public string $roomId,
         public string $playerId,
-        public string $turnId
+        public string $turnId,
+        public int $pauseChecks = 0
     ) {}
 
     /**
@@ -35,8 +36,8 @@ class AutoEndTurnJob implements ShouldQueue
     ): void {
         $roomStateKey = "room:{$this->roomId}:state";
 
-        // Si el estado de la sala ya no existe, terminar
-        if (!Redis::exists($roomStateKey)) {
+        // Si el estado de la sala ya no existe o la partida ha terminado, no hacer nada
+        if (!Redis::exists($roomStateKey) || Redis::hget($roomStateKey, 'game_over') === '1') {
             return;
         }
 
@@ -48,6 +49,17 @@ class AutoEndTurnJob implements ShouldQueue
             $currentTurnPlayerId === $this->playerId &&
             $currentTurnId === $this->turnId
         ) {
+
+            // Durante una ventana de gracia por desconexión el turno está en pausa: volver a mirar en 5 s.
+            // El límite de reintentos evita que el turno quede bloqueado si la clave de gracia no se borra.
+            $isPaused = Redis::exists("room:{$this->roomId}:boss_grace_period")
+                || Redis::exists("room:{$this->roomId}:acting_boss_grace_period")
+                || Redis::exists("room:{$this->roomId}:ending_grace_period");
+
+            if ($isPaused && $this->pauseChecks < 6) {
+                self::dispatch($this->roomId, $this->playerId, $this->turnId, $this->pauseChecks + 1)->delay(5);
+                return;
+            }
 
             Redis::del("room:{$this->roomId}:pending_attack");
 

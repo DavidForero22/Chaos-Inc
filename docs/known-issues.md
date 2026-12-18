@@ -6,9 +6,7 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 
 | # | Sev. | Resumen | Área |
 | :-: | :-: | --- | --- |
-| 1 | 🔴 | Victoria por abandono mal resuelta (`CheckVictoryJob`) | Partida |
 | 2 | 🟠 | Las cartas caóticas nunca entran al mazo | Cartas |
-| 3 | 🔴 | El salto automático por tiempo no actúa tras jugar una carta | Turnos |
 | 4 | 🟠 | El Jefe no gana si el Secretario sigue vivo | Partida |
 | 5 | 🟡 | `return_to` del login social sin validar (open redirect) | Seguridad |
 | 6 | 🟡 | `cards_played` se cuenta de más | Estadísticas |
@@ -19,28 +17,12 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 
 ---
 
-## 1. Victoria por abandono mal resuelta 🔴
-
-- **Dónde:** `backend/app/Jobs/CheckVictoryJob.php` → `GameFinalizationService::finalizeVictory`.
-- **Problema:** el *job* llama a `finalizeVictory($this->roomId, true)`, pero la firma es `finalizeVictory(string $roomId, string $winnerRole, bool $isDisconnection = false)`. El `true` se interpreta como rol ganador (`"1"`) y `isDisconnection` queda en `false`. No se calcula el ganador real ni se aplica la regla de «ronda ≥ 3» para victorias por abandono.
-- **Efecto probable:** al cerrarse una partida por abandono, `winner_role` valdría `"1"`, que no es un valor válido del `enum` de `games.winner_role`, por lo que el guardado de la partida podría fallar.
-- **Cómo verificar:** en una sala de depuración con 3 jugadores, avanzar hasta la ronda 3, desconectar a todos menos a un bando y esperar los 12 s de gracia. Revisar `winner_role` en Redis y el log.
-- **Solución sugerida:** calcular el rol ganador antes de llamar (reutilizando la lógica de `checkDisconnectionVictory`) y llamar a `finalizeVictory($roomId, $winnerRole, true)`.
-
 ## 2. Las cartas caóticas nunca entran al mazo 🟠
 
 - **Dónde:** `backend/app/Services/Game/Engine/DeckService.php`, `maybeInjectChaoticCard`.
 - **Problema:** lee `config('game.game.cards.cards')`, una ruta que no existe. La correcta es `game.cards.cards` (el archivo es `config/game/cards.php`). La lista de cartas caóticas queda vacía y no se inyecta ninguna.
 - **Cómo verificar:** `php artisan tinker` → `config('game.game.cards.cards')` devuelve `null`; `config('game.cards.cards')` devuelve el catálogo.
 - **Solución sugerida:** cambiar la ruta a `config('game.cards.cards', [])`. Después, probar el equilibrio (15 % por mazo construido).
-
-## 3. El salto automático por tiempo no actúa tras jugar una carta 🔴
-
-- **Dónde:** `backend/app/Services/Game/Actions/GameActionService.php` (`playAction`) y `backend/app/Jobs/AutoEndTurnJob.php`.
-- **Problema:** tras cada carta jugada se asigna un nuevo `current_turn_id`, pero no se reprograma ningún `AutoEndTurnJob` con ese ID. El *job* original compara el ID y, al no coincidir, no hace nada. Solo se vuelve a programar al reanudar tras una reacción (`resumeTurnTimer`).
-- **Efecto probable:** un jugador que juega una carta y luego no hace nada **no pierde el turno por tiempo** (el reloj del cliente llega a 0, pero el servidor no avanza).
-- **Cómo verificar:** jugar una carta sin reacción (p. ej. Té), dejar vencer el temporizador y comprobar si el turno avanza.
-- **Solución sugerida:** no regenerar `current_turn_id` salvo cuando se pause por una reacción; o, si se regenera, programar un nuevo `AutoEndTurnJob` para el tiempo restante.
 
 ## 4. El Jefe no gana si el Secretario sigue vivo 🟠
 

@@ -431,7 +431,7 @@ Un turno sigue las tres fases del juego (robar, jugar, descartar). El estado `cu
 - Si el jugador estaba **bloqueado**, en lugar de turno normal recibe la **prueba de suerte** (ver [6.5](#65-prueba-de-suerte)).
 - Se programa el `AutoEndTurnJob` para `turn_timeout + 3 s`.
 
-**Fin de turno por tiempo:** `AutoEndTurnJob` comprueba que sigue siendo el mismo turno (mismo jugador **y** mismo `current_turn_id`). Si es así, descarta el ataque y el sabotaje pendientes, recorta la mano al límite, avanza el turno y emite el aviso «*se ha agotado el tiempo de X*».
+**Fin de turno por tiempo:** si hay una ventana de gracia por desconexión activa, el *job* se reprograma cada 5 s (máximo 6 veces). En caso contrario, `AutoEndTurnJob` comprueba que sigue siendo el mismo turno (mismo jugador **y** mismo `current_turn_id`). Si es así, descarta el ataque y el sabotaje pendientes, recorta la mano al límite, avanza el turno y emite el aviso «*se ha agotado el tiempo de X*».
 
 ### 6.4 Reacciones
 
@@ -635,9 +635,7 @@ Durante la documentación se han detectado comportamientos del código que **no 
 
 | # | Dónde | Observación |
 | :-: | --- | --- |
-| 1 | `CheckVictoryJob` → `GameFinalizationService::finalizeVictory` | El *job* llama a `finalizeVictory($roomId, true)`, pero la firma es `(string $roomId, string $winnerRole, bool $isDisconnection = false)`. El `true` se interpreta como rol ganador (`"1"`) y `isDisconnection` queda en `false`, por lo que la victoria por abandono (sección 7.2) no calcula el ganador ni aplica la regla de la ronda 3. |
 | 2 | `ReconnectionService::handleReconnection` | Compara `acting_boss_grace_period` con el ID del jugador, pero esa clave guarda un **token** (`grace_acting_…`). La rama «el jefe interino vuelve antes de que expire su gracia» nunca se cumple. |
-| 3 | `GameActionService::playAction` | Tras jugar una carta se genera un nuevo `current_turn_id` sin reprogramar el `AutoEndTurnJob`. El *job* original queda obsoleto, así que el salto automático por tiempo no actúa en un turno donde ya se jugó una carta (salvo que se reanude tras una reacción). |
 | 4 | `DeckService::maybeInjectChaoticCard` | Lee `config('game.game.cards.cards')`, una ruta que no existe (la correcta es `game.cards.cards`). Con la ruta actual la lista de cartas caóticas queda vacía y **nunca se inyectan** en el mazo. |
 | 5 | `GameFinalizationService::checkAndFinalizeVictory` | La victoria del Jefe exige que no quede **ni el Secretario**. Con Jefe y Secretario vivos y el resto eliminados no se declara victoria, aunque las reglas dicen que el Secretario gana con el Jefe (la rama de abandono sí lo contempla). |
 | 6 | `LiveGameService::startGame`, `LiveRoomService::kickPlayer` | No comprueban que la sala siga en `waiting`. La interfaz solo ofrece estas acciones en la sala de espera, pero la API las admitiría en una partida en curso. |
