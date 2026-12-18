@@ -289,4 +289,30 @@ export function DebugTools({ roomId }: DebugToolsProps) {
 							}`}
 					>
 						<div
-							className={`${styles.terminalWindow} w-96 h-[80vh] max-h-
+							className={`${styles.terminalWindow} w-96 h-[80vh] max-h-[80vh]`}
+						>
+							{debugContent}
+						</div>
+					</div>
+				) : (
+					/* VERSIÓN MÓVIL */
+					<div
+						ref={activeContainerRef}
+						className={`fixed inset-0 z-200 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 ${
+							isExiting ? "opacity-0 transition-opacity" : ""
+						}`}
+						onClick={handleClose}
+					>
+						<div
+							className={`${styles.terminalWindow} w-full h-full max-h-full`}
+							onClick={(e) => e.stopPropagation()}
+						>
+							{debugContent}
+						</div>
+					</div>
+				),
+				document.body,
+			)}
+		</>
+	);
+}
