@@ -42,8 +42,8 @@ class UpdateUserRequest extends FormRequest
             $rules['activeAchievements']   = 'nullable|array';
             $rules['activeAchievements.*'] = 'string';
         } else {
-            // Si no es admin, verificar si no es usuario de OAuth para dejarle editar el correo
-            if (!$targetUser->isOAuthUser()) {
+            // El correo solo lo pueden editar usuarios registrados que no usen OAuth
+            if (!$targetUser->isOAuthUser() && !$targetUser->is_guest) {
                 $rules['email'] = 'nullable|string|email|max:255|unique:users,email,' . $userId;
             }
         }

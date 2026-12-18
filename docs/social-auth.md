@@ -179,9 +179,10 @@ flowchart TD
     A1 -->|"no existe"| A3["Vincularla al usuario actual"]
     L -->|"no"| B1{"¿Existe la cuenta social<br/>por provider + provider_id?"}
     B1 -->|"sí"| B2["Actualizar la foto y devolver su usuario"]
-    B1 -->|"no"| B3{"¿Existe un usuario<br/>con ese email?"}
-    B3 -->|"sí"| B4["Vincular la cuenta a ese usuario"]
-    B3 -->|"no"| B5["Crear un usuario nuevo y vincular"]
+    B1 -->|"no"| B3{"¿El proveedor<br/>entrega un email?"}
+    B3 -->|"sin verificar"| E2["Error: email_unverified"]
+    B3 -->|"verificado y ya en uso"| E3["Error: account_exists"]
+    B3 -->|"sin email o email libre"| B5["Crear un usuario nuevo y vincular"]
 ```
 
 ### Caso A: ya hay una sesión (vincular)
@@ -195,7 +196,7 @@ flowchart TD
 ### Caso B: no hay sesión (iniciar sesión o registrarse)
 
 1. **Cuenta social conocida.** Si ya existe la pareja `provider + provider_id`, se actualiza `provider_avatar` (por si cambió la foto en el proveedor), se completa el `avatar` del usuario si estaba vacío y se devuelve ese usuario.
-2. **Usuario con el mismo correo.** Si no hay cuenta social pero el proveedor entrega un correo que ya está en `users`, se **vincula** la nueva cuenta social a ese usuario (así quien se registró con correo y contraseña puede entrar luego con Google).
+2. **Comprobación del correo.** Si el proveedor entrega un correo, debe estar **verificado** (`email_verified` en Google, `verified` en Discord); si no, se lanza `VND_EMAIL_NOT_VERIFIED`. Si ya pertenece a un usuario, se lanza `VND_ACCOUNT_EXISTS`: **nunca se vincula una cuenta existente solo por coincidir el correo**, hay que iniciar sesión y vincular desde el perfil.
 3. **Usuario nuevo.** Si no coincide nada, se crea (dentro de una **transacción**, para no dejar un usuario huérfano si falla la vinculación):
 
 | Campo | Valor |
@@ -283,7 +284,9 @@ Los errores del *callback* no se devuelven como JSON, sino que **redirigen al fr
 | --- | --- | --- |
 | `oauth_failed` | Fallo al hablar con el proveedor, o error genérico al asociar la cuenta. | El usuario cancela, el `state` no coincide, el proveedor rechaza la solicitud o hay un error inesperado. |
 | `provider_taken` | La credencial social ya está asignada a otro usuario, o el usuario ya tiene otra cuenta de ese proveedor. | Excepción `VND_ALREADY_LINKED_TO_OTHER` o violación de una de las restricciones únicas de `social_accounts` (error `1062` de MySQL). |
-| `email_taken` | El correo ya pertenece a otra cuenta independiente. | Violación de `users_email_unique` al crear el usuario (error `1062`). En el flujo normal el correo existente se vincula, por lo que solo aparece en condiciones de carrera. |
+| `email_unverified` | El proveedor no confirma que el correo esté verificado. | Excepción `VND_EMAIL_NOT_VERIFIED`, al registrarse con una cuenta social nueva. |
+| `account_exists` | Ya hay un usuario con ese correo y no hay sesión iniciada. | Excepción `VND_ACCOUNT_EXISTS`. |
+| `email_taken` | El correo ya pertenece a otra cuenta independiente. | Violación de `users_email_unique` al crear el usuario (error `1062`); solo aparece en condiciones de carrera o con usuarios eliminados. |
 
 La página [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinkingErrorPage.tsx) muestra un mensaje y un código para cada caso:
 
@@ -291,6 +294,8 @@ La página [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinking
 | --- | --- | --- |
 | `email_taken` | `AUTH-409` | Este correo electrónico ya está registrado en el perfil de otro usuario. |
 | `provider_taken` | `AUTH-403` | Esta credencial de acceso ya está asignada a otro usuario. |
+| `email_unverified` | `AUTH-401` | Verifica tu correo en Google o Discord y vuelve a intentarlo. |
+| `account_exists` | `AUTH-412` | Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil. |
 | `oauth_failed` | `AUTH-502` | El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo. |
 | otro | `SYS-500` | Se ha producido un error inesperado al conectar cuentas. |
 
@@ -326,13 +331,14 @@ Detalles del comportamiento:
 - El parámetro **`state`** de OAuth, almacenado en la sesión, protege del CSRF durante el flujo.
 - La sesión se **regenera** tras el inicio de sesión (contra la fijación de sesión).
 - La identidad se determina por **`provider_id`**, no por el correo, y las restricciones únicas de la base de datos impiden que una cuenta social pertenezca a dos usuarios.
+- **Sin vinculación automática por correo.** Una cuenta social solo se vincula a un usuario existente desde su perfil, con la sesión iniciada. Además, los invitados no pueden cambiar su correo.
 - No se puede dejar a un usuario sin método de acceso: desvincular el último exige contraseña.
 - La desvinculación está protegida por una política (solo el propietario o un administrador).
 
 **Puntos a tener en cuenta o mejorar**
 
 - **`return_to` no se valida.** El valor se concatena directamente a `FRONTEND_URL` (`{FRONTEND_URL}{return_to}?login=success`). Un valor que no empiece por `/` (por ejemplo `.sitio-malicioso.com` o `@sitio-malicioso.com`) podría redirigir a otro dominio tras el login. Convendría exigir que empiece por `/` y no por `//`.
-- **Vinculación automática por correo.** Si un proveedor devuelve un correo que ya existe en `users`, la cuenta social se vincula sin comprobar que el proveedor haya **verificado** ese correo. Google entrega correos verificados; en Discord el correo puede no estarlo.
+- **El registro con correo y contraseña no verifica el correo.** Alguien puede registrarse con un correo ajeno; no le da acceso a ninguna cuenta, pero impide que su dueño la cree con Google o Discord.
 - **Con sesión activa siempre se vincula.** Si el navegador ya tiene una sesión (incluida una de **invitado**) y se pulsa un botón social, el *callback* vincula la cuenta a **esa** sesión en lugar de iniciar sesión con la cuenta social.
 - **El proveedor no se valida al desvincular.** `DELETE …/social/{provider}` acepta cualquier texto; si no coincide con ninguna cuenta, no elimina nada y responde igualmente con éxito.
 - **Sin contraseña no hay inicio de sesión por correo.** Las cuentas creadas con Google/Discord no tienen contraseña (`null`); hasta que se establezca una, solo pueden entrar con su proveedor.

@@ -13,6 +13,10 @@ export default function SocialLinkingErrorPage() {
 				return "Esta credencial de acceso ya está asignada a otro usuario.";
 			case "oauth_failed":
 				return "El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo.";
+			case "email_unverified":
+				return "Verifica tu correo en Google o Discord y vuelve a intentarlo.";
+			case "account_exists":
+				return "Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil.";
 			default:
 				return "Se ha producido un error inesperado al conectar cuentas.";
 		}
@@ -26,18 +30,26 @@ export default function SocialLinkingErrorPage() {
 				return "AUTH-403";
 			case "oauth_failed":
 				return "AUTH-502";
+			case "email_unverified":
+				return "AUTH-401";
+			case "account_exists":
+				return "AUTH-412";
 			default:
 				return "SYS-500";
 		}
 	};
+
+	// Estos errores ocurren sin sesión iniciada: no hay perfil al que volver
+	const isSignInError =
+		error === "email_unverified" || error === "account_exists";
 
 	return (
 		<ErrorLayout
 			title={`Fallo de Credenciales (${getErrorCode()})`}
 			description={getErrorMessage()}
 			subtitle="Quizás la culpa no sea nuestra, no nos mires así."
-			buttonText="Volver al Perfil"
-			returnPath="/profile"
+			buttonText={isSignInError ? "Volver al Inicio" : "Volver al Perfil"}
+			returnPath={isSignInError ? "/" : "/profile"}
 		/>
 	);
 }

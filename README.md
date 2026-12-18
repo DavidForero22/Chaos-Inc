@@ -83,7 +83,7 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 | Capa | Tecnologías |
 | --- | --- |
 | **Frontend** | React 19, TypeScript, Vite, Zustand, React Router, Tailwind CSS 4 + CSS Modules, Axios, Laravel Echo + pusher-js, ECharts |
-| **Backend** | PHP 8.2+ (PHP 8.4 en Docker), Laravel 11, Laravel Sanctum (autenticación *stateful* por cookies), Laravel Socialite (Google y Discord), Laravel Reverb (WebSockets), Intervention Image |
+| **Backend** | PHP 8.3+ (PHP 8.4 en Docker), Laravel 13, Laravel Sanctum (autenticación *stateful* por cookies), Laravel Socialite (Google y Discord), Laravel Reverb (WebSockets), Intervention Image |
 | **Datos** | MySQL 8 (usuarios, historial, logros) y Redis/Valkey (estado de salas y partidas en curso, colas) |
 | **Infraestructura** | Docker y Docker Compose, FrankenPHP (Caddy), Nginx (frontend en producción), Coolify |
 | **Herramientas** | Bun (gestor de paquetes del frontend), Composer, ESLint, Laravel Pint |
@@ -225,7 +225,7 @@ docker compose down -v
 
 ### Ejecución sin Docker
 
-Requiere PHP 8.2+ con la extensión `phpredis`, Composer, MySQL, Redis y [Bun](https://bun.sh). Consulta [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md) para los pasos detallados de cada parte.
+Requiere PHP 8.3+ con la extensión `phpredis`, Composer, MySQL, Redis y [Bun](https://bun.sh). Consulta [`backend/README.md`](backend/README.md) y [`frontend/README.md`](frontend/README.md) para los pasos detallados de cada parte.
 
 ### Despliegue en producción
 

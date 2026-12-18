@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useGameUIStore } from "../../../../store/game/useGameUIStore.ts";
 import { useGameStore } from "../../../../store/game/useGameStore.ts";
 import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
+import { useAuthStore } from "../../../../store/auth/useAuthStore.ts";
 import { FaBug } from "react-icons/fa";
 import styles from "./DebugTools.module.css";
 import { useDebug } from "../../../../hooks/game/utils/useDebug";
@@ -25,6 +26,7 @@ export function DebugTools({ roomId }: DebugToolsProps) {
 
 	const me = useGameStore((state) => state.gameData?.me);
 	const room = useRoomStore((state) => state.room);
+	const isAdmin = useAuthStore((state) => state.role === "admin");
 
 	const [isRendered, setIsRendered] = useState(false);
 	const [isExiting, setIsExiting] = useState(false);
@@ -107,7 +109,8 @@ export function DebugTools({ roomId }: DebugToolsProps) {
 	}, [activeModal, isRendered]);
 
 	const isDebug = room?.is_debug;
-	if (!isDebug) {
+	// El servidor solo acepta estas herramientas de un administrador
+	if (!isDebug || !isAdmin) {
 		return null;
 	}
 

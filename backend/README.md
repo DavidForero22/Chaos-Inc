@@ -1,6 +1,6 @@
 # Chaos Inc. — Backend
 
-API REST, servidor de eventos en tiempo real y procesamiento en segundo plano de **Chaos Inc.**, construido con **Laravel 11**.
+API REST, servidor de eventos en tiempo real y procesamiento en segundo plano de **Chaos Inc.**, construido con **Laravel 13**.
 
 Para una visión general del proyecto, consulta el [README principal](../README.md).
 
@@ -29,7 +29,7 @@ Para una visión general del proyecto, consulta el [README principal](../README.
 
 | Paquete | Uso |
 | --- | --- |
-| `laravel/framework` ^11 (PHP ^8.2) | Framework base. La imagen Docker usa PHP 8.4. |
+| `laravel/framework` ^13 (PHP ^8.3) | Framework base. La imagen Docker usa PHP 8.4. |
 | `laravel/sanctum` | Autenticación *stateful* para SPA (cookies de sesión + CSRF). |
 | `laravel/socialite` + `socialiteproviders/discord` | Inicio de sesión con Google y Discord. |
 | `laravel/reverb` | Servidor de WebSockets. |
@@ -123,7 +123,7 @@ backend/
 
 La forma recomendada es **Docker Compose** desde la raíz del repositorio (ver el [README principal](../README.md#puesta-en-marcha)). Si prefieres ejecutarlo sin Docker:
 
-**Requisitos:** PHP 8.2+ con las extensiones `pdo_mysql`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd` y `redis`; Composer; MySQL 8; Redis.
+**Requisitos:** PHP 8.3+ con las extensiones `pdo_mysql`, `mbstring`, `exif`, `pcntl`, `bcmath`, `gd` y `redis`; Composer; MySQL 8.4; Redis.
 
 ```bash
 cd backend

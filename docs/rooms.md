@@ -85,7 +85,7 @@ Además de la sesión (cookie), cada jugador recibe al crear la sala o unirse a 
 | --- | --- |
 | **`roomId`** | Cadena de 6 caracteres alfanuméricos en mayúsculas (p. ej. `AB12CD`). |
 | **Líder (`owner_id`)** | Creador de la sala. Puede editarla, expulsar jugadores e iniciar la partida. Si abandona el lobby, el cargo pasa a un jugador al azar. |
-| **Sala de depuración (`is_debug`)** | Solo la pueden crear administradores. Habilita `POST /rooms/{id}/debug`, muestra los roles de todos y activa el registro detallado (`RoomLogger`). |
+| **Sala de depuración (`is_debug`)** | Solo la pueden crear administradores, y solo ellos pueden usar sus herramientas. Habilita `POST /rooms/{id}/debug`, muestra los roles de todos y activa el registro detallado (`RoomLogger`). |
 | **Una sala por jugador** | `player:{playerId}:room` apunta a la sala actual; si existe y es distinta, no se puede entrar a otra (`ALREADY_IN_ANOTHER_ROOM`). |
 | **`active_rooms`** | Conjunto de Redis con todas las salas existentes; es lo que lista `GET /rooms`. |
 
@@ -93,7 +93,7 @@ Además de la sesión (cookie), cada jugador recibe al crear la sala o unirse a 
 
 ## 3. Referencia de endpoints
 
-Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-actions` (60 peticiones/minuto por `X-Game-Token` o IP), salvo las dos de lectura pública y la de eliminación (administración), que usan `api` (50/minuto).
+Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-actions` (60 peticiones/minuto por usuario y 600 por IP), salvo las dos de lectura pública y la de eliminación (administración), que usan `api` (50/minuto).
 
 ### Salas
 
@@ -125,7 +125,7 @@ Requieren `X-Game-Token` (excepto `start`, que también admite la sesión).
 | `POST /rooms/{id}/discard` | `card_ids[]` | Descarta cartas (límite de mano). |
 | `POST /rooms/{id}/discard-perks` | `perk_ids[]` | Descarta pasivas equipadas. |
 | `POST /rooms/{id}/luck-challenge` | `color` | Responde a la prueba de suerte (bloqueo). |
-| `POST /rooms/{id}/debug` | Ver `DebugRequest` | Solo salas de depuración. |
+| `POST /rooms/{id}/debug` | Ver `DebugRequest` | Solo salas de depuración y solo administradores. |
 
 Las rutas de partida (salvo `debug`) responden con el mismo formato que `/sync`:
 
@@ -479,7 +479,7 @@ Un jugador **bloqueado** (carta 6) no juega su turno automáticamente: debe supe
 
 ### 6.6 Salas de depuración
 
-`POST /rooms/{id}/debug` está protegido por el *middleware* `IsDebugRoom` y solo funciona si la sala se creó con `is_debug`. Permite modificar jugadores y la partida para probar el juego (ver [`DebugService`](../backend/app/Services/Game/DebugService.php)).
+`POST /rooms/{id}/debug` está protegido por los *middlewares* `IsAdmin` e `IsDebugRoom`: solo lo puede usar un administrador, en una sala creada con `is_debug`. Permite modificar jugadores y la partida para probar el juego (ver [`DebugService`](../backend/app/Services/Game/DebugService.php)).
 
 ---
 

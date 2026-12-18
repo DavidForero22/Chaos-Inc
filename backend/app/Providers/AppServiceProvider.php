@@ -42,8 +42,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Límite generoso para el juego (Evita spam masivo, pero permite jugar fluido)
         RateLimiter::for('game-actions', function (Request $request) {
-            // Usar el token de la partida para identificar al jugador, o la IP como respaldo
-            return Limit::perMinute(60)->by($request->header('X-Game-Token') ?: $request->ip());
+            // La clave la decide el servidor: nunca una cabecera que el cliente pueda cambiar
+            return [
+                Limit::perMinute(60)->by('user:' . ($request->user()?->id ?? $request->ip())),
+                // Techo por IP: crear muchos invitados no multiplica los intentos
+                Limit::perMinute(600)->by('ip:' . $request->ip()),
+            ];
         });
 
         Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {

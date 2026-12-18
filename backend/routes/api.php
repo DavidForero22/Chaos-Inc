@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Lobby\DebugController;
 use App\Http\Controllers\Lobby\LiveGameController;
 use App\Http\Controllers\Lobby\LiveRoomController;
+use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\IsDebugRoom;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -83,7 +84,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/rooms/{room}/discard-perks', [LiveGameController::class, 'discardPerks']);
 
             Route::post('/rooms/{id}/debug', [DebugController::class, 'handle'])
-                ->middleware([IsDebugRoom::class,]);
+                ->middleware([IsAdmin::class, IsDebugRoom::class]);
 
             Route::get('/gallery', [\App\Http\Controllers\GalleryController::class, 'index']);
         });
@@ -125,7 +126,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/games/{game}', [GameController::class, 'show']);
 
             // Rutas de Administrador
-            Route::middleware(\App\Http\Middleware\IsAdmin::class)->group(function () {
+            Route::middleware(IsAdmin::class)->group(function () {
                 Route::get('/analytics', [AnalyticsController::class, 'dashboard']);
                 Route::post('/users', [UserController::class, 'store']);
                 Route::post('/games', [GameController::class, 'store']);

@@ -80,6 +80,10 @@ class SocialAuthController extends Controller
             // Capturar si el servicio lanzó la excepción manual de "Ya vinculado a otro"
             if ($message === 'VND_ALREADY_LINKED_TO_OTHER') {
                 $errorCode = 'provider_taken';
+            } elseif ($message === 'VND_EMAIL_NOT_VERIFIED') {
+                $errorCode = 'email_unverified';
+            } elseif ($message === 'VND_ACCOUNT_EXISTS') {
+                $errorCode = 'account_exists';
             }
             // Capturar si la base de datos lanzó una violación de restricción única (Error 1062 de MySQL)
             elseif ($e instanceof \Illuminate\Database\QueryException) {

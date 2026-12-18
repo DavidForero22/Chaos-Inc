@@ -58,26 +58,34 @@ class SocialAuthService
             return $user;
         }
 
-        // Si no existe la cuenta social, buscar si el usuario ya existe por email
+        // Cuenta social nueva sin sesión iniciada: solo se puede crear un usuario nuevo.
+        // Nunca se vincula a una cuenta existente por coincidir el correo (evita el robo de cuentas);
+        // la vinculación se hace desde el perfil, con la sesión ya iniciada.
         $email = $socialUser->getEmail();
+
         if ($email) {
-            $existingUser = User::where('email', $email)->first();
+            if (!$this->hasVerifiedEmail($socialUser, $provider)) {
+                throw new \Exception("VND_EMAIL_NOT_VERIFIED");
+            }
 
-            if ($existingUser) {
-                // El email existe. Vincular esta nueva red social a su cuenta
-                $this->linkSocialAccount($existingUser, $socialUser, $provider);
-
-                // Si no tenía foto, poner esta
-                if (is_null($existingUser->avatar) && $socialUser->getAvatar()) {
-                    $existingUser->update(['avatar' => $socialUser->getAvatar()]);
-                }
-
-                return $existingUser;
+            if (User::where('email', $email)->exists()) {
+                throw new \Exception("VND_ACCOUNT_EXISTS");
             }
         }
 
-        // Ni cuenta social ni email existen. Crear un usuario nuevo.
+        // No existe ni la cuenta social ni el email. Crear un usuario nuevo.
         return $this->createOAuthUser($socialUser, $provider);
+    }
+
+    /**
+     * Indica si el proveedor confirma que el correo pertenece a quien inicia sesión.
+     */
+    private function hasVerifiedEmail(SocialUser $socialUser, string $provider): bool
+    {
+        $raw = $socialUser->getRaw();
+        $flag = $provider === 'discord' ? 'verified' : 'email_verified';
+
+        return filter_var($raw[$flag] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
     private function createOAuthUser(SocialUser $socialUser, string $provider): User
