@@ -31,7 +31,7 @@
 	padding: 5rem 1.5rem 4rem 1.5rem;
 	font-family: "Courier New", Courier, monospace;
 	color: var(--ng-text);
-	background-image: url("/background_1.jpg");
+	background-image: url("/background_1.webp");
 }
 
 /* --- CONTENEDOR PRINCIPAL DE LA LIBRETA --- */

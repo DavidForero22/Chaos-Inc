@@ -1,9 +1,11 @@
 # Proxy de entrada para docker-compose-vps.yml
 {$DOMAIN} {
+    encode zstd gzip
     reverse_proxy frontend:80
 }
 
 api.{$DOMAIN} {
+    encode zstd gzip
     reverse_proxy backend:80
 }
 

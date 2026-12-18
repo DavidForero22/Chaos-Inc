@@ -2,7 +2,10 @@
     log {
         level ERROR
     }
-    frankenphp
+    frankenphp {
+        # Por defecto son 2 por núcleo: con 1 núcleo, unos pocos inicios de sesión bloquean la API
+        num_threads 8
+    }
 }
 
 :80 {

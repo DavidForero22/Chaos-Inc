@@ -31,6 +31,12 @@ if [ "$1" = "frankenphp" ]; then
     # Ejecutar migraciones
     echo "Ejecutando migraciones de la base de datos..."
     php artisan migrate --force --seed
+
+    # Solo en producción: en desarrollo impediría ver los cambios de código y de .env
+    if [ "$APP_ENV" = "production" ]; then
+      echo "opcache.validate_timestamps=0" > /usr/local/etc/php/conf.d/zz-produccion.ini
+      php artisan optimize
+    fi
     
     echo "Backend listo. Arrancando servidor..."
 fi

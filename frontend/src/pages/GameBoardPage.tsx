@@ -60,7 +60,7 @@ export default function GameBoardPage() {
 		<main
 			className="relative w-full h-screen overflow-hidden font-mono bg-black"
 			style={{
-				backgroundImage: "url('/background_1.jpg')",
+				backgroundImage: "url('/background_1.webp')",
 				backgroundSize: "cover",
 				backgroundPosition: "center",
 			}}

@@ -40,6 +40,8 @@ sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec -T mysql 
 
 `down -v` borra la base de datos y los avatares: no lo uses en producción.
 
+Con `APP_ENV=production`, el backend cachea la configuración y las rutas al arrancar y no vuelve a leer el código. Si cambias variables, recrea los contenedores con `up -d` (o reinicia el `backend` si editaste `backend/.env`).
+
 Si ya tenías datos con MySQL 8.0, haz una copia **antes** de actualizar: al arrancar con MySQL 8.4 el volumen se convierte y no se puede volver a 8.0. Esto vale también para el `docker-compose.yml` de desarrollo.
 
 ---

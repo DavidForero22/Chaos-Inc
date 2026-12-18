@@ -8,9 +8,17 @@
 
 name: chaosinc-prod
 
+# Limitar el tamaño de los registros para que no llenen el disco
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-backend: &backend
   image: chaosinc-backend
   restart: unless-stopped
+  logging: *logging
   environment: &backend-env
     APP_NAME: "Chaos Inc."
     APP_ENV: production
@@ -68,6 +76,7 @@ services:
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
@@ -92,6 +101,7 @@ services:
         VITE_REVERB_PORT: "443"
         VITE_REVERB_SCHEME: https
     restart: unless-stopped
+    logging: *logging
 
   backend:
     <<: *backend
@@ -126,6 +136,7 @@ services:
   mysql:
     image: mysql:8.4
     restart: unless-stopped
+    logging: *logging
     # performance-schema desactivado para ahorrar memoria en servidores pequeños
     command: --log_bin_trust_function_creators=1 --performance-schema=OFF
     environment:
@@ -144,6 +155,7 @@ services:
   redis:
     image: valkey/valkey:8.0-alpine
     restart: unless-stopped
+    logging: *logging
     # Sin persistencia: salas y partidas son efímeras
     command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD}", "--save", ""]
 

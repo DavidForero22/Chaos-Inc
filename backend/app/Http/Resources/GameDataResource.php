@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Redis;
 use App\Support\CastHelper;
-use App\Models\User;
 
 class GameDataResource extends JsonResource
 {
@@ -144,30 +143,8 @@ class GameDataResource extends JsonResource
 
     private static function resolveAvatar(array $pInfo): ?string
     {
-        // Mirar si el avatar ya está guardado en el hash de Redis
-        $avatar = $pInfo['avatar'] ?? null;
-        if (!empty($avatar)) {
-            return $avatar;
-        }
-
-        // Si no está en Redis, consultar la Base de Datos usando el ID
-        $userId = $pInfo['user_id'] ?? null;
-
-        if ($userId) {
-            static $cache = [];
-
-            if (array_key_exists($userId, $cache)) {
-                return $cache[$userId];
-            }
-
-            $user = User::select('avatar')->find($userId);
-
-            $cache[$userId] = $user ? $user->avatar : null;
-
-            return $cache[$userId];
-        }
-
-        return null;
+        // Se guarda en Redis al empezar la partida; vacío significa que no tiene foto
+        return ($pInfo['avatar'] ?? '') ?: null;
     }
 
     private static function getPlayerPendingSabotage(string $roomId): ?string
