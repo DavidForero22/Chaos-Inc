@@ -1,3 +1,5 @@
+[← Volver al README](../README.es.md)
+
 # Posibles bugs detectados
 
 Lista de comportamientos del código que **parecen incorrectos** y conviene revisar. Se detectaron leyendo el código al redactar la documentación; **ninguno está verificado ejecutando el proyecto**, así que cada punto indica cómo comprobarlo.
@@ -14,6 +16,21 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 | 8 | 🟡 | La Evasión se puede jugar por `/action` y se consume sin efecto | Cartas |
 | 9 | 🟡 | Etiquetas de rango distintas en perfil y fin de partida | UI |
 | 10 | 🟡 | 4 logros registrados sin lógica | Logros |
+
+---
+
+## Índice
+
+- [Resumen](#posibles-bugs-detectados)
+- [2. Cartas caóticas](#2-las-cartas-caóticas-nunca-entran-al-mazo-)
+- [4. Victoria del Jefe](#4-el-jefe-no-gana-si-el-secretario-sigue-vivo-)
+- [5. `return_to` sin validar](#5-return_to-del-login-social-sin-validar-)
+- [6. `cards_played`](#6-cards_played-se-cuenta-de-más-)
+- [7. `has_potato_launcher`](#7-has_potato_launcher-inconsistente-)
+- [8. Evasión por `/action`](#8-la-evasión-se-puede-jugar-por-action-)
+- [9. Etiquetas de rango](#9-etiquetas-de-rango-distintas-)
+- [10. Logros sin lógica](#10-logros-registrados-sin-lógica-)
+- [Otros puntos menores](#otros-puntos-menores-detectados)
 
 ---
 
@@ -69,7 +86,7 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 
 - **Dónde:** `AchievementSeeder.php`, `AchievementService.php` y `frontend/src/data/app/achievements.ts`.
 - **Problema:** `ach_triple_kill`, `ach_failed_mass_attack`, `ach_play_10` y `ach_play_25` existen en la base de datos y en el frontend (`active: false`), pero ninguna condición los concede.
-- **Solución sugerida:** implementarlos con las recetas de [`achievements.md`](achievements.md#8-recetas-según-el-tipo-de-logro) o retirarlos hasta que se hagan.
+- **Solución sugerida:** implementarlos con las recetas de [`achievements.md`](achievements.es.md#8-recetas-según-el-tipo-de-logro) o retirarlos hasta que se hagan.
 
 ---
 
@@ -82,5 +99,13 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 | `StoreRoomRequest::messages` | Los mensajes de `turn_timeout` dicen 30–90 s; la regla real es 60–120 s. |
 | `GameFinalizationService::finalize` | Los logros se evalúan antes de guardar la partida (`createGame`); afecta a logros basados en historial. |
 | `ExperienceService` / `experience.ts` | La fórmula de niveles está duplicada sin comprobación automática de que coincidan. |
-
-Más contexto sobre cada área en [`rooms.md`](rooms.md#12-puntos-a-revisar), [`cards-system.md`](cards-system.md#12-puntos-a-revisar), [`achievements.md`](achievements.md#11-puntos-a-revisar), [`levels.md`](levels.md#8-puntos-a-revisar) y [`social-auth.md`](social-auth.md#11-consideraciones-de-seguridad-y-limitaciones).
+| `friendships`: envío y aceptación | El servidor no comprueba `is_guest`; la restricción de invitados es solo de interfaz. |
+| `FriendshipService::sendRequest` | La dirección contraria se comprueba sin transacción ni bloqueo: dos solicitudes cruzadas simultáneas podrían crear dos filas. |
+| `FriendshipService::getFriends` | Llama a `$user->friends()`, que no existe. No se usa en ningún sitio. |
+| Registro con correo y contraseña | No verifica el correo: alguien puede registrarse con uno ajeno e impedir que su dueño entre con Google o Discord. |
+| `SocialAuthController::callback` | Con una sesión activa (incluida la de invitado) siempre vincula en lugar de iniciar sesión. |
+| `DELETE /users/{user}/social/{provider}` | No valida el proveedor: con un texto cualquiera responde éxito sin borrar nada. |
+| `ExperienceService::resolveMvp` | En caso de empate de daño gana el primero de la lista, sin criterio definido. |
+| `AchievementService::evaluateEndGameAchievements` | La numeración de los comentarios salta del 7 al 9. |
+| `frontend/public/achievements/` | Los archivos `*_big.png` y `*_sketch.*` no se referencian. |
+| `frontend/src/components/admin/RoomsTab.tsx` | Compara el estado de la sala con `"playing"`, pero el valor real es `"in_game"`: el panel no distingue las salas en partida. `tsc --noEmit` lo marca (4 errores). |

@@ -1,128 +1,159 @@
-# Guía de Despliegue en Producción – Chaos Inc.
+**English** · [Español](DEPLOYMENT.es.md)
 
-## Despliegue recomendado: un solo servidor (Oracle Cloud o VPS)
+[← Back to the README](README.md)
 
-Usa `docker-compose-vps.yml`: incluye HTTPS automático (Caddy), guarda los avatares en un volumen y solo publica los puertos 80 y 443. Las secciones siguientes describen los otros compose.
+# Production Deployment Guide – Chaos Inc.
 
-### 1. Crear el servidor (Oracle Cloud Always Free)
+## Table of contents
 
-- Instancia **VM.Standard.A1.Flex** (ARM) con Ubuntu. La pila consume unos 400 MB en reposo; 1 OCPU y 6 GB sobran.
-- En la *Security List* de la red, abre los puertos TCP **80** y **443**. Las imágenes Ubuntu de Oracle traen además reglas propias de `iptables`; como los puertos los publica Docker, normalmente no hace falta tocarlas.
-- Oracle puede recuperar instancias *Always Free* que considere inactivas. Comprueba las condiciones vigentes en tu consola.
+1. [Recommended deployment: a single server](#recommended-deployment-a-single-server-oracle-cloud-or-vps)
+2. [Prerequisites](#prerequisites)
+3. [Clone the repository](#1-clone-the-repository)
+4. [Configure the environment variables](#2-configure-the-environment-variables)
+5. [Build and start the containers](#3-build-and-start-the-containers)
+6. [Deploying with a real domain and HTTPS](#4-deploying-with-a-real-domain-and-https)
 
-### 2. Apuntar el dominio
+---
 
-Crea tres registros DNS de tipo `A` hacia la IP pública: `midominio.com`, `api.midominio.com` y `ws.midominio.com`.
+## Recommended deployment: a single server (Oracle Cloud or VPS)
 
-### 3. Instalar y levantar
+Use `docker-compose-vps.yml`: it includes automatic HTTPS (Caddy), stores avatars in a volume and only publishes ports 80 and 443. The later sections describe the other compose files.
+
+<p align="center">
+  <img src="docs/assets/home.png" alt="The application once deployed" width="620">
+</p>
+
+```mermaid
+flowchart TD
+    U["Browser"] -- "80 / 443" --> P["proxy (Caddy)"]
+    P -- "mydomain.com" --> F["frontend (Nginx)"]
+    P -- "api.mydomain.com" --> B["backend (FrankenPHP)"]
+    P -- "ws.mydomain.com" --> W["reverb"]
+    B --> M[("mysql")]
+    B --> R[("redis")]
+    Q["worker + scheduler"] --> M
+    Q --> R
+```
+
+### 1. Create the server (Oracle Cloud Always Free)
+
+- A **VM.Standard.A1.Flex** (ARM) instance with Ubuntu. The stack uses about 400 MB at rest; 1 OCPU and 6 GB are plenty.
+- In the network's *Security List*, open TCP ports **80** and **443**. Oracle's Ubuntu images also ship their own `iptables` rules; since Docker publishes the ports, you normally do not need to touch them.
+- Oracle may reclaim *Always Free* instances it considers idle. Check the current conditions in your console.
+
+### 2. Point the domain
+
+Create three `A` DNS records to the public IP: `mydomain.com`, `api.mydomain.com` and `ws.mydomain.com`.
+
+### 3. Install and start
 
 ```bash
 curl -fsSL https://get.docker.com | sudo sh
 git clone https://github.com/DavidForero22/Chaos-Inc && cd Chaos-Inc
 cp .env.vps.example .env.vps
-nano .env.vps   # rellenar todos los valores obligatorios
+nano .env.vps   # fill in every required value
 sudo docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
 ```
 
-Comprobación: `https://api.midominio.com/api/health`.
+Check: `https://api.mydomain.com/api/health`.
 
-Para el acceso con Google o Discord, registra en cada proveedor `https://api.midominio.com/auth/{provider}/callback`.
+For Google or Discord sign-in, register `https://api.mydomain.com/auth/{provider}/callback` with each provider.
 
-### 4. Actualizar y copiar la base de datos
+### 4. Update and back up the database
 
 ```bash
 git pull
 sudo docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
 
-# Copia de seguridad
+# Backup
 sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec -T mysql sh -c 'mysqldump --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > backup.sql
 ```
 
-`down -v` borra la base de datos y los avatares: no lo uses en producción.
+`down -v` deletes the database and the avatars: do not use it in production.
 
-Con `APP_ENV=production`, el backend cachea la configuración y las rutas al arrancar y no vuelve a leer el código. Si cambias variables, recrea los contenedores con `up -d` (o reinicia el `backend` si editaste `backend/.env`).
+With `APP_ENV=production`, the backend caches configuration and routes on start-up and does not read the code again. If you change variables, recreate the containers with `up -d` (or restart `backend` if you edited `backend/.env`).
 
-Si ya tenías datos con MySQL 8.0, haz una copia **antes** de actualizar: al arrancar con MySQL 8.4 el volumen se convierte y no se puede volver a 8.0. Esto vale también para el `docker-compose.yml` de desarrollo.
-
----
-
-## Requisitos previos
-
-- **Docker** y **Docker Compose** instalados.
-- **Git** para clonar el repositorio.
-- Acceso a los registros DNS del dominio que vayas a utilizar.
+If you already had data on MySQL 8.0, back it up **before** updating: starting with MySQL 8.4 converts the volume and you cannot go back to 8.0. This also applies to the development `docker-compose.yml`.
 
 ---
 
-## 1. Clonar el repositorio
+## Prerequisites
+
+- **Docker** and **Docker Compose** installed.
+- **Git** to clone the repository.
+- Access to the DNS records of the domain you are going to use.
+
+---
+
+## 1. Clone the repository
 
 ```bash
 git clone https://github.com/DavidForero22/Chaos-Inc
-cd chaos-inc
+cd Chaos-Inc
 ```
 
 ---
 
-## 2. Configurar variables de entorno
+## 2. Configure the environment variables
 
-Se necesitan **3 archivos `.env`**, uno por cada capa del proyecto. Cada carpeta incluye un `.env.example` como referencia.
+**Three `.env` files** are needed, one per layer of the project. Each folder includes a `.env.example` as a reference.
 
-### 2.1. Raíz del proyecto
+### 2.1. Project root
 
-> Consulta el archivo `.env.example` en la raíz del proyecto.
+> See the `.env.example` file at the project root.
 
-- Cambia todas las contraseñas (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`) por valores fuertes y únicos.
-- Si usas un dominio real, ajusta `DOMAIN`, `API_URL` y `FRONTEND_URL`.
-- Si despliegas en un mismo servidor sin HTTPS, puedes dejar `localhost`, aunque **no se recomienda en producción**.
+- Change every password (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`) to strong, unique values.
+- If you use a real domain, set `DOMAIN`, `API_URL` and `FRONTEND_URL`.
+- If you deploy on a single server without HTTPS you can keep `localhost`, although this is **not recommended in production**.
 
 ### 2.2. Backend
 
-> Consulta el archivo `.env.example` en la carpeta `backend/`.
+> See the `.env.example` file in the `backend/` folder.
 
-- Asegúrate de que `SESSION_DOMAIN` y `SANCTUM_STATEFUL_DOMAINS` estén configurados con tu dominio real.
-- Las credenciales de OAuth deben corresponder a tu aplicación registrada en [Google Cloud Console](https://console.cloud.google.com) y [Discord Developer Portal](https://discord.com/developers/applications).
+- Make sure `SESSION_DOMAIN` and `SANCTUM_STATEFUL_DOMAINS` use your real domain.
+- OAuth credentials must belong to your application registered in the [Google Cloud Console](https://console.cloud.google.com) and the [Discord Developer Portal](https://discord.com/developers/applications).
 
 ### 2.3. Frontend
 
-> Consulta el archivo `.env.example` en la carpeta `frontend/`.
+> See the `.env.example` file in the `frontend/` folder.
 
-- Solo es necesario editar este archivo si quieres cambiar el esquema (`http`/`https`) o la clave de Reverb.
+- You only need to edit this file to change the scheme (`http`/`https`) or the Reverb key.
 
 ---
 
-## 3. Construir y levantar los contenedores
+## 3. Build and start the containers
 
 ```bash
 docker-compose -f docker-compose-prod.yml up -d --build
 
-docker-compose up -d --build # Para desarrollo local
+docker-compose up -d --build # For local development
 ```
 
-Esto construirá las imágenes, creará las redes y levantará todos los servicios en segundo plano.
+This builds the images, creates the networks and starts every service in the background.
 
-**Reset completo:** Si necesitas destruir los contenedores y volúmenes para empezar desde cero:
+**Full reset:** to destroy containers and volumes and start from scratch:
 
 ```bash
 docker-compose -f docker-compose-prod.yml down -v
 
-docker-compose down -v # Para desarrollo local
+docker-compose down -v # For local development
 ```
 
 ---
 
-## 4. Despliegue con dominio real y HTTPS
+## 4. Deploying with a real domain and HTTPS
 
-Sigue estos pasos en orden:
+Follow these steps in order:
 
-1. **Configura el DNS** — apunta `mipaginaweb.com` y `api.mipaginaweb.com` a la IP de tu servidor.
+1. **Configure DNS** — point `mywebsite.com` and `api.mywebsite.com` to your server's IP.
 
-2. **Actualiza el `.env` raíz** — establece `DOMAIN`, `API_URL` y `FRONTEND_URL` con las URLs reales (usa `https://`).
+2. **Update the root `.env`** — set `DOMAIN`, `API_URL` and `FRONTEND_URL` to the real URLs (use `https://`).
 
-3. **Edita `docker-compose-prod.yml`**:
-   - Cambia `VITE_REVERB_SCHEME=https` y `REVERB_SCHEME=https` en los argumentos/environment.
-   - Verifica que `SANCTUM_STATEFUL_DOMAINS` contenga tu dominio real.
+3. **Edit `docker-compose-prod.yml`**:
+   - Set `VITE_REVERB_SCHEME=https` and `REVERB_SCHEME=https` in the arguments/environment.
+   - Check that `SANCTUM_STATEFUL_DOMAINS` contains your real domain.
 
-4. **Habilita SSL** mediante un proxy inverso. Opciones recomendadas:
-   - **Caddy** — gestión automática de certificados (ya integrado si lo configuras correctamente).
-   - **Nginx** — requiere configuración manual con Certbot/Let's Encrypt.
-   - **FrankenPHP** — opción integrada en el propio contenedor PHP.
+4. **Enable SSL** with a reverse proxy. Recommended options:
+   - **Caddy** — automatic certificate management (already integrated if configured correctly).
+   - **Nginx** — requires manual setup with Certbot/Let's Encrypt.
+   - **FrankenPHP** — option built into the PHP container itself.

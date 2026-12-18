@@ -1,62 +1,70 @@
-# Guía: crear una carta nueva
+**English** · [Español](new-cards.es.md)
 
-Guía paso a paso para añadir una carta a Chaos Inc., de principio a fin: configuración, reglas, efecto, base de datos, frontend y pruebas.
+[← Back to the README](../README.md)
 
-> Antes de empezar, conviene leer [`cards-system.md`](cards-system.md) para entender cómo funcionan el catálogo, el mazo y el flujo de «jugar una carta». Esta guía asume ese contexto.
+# Guide: creating a new card
 
-**Archivos que se tocan habitualmente**
+Step-by-step guide to add a card to Chaos Inc. from start to finish: configuration, rules, effect, database, frontend and testing.
 
-| Capa | Archivo | Cuándo |
+> Read [`cards-system.md`](cards-system.md) first to understand the catalogue, the deck and the "play a card" flow. This guide assumes that context.
+
+**Files usually touched**
+
+| Layer | File | When |
 | --- | --- | --- |
-| Backend | `config/game/cards.php` | **Siempre**: define la carta. |
-| Backend | `app/Services/Game/Engine/CardValidationService.php` | **Siempre**: reglas de uso. |
-| Backend | `app/Services/Game/Actions/CardEffectService.php` | **Siempre**: efecto. |
-| Backend | `app/Services/Game/Actions/GameActionService.php` | **Siempre**: enlaza la carta con su validación y su efecto. |
-| Backend | `database/seeders/CardSeeder.php` (se ejecuta, no se edita) | **Siempre**: registra la carta en MySQL. |
-| Backend | `LiveGameService`, `PlayActionRequest`, `config/game/perks.php`, `MyDataResource`, `GameDataResource` | Si es una **pasiva** nueva. |
-| Backend | `GameReactionService`, un *Job* nuevo, recursos | Si requiere una **respuesta** de otro jugador. |
-| Frontend | `public/cards/{imagen}` | **Siempre**. |
-| Frontend | `data/game/cardNotifications.ts` | **Siempre**. |
-| Frontend | `hooks/game/players/useCardPlayability.ts` y `useOpponentTargeting.ts` | Si la carta tiene condiciones de uso. |
-| Frontend | `data/game/perks.ts`, `data/game/passiveCards.ts`, `types/live-game.ts`, … | Si es una **pasiva** nueva. |
+| Backend | `config/game/cards.php` | **Always**: defines the card. |
+| Backend | `app/Services/Game/Engine/CardValidationService.php` | **Always**: usage rules. |
+| Backend | `app/Services/Game/Actions/CardEffectService.php` | **Always**: effect. |
+| Backend | `app/Services/Game/Actions/GameActionService.php` | **Always**: links the card to validation and effect. |
+| Backend | `database/seeders/CardSeeder.php` (run, not edited) | **Always**: registers the card in MySQL. |
+| Backend | `LiveGameService`, `PlayActionRequest`, `config/game/perks.php`, `MyDataResource`, `GameDataResource` | For a new **passive**. |
+| Backend | `GameReactionService`, a new *job*, resources | If another player must **respond**. |
+| Frontend | `public/cards/{image}` | **Always**. |
+| Frontend | `data/game/cardNotifications.ts` | **Always**. |
+| Frontend | `hooks/game/players/useCardPlayability.ts` and `useOpponentTargeting.ts` | If the card has usage conditions. |
+| Frontend | `data/game/perks.ts`, `data/game/passiveCards.ts`, `types/live-game.ts`, … | For a new **passive**. |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Antes de empezar: decide qué tipo de carta es](#1-antes-de-empezar-decide-qué-tipo-de-carta-es)
-2. [Paso 1: definir la carta en el catálogo](#2-paso-1-definir-la-carta-en-el-catálogo)
-3. [Paso 2: reglas de uso (validación)](#3-paso-2-reglas-de-uso-validación)
-4. [Paso 3: efecto](#4-paso-3-efecto)
-5. [Paso 4: enlazarla en `GameActionService`](#5-paso-4-enlazarla-en-gameactionservice)
-6. [Paso 5: registrarla en la base de datos](#6-paso-5-registrarla-en-la-base-de-datos)
-7. [Paso 6: el frontend](#7-paso-6-el-frontend)
-8. [Variantes](#8-variantes)
-9. [Paso 7: probar](#9-paso-7-probar)
-10. [Ejemplo completo: «Café Doble»](#10-ejemplo-completo-café-doble)
-11. [Lista de comprobación final](#11-lista-de-comprobación-final)
-12. [Errores frecuentes](#12-errores-frecuentes)
+1. [Before you start: decide the kind of card](#1-before-you-start-decide-the-kind-of-card)
+2. [Step 1: define the card in the catalogue](#2-step-1-define-the-card-in-the-catalogue)
+3. [Step 2: usage rules (validation)](#3-step-2-usage-rules-validation)
+4. [Step 3: effect](#4-step-3-effect)
+5. [Step 4: link it in `GameActionService`](#5-step-4-link-it-in-gameactionservice)
+6. [Step 5: register it in the database](#6-step-5-register-it-in-the-database)
+7. [Step 6: the frontend](#7-step-6-the-frontend)
+8. [Variants](#8-variants)
+9. [Step 7: test](#9-step-7-test)
+10. [Full example: "Café Doble"](#10-full-example-café-doble)
+11. [Final checklist](#11-final-checklist)
+12. [Common mistakes](#12-common-mistakes)
 
 ---
 
-## 1. Antes de empezar: decide qué tipo de carta es
+## 1. Before you start: decide the kind of card
 
-El trabajo necesario depende del tipo de carta:
-
-| Tipo de carta | Ejemplos actuales | Trabajo extra respecto a la base |
+| Kind | Current examples | Extra work over the base |
 | --- | --- | --- |
-| **Efecto inmediato** | Té, Robo, Viernes de Cañas | Ninguno: validación + efecto + frontend. |
-| **Con respuesta de otro jugador** | Ataque, Inspección Sorpresa, Sabotaje | Estado pendiente, *job* de resolución y endpoint/acción de reacción ([8.2](#82-carta-con-ventana-de-respuesta)). |
-| **Pasiva (equipamiento)** | Escudo, Catalejo, Suerte | Nuevo estado en el hash de pasivas y varios puntos de registro ([8.1](#81-pasiva-nueva)). |
-| **Caótica** | Monos Locos, Resurrección | `category = chaotic` y validación del sacrificio ([8.3](#83-carta-caótica)). |
+| **Immediate effect** | Tea, Steal, Friday beers | None: validation + effect + frontend. |
+| **With another player's response** | Attack, Surprise inspection, Sabotage | Pending state, resolution *job* and reaction endpoint ([8.2](#82-card-with-a-response-window)). |
+| **Passive (equipment)** | Shield, Spyglass, Luck | New state in the passives hash and several registration points ([8.1](#81-new-passive)). |
+| **Chaotic** | Crazy monkeys, Resurrection | `category = chaotic` and sacrifice validation ([8.3](#83-chaotic-card)). |
 
-Y antes de tocar código, define sus **reglas** con precisión: ¿a quién afecta? ¿cuándo **no** se puede jugar? ¿qué pasa si el objetivo está muerto, desconectado, sin cartas…? Cada «no se puede» será una comprobación en el servidor **y** otra en el cliente.
+Before touching code, define the **rules** precisely: who does it affect? When can it **not** be played? What if the target is dead, disconnected, has no cards…? Each "cannot" is a check on the server **and** another on the client.
+
+```mermaid
+flowchart LR
+    A["1. Catalogue"] --> B["2. Validation"] --> C["3. Effect"] --> D["4. Link in<br/>GameActionService"]
+    D --> E["5. Database"] --> F["6. Frontend"] --> G["7. Testing"]
+```
 
 ---
 
-## 2. Paso 1: definir la carta en el catálogo
+## 2. Step 1: define the card in the catalogue
 
-Añade una entrada al final del array `cards` de [`config/game/cards.php`](../backend/config/game/cards.php):
+Add an entry at the end of the `cards` array in [`config/game/cards.php`](../backend/config/game/cards.php):
 
 ```php
 // ─── 18. CAFÉ DOBLE ──────────────────────────
@@ -75,25 +83,23 @@ Añade una entrada al final del array `cards` de [`config/game/cards.php`](../ba
 ],
 ```
 
-Reglas para rellenarla:
-
-| Campo | Cómo elegirlo |
+| Field | How to choose it |
 | --- | --- |
-| `id` | El **siguiente entero libre** (hoy, el 18). Es la identidad permanente de la carta: **nunca se renumera ni se reutiliza**, porque queda guardada en `game_card_usage` y `user_discovered_cards` y está escrita en el código. |
-| `type` | Uno de `attack`, `heal`, `default`, `perk`. Un valor distinto exige una **migración** (es un `enum` de MySQL) y un nuevo color en `Card.tsx`. |
-| `target` | `self`, `opponent`, `opponents`, `all` o `none`. Decide cómo se juega en la interfaz. |
-| `icons` | Subconjunto de `self`, `opponent`, `opponents`, `all`, `attack`, `heal`, `dodge`, `block`, `steal`, `discard`, `perk`. Convención: primero el objetivo y luego la acción (`['opponent', 'attack']`). |
-| `count` | Copias en el mazo. **Cambia el equilibrio**: el mazo base tiene 94 cartas; añadir 3 copias reduce un poco la probabilidad de todas las demás. Ignorado si es caótica. |
-| `image` | Nombre del archivo que añadirás a `frontend/public/cards/` (paso 6). |
-| `category` | `normal` o `chaotic`. |
+| `id` | The **next free integer** (18 today). The card's permanent identity: **never renumber or reuse**, it is stored in `game_card_usage` and `user_discovered_cards` and written in code. |
+| `type` | `attack`, `heal`, `default` or `perk`. Another value needs a **migration** (MySQL `enum`) and a colour in `Card.tsx`. |
+| `target` | `self`, `opponent`, `opponents`, `all` or `none`. |
+| `icons` | Subset of the icon list. Convention: target first, then action. |
+| `count` | Copies in the deck. **Changes the balance**: the base deck has 94 cards. Ignored if chaotic. |
+| `image` | File name in `frontend/public/cards/` (step 6). |
+| `category` | `normal` or `chaotic`. |
 
-> `base_name`, `type` y `category` son lo que se copia a la tabla `cards`; el resto solo vive en la configuración.
+> Only `base_name`, `type` and `category` are copied to the `cards` table.
 
 ---
 
-## 3. Paso 2: reglas de uso (validación)
+## 3. Step 2: usage rules (validation)
 
-En [`CardValidationService`](../backend/app/Services/Game/Engine/CardValidationService.php) añade un método que **lance una `GameException` si la jugada no es legal** y no devuelva nada si lo es. Si la carta reutiliza reglas de otra, puedes llamar directamente al método existente (por ejemplo `validateHeal` para cualquier carta de curación propia) y saltarte este paso.
+In [`CardValidationService`](../backend/app/Services/Game/Engine/CardValidationService.php) add a method that **throws a `GameException` if the move is illegal** and returns nothing otherwise. If another card's rules apply, call the existing method (e.g. `validateHeal`).
 
 ```php
 public function validateDoubleHeal(string $roomId, int $playerId): void
@@ -110,18 +116,16 @@ public function validateDoubleHeal(string $roomId, int $playerId): void
 }
 ```
 
-Convenciones:
-
-- Usa `GameException` con la constante adecuada (`INVALID_TARGET` para objetivos erróneos, `INVALID_ACTION` para reglas de uso) y un código HTTP `422`.
-- **No modifiques estado en la validación.** Solo lee y lanza excepciones.
-- `playAction` ya comprueba, antes de llegar aquí: que es tu turno, que no hay un ataque o sabotaje pendiente, que el objetivo está en la sala y que la carta está en tu mano. No lo repitas.
-- Comprobaciones habituales según la carta: no a uno mismo, objetivo vivo (`is_dead`), conectado (`is_online`), con cartas, en alcance (`CombatService::getDistance` y `getPlayerRange`), límite de pasivas (`checkPerkLimit`), carta sacrificada (`CardHelper::checkSacrificeCardExists`).
+- Use the right constant (`INVALID_TARGET`, `INVALID_ACTION`) and HTTP `422`.
+- **Do not change state in validation.**
+- `playAction` already checks your turn, no pending attack or sabotage, target in the room and card in hand.
+- Usual checks: not yourself, target alive (`is_dead`), connected (`is_online`), has cards, in range (`CombatService::getDistance`, `getPlayerRange`), passive limit (`checkPerkLimit`), sacrificed card (`CardHelper::checkSacrificeCardExists`).
 
 ---
 
-## 4. Paso 3: efecto
+## 4. Step 3: effect
 
-En [`CardEffectService`](../backend/app/Services/Game/Actions/CardEffectService.php) añade el método que **aplica** el efecto, escribiendo en Redis:
+In [`CardEffectService`](../backend/app/Services/Game/Actions/CardEffectService.php) add the method that **applies** the effect in Redis:
 
 ```php
 public function applyDoubleHeal(string $roomId, int $playerId): void
@@ -137,90 +141,80 @@ public function applyDoubleHeal(string $roomId, int $playerId): void
 }
 ```
 
-Convenciones:
-
-- El efecto se ejecuta **después** de validar y **antes** de retirar la carta de la mano; si lanza una excepción, la carta no se consume.
-- **Daño:** nunca modifiques `stress` directamente para dañar; usa `CombatService::applyDamageAndCheck($roomId, $atacante, $objetivo)`, que gestiona el máximo de estrés, la eliminación, las estadísticas y la comprobación de victoria.
-- **Estadísticas:** actualiza las que correspondan en `room:{id}:player:{pid}:stats` (`damage_dealt`, `healing_done`, `cards_stolen`, `dodged_or_defended`…). `cards_played`, `passives_played` y el uso por carta ya los registra `playAction`.
-- Si **mueves cartas** entre manos, registra el descubrimiento de la carta recibida (ver `applySteal`: añadir a `new_cards` si no está en `known_cards`).
-- Los mensajes de registro que ve el jugador los genera el frontend a partir de `card_action` (paso 6). Solo necesitas `lang/es/game.php` si emites tú mismo un `RoomStateUpdated` con un mensaje propio.
+- The effect runs **after** validating and **before** removing the card; if it throws, the card is not consumed.
+- **Damage:** never change `stress` directly; use `CombatService::applyDamageAndCheck($roomId, $attacker, $target)`.
+- **Statistics:** update the relevant ones in `room:{id}:player:{pid}:stats`. `cards_played`, `passives_played` and per-card usage are already recorded by `playAction`.
+- If you **move cards** between hands, record the discovery (see `applySteal`).
+- Player log messages are generated by the frontend from `card_action`.
 
 ---
 
-## 5. Paso 4: enlazarla en `GameActionService`
+## 5. Step 4: link it in `GameActionService`
 
-En [`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php) hay **dos bloques `match`** sobre `$cardBaseId`. Añade una rama en cada uno:
+[`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php) has **two `match` blocks** on `$cardBaseId`. Add a branch to each:
 
 ```php
-// Match de validación
+// Validation match
 match ($cardBaseId) {
     // …
-    17 => $this->cardValidationService->validateChaoticRevive($roomId, $playerId, $targetId, $sacrificeCardId),
-    18 => $this->cardValidationService->validateDoubleHeal($roomId, $playerId),   // ← nueva
+    18 => $this->cardValidationService->validateDoubleHeal($roomId, $playerId),   // ← new
     default => null,
 };
 
-// Match de efecto
+// Effect match
 match ($cardBaseId) {
     // …
-    17 => $this->cardEffectService->applyChaoticRevive($roomId, $targetId),
-    18 => $this->cardEffectService->applyDoubleHeal($roomId, $playerId),           // ← nueva
+    18 => $this->cardEffectService->applyDoubleHeal($roomId, $playerId),           // ← new
     default => null,
 };
 ```
 
-> **Si te olvidas de una rama, no verás ningún error**: `default => null` ignora el `card_id` desconocido y la carta se consume sin hacer nada. Es el fallo más común (ver [errores frecuentes](#12-errores-frecuentes)).
+> **Forget a branch and you will see no error**: the card is consumed and does nothing. The most common mistake.
 
 ---
 
-## 6. Paso 5: registrarla en la base de datos
+## 6. Step 5: register it in the database
 
-La tabla `cards` debe contener la carta, porque `game_card_usage` y `user_discovered_cards` tienen **claves foráneas** hacia `cards.id`. Si la carta no está en la tabla, **guardar una partida donde se haya usado fallará** (la inserción de `game_card_usage` rompería la transacción y la partida no se registraría).
+`game_card_usage` and `user_discovered_cards` have **foreign keys** to `cards.id`. If the card is missing, **saving a match where it was used fails**.
 
-`CardSeeder` lee el catálogo y hace `updateOrCreate` por `id`, por lo que es **idempotente**:
+`CardSeeder` reads the catalogue and does `updateOrCreate` by `id`, so it is **idempotent**:
 
 ```bash
-# En local
 php artisan db:seed --class=CardSeeder
-
-# Con Docker (desarrollo)
+# With Docker (development)
 docker compose exec backend php artisan db:seed --class=CardSeeder
 ```
 
-En el despliegue con Docker, el *entrypoint* ejecuta `php artisan migrate --force --seed` en cada arranque del contenedor `backend`, de modo que **un redespliegue ya registra las cartas nuevas**.
+In Docker deployments the entrypoint runs `migrate --force --seed` on every start of `backend`. Then **restart the long-running processes**: `docker compose restart backend worker reverb`.
 
-Después, **reinicia los procesos de larga duración** para que lean el catálogo nuevo: `backend` (FrankenPHP en modo *worker*), `worker` (cola) y `reverb`. En Docker: `docker compose restart backend worker reverb`.
-
-> Las partidas **ya iniciadas** conservan el mazo que tenían en Redis: la carta nueva solo aparecerá en partidas nuevas.
+> Matches **already started** keep their deck.
 
 ---
 
-## 7. Paso 6: el frontend
+## 7. Step 6: the frontend
 
-### 7.1 Imagen
+### 7.1 Image
 
-Añade el archivo con el nombre indicado en `image` a [`frontend/public/cards/`](../frontend/public/cards/) (PNG, mismo formato y proporción que las existentes). Se sirve como `/cards/{image}` en la mano, en la galería y en los modales de información.
+Add the file named in `image` to [`frontend/public/cards/`](../frontend/public/cards/) (PNG, same proportions).
 
-### 7.2 Notificación (obligatorio)
+### 7.2 Notification (mandatory)
 
-En [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts) añade la carta al diccionario. **Sin esta entrada, jugar la carta no genera ninguna notificación ni línea en el registro** para el resto de jugadores.
+In [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts). **Without it, playing the card produces no notification or log line.**
 
 ```ts
 18: { type: "heal", name: "Café Doble", icon: "heal", scope: "self" },
 ```
 
-| Campo | Valores |
+| Field | Values |
 | --- | --- |
-| `type` | `attack` \| `heal` \| `perk` \| `default`: elige la plantilla de mensaje en `useGameEventParser`. |
-| `name` | Nombre que aparece en el mensaje. |
-| `icon` | Icono de la notificación (`attack`, `heal`, `dodge`, `block`, `steal`, `discard`, `perk`, `all`…). |
-| `scope` | `single` \| `all` \| `opponents` \| `self`: ajusta la redacción. |
+| `type` | `attack` \| `heal` \| `perk` \| `default`: picks the message template in `useGameEventParser`. |
+| `name` | Name shown in the message. |
+| `icon` | Notification icon. |
+| `scope` | `single` \| `all` \| `opponents` \| `self`. |
 
-Si ninguna plantilla de `useGameEventParser` encaja con tu carta, añade un caso específico (como el de Resurrección, `cardId === 17`).
+### 7.3 When it can be played
 
-### 7.3 Cuándo se puede jugar
-
-En [`useCardPlayability.ts`](../frontend/src/hooks/game/players/useCardPlayability.ts) añade la condición que deshabilita la carta. Es el **reflejo en cliente** de tu validación del servidor:
+In [`useCardPlayability.ts`](../frontend/src/hooks/game/players/useCardPlayability.ts) add the condition that disables the card, mirroring the server validation:
 
 ```ts
 const isDoubleHealDisabled = card.card_id === 18 && me.stress <= 0;
@@ -228,150 +222,141 @@ const isDoubleHealDisabled = card.card_id === 18 && me.stress <= 0;
 const isCardSpecificDisabled =
     isHealDisabled ||
     // …
-    isDoubleHealDisabled;   // ← añadirla a la lista
+    isDoubleHealDisabled;   // ← add to the list
 ```
 
-> Si no la añades, la carta aparecerá jugable y el servidor la rechazará con un `422` (que el cliente muestra como alerta). Funciona, pero es una mala experiencia.
+For **targeted** cards with special rules, also update [`useOpponentTargeting.ts`](../frontend/src/hooks/game/players/useOpponentTargeting.ts) and the filter in [`OpponentsBoard.tsx`](../frontend/src/components/game/board/OpponentsBoard.tsx).
 
-Para cartas con **objetivo** (`target: 'opponent'`) con reglas especiales sobre *quién* puede ser objetivo, replica también la condición en [`useOpponentTargeting.ts`](../frontend/src/hooks/game/players/useOpponentTargeting.ts) y en el filtro de [`OpponentsBoard.tsx`](../frontend/src/components/game/board/OpponentsBoard.tsx).
+### 7.4 What works on its own
 
-### 7.4 Lo que ya funciona solo
-
-Con lo anterior, no hace falta tocar nada más para que:
-
-- La carta se **dibuje** (`Card.tsx` usa `type`, `category`, `icons` e `image` de la propia instancia).
-- Se **juegue**: `target` decide si es botón «usar» (`self`, `all`, `opponents`, `none`) o selección de rival (`opponent`).
-- Aparezca en la **galería** (bloqueada hasta que se descubra) y en el **catálogo** `GET /cards`, que usa la herramienta de depuración.
-- Entre en las **estadísticas y gráficas** de cartas más usadas.
+The card is **drawn**, **played** according to `target`, shown in the **gallery** and `GET /cards` catalogue, and counted in the **statistics** without further changes.
 
 ---
 
-## 8. Variantes
+## 8. Variants
 
-### 8.1 Pasiva nueva
+### 8.1 New passive
 
-Una pasiva guarda su estado en el hash `room:{id}:player:{pid}:perks`. Ejemplo: una pasiva `has_headphones` (clave nueva). Hay que registrar la clave en estos puntos:
+A passive keeps state in `room:{id}:player:{pid}:perks`. Example: `has_headphones`.
 
 **Backend**
 
-1. [`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php): inicializar la clave a 0 en el hash `perks` al crear al jugador.
-2. [`config/game/perks.php`](../backend/config/game/perks.php): añadirla a `allowed_keys` (`'has_headphones' => 'Auriculares'`). Esto permite descartarla voluntariamente.
-3. [`PlayActionRequest`](../backend/app/Http/Requests/Game/PlayActionRequest.php): añadirla a la regla `in:` de `perk_key`. Esto permite que *Recorte* la elija como objetivo.
-4. [`MyDataResource`](../backend/app/Http/Resources/MyDataResource.php) y [`GameDataResource`](../backend/app/Http/Resources/GameDataResource.php): exponerla en el bloque `perks` (propio y de oponentes), con `CastHelper::toBool`.
-5. [`CardValidationService::checkPerkLimit`](../backend/app/Services/Game/Engine/CardValidationService.php): sumarla al recuento de huecos y llamar a `checkPerkLimit` desde la validación de la carta. Además, impedir equiparla si ya se tiene.
-6. Y, por supuesto, **donde tenga efecto**: el código que lee `has_headphones` (por ejemplo, en `validateSabotage`) y el efecto de la carta, que hace `hset … has_headphones 1`.
+1. [`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php): initialise the key to 0.
+2. [`config/game/perks.php`](../backend/config/game/perks.php): add to `allowed_keys` (lets you discard it).
+3. [`PlayActionRequest`](../backend/app/Http/Requests/Game/PlayActionRequest.php): add to the `in:` rule of `perk_key` (lets *Cutback* target it).
+4. [`MyDataResource`](../backend/app/Http/Resources/MyDataResource.php) and [`GameDataResource`](../backend/app/Http/Resources/GameDataResource.php): expose it with `CastHelper::toBool`.
+5. [`CardValidationService::checkPerkLimit`](../backend/app/Services/Game/Engine/CardValidationService.php): count it and call it from the card's validation; block equipping it twice.
+6. And **wherever it has effect**, plus the card effect that does `hset … has_headphones 1`.
 
 **Frontend**
 
-1. [`types/live-game.ts`](../frontend/src/types/live-game.ts): añadir `has_headphones: boolean` a `PlayerPerks`.
-2. [`data/game/perks.ts`](../frontend/src/data/game/perks.ts): entrada en `PERKS_DICTIONARY` (icono, título, `cardType` = **id de la carta**, nombre y *lore*).
-3. [`data/game/passiveCards.ts`](../frontend/src/data/game/passiveCards.ts): añadir el ID a `PASSIVE_CARD_IDS`.
-4. [`useCardPlayability.ts`](../frontend/src/hooks/game/players/useCardPlayability.ts): sumarla a `myActivePerksCount`, a `anyOpponentHasPerks` (para *Recorte*) y deshabilitar la carta si ya está equipada.
-5. [`usePlayerActions.ts`](../frontend/src/hooks/game/players/usePlayerActions.ts): sumarla a `hasEquippedPerks` para poder abrir el modo descarte.
+1. [`types/live-game.ts`](../frontend/src/types/live-game.ts): `has_headphones: boolean` in `PlayerPerks`.
+2. [`data/game/perks.ts`](../frontend/src/data/game/perks.ts): entry in `PERKS_DICTIONARY` (`cardType` = **card id**).
+3. [`data/game/passiveCards.ts`](../frontend/src/data/game/passiveCards.ts): add the ID to `PASSIVE_CARD_IDS`.
+4. [`useCardPlayability.ts`](../frontend/src/hooks/game/players/useCardPlayability.ts): add to `myActivePerksCount`, `anyOpponentHasPerks` and disable when equipped.
+5. [`usePlayerActions.ts`](../frontend/src/hooks/game/players/usePlayerActions.ts): add to `hasEquippedPerks`.
 
-> Hoy hay pequeñas incoherencias entre cliente y servidor con `has_potato_launcher` (ver los puntos a revisar de [`cards-system.md`](cards-system.md#12-puntos-a-revisar)). Cuídalo en tu pasiva.
+### 8.2 Card with a response window
 
-### 8.2 Carta con ventana de respuesta
+1. In the **effect**, save a pending state in Redis (`room:{id}:pending_…`) with a **unique token** and dispatch a resolution *job* with an **18 s** delay.
+2. The **job** (`app/Jobs/`) checks that the pending state **still exists and the token matches**; otherwise it is ignored. If it matches, apply the default outcome.
+3. The **response action** (method in `GameReactionService`, `LiveGameController` and a route) validates who answers, applies the result, clears the state and calls `TurnService::resumeTurnTimer`.
+4. `playAction` already **pauses the clock** for `pending_attack`, `pending_sabotage` or `pending_multi_attack`. Add your state to that check (`$needsReaction`) and to the "something pending" checks.
+5. Expose it in the resources and consume it in the frontend (reaction modal, `useGameTimers`, `useCardPlayability`).
 
-Si otro jugador debe poder responder (como con el *Sabotaje* o un ataque), sigue el patrón existente:
+Windows and timings are described in [`rooms.md`](rooms.md#64-reactions).
 
-1. En el **efecto**, guarda un estado pendiente en Redis (`room:{id}:pending_…`) con un **token único** (`uniqid`) y programa un *job* de resolución con retardo de **18 s**: `ResolveXxxJob::dispatch(...)->delay(18)`.
-2. Crea el **job** (`app/Jobs/`): al ejecutarse, debe comprobar que el estado pendiente **sigue existiendo y que el token coincide**; si no, se ignora (la respuesta llegó a tiempo). Si coincide, aplica la consecuencia por defecto.
-3. Crea la **acción de respuesta** (método en `GameReactionService`, método en `LiveGameController` y ruta en `routes/api.php`) que valida que quien responde es el afectado, aplica el resultado, borra el estado pendiente y llama a `TurnService::resumeTurnTimer`.
-4. `playAction` ya **pausa el reloj del turno** si existe `pending_attack`, `pending_sabotage` o `pending_multi_attack`. Si tu estado pendiente es otro, añádelo a esa comprobación (`$needsReaction`) y también a las de «hay algo pendiente» al jugar y terminar turno.
-5. Expón el estado pendiente en [`GameDataResource`](../backend/app/Http/Resources/GameDataResource.php) / [`MyDataResource`](../backend/app/Http/Resources/MyDataResource.php) y consúmelo en el frontend (modal de reacción, `useGameTimers`, `useCardPlayability`).
+### 8.3 Chaotic card
 
-Las ventanas de respuesta y sus tiempos se describen en [`rooms.md`](rooms.md#64-reacciones).
-
-### 8.3 Carta caótica
-
-1. `'category' => 'chaotic'` en el catálogo. Su `count` se ignora y no entra al mazo base: la fuente de cartas caóticas es `config/game/chaotic.php` (ver [`cards-system.md`](cards-system.md#9-cartas-caóticas)).
-2. En su método de validación, empieza por `CardHelper::checkSacrificeCardExists($roomId, $playerId, $sacrificeCardId)`.
-3. En el frontend funciona sola: `Card.tsx` la pinta en magenta y `PlayerHand` activa el modo sacrificio.
+1. `'category' => 'chaotic'`. `count` is ignored; the source of chaotic cards is `config/game/chaotic.php` (see [`cards-system.md`](cards-system.md#9-chaotic-cards)).
+2. Start its validation with `CardHelper::checkSacrificeCardExists($roomId, $playerId, $sacrificeCardId)`.
+3. The frontend needs nothing: magenta border and sacrifice mode.
 
 ---
 
-## 9. Paso 7: probar
+## 9. Step 7: test
 
-Las **salas de depuración** (`is_debug`, solo administradores) permiten probar sin esperar a que la carta salga en el mazo:
+**Debug rooms** (`is_debug`, admins only) let you test without waiting for the card to show up:
 
-1. Como administrador, crea una sala marcando la opción de depuración e inicia la partida con 3 jugadores (puedes usar varios navegadores o ventanas de incógnito con invitados).
-2. Abre las herramientas de depuración del tablero: el selector de cartas se alimenta de `GET /api/v1/cards`, así que **tu carta nueva aparece automáticamente** y puedes añadirla a la mano de cualquier jugador (`player_modifications.add_cards` en `POST /rooms/{id}/debug`).
-3. También puedes fijar el estrés de un jugador, matarlo o forzar una victoria para probar casos límite (objetivo muerto, estrés 0…).
-4. En las salas de depuración, `RoomLogger` escribe en el log de Laravel (`storage/logs`) lo que ocurre durante la partida.
+<p align="center">
+  <img src="assets/debug-tools.gif" alt="Debug room tools" width="820">
+</p>
 
-**Qué probar siempre**
+1. As admin, create a debug room and start with 3 players.
+2. Open the board's debug tools: the card picker reads `GET /api/v1/cards`, so **your new card appears automatically** and can be added to any hand (`player_modifications.add_cards`).
+3. You can also set stress, kill a player or force a victory.
+4. In debug rooms `RoomLogger` writes to the Laravel log.
 
-| Prueba | Qué comprobar |
+**Always test**
+
+| Test | Check |
 | --- | --- |
-| Caso normal | Se juega, hace lo que dice, se retira de la mano y se notifica a todos. |
-| Cada regla de validación | El servidor la rechaza con `422` **y** el cliente deshabilita la carta. |
-| Fuera de turno | `403 NOT_YOUR_TURN`. |
-| Objetivos límite | Muerto, desconectado, sin cartas, uno mismo. |
-| Con Escudo / Evasión | Si afecta a ataques, interacción con las defensas. |
-| Desconexión durante el efecto | Si hay estado pendiente, que el *job* lo resuelva. |
-| Fin de partida | Que se guarde (`game_card_usage` incluye la carta) y aparezca como descubierta en la galería. |
-| Galería | Aparece como `???` hasta descubrirla. |
+| Normal case | Plays, does what it says, leaves the hand, everyone is notified. |
+| Each validation rule | Server rejects with `422` **and** the client disables the card. |
+| Out of turn | `403 NOT_YOUR_TURN`. |
+| Edge targets | Dead, disconnected, no cards, yourself. |
+| Shield / Dodge | Interaction with defences. |
+| Disconnection during the effect | The job resolves any pending state. |
+| Match end | It is saved and the card shows as discovered. |
+| Gallery | Shows `???` until discovered. |
 
 ---
 
-## 10. Ejemplo completo: «Café Doble»
+## 10. Full example: "Café Doble"
 
-> Carta **ilustrativa**: no existe en el repositorio. Resume los cambios del ejemplo; el código de cada paso está en las secciones anteriores.
+> **Illustrative** card: not in the repository.
 
-**Objetivo:** una carta de curación de efecto inmediato que reduce 2 puntos el estrés propio.
-
-| # | Archivo | Cambio |
+| # | File | Change |
 | :-: | --- | --- |
-| 1 | `config/game/cards.php` | Entrada `id => 18`, `type => heal`, `target => self`, `count => 3`. |
-| 2 | `CardValidationService` | `validateDoubleHeal` (o reutilizar `validateHeal`). |
-| 3 | `CardEffectService` | `applyDoubleHeal`: −2 estrés (máximo lo que tenga) y `healing_done`. |
-| 4 | `GameActionService` | `18 => …validateDoubleHeal(…)` y `18 => …applyDoubleHeal(…)` en los dos `match`. |
-| 5 | Base de datos | `php artisan db:seed --class=CardSeeder` y reiniciar `backend`, `worker`, `reverb`. |
-| 6 | `public/cards/double_coffee.png` | Imagen. |
-| 7 | `cardNotifications.ts` | `18: { type: "heal", name: "Café Doble", icon: "heal", scope: "self" }`. |
-| 8 | `useCardPlayability.ts` | Deshabilitada si `me.stress <= 0`. |
+| 1 | `config/game/cards.php` | `id => 18`, `type => heal`, `target => self`, `count => 3`. |
+| 2 | `CardValidationService` | `validateDoubleHeal` (or reuse `validateHeal`). |
+| 3 | `CardEffectService` | `applyDoubleHeal`: −2 stress and `healing_done`. |
+| 4 | `GameActionService` | Branch `18` in both `match` blocks. |
+| 5 | Database | `db:seed --class=CardSeeder` and restart `backend`, `worker`, `reverb`. |
+| 6 | `public/cards/double_coffee.png` | Image. |
+| 7 | `cardNotifications.ts` | `18: { type: "heal", … }`. |
+| 8 | `useCardPlayability.ts` | Disabled if `me.stress <= 0`. |
 
-**Y una variante pasiva**, «Auriculares» (`has_headphones`, *«Inmune al Sabotaje»*), añadiría además los registros de la sección [8.1](#81-pasiva-nueva) y una comprobación en `validateSabotage` que rechace sabotear a quien tenga la pasiva.
+A **passive variant**, "Headphones" (`has_headphones`, *immune to Sabotage*), would add the [8.1](#81-new-passive) registrations and a check in `validateSabotage`.
 
 ---
 
-## 11. Lista de comprobación final
+## 11. Final checklist
 
 **Backend**
 
-- [ ] Entrada en `config/game/cards.php` con un `id` nuevo y único.
-- [ ] Método de validación (o reutilizado) y rama en el primer `match`.
-- [ ] Método de efecto y rama en el segundo `match`.
-- [ ] `CardSeeder` ejecutado y `backend`/`worker`/`reverb` reiniciados.
-- [ ] Si es pasiva: clave inicializada, en `perks.php`, en `PlayActionRequest`, en los dos *Resources* y en `checkPerkLimit`.
-- [ ] Si tiene respuesta: estado pendiente con token, *job*, acción de reacción y pausa del turno.
+- [ ] Entry in `config/game/cards.php` with a new `id`.
+- [ ] Validation method and branch in the first `match`.
+- [ ] Effect method and branch in the second `match`.
+- [ ] `CardSeeder` run and processes restarted.
+- [ ] Passive: key initialised, in `perks.php`, `PlayActionRequest`, both resources and `checkPerkLimit`.
+- [ ] Response: pending state with token, job, reaction action and turn pause.
 
 **Frontend**
 
-- [ ] Imagen en `public/cards/`.
-- [ ] Entrada en `cardNotifications.ts`.
-- [ ] Condiciones de uso en `useCardPlayability.ts` (y de objetivo, si procede).
-- [ ] Si es pasiva: tipos, `perks.ts`, `passiveCards.ts` y recuentos de pasivas.
-- [ ] Si usa un icono nuevo: `CardIconType`, `ICON_MAP` de `Card.tsx` y `iconGuide.ts`.
+- [ ] Image in `public/cards/`.
+- [ ] Entry in `cardNotifications.ts`.
+- [ ] Conditions in `useCardPlayability.ts` (and targeting).
+- [ ] Passive: types, `perks.ts`, `passiveCards.ts` and counts.
+- [ ] New icon: `CardIconType`, `ICON_MAP` in `Card.tsx` and `iconGuide.ts`.
 
-**Pruebas**
+**Testing**
 
-- [ ] Probada en una sala de depuración, con casos límite.
-- [ ] La partida se guarda y la carta aparece descubierta en la galería.
+- [ ] Tested in a debug room, with edge cases.
+- [ ] The match is saved and the card shows as discovered.
 
 ---
 
-## 12. Errores frecuentes
+## 12. Common mistakes
 
-| Síntoma | Causa probable |
+| Symptom | Likely cause |
 | --- | --- |
-| La carta se usa, desaparece de la mano y **no hace nada**. | Falta la rama en uno de los dos `match` de `GameActionService`. |
-| Al terminar la partida **no se guarda** y aparece un error de clave foránea. | No se ejecutó `CardSeeder`; la carta no existe en la tabla `cards`. |
-| La carta nueva **no sale** en las partidas. | No se reiniciaron los procesos, o la partida ya tenía el mazo creado. Recuerda que el `count` puede dar baja probabilidad. |
-| Se juega pero **nadie ve notificación** ni registro. | Falta la entrada en `cardNotifications.ts`. |
-| La imagen sale rota. | El nombre de `image` no coincide con el archivo de `public/cards/`. |
-| La carta aparece jugable pero el servidor responde `422`. | Falta replicar la regla en `useCardPlayability.ts`. |
-| La carta caótica no aparece nunca en el mazo. | Es la inyección de `DeckService` (ver puntos a revisar de [`cards-system.md`](cards-system.md#12-puntos-a-revisar)); en pruebas, añádela con la herramienta de depuración. |
-| *Recorte* no puede elegir mi pasiva nueva. | Falta la clave en la regla `in:` de `PlayActionRequest` o en `anyOpponentHasPerks` del cliente. |
-| Falla el `type` al ejecutar migraciones/seeders. | Se usó un `type` que no está en el `enum` de `cards`: requiere una migración nueva. |
+| The card is used and **does nothing**. | Missing branch in one of the two `match` blocks. |
+| The match **is not saved**, foreign key error. | `CardSeeder` was not run. |
+| The new card **never appears**. | Processes not restarted, the deck already existed, or low `count`. |
+| **No notification** or log. | Missing entry in `cardNotifications.ts`. |
+| Broken image. | `image` does not match the file. |
+| Playable but the server answers `422`. | Rule not mirrored in `useCardPlayability.ts`. |
+| A chaotic card never shows up. | `DeckService` injection is random (see [`cards-system.md`](cards-system.md#9-chaotic-cards)); in tests add it with the debug tool. |
+| *Cutback* cannot pick the new passive. | Key missing in `PlayActionRequest` or in `anyOpponentHasPerks`. |
+| `type` fails on migrations/seeders. | A `type` not in the `enum`: needs a migration. |

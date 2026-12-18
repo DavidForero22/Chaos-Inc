@@ -1,265 +1,241 @@
-# Logros: cómo funcionan y cómo crear uno nuevo
+**English** · [Español](achievements.es.md)
 
-Este documento explica el sistema de logros de Chaos Inc. —dónde se define cada logro, cuándo se evalúa y cómo se notifica al jugador— y, sobre esa base, incluye una guía paso a paso para **crear logros nuevos**.
+[← Back to the README](../README.md)
 
-**Código fuente de referencia**
+# Achievements: how they work and how to create one
 
-| Pieza | Archivo |
+This document explains the Chaos Inc. achievement system — where each achievement is defined, when it is evaluated and how the player is notified — and includes a step-by-step guide to **create new ones**.
+
+**Reference source code**
+
+| Piece | File |
 | --- | --- |
-| Lógica de desbloqueo | [`AchievementService`](../backend/app/Services/Game/Engine/AchievementService.php) |
-| Registro de logros en la base de datos | [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php), [`Achievement`](../backend/app/Models/Achievement.php) |
-| Punto de llamada (fin de partida) | [`GameFinalizationService::finalize`](../backend/app/Services/Game/Status/GameFinalizationService.php) |
-| Punto de llamada (mitad de partida) | [`TurnService::advanceTurn`](../backend/app/Services/Game/Engine/TurnService.php) |
-| Datos de presentación | [`frontend/src/data/app/achievements.ts`](../frontend/src/data/app/achievements.ts) |
-| Imágenes | [`frontend/public/achievements/`](../frontend/public/achievements/) |
+| Unlock logic | [`AchievementService`](../backend/app/Services/Game/Engine/AchievementService.php) |
+| Database registration | [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php), [`Achievement`](../backend/app/Models/Achievement.php) |
+| Call site (match end) | [`GameFinalizationService::finalize`](../backend/app/Services/Game/Status/GameFinalizationService.php) |
+| Call site (mid-match) | [`TurnService::advanceTurn`](../backend/app/Services/Game/Engine/TurnService.php) |
+| Presentation data | [`frontend/src/data/app/achievements.ts`](../frontend/src/data/app/achievements.ts) |
+| Images | [`frontend/public/achievements/`](../frontend/public/achievements/) |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Visión general](#1-visión-general)
-2. [Catálogo actual](#2-catálogo-actual)
-3. [Cuándo y cómo se evalúan](#3-cuándo-y-cómo-se-evalúan)
-4. [Persistencia](#4-persistencia)
-5. [Notificación al jugador](#5-notificación-al-jugador)
-6. [Dónde se ven los logros](#6-dónde-se-ven-los-logros)
-7. [Guía: crear un logro nuevo](#7-guía-crear-un-logro-nuevo)
-8. [Recetas según el tipo de logro](#8-recetas-según-el-tipo-de-logro)
-9. [Lista de comprobación final](#9-lista-de-comprobación-final)
-10. [Errores frecuentes](#10-errores-frecuentes)
-11. [Puntos a revisar](#11-puntos-a-revisar)
+1. [Overview](#1-overview)
+2. [Current catalogue](#2-current-catalogue)
+3. [When and how they are evaluated](#3-when-and-how-they-are-evaluated)
+4. [Persistence](#4-persistence)
+5. [Notifying the player](#5-notifying-the-player)
+6. [Where achievements are shown](#6-where-achievements-are-shown)
+7. [Guide: creating a new achievement](#7-guide-creating-a-new-achievement)
+8. [Recipes by achievement type](#8-recipes-by-achievement-type)
+9. [Final checklist](#9-final-checklist)
+10. [Common mistakes](#10-common-mistakes)
 
 ---
 
-## 1. Visión general
+## 1. Overview
 
-Un logro se compone de **tres piezas que viven en sitios distintos** y que se unen por un **identificador de texto** (`ach_…`):
+<p align="center">
+  <img src="assets/achievements.png" alt="Achievements in the profile" width="820">
+</p>
+
+An achievement has **three pieces living in different places**, joined by a **text identifier** (`ach_…`):
 
 ```mermaid
 flowchart LR
-    ID["ID del logro<br/>ach_win_boss"] --- DB["Base de datos<br/>tabla achievements<br/>(solo el ID)"]
-    ID --- LOGIC["Lógica de desbloqueo<br/>AchievementService.php<br/>(la condición)"]
-    ID --- FRONT["Presentación<br/>achievements.ts<br/>(título, texto, imagen)"]
+    ID["Achievement ID<br/>ach_win_boss"] --- DB["Database<br/>achievements table<br/>(ID only)"]
+    ID --- LOGIC["Unlock logic<br/>AchievementService.php<br/>(the condition)"]
+    ID --- FRONT["Presentation<br/>achievements.ts<br/>(title, text, image)"]
 ```
 
-| Pieza | Qué contiene | Dónde |
-| --- | --- | --- |
-| **Registro** | Solo el ID. Es necesario por la clave foránea de la tabla de logros desbloqueados. | `achievements` (MySQL), poblada por `AchievementSeeder`. |
-| **Condición** | Cuándo se concede. | `AchievementService` (PHP). |
-| **Presentación** | Título, descripción, *lore*, imagen y si está activo. | `achievements.ts` (frontend). |
+The backend **does not know the texts or images**; the frontend **does not know the conditions**.
 
-El backend **no conoce los textos ni las imágenes**; el frontend **no conoce las condiciones**. Si falta una de las tres piezas, el logro no funciona correctamente.
+**General rules**
 
-**Reglas generales del sistema**
-
-- Solo los **usuarios registrados** pueden desbloquear logros. Los invitados se ignoran.
-- Un logro se desbloquea **una sola vez** por usuario; si ya lo tenía, no se vuelve a notificar.
-- Los logros de **fin de partida** solo se evalúan para quien **ha ganado** (el bloque está dentro de `if ($player['has_won'])`), salvo que el nuevo logro se coloque fuera de ese bloque.
-- Los logros **no son retroactivos**: se conceden al jugar a partir de que existan.
-- Las partidas **canceladas** no evalúan logros.
+- Only **registered users** unlock achievements.
+- Each one is unlocked **once** per user.
+- **End-of-match** achievements are only evaluated for **winners** (inside `if ($player['has_won'])`), unless placed outside that block.
+- They are **not retroactive**.
+- **Cancelled** matches evaluate nothing.
 
 ---
 
-## 2. Catálogo actual
+## 2. Current catalogue
 
-14 logros registrados, **10 activos** y 4 sin implementar.
+14 registered achievements, **10 active** and 4 planned.
 
-| ID | Título | Condición | Cuándo se evalúa |
+| ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
-| `ach_win_intern` | El Lobo de Chaos INC | Ganar como Becaria (sin haber sido ascendida a Jefe). | Fin de partida |
-| `ach_win_secretary` | Lamebotas Profesional | Ganar como Secretario (sin haber sido ascendido). | Fin de partida |
-| `ach_win_boss` | Jefazo del Año | Ganar como Jefe original. | Fin de partida |
-| `ach_win_unionist` | Abajo con el Trabajo | Ganar como Sindicalista. | Fin de partida |
-| `ach_last_unionist` | Solo ante el Peligro | Ganar siendo el único Sindicalista vivo en una partida de 6 jugadores. | Fin de partida |
-| `ach_inherited_boss` | Heredero del Poder | Ganar tras haber sido ascendido a jefe interino. | Fin de partida |
-| `ach_no_passives` | Sin Bolsillos | Ganar sin haber equipado ninguna pasiva. | Fin de partida |
-| `ach_no_defense` | Pecho de Hierro | Ganar sin haber esquivado ni bloqueado con escudo ningún ataque. | Fin de partida |
-| `ach_one_hp` | Invencible | Ganar con 1 punto de vida restante. | Fin de partida |
-| `ach_luck` | Suerte del Principiante | Robar carta extra con *Suerte* 3 turnos seguidos. | **Mitad de partida** |
-| `ach_triple_kill` | Cazador Fiscal | Eliminar a 3 jugadores en una partida. | *Sin implementar* |
-| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Ataque masivo en partida de 6 que todos esquiven o bloqueen. | *Sin implementar* |
-| `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas. | *Sin implementar* |
-| `ach_play_25` | Empleado Indefinido | Jugar 25 partidas. | *Sin implementar* |
+| `ach_win_intern` | El Lobo de Chaos INC | Win as Intern (without being promoted to Boss). | Match end |
+| `ach_win_secretary` | Lamebotas Profesional | Win as Secretary (without being promoted). | Match end |
+| `ach_win_boss` | Jefazo del Año | Win as the original Boss. | Match end |
+| `ach_win_unionist` | Abajo con el Trabajo | Win as Unionist. | Match end |
+| `ach_last_unionist` | Solo ante el Peligro | Win as the only living Unionist in a 6-player match. | Match end |
+| `ach_inherited_boss` | Heredero del Poder | Win after being promoted to acting boss. | Match end |
+| `ach_no_passives` | Sin Bolsillos | Win without equipping any passive. | Match end |
+| `ach_no_defense` | Pecho de Hierro | Win without dodging or shielding any attack. | Match end |
+| `ach_one_hp` | Invencible | Win with 1 health left. | Match end |
+| `ach_luck` | Suerte del Principiante | Draw an extra card with *Luck* 3 turns in a row. | **Mid-match** |
+| `ach_triple_kill` | Cazador Fiscal | Eliminate 3 players in one match. | *Planned* |
+| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Mass attack in a 6-player match that everyone dodges or blocks. | *Planned* |
+| `ach_play_10` | Empleado en Prácticas | Play 10 matches. | *Planned* |
+| `ach_play_25` | Empleado Indefinido | Play 25 matches. | *Planned* |
 
-Los cuatro últimos están registrados en el *seeder* y descritos en el frontend con `active: false`, pero **ninguna condición los concede todavía**. Son un buen punto de partida para practicar la guía ([ver recetas](#8-recetas-según-el-tipo-de-logro)).
+The planned ones are in the seeder and described in the frontend with `active: false`: a good starting point to practise the guide ([recipes](#8-recipes-by-achievement-type)).
+
+<p align="center">
+  <img src="../frontend/public/achievements/ach_1.jpg" alt="Achievement 1" width="110">
+  <img src="../frontend/public/achievements/ach_2.jpg" alt="Achievement 2" width="110">
+  <img src="../frontend/public/achievements/ach_3.jpg" alt="Achievement 3" width="110">
+  <img src="../frontend/public/achievements/ach_4.jpg" alt="Achievement 4" width="110">
+</p>
 
 ---
 
-## 3. Cuándo y cómo se evalúan
-
-Hay **dos puntos de evaluación**:
+## 3. When and how they are evaluated
 
 ```mermaid
 flowchart TD
-    subgraph FIN["Fin de partida"]
-        F1["GameFinalizationService.finalize"] --> F2["recopila los datos de cada jugador<br/>playersData"]
+    subgraph FIN["Match end"]
+        F1["GameFinalizationService.finalize"] --> F2["collects each player's data<br/>playersData"]
         F2 --> F3["AchievementService.<br/>evaluateEndGameAchievements"]
     end
-    subgraph MID["Mitad de partida"]
-        M1["TurnService.advanceTurn<br/>(robo con Suerte)"] --> M2["AchievementService.<br/>evaluateMidGameAchievements"]
+    subgraph MID["Mid-match"]
+        M1["TurnService.advanceTurn<br/>(Luck draw)"] --> M2["AchievementService.<br/>evaluateMidGameAchievements"]
     end
-    F3 --> OUT["Lista de logros nuevos:<br/>playerId, achievementId"]
+    F3 --> OUT["New achievements:<br/>playerId, achievementId"]
     M2 --> OUT
     OUT --> EV["RoomStateUpdated<br/>achievement_notifications"]
 ```
 
-### 3.1 Fin de partida: `evaluateEndGameAchievements`
+### 3.1 Match end: `evaluateEndGameAchievements`
 
-Recibe la lista `$playersData` (una entrada por jugador que no abandonó) y el número total de jugadores. Por cada jugador registrado construye una lista `$achievementsToUnlock` y, al final, la compara con lo que el usuario ya tiene.
+Receives `$playersData` (one entry per player who did not leave) and the player count.
 
-**Datos disponibles en cada elemento de `$playersData`:**
-
-| Campo | Significado |
+| Field | Meaning |
 | --- | --- |
-| `player_id`, `user_id` | Identificador del jugador en la sala y del usuario. |
-| `is_guest` | Si es invitado (se ignora). |
-| `display_name` | Nombre. |
-| `has_won` | Si su bando ganó (el jefe interino cuenta como Jefe). |
-| `role` | Rol original: `boss`, `secretary`, `intern`, `union`. |
-| `acting_boss` | Si terminó como jefe interino. |
-| `is_dead` | Si fue eliminado. |
-| `remaining_hp` | Vida que le quedaba (`estrés máximo − estrés actual`). |
-| `damage_dealt`, `damage_received`, `healing_done` | Daño causado, recibido y curación. |
-| `cards_played`, `passives_played` | Cartas jugadas y pasivas equipadas. |
-| `eliminations` | Jugadores que eliminó. |
-| `dodged_attacks` | Ataques esquivados con la carta Evasión. |
-| `dodged_or_defended` | `1` si esquivó o se defendió con Escudo al menos una vez; `0` si nunca. |
-| `cards_stolen` | Cartas robadas. |
-| `card_details` | Veces que jugó cada carta (`card_{id}` → número). |
+| `player_id`, `user_id` | Room player and user IDs. |
+| `is_guest` | Guest (ignored). |
+| `display_name` | Name. |
+| `has_won` | Whether their side won (the acting boss counts as Boss). |
+| `role` | Original role: `boss`, `secretary`, `intern`, `union`. |
+| `acting_boss` | Ended as acting boss. |
+| `is_dead` | Eliminated. |
+| `remaining_hp` | Health left (`max stress − current stress`). |
+| `damage_dealt`, `damage_received`, `healing_done` | Damage dealt, taken and healing. |
+| `cards_played`, `passives_played` | Cards played and passives equipped. |
+| `eliminations` | Players eliminated. |
+| `dodged_attacks` | Attacks dodged with a card. |
+| `dodged_or_defended` | `1` if they ever dodged or shielded. |
+| `cards_stolen` | Cards stolen. |
+| `card_details` | Times each card was played. |
 
-Además se calcula una vez, antes del bucle, el número de Sindicalistas que siguen vivos (`$aliveUnionistsCount`).
+The number of living Unionists (`$aliveUnionistsCount`) is computed once before the loop.
 
-### 3.2 Mitad de partida: `evaluateMidGameAchievements`
+### 3.2 Mid-match: `evaluateMidGameAchievements`
 
-Para logros que se consiguen **durante** la partida, no al final. Recibe el ID del usuario y un **array de contexto** con lo que haga falta. Hoy solo lo usa la racha de *Suerte*:
+For achievements earned **during** the match. Takes the user ID and a **context array**. Only the *Luck* streak uses it today:
 
 ```php
 $newAchievements = app(AchievementService::class)
     ->evaluateMidGameAchievements((int) $userId, ['luck_streak' => $luckStreak]);
 ```
 
-Dentro, cada logro es un bloque que mira el contexto, comprueba que el usuario **no lo tenga ya** y lo concede con `attach`. Devuelve los IDs de los logros nuevos.
-
-Quien llama es responsable de **notificar** (emitir el evento con los logros). En el caso de *Suerte*, `TurnService` los incluye en el `RoomStateUpdated` que ya emite al robar una carta extra.
+The caller is responsible for **notifying**.
 
 ---
 
-## 4. Persistencia
+## 4. Persistence
 
-| Tabla | Contenido |
+| Table | Contents |
 | --- | --- |
-| `achievements` | Catálogo: `id` (cadena, clave primaria) y marcas de tiempo. |
-| `achievement_user` | Logros desbloqueados: `user_id`, `achievement_id`, `unlocked_at`. **Única** por `(user_id, achievement_id)`. |
+| `achievements` | Catalogue: `id` (string, primary key) and timestamps. |
+| `achievement_user` | Unlocked: `user_id`, `achievement_id`, `unlocked_at`. **Unique** per pair. |
 
-`achievement_user.achievement_id` es una **clave foránea** hacia `achievements.id`. Por eso **el ID debe existir en `achievements` antes de poder concederse**: si no, la inserción falla.
+`achievement_user.achievement_id` is a **foreign key**, so **the ID must exist in `achievements` first**.
 
-El desbloqueo de fin de partida hace:
-
-1. Consulta qué logros de la lista ya tiene el usuario.
-2. Se queda con los **nuevos** (`array_diff`).
-3. Los guarda con `syncWithoutDetaching` (no borra los que ya tenía) con `unlocked_at = now()`.
-4. Añade cada nuevo logro a la lista de respuesta `{ playerId, achievementId }`.
+At match end: the service finds which ones the user already has, keeps the **new** ones (`array_diff`), saves them with `syncWithoutDetaching` and adds `{ playerId, achievementId }` to the response.
 
 ---
 
-## 5. Notificación al jugador
+## 5. Notifying the player
 
 ```mermaid
 sequenceDiagram
-    participant S as Servidor
+    participant S as Server
     participant WS as Reverb
-    participant C as Cliente del jugador
-    participant O as Clientes de los demás
+    participant C as Player's client
+    participant O as Other clients
 
-    S->>WS: RoomStateUpdated con achievement_notifications
-    WS-->>C: evento
-    C->>C: toast "¡Logro desbloqueado!" y lo guarda para la pantalla final
-    WS-->>O: evento
-    O->>O: línea en el registro: "X ha desbloqueado el logro Y"
+    S->>WS: RoomStateUpdated with achievement_notifications
+    WS-->>C: event
+    C->>C: "Achievement unlocked!" toast, kept for the end screen
+    WS-->>O: event
+    O->>O: log line: "X unlocked achievement Y"
 ```
-
-El evento `RoomStateUpdated` lleva un campo `achievement_notifications`:
 
 ```json
 "achievement_notifications": [ { "playerId": "12", "achievementId": "ach_win_boss" } ]
 ```
 
-En el frontend, [`useGameSockets`](../frontend/src/hooks/game/network/useGameSockets.ts) procesa cada elemento:
-
-- Si es **del propio jugador**: muestra un aviso emergente (`AchievementNotification`, ~5 s) con la imagen, el título y la descripción, y lo guarda en `matchAchievements` para listarlo en la **pantalla de fin de partida**.
-- Si es **de otro jugador**: añade una notificación y una línea al registro de la partida («*Ana ha desbloqueado el logro "…"*»).
-
-Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. Si el ID no existe allí, se muestra el propio ID y la imagen de relleno.
+[`useGameSockets`](../frontend/src/hooks/game/network/useGameSockets.ts) handles each item: for **your own**, a pop-up (~5 s) and a place on the **end screen**; for **others**, a notification and a log line. Title and image come from `ACHIEVEMENTS`; an unknown ID shows the ID and a placeholder.
 
 ---
 
-## 6. Dónde se ven los logros
+## 6. Where achievements are shown
 
-| Lugar | Comportamiento |
+| Place | Behaviour |
 | --- | --- |
-| **Perfil** (`ProfileAchievements`) | Cuadrícula de pegatinas. Desbloqueados: imagen, fecha y descripción. Bloqueados: silueta y descripción. Los `active: false` aparecen como «Próximamente…». El **porcentaje** de completado y el color del marco (bronce → platino) se calculan solo sobre los logros **activos**. |
-| **Aviso en partida** | Toast al desbloquear (ver arriba). |
-| **Pantalla de fin de partida** | Lista de los logros obtenidos en esa partida. |
-| **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 1, 2, 3, 4, 6, 8 y 10). Se cuentan todas las filas de `achievement_user`. |
-| **Administración** | El modal de edición de usuario permite activar o quitar logros a mano (los activos del frontend). `PUT /users/{user}` con `activeAchievements` **sincroniza** la lista con fecha actual para los nuevos. |
+| **Profile** | Sticker grid. Unlocked: image, date and description. Locked: silhouette. `active: false` show as "Coming soon…". Completion percentage and frame colour (bronze → platinum) count **active** ones only. |
+| **In-match** | Toast on unlock. |
+| **End screen** | Achievements earned in that match. |
+| **Gallery (extras)** | Unlocked by **accumulating achievements** (`config/gallery.php`: 1, 2, 3, 4, 6, 8 and 10). |
+| **Admin** | The user edit modal can grant or remove them. `PUT /users/{user}` with `activeAchievements` **syncs** the list. |
 
-> Al añadir logros nuevos **activos**, el 100 % del perfil exige conseguirlos también, y los *extras* de la galería siguen necesitando 10 logros en total.
+> Adding new **active** achievements means 100% also requires them.
 
 ---
 
-## 7. Guía: crear un logro nuevo
+## 7. Guide: creating a new achievement
 
-Ejemplo guía: desbloquear *Cazador Fiscal* (`ach_triple_kill`, «Elimina a 3 jugadores en una misma partida»). Los pasos son los mismos para cualquier logro.
+Example: unlock *Cazador Fiscal* (`ach_triple_kill`, "eliminate 3 players in one match").
 
-### Paso 1: elegir el ID y registrarlo en la base de datos
+### Step 1: pick the ID and register it
 
-El ID es una cadena en minúsculas con prefijo `ach_` (por ejemplo `ach_triple_kill`). **Una vez publicado, no se cambia** (queda guardado en `achievement_user`).
-
-Añádelo a [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php):
+Lowercase with the `ach_` prefix. **Never change it once published.** Add it to [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php):
 
 ```php
 $achievements = [
     // …
     ['id' => 'ach_one_hp'],
-    ['id' => 'ach_mi_nuevo_logro'],   // ← nuevo
+    ['id' => 'ach_my_new_one'],   // ← new
 ];
 ```
 
-Y ejecútalo (usa `insertOrIgnore`, por lo que es seguro repetirlo):
-
 ```bash
-# En local
 php artisan db:seed --class=AchievementSeeder
-
-# Con Docker
+# With Docker
 docker compose exec backend php artisan db:seed --class=AchievementSeeder
 ```
 
-> En despliegues con Docker, el *entrypoint* ejecuta `migrate --force --seed` en cada arranque, así que un redespliegue ya registra los IDs nuevos.
+> Docker deployments run `migrate --force --seed` on every start.
 
-### Paso 2: escribir la condición en `AchievementService`
+### Step 2: write the condition
 
-Elige el punto de evaluación:
-
-- **Fin de partida** → `evaluateEndGameAchievements` (la mayoría de logros).
-- **Mitad de partida** → `evaluateMidGameAchievements` (logros que deben saltar en el momento).
-
-Para *Cazador Fiscal* (fin de partida), tras el bloque `if ($player['has_won']) { … }` y **antes** del código que guarda los desbloqueos, para que cuente aunque el jugador pierda:
+For *Cazador Fiscal*, after the `if ($player['has_won']) { … }` block and **before** the saving code, so it counts even when losing:
 
 ```php
-// Cazador Fiscal: 3 eliminaciones en la misma partida (gane o pierda)
 if ((int) ($player['eliminations'] ?? 0) >= 3) {
     $achievementsToUnlock[] = 'ach_triple_kill';
 }
 ```
 
-El resto (comprobar si ya lo tenía, guardarlo y devolverlo para notificar) ya lo hace el método. **No hace falta tocar nada más del backend** para logros de fin de partida basados en datos que ya existen en `$playersData`.
+> If it must count **only on a win**, put it **inside** the `has_won` block.
 
-> Si el logro debe contar **solo si se gana**, colócalo **dentro** del bloque `if ($player['has_won'])`.
+### Step 3: describe it in the frontend
 
-### Paso 3: describirlo en el frontend
-
-En [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts), añade o edita la entrada con el mismo ID:
+In [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts):
 
 ```ts
 {
@@ -272,80 +248,71 @@ En [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts), añad
 },
 ```
 
-| Campo | Descripción |
+| Field | Description |
 | --- | --- |
-| `id` | Idéntico al del backend. |
-| `title` | Nombre visible. |
-| `technicalDescription` | Qué hay que hacer, redactado como instrucción clara (se muestra en bloqueado y desbloqueado). |
-| `lore` | Texto de ambientación humorístico. |
-| `image` | Ruta pública de la imagen. |
-| `active` | `true` cuando la condición ya funciona. Con `false` se muestra como «Próximamente…» y no cuenta para el porcentaje del perfil ni aparece en el modal de administración. |
+| `id` | Same as the backend. |
+| `title` | Visible name. |
+| `technicalDescription` | What to do, as a clear instruction. |
+| `lore` | Humorous flavour text. |
+| `image` | Public path of the image. |
+| `active` | `true` once the condition works. |
 
-El **orden** del array es el orden de las pegatinas en el perfil.
+The array **order** is the sticker order.
 
-### Paso 4: añadir la imagen
+### Step 4: add the image
 
-Coloca la imagen en [`frontend/public/achievements/`](../frontend/public/achievements/). La que se usa es la indicada en `image` (los logros actuales siguen el patrón `ach_N.jpg`). Mientras no exista, se puede usar `ach_placeholder.jpg`. Los archivos `*_big.png` y `*_sketch.*` que hay en la carpeta no los referencia hoy ningún código.
+Put it in [`frontend/public/achievements/`](../frontend/public/achievements/) (pattern `ach_N.jpg`). Until then use `ach_placeholder.jpg`.
 
-### Paso 5: probar
+### Step 5: test
 
-Hay varias formas de probarlo sin jugar docenas de partidas:
+1. **Debug room:** modify stress, kill players and **force a victory** (`room_actions.force_win`), which runs the full finalisation.
+2. **Admin panel:** grant or remove it to see it in the profile.
+3. Check `achievement_user` after the match.
 
-1. **Sala de depuración** (`is_debug`, solo administradores): con las herramientas del tablero puedes modificar estrés, matar jugadores y **forzar una victoria** (`room_actions.force_win`), lo que ejecuta la finalización completa (incluidos los logros) con el estado actual.
-2. **Panel de administración:** puedes asignar o quitar el logro a un usuario para ver cómo se muestra en el perfil sin conseguirlo.
-3. **Revisa la tabla** `achievement_user` tras la partida.
-
-Recuerda que se necesita un **usuario registrado** (no invitado), que la partida **termine con ganador** (las canceladas no evalúan logros) y, para logros de ganador, que ese usuario esté en el bando ganador.
+You need a **registered user**, a match that **ends with a winner** and, for winner achievements, that user on the winning side.
 
 ---
 
-## 8. Recetas según el tipo de logro
+## 8. Recipes by achievement type
 
-### 8.1 Basado en datos que ya existen
-
-Si el dato está en la tabla de [3.1](#31-fin-de-partida-evaluateendgameachievements), basta una condición (como *Cazador Fiscal* arriba). Otros ejemplos:
+### 8.1 Based on existing data
 
 ```php
-// Sanador: curar 5 o más puntos de estrés en una partida
+// Healer: heal 5 or more stress in one match
 if ((int) ($player['healing_done'] ?? 0) >= 5) {
     $achievementsToUnlock[] = 'ach_healer';
 }
 
-// Ladrón: robar 4 cartas o más
+// Thief: steal 4 or more cards
 if ((int) ($player['cards_stolen'] ?? 0) >= 4) {
     $achievementsToUnlock[] = 'ach_thief';
 }
 ```
 
-### 8.2 Que necesita un dato nuevo
+### 8.2 Needing new data
 
-Si la condición usa algo que el sistema aún no mide (por ejemplo, *Desgraciado Mal-pagado*: «ataque masivo en partida de 6 que todos esquiven o bloqueen»):
+For something not measured yet (e.g. the failed mass attack):
 
-1. **Inicializa** la estadística en el hash `stats` del jugador al crear la partida ([`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php)): `'failed_mass_attack' => 0`.
-2. **Increméntala** donde ocurre el hecho (en este caso, al resolver el ataque masivo en `GameReactionService` / `ResolveMultiAttackJob`, cuando no hubo ningún daño).
-3. **Inclúyela en `$playersData`** en [`GameFinalizationService::finalize`](../backend/app/Services/Game/Status/GameFinalizationService.php), junto al resto de campos: `'failed_mass_attack' => (int) ($pStats['failed_mass_attack'] ?? 0)`.
-4. **Evalúala** en `evaluateEndGameAchievements` como en la receta anterior.
+1. **Initialise** the statistic in the player's `stats` hash ([`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php)).
+2. **Increment it** where the event happens (`GameReactionService` / `ResolveMultiAttackJob`).
+3. **Include it in `$playersData`** in [`GameFinalizationService::finalize`](../backend/app/Services/Game/Status/GameFinalizationService.php).
+4. **Evaluate it** in `evaluateEndGameAchievements`.
 
-### 8.3 Basado en el historial del usuario
-
-Para logros acumulativos («Juega 10 partidas»), la condición consulta MySQL en lugar de la partida actual:
+### 8.3 Based on the user's history
 
 ```php
-// Requiere: use App\Models\GameUser;
-// Empleado en Prácticas: 10 partidas jugadas
-$gamesPlayed = GameUser::where('user_id', $user->id)->count() + 1; // +1: la partida actual aún no está guardada
+// Requires: use App\Models\GameUser;
+$gamesPlayed = GameUser::where('user_id', $user->id)->count() + 1; // +1: current match not saved yet
 if ($gamesPlayed >= 10) {
     $achievementsToUnlock[] = 'ach_play_10';
 }
 ```
 
-> **Importante:** `evaluateEndGameAchievements` se ejecuta **antes** de `GameService::createGame` en `finalize`, así que la partida en curso **todavía no está en la base de datos**; de ahí el `+ 1`. Decide también si las partidas **canceladas** cuentan (`game_user` las incluye) y si el logro debe exigir haber ganado.
+> **Important:** `evaluateEndGameAchievements` runs **before** `GameService::createGame`, hence the `+ 1`. Decide whether **cancelled** matches count (`game_user` includes them).
 
-### 8.4 Que salta durante la partida
+### 8.4 Triggered during the match
 
-Siguiendo el ejemplo de *Suerte*:
-
-1. En `evaluateMidGameAchievements`, añade un bloque que lea el contexto que necesites, compruebe que el usuario no lo tiene ya y lo conceda con `attach`, devolviendo el ID:
+1. In `evaluateMidGameAchievements`, read the context, check the user does not have it and `attach` it:
 
    ```php
    if (($context['luck_streak'] ?? 0) >= 3) {
@@ -359,45 +326,33 @@ Siguiendo el ejemplo de *Suerte*:
    }
    ```
 
-2. **Llámalo desde el punto del juego donde ocurre el hecho**, solo para usuarios registrados (`is_guest` falso), pasando el contexto.
-3. **Emite la notificación tú mismo**: crea el evento `RoomStateUpdated` incluyendo en `achievementsUnlocked` el array `[ ['playerId' => $pid, 'achievementId' => $id] ]` (es el cuarto parámetro del constructor). Si no lo emites, el logro se guarda en silencio y el jugador no recibe aviso.
+2. **Call it where the event happens**, for registered users only.
+3. **Emit the notification yourself**: `RoomStateUpdated` with `achievementsUnlocked` (fourth constructor parameter). Otherwise it is saved silently.
 
 ---
 
-## 9. Lista de comprobación final
+## 9. Final checklist
 
-- [ ] ID `ach_…` único y en minúsculas.
-- [ ] Añadido a `AchievementSeeder` y *seeder* ejecutado.
-- [ ] Condición escrita en `evaluateEndGameAchievements` o `evaluateMidGameAchievements`.
-- [ ] Si necesita datos nuevos: estadística inicializada, incrementada e incluida en `$playersData`.
-- [ ] Si es a mitad de partida: se emite `RoomStateUpdated` con `achievementsUnlocked`.
-- [ ] Entrada en `achievements.ts` con el **mismo ID**, textos e imagen, y `active: true`.
-- [ ] Imagen en `public/achievements/`.
-- [ ] Probado con un usuario **registrado**, en una partida terminada (no cancelada).
-- [ ] Documentado en el apartado «Catálogo actual» si se mantiene esta guía.
+- [ ] Unique lowercase `ach_…` ID.
+- [ ] Added to `AchievementSeeder` and seeder run.
+- [ ] Condition written.
+- [ ] New data: statistic initialised, incremented and in `$playersData`.
+- [ ] Mid-match: `RoomStateUpdated` emitted with `achievementsUnlocked`.
+- [ ] Entry in `achievements.ts` with the **same ID**, `active: true`.
+- [ ] Image in `public/achievements/`.
+- [ ] Tested with a registered user in a finished match.
+- [ ] Documented in "Current catalogue".
 
 ---
 
-## 10. Errores frecuentes
+## 10. Common mistakes
 
-| Síntoma | Causa probable |
+| Symptom | Likely cause |
 | --- | --- |
-| Error de clave foránea al terminar la partida. | El ID no está en la tabla `achievements`: falta ejecutar el *seeder*. |
-| El logro nunca se concede. | El usuario es invitado, la partida se canceló, el jugador no ganó (si el bloque está dentro de `has_won`) o la condición usa un dato que no está en `$playersData`. |
-| Se concede pero **no hay aviso** ni título en el perfil. | Falta la entrada en `achievements.ts` o el ID difiere (se muestra el ID y la imagen de relleno). |
-| Aparece como «Próximamente…». | La entrada tiene `active: false`. |
-| Se concede dos veces el mismo logro. | No debería: `achievement_user` es único. Si ocurre, revisa que no se use `attach` sin comprobar antes que no lo tiene. |
-| Un logro acumulativo se concede una partida tarde. | Se olvidó el `+ 1` por no estar aún guardada la partida actual. |
-| El logro de mitad de partida no avisa. | No se incluyó en el `RoomStateUpdated` (cuarto parámetro). |
-| Los cambios del servidor no se ven. | Reiniciar `backend`, `worker` y `reverb` (procesos de larga duración); en el frontend, recompilar. |
-
----
-
-## 11. Puntos a revisar
-
-| # | Dónde | Observación |
-| :-: | --- | --- |
-| 1 | `AchievementSeeder` / `achievements.ts` | Hay 4 logros (`ach_triple_kill`, `ach_failed_mass_attack`, `ach_play_10`, `ach_play_25`) registrados pero sin condición ni imagen definitiva. Siguen `active: false`. |
-| 2 | `GameFinalizationService::finalize` | Los logros se evalúan **antes** de guardar la partida (`createGame`). Cualquier logro basado en el historial debe tenerlo en cuenta (ver [8.3](#83-basado-en-el-historial-del-usuario)). |
-| 3 | `evaluateEndGameAchievements` | La numeración de los comentarios salta del 7 al 9 (falta el «8», que corresponde a un logro retirado o sin implementar). |
-| 4 | `public/achievements/` | Los archivos `*_big.png` y `*_sketch.*` no se referencian desde el código actual. |
+| Foreign key error at match end. | ID not in `achievements`: run the seeder. |
+| Never unlocks. | Guest, cancelled match, did not win, or data missing from `$playersData`. |
+| Unlocks but **no notice** or title. | Missing in `achievements.ts` or different ID. |
+| Shows "Coming soon…". | `active: false`. |
+| Cumulative one unlocks a match late. | Forgot the `+ 1`. |
+| Mid-match one does not notify. | Not included in `RoomStateUpdated`. |
+| Server changes not visible. | Restart `backend`, `worker`, `reverb`; rebuild the frontend. |

@@ -1,61 +1,68 @@
-# Sistema de salas y partidas
+**English** · [Español](rooms.es.md)
 
-Este documento explica cómo funcionan las **salas** de Chaos Inc., desde que se crean hasta que la partida termina y se limpian sus datos. Cubre el ciclo de vida de la sala, la identidad del jugador, las desconexiones y reconexiones, y el motor de turnos y reacciones de la partida en curso.
+[← Back to the README](../README.md)
 
-**Código fuente de referencia**
+# Rooms and matches
 
-| Pieza | Archivo |
+This document explains how Chaos Inc. **rooms** work, from creation until the match ends and its data is cleaned up: room lifecycle, player identity, disconnections and reconnections, and the turn and reaction engine.
+
+**Reference source code**
+
+| Piece | File |
 | --- | --- |
-| Salas (unirse, salir, expulsar, desconexión) | [`LiveRoomController`](../backend/app/Http/Controllers/Lobby/LiveRoomController.php) → [`LiveRoomService`](../backend/app/Services/Lobby/LiveRoomService.php) |
-| Partida (iniciar, sincronizar, jugar) | [`LiveGameController`](../backend/app/Http/Controllers/Lobby/LiveGameController.php) → [`LiveGameService`](../backend/app/Services/Game/LiveGameService.php) y servicios de `Services/Game/` |
-| Crear, listar y editar salas | [`Admin/RoomController`](../backend/app/Http/Controllers/Admin/RoomController.php) → [`Admin/RoomService`](../backend/app/Services/Admin/RoomService.php) |
-| Rutas | [`routes/api.php`](../backend/routes/api.php), [`routes/channels.php`](../backend/routes/channels.php) |
+| Rooms (join, leave, kick, disconnect) | [`LiveRoomController`](../backend/app/Http/Controllers/Lobby/LiveRoomController.php) → [`LiveRoomService`](../backend/app/Services/Lobby/LiveRoomService.php) |
+| Match (start, sync, play) | [`LiveGameController`](../backend/app/Http/Controllers/Lobby/LiveGameController.php) → [`LiveGameService`](../backend/app/Services/Game/LiveGameService.php) and `Services/Game/` |
+| Create, list and edit rooms | [`Admin/RoomController`](../backend/app/Http/Controllers/Admin/RoomController.php) → [`Admin/RoomService`](../backend/app/Services/Admin/RoomService.php) |
+| Routes | [`routes/api.php`](../backend/routes/api.php), [`routes/channels.php`](../backend/routes/channels.php) |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Visión general](#1-visión-general)
-2. [Conceptos clave](#2-conceptos-clave)
-3. [Referencia de endpoints](#3-referencia-de-endpoints)
-4. [Ciclo de vida de una sala](#4-ciclo-de-vida-de-una-sala)
-5. [Desconexiones y reconexión](#5-desconexiones-y-reconexión)
-6. [La partida en curso](#6-la-partida-en-curso)
-7. [Fin de la partida](#7-fin-de-la-partida)
-8. [Eventos y canales en tiempo real](#8-eventos-y-canales-en-tiempo-real)
-9. [Claves de Redis](#9-claves-de-redis)
-10. [Códigos de error](#10-códigos-de-error)
-11. [El lado del cliente](#11-el-lado-del-cliente)
-12. [Puntos a revisar](#12-puntos-a-revisar)
+1. [Overview](#1-overview)
+2. [Key concepts](#2-key-concepts)
+3. [Endpoint reference](#3-endpoint-reference)
+4. [Room lifecycle](#4-room-lifecycle)
+5. [Disconnections and reconnection](#5-disconnections-and-reconnection)
+6. [The match in progress](#6-the-match-in-progress)
+7. [Match end](#7-match-end)
+8. [Real-time events and channels](#8-real-time-events-and-channels)
+9. [Redis keys](#9-redis-keys)
+10. [Error codes](#10-error-codes)
+11. [The client side](#11-the-client-side)
 
 ---
 
-## 1. Visión general
+## 1. Overview
 
-Una **sala** es una mesa de entre 3 y 6 jugadores. Pasa por dos estados:
+A **room** is a table for 3 to 6 players. It goes through two states:
+
+<p align="center">
+  <img src="assets/waiting-room.png" alt="Waiting room" width="820">
+</p>
 
 ```mermaid
 stateDiagram-v2
     [*] --> waiting: POST /rooms
-    waiting --> in_game: start - solo el líder, mínimo 3 jugadores
-    waiting --> [*]: se vacía la sala
-    in_game --> [*]: fin de partida, limpieza a los 10 s
-    in_game --> [*]: nadie vivo y conectado
+    waiting --> in_game: start - leader only, 3+ players
+    waiting --> [*]: room empties
+    in_game --> [*]: match end, cleanup after 10 s
+    in_game --> [*]: nobody alive and connected
 ```
 
-**Principios de diseño**
+**Design principles**
 
-- **Redis es la fuente de verdad.** Las salas y partidas son efímeras: viven en Redis con caducidad de 24 horas. Solo cuando una partida termina se guarda un resumen en MySQL.
-- **El servidor es autoritativo.** El cliente envía la *intención* (jugar una carta, reaccionar) y el servidor valida y decide. Tras cada cambio se emite un evento y los clientes piden su vista del estado.
-- **El tiempo se gestiona con *jobs* en cola.** Turnos, ventanas de reacción, desconexiones y limpieza son *jobs* retardados que llevan un **token único**: si el estado cambió mientras esperaban, se ignoran.
+- **Redis is the source of truth.** Rooms and matches are ephemeral (24 h). Only a finished match leaves a summary in MySQL.
+- **The server is authoritative.** The client sends the *intention*; the server validates and decides. After each change an event is broadcast and clients request their view.
+- **Time is handled by queued jobs.** Turns, reaction windows, disconnections and cleanup are delayed jobs carrying a **unique token**: if state changed meanwhile, they are ignored.
 
 ```mermaid
 flowchart LR
-    C["Cliente React"] -- "REST (acciones)" --> A["Controladores"]
-    A --> S["Servicios"]
-    S -- "lee / escribe" --> R[("Redis")]
+    C["React client"] -- "REST (actions)" --> A["Controllers"]
+    A --> S["Services"]
+    S -- "read / write" --> R[("Redis")]
     S -- "event()" --> W["Reverb"]
-    S -- "dispatch()" --> Q["Cola de jobs"]
+    S -- "dispatch()" --> Q["Job queue"]
     Q --> S
     W -- "RoomStateUpdated" --> C
     C -- "POST /sync" --> A
@@ -63,71 +70,71 @@ flowchart LR
 
 ---
 
-## 2. Conceptos clave
+## 2. Key concepts
 
-### Identidad del jugador
+### Player identity
 
-El identificador de un jugador dentro de una sala (`playerId`) es el **ID numérico de su usuario** en MySQL. Esto incluye a los **invitados**: un invitado es un usuario real marcado con `is_guest = true`, creado por `POST /guest-login`. Por eso un invitado puede entrar a salas y jugar, pero **no puede crear ni editar salas**.
+A player's ID in a room (`playerId`) is their **numeric user ID** in MySQL. That includes **guests**: real users flagged `is_guest`, created by `POST /guest-login`. Guests can join and play but **cannot create or edit rooms**.
 
-### Token de partida (`game_token`)
+### Game token (`game_token`)
 
-Además de la sesión (cookie), cada jugador recibe al crear la sala o unirse a ella un **`game_token`** (UUID) que lo identifica *dentro de esa sala*.
+Besides the session cookie, each player receives a **`game_token`** (UUID) on creating or joining that identifies them *inside that room*.
 
-- Se guarda en Redis: `room:{id}:token:{uuid}` → `playerId`, con caducidad de 24 h.
-- El cliente lo envía en la cabecera **`X-Game-Token`** (lo añade automáticamente el interceptor de Axios).
-- Todos los endpoints de partida resuelven al jugador **únicamente** a partir de este token (`Redis::get("room:{id}:token:{token}")`). Si no existe o ha caducado responden `401` con `"Token no autorizado o caducado."`.
-- Cada vez que se llama a `join`, se **regenera**: se borran los tokens anteriores del jugador en esa sala y se emite uno nuevo ([`TokenService`](../backend/app/Services/Auth/TokenService.php)).
-- `/leave` y `/start` aceptan además el token por *query string* o cuerpo, o caen al usuario de la sesión. Esto permite `navigator.sendBeacon` al cerrar la pestaña, que no puede enviar cabeceras.
+- Stored as `room:{id}:token:{uuid}` → `playerId`, 24 h.
+- Sent in the **`X-Game-Token`** header (added by the Axios interceptor).
+- Match endpoints resolve the player **only** from this token; otherwise `401`.
+- Every `join` **regenerates** it ([`TokenService`](../backend/app/Services/Auth/TokenService.php)).
+- `/leave` and `/start` also accept it in the query or body, or fall back to the session, which allows `navigator.sendBeacon` when the tab closes.
 
-### Otros conceptos
+### Other concepts
 
-| Concepto | Descripción |
+| Concept | Description |
 | --- | --- |
-| **`roomId`** | Cadena de 6 caracteres alfanuméricos en mayúsculas (p. ej. `AB12CD`). |
-| **Líder (`owner_id`)** | Creador de la sala. Puede editarla, expulsar jugadores e iniciar la partida. Si abandona el lobby, el cargo pasa a un jugador al azar. |
-| **Sala de depuración (`is_debug`)** | Solo la pueden crear administradores, y solo ellos pueden usar sus herramientas. Habilita `POST /rooms/{id}/debug`, muestra los roles de todos y activa el registro detallado (`RoomLogger`). |
-| **Una sala por jugador** | `player:{playerId}:room` apunta a la sala actual; si existe y es distinta, no se puede entrar a otra (`ALREADY_IN_ANOTHER_ROOM`). |
-| **`active_rooms`** | Conjunto de Redis con todas las salas existentes; es lo que lista `GET /rooms`. |
+| **`roomId`** | 6 uppercase alphanumeric characters (e.g. `AB12CD`). |
+| **Leader (`owner_id`)** | Creator. Can edit, kick and start. If they leave the lobby, a random player takes over. |
+| **Debug room (`is_debug`)** | Only admins create and use it. Enables `POST /rooms/{id}/debug`, reveals roles and turns on detailed logging. |
+| **One room per player** | `player:{playerId}:room` points to the current room (`ALREADY_IN_ANOTHER_ROOM`). |
+| **`active_rooms`** | Redis set of existing rooms; what `GET /rooms` lists. |
 
 ---
 
-## 3. Referencia de endpoints
+## 3. Endpoint reference
 
-Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-actions` (60 peticiones/minuto por usuario y 600 por IP), salvo las dos de lectura pública y la de eliminación (administración), que usan `api` (50/minuto).
+Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests/minute per user and 600 per IP), except the two public reads and deletion, which use `api` (50/minute).
 
-### Salas
+### Rooms
 
-| Método y ruta | Acceso | Descripción |
+| Method and route | Access | Description |
 | --- | --- | --- |
-| `GET /rooms` | Público | Lista las salas activas (sin contraseña). |
-| `GET /rooms/{id}` | Público | Detalle de una sala con sus jugadores (nombre, avatar, nivel). |
-| `POST /rooms` | Usuario registrado | Crea una sala. Devuelve `201` con los datos y el `game_token` del líder. |
-| `PUT /rooms/{id}` | Líder o administrador | Edita una sala en espera. |
-| `DELETE /rooms/{id}` | Administrador | Elimina la sala y todas sus claves. |
-| `POST /rooms/{id}/join` | Autenticado | Entra a la sala (o se reconecta). Devuelve `game_token`. |
-| `POST /rooms/{id}/leave` | Autenticado | Sale de la sala. |
-| `POST /rooms/{id}/kick` | Líder | Expulsa a un jugador. |
-| `POST /rooms/{id}/report-disconnect` | Autenticado | Un cliente avisa de que otro jugador se ha desconectado. |
+| `GET /rooms` | Public | Lists active rooms (without password). |
+| `GET /rooms/{id}` | Public | Room detail with players (name, avatar, level). |
+| `POST /rooms` | Registered user | Creates a room. `201` with data and the leader's `game_token`. |
+| `PUT /rooms/{id}` | Leader or admin | Edits a waiting room. |
+| `DELETE /rooms/{id}` | Admin | Deletes the room and all its keys. |
+| `POST /rooms/{id}/join` | Authenticated | Joins (or reconnects). Returns `game_token`. |
+| `POST /rooms/{id}/leave` | Authenticated | Leaves. |
+| `POST /rooms/{id}/kick` | Leader | Kicks a player. |
+| `POST /rooms/{id}/report-disconnect` | Authenticated | A client reports another player disconnected. |
 
-### Partida
+### Match
 
-Requieren `X-Game-Token` (excepto `start`, que también admite la sesión).
+They require `X-Game-Token` (except `start`, which also accepts the session).
 
-| Método y ruta | Cuerpo | Descripción |
+| Method and route | Body | Description |
 | --- | --- | --- |
-| `POST /rooms/{id}/start` | — | Inicia la partida (solo el líder). |
-| `POST /rooms/{id}/sync` | — | Devuelve la vista del estado de la partida para este jugador. |
-| `POST /rooms/{id}/action` | `card_id`, `target_id`, `perk_key?`, `sacrifice_card_id?` | Juega una carta. |
-| `POST /rooms/{id}/end-turn` | — | Termina el turno. |
-| `POST /rooms/{id}/react` | `reaction` (`dodge` \| `accept`), `card_id?` | Responde a un ataque individual. |
-| `POST /rooms/{id}/react-multi` | `reaction`, `card_id?` | Responde a un ataque masivo. |
-| `POST /rooms/{id}/react-discard` | `card_id` | Resuelve un sabotaje descartando una carta. |
-| `POST /rooms/{id}/discard` | `card_ids[]` | Descarta cartas (límite de mano). |
-| `POST /rooms/{id}/discard-perks` | `perk_ids[]` | Descarta pasivas equipadas. |
-| `POST /rooms/{id}/luck-challenge` | `color` | Responde a la prueba de suerte (bloqueo). |
-| `POST /rooms/{id}/debug` | Ver `DebugRequest` | Solo salas de depuración y solo administradores. |
+| `POST /rooms/{id}/start` | — | Starts the match (leader only). |
+| `POST /rooms/{id}/sync` | — | This player's view of the state. |
+| `POST /rooms/{id}/action` | `card_id`, `target_id`, `perk_key?`, `sacrifice_card_id?` | Plays a card. |
+| `POST /rooms/{id}/end-turn` | — | Ends the turn. |
+| `POST /rooms/{id}/react` | `reaction` (`dodge` \| `accept`), `card_id?` | Answers a single attack. |
+| `POST /rooms/{id}/react-multi` | `reaction`, `card_id?` | Answers a mass attack. |
+| `POST /rooms/{id}/react-discard` | `card_id` | Resolves a sabotage. |
+| `POST /rooms/{id}/discard` | `card_ids[]` | Discards (hand limit). |
+| `POST /rooms/{id}/discard-perks` | `perk_ids[]` | Discards equipped passives. |
+| `POST /rooms/{id}/luck-challenge` | `color` | Answers the luck challenge. |
+| `POST /rooms/{id}/debug` | See `DebugRequest` | Debug rooms and admins only. |
 
-Las rutas de partida (salvo `debug`) responden con el mismo formato que `/sync`:
+Match routes (except `debug`) answer with the same format as `/sync`:
 
 ```json
 {
@@ -141,48 +148,42 @@ Las rutas de partida (salvo `debug`) responden con el mismo formato que `/sync`:
 
 ---
 
-## 4. Ciclo de vida de una sala
+## 4. Room lifecycle
 
-### 4.1 Crear una sala
+### 4.1 Creating a room
 
 `POST /rooms` ([`RoomService::createRoom`](../backend/app/Services/Admin/RoomService.php))
 
-| Campo | Regla |
+| Field | Rule |
 | --- | --- |
-| `name` | Obligatorio, 3–50 caracteres. |
-| `max_players` | Obligatorio, entero de 3 a 6. |
-| `is_private` | Obligatorio, booleano. |
-| `password` | Obligatoria si la sala es privada, 8–128 caracteres. Se guarda con *hash*. |
-| `turn_timeout` | Obligatorio, 60–120 segundos por turno. |
-| `is_debug` | Opcional; solo administradores. |
+| `name` | Required, 3–50 characters. |
+| `max_players` | Required, 3 to 6. |
+| `is_private` | Required, boolean. |
+| `password` | Required if private, 8–128 characters. Stored hashed. |
+| `turn_timeout` | Required, 60–120 seconds. |
+| `is_debug` | Optional; admins only. |
 
-Reglas y efectos:
+1. **Guests cannot create rooms** (`403`).
+2. Already in a room → refused (`400`).
+3. A `roomId` and a `game_token` are generated.
+4. `info`, `state` (`waiting`), the player set, the leader's record and token are written to Redis (24 h), and the room joins `active_rooms`.
+5. `RoomListUpdated` and `RoomStateUpdated` are broadcast.
 
-1. Los **invitados no pueden crear salas** (`403`).
-2. Si el usuario ya está en una sala, se rechaza (`400`).
-3. Se genera un `roomId` de 6 caracteres y un `game_token`.
-4. Se escriben en Redis `info` (con `owner_id`, `owner_name`…), `state` (`status = waiting`), el conjunto de jugadores (con el líder dentro), su ficha de jugador y el token, todo con caducidad de 24 h. La sala se añade a `active_rooms`.
-5. Se emiten `RoomListUpdated` y `RoomStateUpdated`.
+### 4.2 Listing and reading
 
-### 4.2 Listar y consultar
+`GET /rooms` walks `active_rooms` using Redis pipelines (a fixed number of round trips) and strips passwords. `GET /rooms/{id}` adds avatar and **level** per player. Unknown `roomId` → `404 ROOM_NOT_FOUND`.
 
-`GET /rooms` recorre `active_rooms` y obtiene toda la información con *pipelines* de Redis (un número fijo de viajes, sin importar cuántas salas haya). Elimina la contraseña de la respuesta. `GET /rooms/{id}` añade avatar y **nivel** de cada jugador, consultando MySQL para los usuarios registrados. Un `roomId` inexistente devuelve `404 ROOM_NOT_FOUND`.
+### 4.3 Editing a room
 
-### 4.3 Editar una sala
+`PUT /rooms/{id}`: **leader** or **admin**, only while `waiting`. `max_players` cannot be below the current count. A private room can keep its password with `keep_password: true`.
 
-`PUT /rooms/{id}`. Solo el **líder** o un **administrador**, y solo mientras la sala está en `waiting`.
+### 4.4 Joining a room
 
-- `max_players` no puede ser menor que el número de jugadores actuales.
-- Si la sala es privada, se puede conservar la contraseña anterior con `keep_password: true`; si pasa a pública, se borra.
-- Emite `RoomListUpdated` y `RoomStateUpdated`.
-
-### 4.4 Unirse a una sala
-
-`POST /rooms/{id}/join` — `{ "password": "…" }` (opcional, 8–128 caracteres).
+`POST /rooms/{id}/join` — optional `{ "password": "…" }`.
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente
+    participant C as Client
     participant API as LiveRoomController
     participant S as LiveRoomService
     participant R as Redis
@@ -190,350 +191,325 @@ sequenceDiagram
 
     C->>API: POST /rooms/{id}/join
     API->>S: joinRoom(roomId, userId, username, password)
-    S->>R: player:{id}:room ¿en otra sala?
-    S->>R: ¿existe room:{id}:info?
-    alt jugador nuevo
-        S->>S: validar estado, contraseña y aforo
-        S->>R: añadir a players, guardar ficha y player:{id}:room
+    S->>R: player:{id}:room, in another room?
+    S->>R: does room:{id}:info exist?
+    alt new player
+        S->>S: validate state, password and capacity
+        S->>R: add to players, save record and player:{id}:room
         S->>WS: RoomListUpdated + RoomStateUpdated
-    else ya estaba y la partida está en curso
+    else already a member, match running
         S->>S: ReconnectionService.handleReconnection
     end
-    S->>R: nuevo game_token (invalida los anteriores)
+    S->>R: new game_token (invalidates previous ones)
     S-->>C: { message, room_id, player_id, game_token }
 ```
 
-Validaciones, en orden (cada una lanza una `RoomException`/`GameException` que el cliente traduce a una página de error):
+Checks, in order:
 
-| Condición | Error | HTTP |
+| Condition | Error | HTTP |
 | --- | --- | :---: |
-| Ya está en otra sala (`player:{id}:room`) | `ALREADY_IN_ANOTHER_ROOM` | 400 |
-| La sala no existe | `ROOM_NOT_FOUND` | 404 |
-| Está registrado en otra sala de `active_rooms` | `ALREADY_IN_ANOTHER_ROOM` | 403 |
-| La partida ya empezó (jugador nuevo) | `GAME_ALREADY_STARTED` | 403 |
-| Sala privada sin contraseña | `PASSWORD_REQUIRED` | 403 |
-| Contraseña incorrecta | `INCORRECT_PASSWORD` | 403 |
-| Sala llena | `ROOM_FULL` | 409 |
+| Already in another room | `ALREADY_IN_ANOTHER_ROOM` | 400 |
+| Room does not exist | `ROOM_NOT_FOUND` | 404 |
+| Registered in another room of `active_rooms` | `ALREADY_IN_ANOTHER_ROOM` | 403 |
+| Match already started (new player) | `GAME_ALREADY_STARTED` | 403 |
+| Private without password | `PASSWORD_REQUIRED` | 403 |
+| Wrong password | `INCORRECT_PASSWORD` | 403 |
+| Room full | `ROOM_FULL` | 409 |
 
-La respuesta es `"Joined."` para un jugador nuevo o `"Reconnected."` si ya pertenecía a la sala. **Unirse es idempotente**: llamar de nuevo a `join` siendo ya miembro solo renueva el token (o inicia la reconexión si hay partida).
+**Joining is idempotent**: a member calling `join` again only renews the token (or reconnects).
 
-### 4.5 Salir de una sala
+<p align="center">
+  <img src="assets/join-room.gif" alt="Creating a room and players joining" width="820">
+</p>
 
-`POST /rooms/{id}/leave`. El controlador resuelve al jugador por el `game_token` (cabecera, cuerpo o *query*) y, si no hay, por la sesión. Después, `LiveRoomService::leaveRoom` borra `player:{id}:room` y actúa según el estado de la sala:
+### 4.5 Leaving a room
 
-| Estado | Qué ocurre |
+`POST /rooms/{id}/leave`.
+
+| State | What happens |
 | --- | --- |
-| `waiting` | **Salida inmediata** (`processLobbyLeave`): se elimina al jugador y su token. Si la sala queda vacía, se destruye. Si se iba el líder, el cargo pasa a **un jugador al azar** (`owner_id` y `owner_name`). Se emiten `RoomListUpdated` y `RoomStateUpdated`. |
-| `in_game` | **No se elimina al jugador**: se registra una desconexión pendiente y se programa un `ProcessDisconnectionJob` a los 4 s (ver [sección 5](#5-desconexiones-y-reconexión)). El jugador sigue en la partida (para conservar sus estadísticas) pero marcado como desconectado. |
+| `waiting` | **Immediate exit**: player and token removed. Empty room is destroyed. If the leader left, a random player takes over. |
+| `in_game` | **The player is not removed**: a pending disconnection is recorded and `ProcessDisconnectionJob` scheduled in 4 s (see [section 5](#5-disconnections-and-reconnection)). |
 
-Salir de una sala inexistente da `404`; no pertenecer a ella, `409 NOT_IN_ROOM`. Además, si la sala no está en partida, el controlador borra el `game_token` utilizado.
+Unknown room → `404`; not a member → `409 NOT_IN_ROOM`.
 
-### 4.6 Expulsar a un jugador
+### 4.6 Kicking a player
 
-`POST /rooms/{id}/kick` — `{ "player_to_kick_id": 12 }` (entero, debe existir en `users`).
+`POST /rooms/{id}/kick` — `{ "player_to_kick_id": 12 }`.
 
-1. El `game_token` enviado debe pertenecer al usuario autenticado; si no, `403`.
-2. El servicio comprueba que es el líder (`NOT_LEADER` 403), que no se expulsa a sí mismo (`CANNOT_KICK_SELF` 422) y que el objetivo está en la sala (`NOT_IN_ROOM` 404).
-3. Se elimina al jugador del conjunto, se borra su `player:{id}:room` y su token.
-4. Se emiten `RoomListUpdated` y `RoomStateUpdated` con `kicked_player_id`. El cliente expulsado reconoce su ID en el evento, muestra un aviso y vuelve a `/rooms`.
+1. The `game_token` must belong to the authenticated user (`403`).
+2. Must be leader (`NOT_LEADER`), not kicking yourself (`CANNOT_KICK_SELF`), target in the room (`NOT_IN_ROOM`).
+3. Player, `player:{id}:room` and token are removed.
+4. `RoomStateUpdated` carries `kicked_player_id`; that client shows a notice and returns to `/rooms`.
 
-### 4.7 Eliminar una sala (administración)
+### 4.7 Deleting a room (admin)
 
-`DELETE /rooms/{id}` (solo administrador): borra `player:{id}:room` de todos los miembros, elimina todas las claves `room:{id}*`, la quita de `active_rooms` y emite `RoomListUpdated`.
+`DELETE /rooms/{id}`: clears every member's `player:{id}:room`, deletes all `room:{id}*` keys, removes it from `active_rooms` and broadcasts `RoomListUpdated`.
 
 ---
 
-## 5. Desconexiones y reconexión
+## 5. Disconnections and reconnection
 
-El sistema debe distinguir entre una **desconexión real** y un simple refresco de la página (F5) o un corte breve. Para ello combina tres mecanismos: la **presencia** del canal WebSocket, un **aviso de los demás clientes** y un **periodo de gracia** confirmado por un *job*.
+The system must tell a **real disconnection** from a page refresh or a short drop. It combines WebSocket **presence**, a **report from other clients** and a **grace period** confirmed by a job.
 
-### 5.1 Cómo se detecta
+### 5.1 Detection
 
 ```mermaid
 sequenceDiagram
-    participant A as Cliente de otro jugador
+    participant A as Another player's client
     participant API as report-disconnect
     participant R as Redis
     participant WS as Reverb
     participant Q as ProcessDisconnectionJob
 
-    Note over A: el canal de presencia emite "leaving"
+    Note over A: presence channel emits "leaving"
     A->>API: POST /rooms/{id}/report-disconnect
-    API->>R: ¿existe room:{id}:disconnecting:{pid}?
-    API->>WS: ¿sigue {pid} en presence-room.{id}?
-    alt sigue conectado
+    API->>R: room:{id}:disconnecting:{pid} exists?
+    API->>WS: is {pid} still in presence-room.{id}?
+    alt still connected
         API-->>A: ignored / player_still_connected
-    else no está
+    else gone
         API->>R: SETNX disconnecting:{pid} (10 s)
-        API->>Q: dispatch con retardo de 4 s
+        API->>Q: dispatch with 4 s delay
         API-->>A: pending_grace_period
     end
-    Q->>WS: vuelve a comprobar la presencia
-    alt reapareció (F5)
-        Q->>R: borrar el bloqueo, no hacer nada
-    else desconexión real
-        Q->>Q: lobby: salir de la sala, partida: processInGameDisconnection
+    Q->>WS: checks presence again
+    alt back (refresh)
+        Q->>R: remove the lock, do nothing
+    else real disconnection
+        Q->>Q: lobby: leave room, match: processInGameDisconnection
     end
 ```
 
-- Cuando un cliente ve salir a un jugador del canal `presence-room.{id}`, llama a **`report-disconnect`**. Cualquier cliente conectado puede hacerlo y todos lo harán a la vez; un **bloqueo con `SETNX`** (`room:{id}:disconnecting:{pid}`, 10 s) garantiza que solo se procese una vez.
-- El servidor **no se fía del aviso**: consulta a Reverb quién está realmente en el canal de presencia. Si el jugador sigue ahí, ignora el aviso. Por eso un cliente malicioso no puede expulsar a nadie fingiendo una desconexión.
-- Se espera **4 segundos** antes de confirmar y se vuelve a comprobar la presencia, de modo que un refresco de página no cuenta como desconexión.
-- Salir voluntariamente en partida (`/leave`) pasa por el mismo *job* de 4 s.
+- Any connected client that sees a player leave calls **`report-disconnect`**; a **`SETNX` lock** ensures it is processed once.
+- The server **does not trust the report**: it asks Reverb who is really on the presence channel.
+- It waits **4 seconds** and checks again, so a refresh does not count.
+- Leaving voluntarily mid-match (`/leave`) goes through the same job.
 
-> Reverb también puede notificar entradas y salidas por *webhook* (`REVERB_WEBHOOK_URL`), pero actualmente la detección se apoya en los avisos de los clientes y en la consulta de presencia.
+### 5.2 Disconnection in the waiting room
 
-### 5.2 Desconexión en la sala de espera
+The job runs `leaveRoom` as in [4.5](#45-leaving-a-room).
 
-El *job* ejecuta `leaveRoom`: el jugador sale de la sala como se describe en [4.5](#45-salir-de-una-sala) (reasignación de líder, destrucción si queda vacía…).
+### 5.3 Disconnection during a match
 
-### 5.3 Desconexión durante la partida
+`DisconnectionService::processInGameDisconnection` marks the player `is_online = 0`. Then:
 
-`DisconnectionService::processInGameDisconnection` marca al jugador `is_online = 0` y guarda `disconnected_at`. Después:
+1. **Nobody alive and connected** → room destroyed.
+2. **Match already over** → nothing else.
+3. **Already eliminated player** → only logged.
+4. **It was the Boss** → [5.4](#54-inheriting-the-boss-position).
+5. Checks whether it triggers a **win condition** ([section 7](#7-match-end)).
+6. If it was their turn, the hand is **trimmed** and the **turn advances**.
+7. A `RoomStateUpdated` announces it.
 
-1. **Nadie vivo y conectado** → la sala se destruye al instante.
-2. **La partida ya terminó** → no se hace nada más.
-3. **Era un jugador ya eliminado** → solo se avisa en el registro.
-4. **Era el Jefe** → ver [5.4](#54-herencia-del-cargo-de-jefe).
-5. Se comprueba si la desconexión provoca una **condición de victoria** (ver [sección 7](#7-fin-de-la-partida)).
-6. Si era su turno, se le **recorta la mano** al límite y se **avanza el turno**.
-7. Se emite un `RoomStateUpdated` con el mensaje «*X se ha desconectado*».
+Disconnected players are **skipped** and do not count for table distance.
 
-Los jugadores desconectados se **saltan** al avanzar turnos y dejan de contar como obstáculo para calcular distancias en la mesa.
+### 5.4 Inheriting the Boss position
 
-### 5.4 Herencia del cargo de Jefe
-
-Si el Jefe se cae, la partida no puede quedarse sin él. Se abre una **ventana de gracia de 10 s** durante la que el reloj del turno se detiene:
+A **10 s grace window** opens and the turn clock stops:
 
 ```mermaid
 flowchart TD
-    A["El Jefe se desconecta"] --> B["boss_grace_period (10 s) y reloj detenido"]
-    B -->|"vuelve a tiempo"| R["Se cancela la gracia, conserva el cargo"]
-    B -->|"expira (InheritBossRoleJob)"| C{"¿Cuántos jugadores<br/>vivos y conectados?"}
-    C -->|"1 o menos"| V["Comprobar victoria por abandono"]
-    C -->|"2 o más"| D{"¿Candidato?"}
-    D -->|"Secretario"| S["Secretario = jefe interino"]
-    D -->|"si no, Becaria"| I["Becaria = jefa interina"]
-    D -->|"ninguno"| N{"¿Ronda >= 2?"}
-    N -->|"sí"| U["Victoria del Sindicato"]
-    N -->|"no"| X["Partida cancelada"]
+    A["Boss disconnects"] --> B["boss_grace_period (10 s), clock stopped"]
+    B -->|"returns in time"| R["Grace cancelled, keeps the position"]
+    B -->|"expires (InheritBossRoleJob)"| C{"Living, connected<br/>players?"}
+    C -->|"1 or fewer"| V["Check abandonment victory"]
+    C -->|"2 or more"| D{"Candidate?"}
+    D -->|"Secretary"| S["Secretary = acting boss"]
+    D -->|"else Intern"| I["Intern = acting boss"]
+    D -->|"none"| N{"Round >= 2?"}
+    N -->|"yes"| U["Union wins"]
+    N -->|"no"| X["Match cancelled"]
 ```
 
-- **Prioridad de herencia:** Secretario → Becaria. El **jefe interino** (`acting_boss = 1`) cuenta como Jefe para las condiciones de victoria y el límite de estrés (5).
-- Si el **jefe interino** también se desconecta, pierde el cargo y se abre otra gracia de 10 s para buscar un nuevo candidato.
-- Al reanudar, `TurnService::resumeTurnTimer` restablece el reloj del turno.
+- **Priority:** Secretary → Intern. The **acting boss** counts as Boss for victory and the stress limit (5).
+- If the acting boss also disconnects, another 10 s grace opens.
+- `TurnService::resumeTurnTimer` then restores the clock.
 
-### 5.5 Reconexión
+### 5.5 Reconnection
 
-Volver a entrar en una sala con partida en curso es simplemente llamar de nuevo a `join` (el cliente lo hace al montar el tablero). [`ReconnectionService`](../backend/app/Services/Game/Status/ReconnectionService.php) actúa así:
+Returning to a running match is just calling `join` again. [`ReconnectionService`](../backend/app/Services/Game/Status/ReconnectionService.php):
 
-| Situación | Resultado |
+| Situation | Result |
 | --- | --- |
-| Volvió **en 3 s o menos** (F5, navegación) | Reconexión silenciosa, **sin penalización**. Si era el Jefe, se cancela su temporizador de herencia. |
-| Volvió **más tarde** | Se avisa en el registro y recibe una **penalización**: pierde su siguiente turno (`skip_next_turn`). |
-| Vuelve el **Jefe original** | Se cancelan las gracias de herencia y se quita el cargo interino a quien lo tuviera. |
-| Vuelve el **Secretario** mientras el Jefe sigue caído | Pasa a ser jefe interino, desplazando a la Becaria si ella lo era. |
-| Vuelve alguien durante la **gracia de finalización** | Se cancela el cierre de la partida. |
-| Se reanuda el reloj | Si el turno estaba congelado (`turn_expires_at = 0`), se reactiva. |
+| Back **within 3 s** | Silent, **no penalty**. |
+| Back **later** | Logged and **penalised**: skips the next turn (`skip_next_turn`). |
+| The **original Boss** returns | Inheritance graces cancelled, acting role removed. |
+| The **Secretary** returns while the Boss is gone | Becomes acting boss, replacing the Intern. |
+| Someone returns during the **ending grace** | The match continues. |
+| Frozen clock | Restarted. |
 
-Tras unirse, el cliente llama a `/sync` y recibe el estado completo.
+### 5.6 Timing summary
 
-### 5.6 Resumen de tiempos
-
-| Valor | Para qué |
+| Value | Purpose |
 | :---: | --- |
-| **3 s** | Máximo para considerar una reconexión como refresco de página (sin penalización). |
-| **4 s** | Espera antes de confirmar una desconexión. |
-| **10 s** | Gracia del Jefe / jefe interino; caducidad del bloqueo de desconexión; retardo de la limpieza de sala. |
-| **12 s** | Gracia antes de cerrar una partida por abandono. |
-| **18 s** | Ventana de reacción a ataques, sabotajes y prueba de suerte. |
-| **`turn_timeout` + 3 s** | Cuándo salta el turno automáticamente (3 s de margen por latencia). |
-| **24 h** | Caducidad de las claves de sala y de los tokens. |
+| **3 s** | Maximum to treat a reconnection as a refresh. |
+| **4 s** | Wait before confirming a disconnection. |
+| **10 s** | Boss grace; disconnection lock; room cleanup delay. |
+| **12 s** | Grace before ending by abandonment. |
+| **18 s** | Reaction window for attacks, sabotage and luck challenge. |
+| **`turn_timeout` + 3 s** | Automatic turn skip (3 s latency margin). |
+| **24 h** | Expiry of room keys and tokens. |
 
 ---
 
-## 6. La partida en curso
+## 6. The match in progress
 
-### 6.1 Iniciar la partida
+### 6.1 Starting
 
-`POST /rooms/{id}/start` ([`LiveGameService::startGame`](../backend/app/Services/Game/LiveGameService.php))
+`POST /rooms/{id}/start` ([`LiveGameService::startGame`](../backend/app/Services/Game/LiveGameService.php)). Requires the **leader** and **3+ players**.
 
-Condiciones: la sala existe, quien la inicia es el **líder** (`NOT_LEADER` 403) y hay **al menos 3 jugadores** (`NOT_ENOUGH_PLAYERS` 409).
+1. `status = in_game`, `round_number = 1`.
+2. Players are **shuffled**: turn and seat order.
+3. **Roles** assigned by player count ([README table](../README.md#the-game)).
+4. The **deck** is built and shuffled from `config/game/cards.php` (94 base cards).
+5. Per player: record, statistics, turn state, passives and **3 starting cards**. Registered users' discovered cards are loaded.
+6. **The Boss starts** and draws 2.
+7. `RoomListUpdated`, `RoomStateUpdated` and `GameStarted` are broadcast; clients navigate to `/game/{id}`.
 
-Preparación:
+### 6.2 Synchronisation: `/sync`
 
-1. Estado de sala: `status = in_game`, `game_over = 0`, `round_number = 1`.
-2. Se **baraja** a los jugadores; ese orden es el **orden de turnos y de asientos** en la mesa circular.
-3. Se asignan los **roles** según el número de jugadores ([tabla del README](../README.md#el-juego)).
-4. Se construye y baraja el **mazo** a partir de `config/game/cards.php` (94 cartas base, sin las caóticas).
-5. Para cada jugador se crean, con caducidad de 24 h: ficha (`info`), estadísticas, estado del turno, pasivas y **3 cartas iniciales**. Para usuarios registrados se cargan sus cartas ya descubiertas desde MySQL, para detectar nuevos descubrimientos.
-6. **Empieza el Jefe**: se fija el turno, su expiración y un `AutoEndTurnJob`, y roba 2 cartas.
-7. Se emiten `RoomListUpdated`, `RoomStateUpdated` y `GameStarted`. Este último hace que todos los clientes de la sala naveguen a `/game/{id}`.
+The only way to read match state, **from the player's point of view**.
 
-### 6.2 Sincronización: `/sync`
-
-`POST /rooms/{id}/sync` devuelve la vista del estado **desde el punto de vista del jugador** ([`LiveGameService::getPlayerData`](../backend/app/Services/Game/LiveGameService.php)). Es la única forma de leer el estado de la partida. Errores: sala inexistente (`ROOM_NOT_FOUND`), partida no iniciada (`GAME_NOT_STARTED` 400) o jugador sin ficha (`PLAYER_NOT_FOUND`).
-
-| Bloque | Contenido | Recurso |
+| Block | Contents | Resource |
 | --- | --- | --- |
-| `me` | Mi rol, estrés, **mi mano**, límite de mano, condiciones, pasivas, límites del turno, si estoy defendiéndome o atacando, y los colores de la prueba de suerte. | `MyDataResource` |
-| `game` | Turno actual y tiempo restante, ronda, tamaño del mazo, oponentes, estado de las gracias de desconexión y ataques pendientes. | `GameDataResource` |
+| `me` | My role, stress, **hand**, limits, conditions, passives, combat state, luck colours. | `MyDataResource` |
+| `game` | Current turn and time left, round, deck size, opponents, grace periods and pending attacks. | `GameDataResource` |
 
-**Información oculta:** de los oponentes solo se ve el **número** de cartas (nunca cuáles), y su rol permanece `hidden` salvo el del Jefe. En salas de depuración se revelan todos los roles.
+**Hidden information:** you only see the **number** of an opponent's cards, and their role stays `hidden` except the Boss's. Debug rooms reveal everything. Each `/sync` also runs `checkBossGracePeriod`, a lazy safety check.
 
-Cada `/sync` también ejecuta `checkBossGracePeriod`, una comprobación perezosa que garantiza que la herencia del Jefe se resuelva aunque el *job* se retrase.
+### 6.3 Turns
 
-### 6.3 Turnos
+**Playing a card:** `POST /rooms/{id}/action` ([`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php)): checks turn and no pending reaction, target and card, **validates** by card type, **applies the effect**, removes the card and broadcasts `RoomStateUpdated` with `card_action`.
 
-Un turno sigue las tres fases del juego (robar, jugar, descartar). El estado `current_turn_player_id` y un identificador de turno (`current_turn_id`) controlan de quién es el turno; `turn_expires_at` guarda cuándo vence.
-
-**Jugar una carta:** `POST /rooms/{id}/action` ([`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php))
-
-1. Comprueba que es tu turno (`NOT_YOUR_TURN` 403) y que **no hay** un ataque o sabotaje pendiente de resolver (`INVALID_ACTION` 422).
-2. Comprueba que el objetivo está en la sala y que la carta está en tu mano.
-3. **Valida** según el tipo de carta (`CardValidationService`): alcance, límite de un ataque individual por turno, límite de 3 pasivas, objetivo vivo/muerto, carta sacrificada…
-4. **Aplica el efecto** (`CardEffectService`).
-5. Retira la carta (y la sacrificada) de la mano y actualiza estadísticas.
-6. Emite `RoomStateUpdated` con la **carta jugada** (`card_action`), que los clientes usan para animaciones y notificaciones.
-
-| ID | Carta | Efecto |
+| ID | Card | Effect |
 | :-: | --- | --- |
-| 1 | Ataque | 1 de estrés a un oponente dentro de alcance (1 por turno). |
-| 2 | Té | −1 estrés propio. |
-| 3 | Evasión | Solo se usa como **reacción** a un ataque. |
-| 4 | Robo | Roba una carta al azar a un oponente. |
-| 5 | Escudo *(pasiva)* | Bloquea el siguiente ataque. |
-| 6 | Laxante | Bloquea el siguiente turno de un rival: deberá superar una prueba de suerte (4 colores). |
-| 7 | Inspección Sorpresa | Ataque masivo a todos los oponentes vivos. |
-| 8 | Viernes de Cañas | −1 estrés a todos los jugadores vivos. |
-| 9 | Sabotaje | Obliga a un rival a descartar una carta. |
-| 10 | Catalejo *(pasiva)* | +1 de alcance. |
-| 11 | Teletrabajo *(pasiva)* | Los demás te ven a +1 de distancia. |
-| 12 | Recorte | Elimina una pasiva de un oponente. |
-| 13 | Riñonera *(pasiva)* | +1 al límite de mano. |
-| 14 | Suerte *(pasiva)* | 50 % de robar una carta extra al empezar el turno. |
-| 15 | Monos Locos *(caótica)* | Roba cartas a todos los oponentes. Requiere sacrificar una carta. |
-| 16 | Lanzapatatas 3000 *(caótica, pasiva)* | Ataques básicos ilimitados a distancia 1. Requiere sacrificar una carta. |
-| 17 | Resurrección *(caótica)* | Revive a un jugador eliminado. Requiere sacrificar una carta. |
+| 1 | Attack | 1 stress to an opponent in range (1 per turn). |
+| 2 | Tea | −1 own stress. |
+| 3 | Dodge | Only as a **reaction**. |
+| 4 | Steal | Random card from an opponent. |
+| 5 | Shield *(passive)* | Blocks the next attack. |
+| 6 | Laxative | Blocks a rival's turn: luck challenge (4 colours). |
+| 7 | Surprise inspection | Mass attack. |
+| 8 | Friday beers | −1 stress to everyone alive. |
+| 9 | Sabotage | A rival discards a card. |
+| 10 | Spyglass *(passive)* | +1 range. |
+| 11 | Remote work *(passive)* | +1 distance. |
+| 12 | Cutback | Removes an opponent's passive. |
+| 13 | Bum bag *(passive)* | +1 hand limit. |
+| 14 | Luck *(passive)* | 50% extra card at turn start. |
+| 15 | Crazy monkeys *(chaotic)* | Steals from all. Needs a sacrifice. |
+| 16 | Potato launcher *(chaotic)* | Unlimited basic attacks at distance 1. Needs a sacrifice. |
+| 17 | Resurrection *(chaotic)* | Revives a player. Needs a sacrifice. |
 
-**Distancia y alcance** ([`CombatService`](../backend/app/Services/Game/Engine/CombatService.php)): la mesa es circular y solo cuentan los jugadores **vivos y conectados**. La distancia es la más corta entre dos asientos más el bono de *Teletrabajo* del objetivo; el alcance es `1 + Catalejo`.
+**Distance and range** ([`CombatService`](../backend/app/Services/Game/Engine/CombatService.php)): round table, only **living, connected** players count. Shortest seat distance plus the target's *Remote work*; range is `1 + Spyglass`.
 
-**Terminar el turno:** `POST /rooms/{id}/end-turn`. Se rechaza si no es tu turno, si la partida está a punto de acabar (`CANNOT_SKIP_DURING_ENDING`), si hay una reacción pendiente o si tu mano excede el límite.
+**Ending the turn:** refused if it is not your turn, the match is about to end, a reaction is pending or your hand exceeds the limit.
 
-**Límite de mano:** `máx. = max(1, (estrés_máx + 1) − estrés_actual) + Riñonera`, con estrés máximo 5 (Jefe o jefe interino) o 4 (resto). Quien lo supere debe descartar con `/discard`. Si un jugador **descarta toda su mano**, su turno termina.
+**Hand limit:** `max(1, (max_stress + 1) − current_stress) + bum bag`. Discarding the whole hand ends the turn.
 
-**Avance de turno** ([`TurnService::advanceTurn`](../backend/app/Services/Game/Engine/TurnService.php)):
+**Advancing** ([`TurnService::advanceTurn`](../backend/app/Services/Game/Engine/TurnService.php)): a 3 s lock prevents double advance; goes to the next living, connected player (skipping penalised ones); `round_number` rises each full circle; the player draws 2 (3 with *Luck*); a **blocked** player gets the luck challenge; `AutoEndTurnJob` is scheduled for `turn_timeout + 3 s`.
 
-- Un bloqueo de 3 s (`advancing_turn`) evita que dos procesos avancen a la vez.
-- Recorre el orden de turnos hasta el siguiente jugador **vivo y conectado**; quien tenga `skip_next_turn` (penalización por reconexión) lo pierde.
-- Cada vez que se vuelve al primer asiento, `round_number` aumenta.
-- El jugador roba 2 cartas (3 con *Suerte*, con un 50 % de probabilidad; si encadena 3 aciertos, se evalúa un logro).
-- Si el jugador estaba **bloqueado**, en lugar de turno normal recibe la **prueba de suerte** (ver [6.5](#65-prueba-de-suerte)).
-- Se programa el `AutoEndTurnJob` para `turn_timeout + 3 s`.
+**Timeout:** the job checks it is still the same turn, drops pending attack and sabotage, trims the hand, advances and announces it. During a disconnection grace it reschedules every 5 s (max 6 times).
 
-**Fin de turno por tiempo:** si hay una ventana de gracia por desconexión activa, el *job* se reprograma cada 5 s (máximo 6 veces). En caso contrario, `AutoEndTurnJob` comprueba que sigue siendo el mismo turno (mismo jugador **y** mismo `current_turn_id`). Si es así, descarta el ataque y el sabotaje pendientes, recorta la mano al límite, avanza el turno y emite el aviso «*se ha agotado el tiempo de X*».
+### 6.4 Reactions
 
-### 6.4 Reacciones
+Some cards open an **18 s reaction window**: the turn clock stops, the remaining time is saved and the turn ID changes to invalidate the original job. On resolution the remaining time returns (at least 10 s if 3 or less were left).
 
-Algunas cartas abren una **ventana de reacción de 18 s** en la que la partida se pausa para el resto: el reloj de turno se detiene (`turn_expires_at = 0`), se guarda el tiempo sobrante (`turn_paused_time_left`) y se cambia el identificador de turno para invalidar el `AutoEndTurnJob` original. Al resolverse, `resumeTurnTimer` devuelve el tiempo que quedaba (mínimo 10 s si quedaban 3 o menos).
+<p align="center">
+  <img src="assets/gameplay.gif" alt="Attack and the target's reaction" width="820">
+</p>
 
 ```mermaid
 sequenceDiagram
-    participant ATK as Atacante
-    participant API as Servidor
-    participant OBJ as Objetivo
-    participant Q as Cola
+    participant ATK as Attacker
+    participant API as Server
+    participant OBJ as Target
+    participant Q as Queue
 
-    ATK->>API: POST /action (Ataque)
-    alt el objetivo tiene Escudo
-        API->>API: el escudo se rompe, sin daño
-    else tiene Evasión en la mano
-        API->>API: pending_attack + pausa del turno
+    ATK->>API: POST /action (Attack)
+    alt target has a Shield
+        API->>API: shield breaks, no damage
+    else target holds a Dodge
+        API->>API: pending_attack + turn paused
         API->>Q: ResolveSingleAttackJob (18 s)
         API-->>OBJ: RoomStateUpdated
-        alt reacciona a tiempo
-            OBJ->>API: POST /react (dodge o accept)
-        else no reacciona
-            Q->>API: daño automático
+        alt reacts in time
+            OBJ->>API: POST /react (dodge or accept)
+        else no reaction
+            Q->>API: automatic damage
         end
-    else sin defensa
-        API->>API: el daño entra directo
+    else no defence
+        API->>API: damage applies
     end
 ```
 
-| Acción | Condición de disparo | Reacción del objetivo | Si no responde |
+| Action | Trigger | Target's reaction | If no answer |
 | --- | --- | --- | --- |
-| **Ataque individual** (carta 1) | Objetivo con Evasión y sin Escudo | `POST /react` con `dodge` + `card_id` de una Evasión, o `accept` | `ResolveSingleAttackJob` aplica el daño. |
-| **Ataque masivo** (carta 7, sin límite de alcance) | Afecta a todos los oponentes vivos y conectados; los que tienen Escudo lo rompen, los que tienen Evasión pueden decidir y el resto recibe el daño directo | `POST /react-multi`, igual que arriba; cada objetivo responde por separado | `ResolveMultiAttackJob` daña a los que no respondieron. |
-| **Sabotaje** (carta 9) | Siempre | `POST /react-discard` con la carta a descartar | `ResolveSabotageJob` descarta una carta al azar. |
-| **Bloqueo** (carta 6) | Al llegar el turno del bloqueado | `POST /luck-challenge` (ver más abajo) | `ResolveLuckChallengeJob` salta su turno. |
+| **Single attack** | Target has a Dodge and no Shield | `POST /react` | Damage applied. |
+| **Mass attack** | Every living, connected opponent; shields break, dodgers decide, the rest take damage | `POST /react-multi` | Non-responders take damage. |
+| **Sabotage** | Always | `POST /react-discard` | A random card is discarded. |
+| **Block** | When the blocked player's turn arrives | `POST /luck-challenge` | Turn skipped. |
 
-Los escudos y las evasiones se consumen. El daño pasa siempre por `CombatService::applyDamageAndCheck`: suma 1 de estrés y, si alcanza el máximo, **elimina** al jugador, registra quién lo eliminó y comprueba la victoria.
+Damage always goes through `CombatService::applyDamageAndCheck`: +1 stress and, at the maximum, **elimination** and victory check.
 
-### 6.5 Prueba de suerte
+### 6.5 Luck challenge
 
-Un jugador **bloqueado** (carta 6) no juega su turno automáticamente: debe superar una prueba. El servidor elige en secreto uno de cuatro colores (`red`, `blue`, `green`, `yellow`) y lo guarda en `room:{id}:luck_challenge:{pid}` (60 s). El cliente recibe los colores en orden aleatorio y responde con `POST /luck-challenge` `{ "color": "…" }`. La respuesta incluye `_luck_result` (`success` / `fail`).
+The server secretly picks one of four colours (`red`, `blue`, `green`, `yellow`). The client receives them shuffled and answers with `POST /luck-challenge`. **Right:** plays normally. **Wrong or timeout:** loses the turn.
 
-- **Acierto:** el jugador juega su turno con normalidad.
-- **Fallo o tiempo agotado (18 s):** pierde el turno.
+### 6.6 Debug rooms
 
-### 6.6 Salas de depuración
-
-`POST /rooms/{id}/debug` está protegido por los *middlewares* `IsAdmin` e `IsDebugRoom`: solo lo puede usar un administrador, en una sala creada con `is_debug`. Permite modificar jugadores y la partida para probar el juego (ver [`DebugService`](../backend/app/Services/Game/DebugService.php)).
+`POST /rooms/{id}/debug` is protected by `IsAdmin` and `IsDebugRoom` (see [`DebugService`](../backend/app/Services/Game/DebugService.php)).
 
 ---
 
-## 7. Fin de la partida
+## 7. Match end
 
-### 7.1 Condiciones de victoria
+### 7.1 Win conditions
 
-Se evalúan tras cada eliminación (`checkAndFinalizeVictory`) y, por separado, tras cada desconexión. El **jefe interino cuenta como Jefe**. Los jugadores muertos o desconectados no cuentan.
+Checked after every elimination and disconnection. The **acting boss counts as Boss**; dead or disconnected players do not count.
 
-| Ganador | Condición (jugadores vivos y conectados) |
+| Winner | Condition (living, connected) |
 | --- | --- |
-| **Sindicato** | No queda Jefe (ni jefe interino) y queda al menos un Sindicalista. |
-| **Becaria** | No queda Jefe ni Sindicalistas y queda la Becaria. |
-| **Jefe** (y Secretario) | Solo queda el Jefe, sin Secretario, Becaria ni Sindicalistas. |
+| **Union** | No Boss (nor acting boss) and at least one Unionist. |
+| **Intern** | No Boss, no Unionists, the Intern remains. |
+| **Boss** (and Secretary) | Only the Boss remains, with no Secretary, Intern or Unionists. |
 
-### 7.2 Victoria por abandono
+### 7.2 Victory by abandonment
 
-Cuando las desconexiones dejan a un solo bando en pie, la partida no termina al instante:
+1. `checkDisconnectionVictory` opens a **12 s ending grace**; the clock stops and clients are warned.
+2. If someone returns, it is cancelled.
+3. Otherwise `CheckVictoryJob` closes the match.
 
-1. `checkDisconnectionVictory` detecta la condición y abre una **gracia de finalización de 12 s** (`ending_grace_period`). El reloj se detiene y el cliente muestra un aviso.
-2. Si alguien vuelve en ese tiempo, la gracia se cancela y la partida continúa.
-3. Si no, `CheckVictoryJob` cierra la partida.
+It only **counts** from **round 3**; earlier it is **cancelled**. With no possible Boss heir, the Union wins from round 2.
 
-Para que una victoria por abandono **cuente**, la partida debe haber llegado al menos a la **ronda 3**; si no, se **cancela**. Si no hay nadie que pueda heredar el cargo de Jefe, la partida cuenta como victoria del Sindicato a partir de la ronda 2 y se cancela antes.
+### 7.3 Finalisation (`GameFinalizationService::finalize`)
 
-### 7.3 Finalización (`GameFinalizationService::finalize`)
+1. If **nobody is connected**, nothing is saved and the room is cleaned.
+2. Result and statistics for each player **who did not leave**. Winners: Boss → {Boss, Secretary}; Union → {Unionists}; Intern → {Intern}.
+3. The **MVP** is chosen and end-of-match **achievements** evaluated.
+4. Saved to MySQL (`games`, `game_user`, `game_card_usage`) in a transaction, even if all were guests.
+5. Registered users get **XP**, discovered cards are saved and `GameFinalized` is sent.
+6. A last `RoomStateUpdated` carries the achievements and `CleanupRoomJob` runs in 10 s.
 
-1. Si **no queda nadie conectado** al canal, no se guarda nada y la sala se limpia ya.
-2. Se calcula, para cada jugador **que no abandonó** (los desconectados vivos se ignoran), su resultado y sus estadísticas. Los ganadores son: Jefe → {Jefe, Secretario}; Sindicato → {Sindicalistas}; Becaria → {Becaria}.
-3. Se elige el **MVP** (quien más daño causó) y se evalúan los **logros** de fin de partida.
-4. Se guarda el resultado en MySQL (`games`, `game_user` y `game_card_usage`) en una transacción, **siempre**, aunque todos fueran invitados.
-5. Para usuarios registrados: se suma la **experiencia** (victoria 100, derrota 30, +20 por eliminación, +15 de MVP), se guardan las **cartas descubiertas** y se envía `GameFinalized` por su canal privado con el desglose de XP. Los invitados no acumulan progreso.
-6. Se emite un último `RoomStateUpdated` con los logros desbloqueados y se programa `CleanupRoomJob` a los 10 s.
+A **cancelled** match is saved with `winner_role = canceled`.
 
-Una partida **cancelada** (`cancelAndCleanup`) se guarda con `winner_role = canceled`, marca `game_over` en Redis y se limpia a los 10 s.
+### 7.4 Cleanup
 
-### 7.4 Limpieza
-
-`CleanupRoomJob` (con token, para ignorar *jobs* de limpiezas antiguas) llama a `destroyRoom`: borra `player:{id}:room` de todos los jugadores, **todas las claves** `room:{id}*`, quita la sala de `active_rooms` y emite `RoomListUpdated`.
+`CleanupRoomJob` (with a token) calls `destroyRoom`: deletes `player:{id}:room`, **all** `room:{id}*` keys, removes the room and broadcasts `RoomListUpdated`.
 
 ---
 
-## 8. Eventos y canales en tiempo real
+## 8. Real-time events and channels
 
-| Canal | Tipo | Autorización | Evento | Cuándo se emite |
+| Channel | Type | Authorisation | Event | When |
 | --- | --- | --- | --- | --- |
-| `lobby` | Público | Ninguna | `RoomListUpdated` | Se crea, modifica o destruye una sala; entra o sale gente; empieza una partida. |
-| `room.{roomId}` | **Presencia** | Cualquier usuario autenticado | `RoomStateUpdated` | Cualquier cambio de estado de la sala o la partida. |
-| `room.{roomId}` | Presencia | — | `GameStarted` | Al iniciar la partida. |
-| `users.{id}` | Privado | Solo el propio usuario | `GameFinalized` | Al terminar la partida, con el resumen de XP. |
+| `lobby` | Public | None | `RoomListUpdated` | Rooms or their players change; a match starts. |
+| `room.{roomId}` | **Presence** | Any authenticated user | `RoomStateUpdated` | Any state change. |
+| `room.{roomId}` | Presence | — | `GameStarted` | Match start. |
+| `users.{id}` | Private | That user only | `GameFinalized` | Match end, with the XP summary. |
 
-Los eventos de sala (`RoomListUpdated`, `RoomStateUpdated`, `GameFinalized`) usan `ShouldBroadcastNow` (se emiten en el acto, sin pasar por la cola).
-
-El payload de `RoomStateUpdated` **no contiene el estado de la partida**; solo avisa de que algo cambió y aporta datos para la interfaz:
+Room events use `ShouldBroadcastNow`. `RoomStateUpdated` **does not carry the match state**; it only signals a change:
 
 ```json
 {
@@ -548,95 +524,79 @@ El payload de `RoomStateUpdated` **no contiene el estado de la partida**; solo a
 
 ---
 
-## 9. Claves de Redis
+## 9. Redis keys
 
-Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas de suerte) tienen su propia caducidad o se borran al resolverse. Todas las claves `room:{id}*` se eliminan al destruir la sala. `{pid}` es el ID del jugador.
+Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room.
 
-| Clave | Tipo | Contenido |
+| Key | Type | Contents |
 | --- | --- | --- |
-| `active_rooms` | set | IDs de las salas existentes. |
-| `player:{pid}:room` | string | Sala actual del jugador. |
-| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`. |
-| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, `current_turn_player_id`, `current_turn_id`, `turn_expires_at`, `turn_paused_time_left`, `cleanup_token`. |
-| `room:{id}:players` | set | IDs de los jugadores. |
+| `active_rooms` | set | Existing room IDs. |
+| `player:{pid}:room` | string | Player's current room. |
+| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`. |
+| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, current turn and expiry, `cleanup_token`. |
+| `room:{id}:players` | set | Player IDs. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
-| `room:{id}:turn_order` | string (JSON) | Orden de turnos. |
-| `room:{id}:deck` | string (JSON) | Mazo restante (se repone solo si se agota). |
-| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `avatar` (se guarda al empezar la partida), `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
-| `room:{id}:player:{pid}:stats` | hash | `damage_dealt`, `damage_received`, `healing_done`, `cards_played`, `passives_played`, `eliminations`, `dodged_attacks`, `cards_stolen`, `luck_streak`. |
-| `room:{id}:player:{pid}:turn_state` | hash | `skip_next_turn`, `single_attack_used_this_turn`, `multi_attack_used_this_turn`, `must_discard`, `sabotage_id`. |
-| `room:{id}:player:{pid}:perks` | hash | `has_shield`, `has_storage`, `has_luck`, `has_distance`, `is_blocked`, `vision_bonus`, `has_potato_launcher`. |
-| `room:{id}:player:{pid}:hand` | string (JSON) | Mano del jugador. |
-| `room:{id}:player:{pid}:card_usage` | hash | Veces que se jugó cada carta. |
-| `room:{id}:player:{pid}:known_cards` / `:new_cards` | set | Cartas ya descubiertas y descubiertas en esta partida. |
+| `room:{id}:turn_order` | string (JSON) | Turn order. |
+| `room:{id}:deck` | string (JSON) | Remaining deck. |
+| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `avatar`, `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
+| `room:{id}:player:{pid}:stats` | hash | Damage, healing, cards, eliminations, dodges, steals, luck streak. |
+| `room:{id}:player:{pid}:turn_state` | hash | `skip_next_turn`, attack flags, `must_discard`, `sabotage_id`. |
+| `room:{id}:player:{pid}:perks` | hash | Equipped passives and `is_blocked`. |
+| `room:{id}:player:{pid}:hand` | string (JSON) | Hand. |
+| `room:{id}:player:{pid}:card_usage` | hash | Times each card was played. |
+| `room:{id}:player:{pid}:known_cards` / `:new_cards` | set | Discovered before / in this match. |
 | `room:{id}:pending_attack` | hash | `attacker`, `target`, `attack_token`. |
-| `room:{id}:pending_multi_attack` | string (JSON) | `attacker`, `targets`, `dodgers`, `shielders`, `attack_token`. |
-| `room:{id}:pending_sabotage` | string | ID del jugador sabotado. |
+| `room:{id}:pending_multi_attack` | string (JSON) | Attacker, targets, dodgers, shielders, token. |
+| `room:{id}:pending_sabotage` | string | Sabotaged player. |
 | `room:{id}:luck_challenge:{pid}` | string (JSON) | `correct_color`, `challenge_id` (60 s). |
-| `room:{id}:boss_grace_period` / `:acting_boss_grace_period` / `:ending_grace_period` | string | Token de la ventana de gracia correspondiente. |
-| `room:{id}:disconnecting:{pid}` | string | Bloqueo anti-duplicados de la desconexión (10 s). |
-| `room:{id}:advancing_turn` | string | Bloqueo del avance de turno (3 s). |
+| `room:{id}:boss_grace_period` / `:acting_boss_grace_period` / `:ending_grace_period` | string | Grace window tokens. |
+| `room:{id}:disconnecting:{pid}` | string | Disconnection lock (10 s). |
+| `room:{id}:advancing_turn` | string | Turn advance lock (3 s). |
 
 ---
 
-## 10. Códigos de error
+## 10. Error codes
 
-Los errores de dominio responden con `{ "error": "…", "type": "…" }`. Los `type` más relevantes para este sistema:
+Domain errors answer `{ "error": "…", "type": "…" }`.
 
-| `type` | HTTP | Significado |
+| `type` | HTTP | Meaning |
 | --- | :---: | --- |
-| `ROOM_NOT_FOUND` | 404 | La sala no existe o ya terminó. |
-| `ROOM_FULL` | 409 | Aforo completo. |
-| `GAME_ALREADY_STARTED` | 403 | La partida ya ha empezado y no eres miembro. |
-| `ALREADY_IN_ANOTHER_ROOM` | 400 / 403 | Ya estás en otra sala. |
-| `PASSWORD_REQUIRED` / `INCORRECT_PASSWORD` | 403 | Sala privada. |
-| `NOT_IN_ROOM` | 409 / 404 | No perteneces a la sala (o el objetivo no está). |
-| `NOT_LEADER` | 403 | Solo el líder puede hacerlo. |
-| `CANNOT_KICK_SELF` | 422 | No puedes expulsarte. |
-| `NOT_ENOUGH_PLAYERS` | 409 | Menos de 3 jugadores. |
-| `GAME_NOT_STARTED` | 400 | `/sync` antes de empezar. |
-| `PLAYER_NOT_FOUND` | 404 | Sin ficha de jugador en la sala. |
-| `NOT_YOUR_TURN` | 403 | Acción fuera de turno. |
-| `INVALID_TARGET` | 404 / 422 | Objetivo inválido o fuera de alcance. |
-| `CARD_NOT_IN_HAND` | 422 | La carta no está en tu mano. |
-| `INVALID_ACTION` | 422 | Acción no permitida en el estado actual. |
-| `CANNOT_SKIP_DURING_ENDING` | 422 | No se puede pasar turno con la partida a punto de acabar. |
+| `ROOM_NOT_FOUND` | 404 | Room missing or finished. |
+| `ROOM_FULL` | 409 | No seats left. |
+| `GAME_ALREADY_STARTED` | 403 | Started and you are not a member. |
+| `ALREADY_IN_ANOTHER_ROOM` | 400 / 403 | You are in another room. |
+| `PASSWORD_REQUIRED` / `INCORRECT_PASSWORD` | 403 | Private room. |
+| `NOT_IN_ROOM` | 409 / 404 | You (or the target) are not in the room. |
+| `NOT_LEADER` | 403 | Leader only. |
+| `CANNOT_KICK_SELF` | 422 | You cannot kick yourself. |
+| `NOT_ENOUGH_PLAYERS` | 409 | Fewer than 3. |
+| `GAME_NOT_STARTED` | 400 | `/sync` before start. |
+| `PLAYER_NOT_FOUND` | 404 | No player record. |
+| `NOT_YOUR_TURN` | 403 | Out of turn. |
+| `INVALID_TARGET` | 404 / 422 | Invalid or out of range. |
+| `CARD_NOT_IN_HAND` | 422 | Card not in hand. |
+| `INVALID_ACTION` | 422 | Not allowed now. |
+| `CANNOT_SKIP_DURING_ENDING` | 422 | Match about to end. |
 
-Otros: `401` con `"Token no autorizado o caducado."` (sin `game_token` válido), `429` (límite de peticiones) y `403` si un invitado intenta crear una sala.
+Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tries to create a room.
 
 ---
 
-## 11. El lado del cliente
+## 11. The client side
 
-| Responsabilidad | Código del frontend |
+| Responsibility | Frontend code |
 | --- | --- |
-| Estado de la sala y acciones (`join`, `leave`, `start`, `kick`) | `store/room/useRoomStore.ts` |
-| Entrada automática, errores → páginas, expulsión | `hooks/room/useRoomSession.ts` |
-| Eventos de la sala de espera | `hooks/room/useRoomSockets.ts` |
-| Lista de salas en vivo | `hooks/lobby/useLobby.ts`, `useLobbySockets.ts` |
-| Panel de la sala (contraseña, nombre de invitado, sala de espera) | `components/lobby/GlobalRoomManager.tsx` |
-| Reconexión y sincronización de la partida | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
-| Eventos de la partida y aviso de desconexión | `hooks/game/network/useGameSockets.ts` |
-| Aviso de salida al cerrar la pestaña | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
-| Acciones del jugador | `store/game/useGameActions.ts` |
-| Temporizadores y pausas | `hooks/game/core/useGameTimers.ts`, `hooks/game/network/useReconnectionTimers.ts` |
+| Room state and actions | `store/room/useRoomStore.ts` |
+| Auto-join, errors → pages, kick | `hooks/room/useRoomSession.ts` |
+| Waiting room events | `hooks/room/useRoomSockets.ts` |
+| Live room list | `hooks/lobby/useLobby.ts`, `useLobbySockets.ts` |
+| Room panel | `components/lobby/GlobalRoomManager.tsx` |
+| Match reconnection and sync | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
+| Match events and disconnection report | `hooks/game/network/useGameSockets.ts` |
+| Leave on tab close | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
+| Player actions | `store/game/useGameActions.ts` |
+| Timers and pauses | `hooks/game/core/useGameTimers.ts`, `hooks/game/network/useReconnectionTimers.ts` |
 
-Puntos a tener en cuenta:
-
-- El **temporizador del cliente es solo visual**: se calcula a partir de `turn_expires_at` y `turn_remaining`. Quien decide que un turno ha vencido es el servidor.
-- Cada acción bloquea la interfaz (`isActionLocked`) hasta recibir la respuesta, para evitar acciones duplicadas.
-- Los errores `ROOM_NOT_FOUND`, `ROOM_FULL`, `GAME_ALREADY_STARTED` y `ALREADY_IN_ANOTHER_ROOM` redirigen a la página de error correspondiente.
-
----
-
-## 12. Puntos a revisar
-
-Durante la documentación se han detectado comportamientos del código que **no coinciden con la intención descrita** en este documento o con las reglas del juego. Se listan para que se puedan verificar y, en su caso, corregir. Cuando se resuelvan, conviene actualizar las secciones afectadas.
-
-| # | Dónde | Observación |
-| :-: | --- | --- |
-| 2 | `ReconnectionService::handleReconnection` | Compara `acting_boss_grace_period` con el ID del jugador, pero esa clave guarda un **token** (`grace_acting_…`). La rama «el jefe interino vuelve antes de que expire su gracia» nunca se cumple. |
-| 4 | `DeckService::maybeInjectChaoticCard` | Lee `config('game.game.cards.cards')`, una ruta que no existe (la correcta es `game.cards.cards`). Con la ruta actual la lista de cartas caóticas queda vacía y **nunca se inyectan** en el mazo. |
-| 5 | `GameFinalizationService::checkAndFinalizeVictory` | La victoria del Jefe exige que no quede **ni el Secretario**. Con Jefe y Secretario vivos y el resto eliminados no se declara victoria, aunque las reglas dicen que el Secretario gana con el Jefe (la rama de abandono sí lo contempla). |
-| 6 | `LiveGameService::startGame`, `LiveRoomService::kickPlayer` | No comprueban que la sala siga en `waiting`. La interfaz solo ofrece estas acciones en la sala de espera, pero la API las admitiría en una partida en curso. |
-| 7 | `StoreRoomRequest::messages` | Los mensajes de error de `turn_timeout` indican 30–90 s, pero la regla real es 60–120 s (como en `UpdateRoomRequest`). |
+- The **client timer is only visual**; the server decides when a turn expires.
+- Every action locks the interface until the response arrives.
+- `ROOM_NOT_FOUND`, `ROOM_FULL`, `GAME_ALREADY_STARTED` and `ALREADY_IN_ANOTHER_ROOM` redirect to their error pages.

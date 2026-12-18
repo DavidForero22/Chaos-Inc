@@ -1,124 +1,113 @@
+**English** · [Español](README.es.md)
+
+[← Back to the README](../README.md)
+
 # Chaos Inc. — Frontend
 
-Aplicación de una sola página (SPA) de **Chaos Inc.**, construida con **React 19 + TypeScript + Vite**. Consume la API REST de Laravel y recibe los eventos de la partida en tiempo real mediante WebSockets.
-
-Para una visión general del proyecto, consulta el [README principal](../README.md).
+Single-page application for **Chaos Inc.**, built with **React 19 + TypeScript + Vite**. It consumes the Laravel REST API and receives match events in real time over WebSockets.
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Tecnologías](#tecnologías)
-2. [Puesta en marcha](#puesta-en-marcha)
-3. [Variables de entorno](#variables-de-entorno)
-4. [Estructura de carpetas](#estructura-de-carpetas)
-5. [Enrutado](#enrutado)
-6. [Gestión del estado](#gestión-del-estado)
-7. [Capa de red (API)](#capa-de-red-api)
-8. [Tiempo real (WebSockets)](#tiempo-real-websockets)
-9. [Flujos principales](#flujos-principales)
-10. [Almacenamiento local](#almacenamiento-local)
-11. [Estilos y diseño](#estilos-y-diseño)
-12. [Compilación y despliegue](#compilación-y-despliegue)
-13. [Documentación relacionada](#documentación-relacionada)
+1. [Tech stack](#tech-stack)
+2. [Getting started](#getting-started)
+3. [Environment variables](#environment-variables)
+4. [Folder structure](#folder-structure)
+5. [Routing](#routing)
+6. [State management](#state-management)
+7. [Network layer (API)](#network-layer-api)
+8. [Real time (WebSockets)](#real-time-websockets)
+9. [Main flows](#main-flows)
+10. [Local storage](#local-storage)
+11. [Styling and design](#styling-and-design)
+12. [Build and deployment](#build-and-deployment)
+13. [Related documentation](#related-documentation)
 
 ---
 
-## Tecnologías
+## Tech stack
 
-| Tecnología | Uso |
+| Technology | Use |
 | --- | --- |
-| **React 19** + **TypeScript** (modo `strict`) | Interfaz de usuario con tipado estático. |
-| **Vite 6** | Servidor de desarrollo y empaquetado. |
-| **React Router 7** | Enrutado, con carga perezosa (*lazy*) de páginas. |
-| **Zustand** | Estado global (sesión, sala, partida, interfaz). |
-| **Axios** | Cliente HTTP con interceptores. |
-| **Laravel Echo** + **pusher-js** | Cliente de WebSockets compatible con Laravel Reverb. |
-| **Tailwind CSS 4** + **CSS Modules** | Utilidades para el desarrollo rápido y módulos CSS para componentes con diseños complejos. |
-| **ECharts** (`echarts-for-react`) | Gráficas del perfil y del panel de administración. |
-| **react-icons** | Iconografía. |
-| **Bun** | Gestor de paquetes y *runtime* (`bun.lock`). |
-| **ESLint** (`typescript-eslint`, `react-hooks`, `react-refresh`) | Análisis estático. |
+| **React 19** + **TypeScript** (`strict`) | Typed user interface. |
+| **Vite 6** | Dev server and bundling. |
+| **React Router 7** | Routing with lazy pages. |
+| **Zustand** | Global state. |
+| **Axios** | HTTP client with interceptors. |
+| **Laravel Echo** + **pusher-js** | WebSocket client for Reverb. |
+| **Tailwind CSS 4** + **CSS Modules** | Utilities and complex component styles. |
+| **ECharts** | Profile and admin charts. |
+| **react-icons** | Icons. |
+| **Bun** | Package manager and runtime. |
+| **ESLint** | Static analysis. |
 
 ---
 
-## Puesta en marcha
+## Getting started
 
-### Con Docker (recomendado)
+### With Docker (recommended)
 
-Desde la raíz del repositorio, `docker compose up -d --build` levanta todo el entorno, incluido este frontend con recarga en caliente en <http://localhost:5173>. Consulta el [README principal](../README.md#puesta-en-marcha).
+From the repository root, `docker compose up -d --build` brings up the whole environment, including this frontend with hot reload at <http://localhost:5173>. See the [main README](../README.md#getting-started).
 
-### Sin Docker
+### Without Docker
 
-Requiere [Bun](https://bun.sh) y el backend en marcha (ver [`backend/README.md`](../backend/README.md)).
+Needs [Bun](https://bun.sh) and the backend running (see [`backend/README.md`](../backend/README.md)).
 
 ```bash
 cd frontend
-cp .env.example .env     # y completa VITE_REVERB_APP_KEY
+cp .env.example .env     # fill in VITE_REVERB_APP_KEY
 bun install
 bun run dev              # http://localhost:5173
 ```
 
 ### Scripts
 
-| Comando | Descripción |
+| Script | Description |
 | --- | --- |
-| `bun run dev` | Servidor de desarrollo con recarga en caliente (*polling* de archivos activado, necesario dentro de Docker). |
-| `bun run build` | Compilación de producción en `dist/`. |
-| `bun run preview` | Sirve localmente la compilación de producción. |
-| `bun run lint` | Ejecuta ESLint. |
-| `bunx tsc --noEmit` | Comprobación de tipos (no forma parte de `build`). |
+| `bun run dev` | Dev server with hot reload. |
+| `bun run build` | Production build into `dist/`. |
+| `bun run preview` | Serves the production build locally. |
+| `bun run lint` | ESLint. |
+| `bunx tsc --noEmit` | Type check (not part of `build`). |
 
-> `vite.config.ts` usa `strictPort: true`: si el puerto 5173 está ocupado, Vite falla en lugar de cambiar de puerto (el backend tiene ese origen permitido en CORS).
+> `vite.config.ts` uses `strictPort: true`: port 5173 is the origin the backend allows in CORS.
 
 ---
 
-## Variables de entorno
+## Environment variables
 
-Plantilla en [`.env.example`](.env.example). Vite solo expone las variables con prefijo `VITE_`, y se **incrustan en la compilación**: cambiarlas exige recompilar.
+Template in [`.env.example`](.env.example). `VITE_*` variables are **embedded at build time**.
 
-| Variable | Descripción | Valor local |
+| Variable | Description | Local value |
 | --- | --- | --- |
-| `VITE_API_URL` | URL base del backend, sin `/api/v1`. Opcional. | `http://localhost:8000` (por defecto) |
-| `VITE_REVERB_APP_KEY` | Clave pública de Reverb. **Debe coincidir** con `REVERB_APP_KEY` del backend. | — |
-| `VITE_REVERB_HOST` | Host del servidor de WebSockets, sin protocolo. | `localhost` |
-| `VITE_REVERB_PORT` | Puerto de Reverb. | `8080` |
-| `VITE_REVERB_SCHEME` | `http` en local, `https` en producción. | `http` |
+| `VITE_API_URL` | Backend base URL, without `/api/v1`. Optional. | `http://localhost:8000` |
+| `VITE_REVERB_APP_KEY` | Reverb public key, **same** as `REVERB_APP_KEY`. | — |
+| `VITE_REVERB_HOST` | WebSocket host. | `localhost` |
+| `VITE_REVERB_PORT` | Reverb port. | `8080` |
+| `VITE_REVERB_SCHEME` | `http` locally, `https` in production. | `http` |
 
 ---
 
-## Estructura de carpetas
+## Folder structure
 
 ```text
 frontend/
-├── public/                   # Imágenes estáticas: cartas, roles, logros, guía, extras…
+├── public/                   # Static images: cards, roles, achievements, guide, extras…
 ├── src/
-│   ├── main.tsx              # Punto de entrada
-│   ├── App.tsx               # Router, rutas y componentes globales
-│   ├── bootstrap.ts          # Configura axios global e inicializa Echo
-│   ├── echo.ts               # Instancia de Laravel Echo (Reverb)
-│   ├── api/axios.ts          # Cliente HTTP e interceptores
-│   ├── pages/                # Una por ruta: MainMenu, Rooms, GameBoard, Profile, Admin,
-│   │   ├── errors/           #   Leaderboard, info (cómo jugar, saber más) y páginas de error
-│   │   └── …
-│   ├── layouts/              # NotebookLayout (libreta), WallLayout, ErrorLayout, overlay animado
-│   ├── components/
-│   │   ├── game/             # Tablero: board, player, overlays (modales), ui, debug
-│   │   ├── lobby/            # Gestor global de sala, sala de espera, modales de acceso
-│   │   ├── rooms/            # Lista de salas y formularios de crear/editar sala
-│   │   ├── profile/          # Perfil: información, amigos, galería, historial, estadísticas
-│   │   ├── admin/            # Panel de administración y analíticas
-│   │   ├── how-to-play/      # Guía de juego
-│   │   └── ui/               # Navbar, modales, toasts, loader, notificaciones de logros
-│   ├── hooks/                # Lógica reutilizable agrupada por dominio
-│   │   ├── auth/ lobby/ room/ profile/ leaderboard/ admin/ ui/
-│   │   └── game/             # core/ (partida, temporizadores), network/ (sockets, reconexión),
-│   │                         # players/ (acciones, cartas jugables), ui/ y utils/ (debug)
-│   ├── store/                # Stores de Zustand por dominio (ver más abajo)
-│   ├── types/                # Tipos compartidos con la API (api, live-game, user, xp, gallery)
-│   ├── data/                 # Datos estáticos: roles, perks, logros, versiones, notificaciones
-│   └── utils/                # Avatar, experiencia, logger, salida de sala
-├── index.html
+│   ├── main.tsx              # Entry point
+│   ├── App.tsx               # Router and global components
+│   ├── bootstrap.ts          # Global axios setup and Echo
+│   ├── echo.ts               # Laravel Echo instance
+│   ├── api/axios.ts          # HTTP client and interceptors
+│   ├── pages/                # One per route, plus errors/
+│   ├── layouts/              # Notebook, wall, error layouts
+│   ├── components/           # game/, lobby/, rooms/, profile/, admin/, how-to-play/, ui/
+│   ├── hooks/                # Reusable logic by domain
+│   ├── store/                # Zustand stores by domain
+│   ├── types/                # Types shared with the API
+│   ├── data/                 # Static data: roles, perks, achievements, versions
+│   └── utils/                # Avatar, experience, logger, leaving a room
 ├── vite.config.ts
 ├── eslint.config.js
 └── tsconfig.json
@@ -126,134 +115,139 @@ frontend/
 
 ---
 
-## Enrutado
+## Routing
 
-Definido en [`src/App.tsx`](src/App.tsx). Las páginas se cargan de forma perezosa (`React.lazy`) con un *loader* de transición.
+<p align="center">
+  <img src="../docs/assets/profile-tour.gif" alt="Tour of the application pages" width="820">
+</p>
 
-| Ruta | Página | Notas |
+Defined in [`src/App.tsx`](src/App.tsx); pages are lazy loaded.
+
+| Route | Page | Notes |
 | --- | --- | --- |
-| `/` | Menú principal | Layout de libreta |
-| `/rooms` | Lista de salas | Layout de libreta |
-| `/rooms/:id` | `RoomJoinInterceptor` | Guarda el ID de sala y redirige a `/rooms`; la entrada real la gestiona `GlobalRoomManager`. Es el enlace que se comparte. |
-| `/game/:id` | Tablero de juego | Layout propio, pantalla completa |
-| `/leaderboard` | Clasificación | Layout de libreta |
-| `/profile`, `/profile/:userId` | Perfil propio y público | Los invitados ven una vista reducida |
-| `/how-to-play`, `/know-more` | Guía y novedades (*changelog*) | Layout de libreta |
-| `/admin` | Panel de administración | Protegida por `AdminGuard` (rol `admin`) |
-| `/social-error` | Error de autenticación social | Lee `?error=` (`email_taken`, `provider_taken`, `oauth_failed`) |
-| `/room-not-found`, `/room-full`, `/game-already-started`, `/already-in-another-room`, `/unauthorized`, `/user-not-found` | Páginas de error | A ellas se redirige según el `type` que devuelve la API |
-| `*` | 404 | `/rooms/*` redirige a `/room-not-found` |
+| `/` | Main menu | Notebook layout |
+| `/rooms` | Room list | Notebook layout |
+| `/rooms/:id` | `RoomJoinInterceptor` | Shareable link; stores the ID and redirects to `/rooms`. |
+| `/game/:id` | Game board | Full screen |
+| `/leaderboard` | Leaderboard | |
+| `/profile`, `/profile/:userId` | Own and public profile | Guests see a reduced view |
+| `/how-to-play`, `/know-more` | Guide and changelog | |
+| `/admin` | Admin panel | Protected by `AdminGuard` |
+| `/social-error` | Social sign-in error | Reads `?error=` (`email_taken`, `provider_taken`, `email_unverified`, `account_exists`, `oauth_failed`) |
+| `/room-not-found`, `/room-full`, `/game-already-started`, `/already-in-another-room`, `/unauthorized`, `/user-not-found` | Error pages | Chosen by the API's `type` |
+| `*` | 404 | |
 
-Siempre montados fuera del enrutado: `GlobalRoomManager` (panel de la sala actual), `AchievementNotification`, `Toast` y `GlobalLoader`.
+Always mounted: `GlobalRoomManager`, `AchievementNotification`, `Toast` and `GlobalLoader`.
 
 ---
 
-## Gestión del estado
+## State management
 
-Se usa **Zustand** (un *store* por dominio, en `src/store/`).
+**Zustand**, one store per domain in `src/store/`.
 
-| Store | Responsabilidad |
+| Store | Responsibility |
 | --- | --- |
-| `auth/useAuthStore` | Usuario autenticado (id, nombre, avatar, rol, cuentas sociales). Persiste en `localStorage` y se sincroniza entre pestañas. |
-| `auth/useFriendsStore` | Amigos y solicitudes pendientes (recibidas y enviadas). |
-| `room/useRoomStore` | Sala actual: unirse, salir, empezar, expulsar, *game token* y estado de la sala de espera. |
-| `game/useGameStore` | Estado de la partida (`gameData`), `syncGame()` y fin de partida. Es la vista que devuelve `/sync`. |
-| `game/useGameActions` | Acciones del jugador (jugar carta, reaccionar, terminar turno, descartar) con bloqueo mientras hay una petición en vuelo. |
-| `game/useGameUIStore`, `game/useTimerStore` | Estado puramente visual de la partida y temporizadores. |
-| `profile/*`, `leaderboard/*`, `admin/*` | Datos de perfil, clasificación y administración. |
-| `ui/*` | Toasts, notificaciones y registro de la partida, *loader* global y logros. |
+| `auth/useAuthStore` | Authenticated user; persisted and synced across tabs. |
+| `auth/useFriendsStore` | Friends and pending requests. |
+| `room/useRoomStore` | Current room, game token and waiting room. |
+| `game/useGameStore` | Match state (the `/sync` view). |
+| `game/useGameActions` | Player actions, locked while a request is in flight. |
+| `game/useGameUIStore`, `game/useTimerStore` | Visual state and timers. |
+| `profile/*`, `leaderboard/*`, `admin/*` | Page data. |
+| `ui/*` | Toasts, match log, loader, achievements. |
 
-**Principio de diseño:** el cliente **no calcula** el resultado de las jugadas. Las acciones envían la intención al servidor y la respuesta (`applyGameData`) reemplaza el estado local completo.
+**Design principle:** the client **does not compute** move outcomes. It sends the intention and the response replaces the local state.
 
 ---
 
-## Capa de red (API)
+## Network layer (API)
 
-[`src/api/axios.ts`](src/api/axios.ts) exporta una instancia de Axios con `baseURL = {VITE_API_URL}/api/v1`, `withCredentials` y `withXSRFToken` (autenticación por cookies de Sanctum).
+[`src/api/axios.ts`](src/api/axios.ts): Axios with `baseURL = {VITE_API_URL}/api/v1`, `withCredentials` and `withXSRFToken`.
 
-**Interceptor de petición**
+The request interceptor shows the global loader (unless `hideLoader`) and adds **`X-Game-Token`**.
 
-- Activa el *loader* global (salvo que la petición pase `hideLoader: true`).
-- Añade la cabecera **`X-Game-Token`** con el token guardado en `localStorage`.
-
-**Interceptor de respuesta**
-
-| Estado | Comportamiento |
+| Response status | Behaviour |
 | --- | --- |
-| `429` | Avisa de que se está yendo demasiado rápido. |
-| `401` / `419` en rutas de sala (`/sync`, `/leave`, `/join`, `/report-disconnect`, `/broadcasting/auth`) | Solo borra el *game token*. |
-| `401` / `419` en otras rutas (salvo login/registro/invitado) | Cierra la sesión local. |
+| `429` | Warns about going too fast. |
+| `401` / `419` on room routes | Only drops the game token. |
+| `401` / `419` elsewhere (except login/register/guest) | Closes the local session. |
 
-`getCsrfCookie()` solicita `/sanctum/csrf-cookie` y se invoca antes de login, registro y operaciones sensibles.
+`getCsrfCookie()` requests `/sanctum/csrf-cookie` before sensitive operations.
 
 ---
 
-## Tiempo real (WebSockets)
+## Real time (WebSockets)
 
-[`src/echo.ts`](src/echo.ts) configura Laravel Echo con el *broadcaster* `reverb`. El autorizador de canales reutiliza la instancia de Axios (`POST /broadcasting/auth`), de modo que la autorización viaja con la cookie de sesión.
+[`src/echo.ts`](src/echo.ts) configures Echo with the `reverb` broadcaster; channel authorisation reuses the Axios instance.
 
-| Canal | Hook | Eventos | Qué hace |
+| Channel | Hook | Events | Does |
 | --- | --- | --- | --- |
-| `lobby` (público) | `useLobbySockets` | `RoomListUpdated` | Recarga la lista de salas. |
-| `room.{id}` (presencia) | `useRoomSockets` (sala de espera) | `RoomStateUpdated`, `GameStarted` | Recarga la sala, detecta expulsiones y navega a `/game/:id` al empezar. |
-| `room.{id}` (presencia) | `useGameSockets` (partida) | `RoomStateUpdated` + eventos de presencia | Notificaciones, logros y **resincronización** con `/sync`. |
-| `users.{id}` (privado) | `useGameSockets` | `GameFinalized` | Resumen de experiencia al acabar la partida (solo usuarios registrados). |
+| `lobby` | `useLobbySockets` | `RoomListUpdated` | Reloads the list. |
+| `room.{id}` (waiting) | `useRoomSockets` | `RoomStateUpdated`, `GameStarted` | Reloads, detects kicks, goes to `/game/:id`. |
+| `room.{id}` (match) | `useGameSockets` | `RoomStateUpdated` + presence | Notifications, achievements and **resync**. |
+| `users.{id}` | `useGameSockets` | `GameFinalized` | XP summary. |
 
-**Patrón de sincronización:** el evento `RoomStateUpdated` no transporta el estado completo; solo avisa. Al recibirlo, el cliente espera 100 ms (para agrupar ráfagas de eventos) y llama a `POST /rooms/{id}/sync`.
+**Sync pattern:** the event only signals. The client waits 100 ms (to group bursts) and calls `/sync`.
 
-**Presencia y desconexiones:** cuando un jugador sale del canal de presencia (`leaving`), los clientes que siguen conectados avisan al servidor con `POST /rooms/{id}/report-disconnect`. Además, al cerrar la pestaña se envía un `sendBeacon` a `/leave` (`useLeaveOnUnload`). Echo se desconecta en `pagehide` y se reconecta en `pageshow` si la página venía de la caché.
+```mermaid
+flowchart LR
+    E["RoomStateUpdated<br/>event"] --> H["useGameSockets<br/>waits 100 ms"]
+    H --> S["POST /sync"]
+    S --> Z["useGameStore<br/>applyGameData"]
+    Z --> UI["Board components"]
+```
 
----
-
-## Flujos principales
-
-- **Sesión:** al arrancar, `useSessionGuard` comprueba si hay rastro local de sesión (o un retorno de OAuth con `?login=success`) y valida la sesión con `GET /me`; si falla, limpia el estado.
-- **Entrar a una sala:** `GlobalRoomManager` decide qué mostrar según el estado: modal de contraseña, modal de nombre de invitado (si no hay sesión), panel de la sala de espera o banner de partida en curso. `useRoomSession` intenta unirse automáticamente y traduce los `type` de error de la API a páginas de error.
-- **Partida:** `useLiveGame` hace `join` (reconexión), `sync` inicial, escucha los sockets y avisa al servidor al salir. Al terminar, limpia el *game token* y el estado.
-- **Orientación:** en móviles en vertical, `OrientationWarning` pide girar el dispositivo.
-
-Los detalles de cómo responde el servidor a cada paso están en [`docs/rooms.md`](../docs/rooms.md).
+**Presence:** when a player leaves the channel, the others call `report-disconnect`. Closing the tab sends a `sendBeacon` to `/leave`.
 
 ---
 
-## Almacenamiento local
+## Main flows
 
-| Clave en `localStorage` | Contenido |
+- **Session:** `useSessionGuard` validates local session traces (or an OAuth return) with `GET /me`.
+- **Entering a room:** `GlobalRoomManager` shows the password modal, guest name modal, waiting room or "match in progress" banner; `useRoomSession` maps API errors to pages.
+- **Match:** `useLiveGame` joins, syncs, listens to sockets and notifies on exit.
+- **Orientation:** on upright phones `OrientationWarning` asks to rotate.
+
+Server behaviour is described in [`docs/rooms.md`](../docs/rooms.md).
+
+---
+
+## Local storage
+
+| Key | Contents |
 | --- | --- |
-| `game_token` | Token de la partida (se envía como `X-Game-Token`). |
-| `active_room_id` | Sala actual, para recuperarla tras recargar. |
-| `role_reveal_shown:{roomId}` | Evita repetir la animación de revelación de rol. |
-| `death_modal_shown:{roomId}` | Evita repetir el modal de eliminación. |
-| `userId`, `user`, `avatar`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Caché de la sesión (se valida siempre con `/me`). |
+| `game_token` | Match token. |
+| `active_room_id` | Current room, to recover after reload. |
+| `role_reveal_shown:{roomId}` | Avoids repeating the role reveal. |
+| `death_modal_shown:{roomId}` | Avoids repeating the elimination modal. |
+| `userId`, `user`, `avatar`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Session cache (always validated with `/me`). |
 
-> `localStorage` es solo una caché de conveniencia: la autenticación real es la cookie de sesión del servidor.
-
----
-
-## Estilos y diseño
-
-- **Tailwind CSS 4** (plugin `@tailwindcss/vite`) para utilidades y **CSS Modules** (`*.module.css`) para los componentes con diseño complejo (tablero, cartas, modales).
-- Tipografía manuscrita **Kalam** (Google Fonts) y estética *bureaucratic-punk*: libreta, papel, sellos y madera. Las páginas principales comparten `NotebookLayout`.
-- El tablero está pensado en **horizontal** (*landscape-first*) y las pantallas portátiles tienen ajustes específicos.
-- Se ha cuidado la accesibilidad (etiquetas ARIA, `useFocusTrap` en modales, navegación con teclado).
+> `localStorage` is only a convenience cache: real authentication is the server session cookie.
 
 ---
 
-## Compilación y despliegue
+## Styling and design
 
-`bun run build` genera `dist/` con *code-splitting* manual (`vendor-react`, `vendor-echarts`, `vendor-icons` y `vendor`).
-
-En producción, [`docker/Dockerfile.prod`](../docker/Dockerfile.prod) compila el frontend con Bun y lo sirve con **Nginx** ([`docker/nginx.conf`](../docker/nginx.conf)): *fallback* a `index.html` para la SPA, `index.html` sin caché y recursos estáticos con caché inmutable de 6 meses. Las variables `VITE_*` se pasan como `ARG` en el *build*. Ver [`DEPLOYMENT.md`](../DEPLOYMENT.md).
+- **Tailwind CSS 4** for utilities and **CSS Modules** for complex components.
+- Handwritten **Kalam** font and a *bureaucratic-punk* look: notebook, paper, stamps and wood.
+- The board is **landscape-first**.
+- Accessibility: ARIA labels, focus trapping in modals, keyboard navigation.
 
 ---
 
-## Documentación relacionada
+## Build and deployment
 
-- [README principal](../README.md)
-- [Sistema de salas y partidas](../docs/rooms.md)
-- [Sistema de amistades](../docs/friendships.md)
-- [Autenticación social](../docs/social-auth.md)
-- [Sistema de cartas](../docs/cards-system.md) y [guía para crear cartas nuevas](../docs/new-cards.md)
-- [Logros](../docs/achievements.md)
-- [Niveles y experiencia](../docs/levels.md)
-- [Guía de despliegue](../DEPLOYMENT.md)
+`bun run build` creates `dist/` with manual code splitting. In production [`docker/Dockerfile.prod`](../docker/Dockerfile.prod) builds with Bun and serves with **Nginx** ([`docker/nginx.conf`](../docker/nginx.conf)): SPA fallback, `index.html` uncached and static assets cached for 6 months. See [`DEPLOYMENT.md`](../DEPLOYMENT.md).
+
+---
+
+## Related documentation
+
+- [Main README](../README.md)
+- [Rooms and matches](../docs/rooms.md)
+- [Friend system](../docs/friendships.md)
+- [Social sign-in](../docs/social-auth.md)
+- [Card system](../docs/cards-system.md) and [creating new cards](../docs/new-cards.md)
+- [Achievements](../docs/achievements.md)
+- [Levels and experience](../docs/levels.md)
+- [Deployment guide](../DEPLOYMENT.md)

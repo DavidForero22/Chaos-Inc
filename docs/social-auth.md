@@ -1,261 +1,269 @@
-# Autenticación social
+**English** · [Español](social-auth.es.md)
 
-Este documento explica cómo funciona el inicio de sesión con **Google** y **Discord** en Chaos Inc.: la configuración necesaria, el flujo OAuth completo, cómo se vinculan y desvinculan las cuentas, y cómo se gestionan los errores.
+[← Back to the README](../README.md)
 
-**Código fuente de referencia**
+# Social sign-in
 
-| Pieza | Archivo |
+This document explains how signing in with **Google** and **Discord** works in Chaos Inc.: required configuration, the full OAuth flow, linking and unlinking accounts, and error handling.
+
+**Reference source code**
+
+| Piece | File |
 | --- | --- |
-| Controlador (redirección, *callback*, desvinculación) | [`SocialAuthController`](../backend/app/Http/Controllers/Auth/SocialAuthController.php) |
-| Lógica de negocio | [`SocialAuthService`](../backend/app/Services/Auth/SocialAuthService.php) |
-| Modelo | [`SocialAccount`](../backend/app/Models/SocialAccount.php) y relaciones de [`User`](../backend/app/Models/User.php) |
-| Rutas OAuth | [`routes/web.php`](../backend/routes/web.php) |
-| Ruta de desvinculación | [`routes/api.php`](../backend/routes/api.php) |
-| Configuración | [`config/services.php`](../backend/config/services.php), [`AppServiceProvider`](../backend/app/Providers/AppServiceProvider.php) |
-| Migración | [`create_users_table`](../backend/database/migrations/0001_01_01_000000_create_users_table.php) (tabla `social_accounts`) |
+| Controller (redirect, callback, unlink) | [`SocialAuthController`](../backend/app/Http/Controllers/Auth/SocialAuthController.php) |
+| Business logic | [`SocialAuthService`](../backend/app/Services/Auth/SocialAuthService.php) |
+| Model | [`SocialAccount`](../backend/app/Models/SocialAccount.php) and [`User`](../backend/app/Models/User.php) relations |
+| OAuth routes | [`routes/web.php`](../backend/routes/web.php) |
+| Unlink route | [`routes/api.php`](../backend/routes/api.php) |
+| Configuration | [`config/services.php`](../backend/config/services.php), [`AppServiceProvider`](../backend/app/Providers/AppServiceProvider.php) |
+| Migration | [`create_users_table`](../backend/database/migrations/0001_01_01_000000_create_users_table.php) (`social_accounts` table) |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Visión general](#1-visión-general)
-2. [Configuración](#2-configuración)
-3. [Modelo de datos](#3-modelo-de-datos)
+1. [Overview](#1-overview)
+2. [Configuration](#2-configuration)
+3. [Data model](#3-data-model)
 4. [Endpoints](#4-endpoints)
-5. [El flujo de inicio de sesión](#5-el-flujo-de-inicio-de-sesión)
-6. [Resolución de la cuenta: `findOrCreateUser`](#6-resolución-de-la-cuenta-findorcreateuser)
-7. [Vincular una cuenta a un perfil existente](#7-vincular-una-cuenta-a-un-perfil-existente)
-8. [Desvincular una cuenta](#8-desvincular-una-cuenta)
-9. [Gestión de errores](#9-gestión-de-errores)
-10. [El lado del cliente](#10-el-lado-del-cliente)
-11. [Consideraciones de seguridad y limitaciones](#11-consideraciones-de-seguridad-y-limitaciones)
+5. [The sign-in flow](#5-the-sign-in-flow)
+6. [Resolving the account: `findOrCreateUser`](#6-resolving-the-account-findorcreateuser)
+7. [Linking an account to an existing profile](#7-linking-an-account-to-an-existing-profile)
+8. [Unlinking an account](#8-unlinking-an-account)
+9. [Error handling](#9-error-handling)
+10. [The client side](#10-the-client-side)
+11. [Security considerations and limitations](#11-security-considerations-and-limitations)
 
 ---
 
-## 1. Visión general
+## 1. Overview
 
-- Proveedores admitidos: **`google`** y **`discord`** (constante `ALLOWED_PROVIDERS` del controlador; cualquier otro devuelve `404`). Google usa Laravel Socialite y Discord el paquete comunitario `socialiteproviders/discord`.
-- Es una **autenticación con sesión (cookies)**, igual que el inicio de sesión con contraseña: al terminar el flujo OAuth, el usuario queda autenticado en el guard `web` y recibe la cookie de sesión. **No se emiten tokens** hacia el frontend.
-- Una cuenta de Chaos Inc. puede tener **varios métodos de acceso** a la vez: contraseña, Google y/o Discord. La identidad es siempre el registro de `users`; las cuentas sociales son métodos de acceso adicionales (`social_accounts`).
-- Las rutas OAuth viven en `routes/web.php` (no en la API) porque Socialite guarda en la **sesión** el parámetro `state` que protege del CSRF durante el flujo.
+<p align="center">
+  <img src="assets/login.png" alt="Sign-in with Google and Discord" width="820">
+</p>
+
+- Supported providers: **`google`** and **`discord`** (`ALLOWED_PROVIDERS` constant; anything else returns `404`). Google uses Laravel Socialite and Discord the community package `socialiteproviders/discord`.
+- It is **session (cookie) authentication**, like password sign-in: after the OAuth flow the user is authenticated on the `web` guard and gets the session cookie. **No tokens are issued** to the frontend.
+- One Chaos Inc. account can have **several sign-in methods** at once: password, Google and/or Discord. The identity is always the `users` record; social accounts are additional methods (`social_accounts`).
+- OAuth routes live in `routes/web.php` (not in the API) because Socialite stores in the **session** the `state` parameter that protects the flow against CSRF.
 
 ---
 
-## 2. Configuración
+## 2. Configuration
 
-### 2.1 Variables de entorno (`backend/.env`)
+### 2.1 Environment variables (`backend/.env`)
 
-| Variable | Descripción |
+| Variable | Description |
 | --- | --- |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Credenciales de la aplicación en Google. |
-| `GOOGLE_REDIRECT_URI` | URI de retorno. Por defecto `${APP_URL}/auth/google/callback`. |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Credenciales de la aplicación en Discord. |
-| `DISCORD_REDIRECT_URI` | Por defecto `${APP_URL}/auth/discord/callback`. |
-| `APP_URL` | URL pública del **backend** (p. ej. `http://localhost:8000` o `https://api.midominio.com`). |
-| `FRONTEND_URL` | URL del frontend: destino de todas las redirecciones finales. |
-| `SESSION_DOMAIN`, `SANCTUM_STATEFUL_DOMAINS` | Deben incluir el dominio real en producción para que la cookie de sesión funcione. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google application credentials. |
+| `GOOGLE_REDIRECT_URI` | Return URI. Defaults to `${APP_URL}/auth/google/callback`. |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Discord application credentials. |
+| `DISCORD_REDIRECT_URI` | Defaults to `${APP_URL}/auth/discord/callback`. |
+| `APP_URL` | Public URL of the **backend** (e.g. `http://localhost:8000` or `https://api.mydomain.com`). |
+| `FRONTEND_URL` | Frontend URL: destination of every final redirect. |
+| `SESSION_DOMAIN`, `SANCTUM_STATEFUL_DOMAINS` | Must include the real domain in production so the session cookie works. |
 
-Las claves se leen desde `config/services.php`. El proveedor de Discord se registra en `AppServiceProvider` mediante el evento `SocialiteWasCalled`.
+Keys are read from `config/services.php`. The Discord provider is registered in `AppServiceProvider` through the `SocialiteWasCalled` event.
 
-### 2.2 Registrar las aplicaciones OAuth
+### 2.2 Registering the OAuth applications
 
-1. **Google** — [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services* → *Credentials* → crear un **ID de cliente de OAuth** de tipo *Aplicación web*. En *URI de redireccionamiento autorizados* añade `{APP_URL}/auth/google/callback`.
-2. **Discord** — [Discord Developer Portal](https://discord.com/developers/applications) → crear una aplicación → *OAuth2*. En *Redirects* añade `{APP_URL}/auth/discord/callback`.
+1. **Google** — [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services* → *Credentials* → create an **OAuth client ID** of type *Web application*. Under *Authorised redirect URIs* add `{APP_URL}/auth/google/callback`.
+2. **Discord** — [Discord Developer Portal](https://discord.com/developers/applications) → create an application → *OAuth2*. Under *Redirects* add `{APP_URL}/auth/discord/callback`.
 
-> La URI registrada en el proveedor debe coincidir **exactamente** con `*_REDIRECT_URI`, incluyendo el esquema (`http`/`https`) y el puerto.
+> The URI registered with the provider must match `*_REDIRECT_URI` **exactly**, including scheme (`http`/`https`) and port.
 
-### 2.3 Permisos solicitados (*scopes*)
+### 2.3 Requested scopes
 
-- **Google:** los predeterminados de Socialite (identidad, nombre, correo y foto).
-- **Discord:** `identify` y `email`, que el controlador solicita de forma explícita.
+- **Google:** Socialite defaults (identity, name, email and picture).
+- **Discord:** `identify` and `email`, requested explicitly by the controller.
 
-### 2.4 Requisito de dominio y cookies
+### 2.4 Domain and cookie requirement
 
-El *callback* lo recibe el **backend** y es allí donde se inicia la sesión. Para que el navegador envíe después esa cookie desde el frontend, ambos deben estar en el **mismo sitio** (por ejemplo `localhost:5173` y `localhost:8000` en desarrollo, o `midominio.com` y `api.midominio.com` en producción) y el dominio debe figurar en `SANCTUM_STATEFUL_DOMAINS`. CORS también debe permitir el origen del frontend con credenciales.
+The **backend** receives the callback and starts the session there. For the browser to send that cookie from the frontend, both must be on the **same site** (for example `localhost:5173` and `localhost:8000` in development, or `mydomain.com` and `api.mydomain.com` in production) and the domain must be listed in `SANCTUM_STATEFUL_DOMAINS`. CORS must also allow the frontend origin with credentials.
 
 ---
 
-## 3. Modelo de datos
+## 3. Data model
 
-### Tabla `social_accounts`
+### `social_accounts` table
 
-| Columna | Descripción |
+| Column | Description |
 | --- | --- |
-| `id` | Clave primaria. |
+| `id` | Primary key. |
 | `user_id` | FK → `users.id` (`ON DELETE CASCADE`). |
-| `provider_name` | `google` o `discord`. |
-| `provider_id` | ID del usuario **en el proveedor** (inmutable; es la clave real de identidad). |
-| `provider_avatar` | URL de la foto de perfil en el proveedor (opcional). |
-| `created_at`, `updated_at` | Marcas de tiempo. |
+| `provider_name` | `google` or `discord`. |
+| `provider_id` | User ID **at the provider** (immutable; the real identity key). |
+| `provider_avatar` | URL of the provider profile picture (optional). |
+| `created_at`, `updated_at` | Timestamps. |
 
-Restricciones e índices:
+Constraints and indexes:
 
-| Restricción | Efecto |
+| Constraint | Effect |
 | --- | --- |
-| `UNIQUE (user_id, provider_name)` | Un usuario solo puede vincular **una** cuenta de Google y **una** de Discord. |
-| `UNIQUE (provider_name, provider_id)` | Una cuenta de Google/Discord solo puede estar vinculada a **un** usuario de Chaos Inc. |
-| `INDEX (provider_name)` | Acelera las estadísticas del panel de administración. |
+| `UNIQUE (user_id, provider_name)` | A user can link only **one** Google and **one** Discord account. |
+| `UNIQUE (provider_name, provider_id)` | A Google/Discord account can be linked to only **one** Chaos Inc. user. |
+| `INDEX (provider_name)` | Speeds up admin panel statistics. |
 
-### Cambios en `users` que lo hacen posible
+### Changes in `users` that make it possible
 
-- `password` es **nullable**: una cuenta creada solo con Google/Discord no tiene contraseña.
-- `email` es nullable y único. Si el proveedor no entrega correo, se genera uno ficticio (ver [6](#6-resolución-de-la-cuenta-findorcreateuser)).
+- `password` is **nullable**: an account created only with Google/Discord has no password.
+- `email` is nullable and unique. If the provider gives no email, a fake one is generated (see [6](#6-resolving-the-account-findorcreateuser)).
 
-### Cómo lo expone la API
+### How the API exposes it
 
-[`UserResource`](../backend/app/Http/Resources/UserResource.php) incluye:
+[`UserResource`](../backend/app/Http/Resources/UserResource.php) includes:
 
-- `hasPassword` (booleano): indica si el usuario tiene contraseña propia. El cliente lo usa para saber si podrá desvincular su último método de acceso.
-- `socialAccounts`: lista de `{ provider, avatar }`. Solo se carga en `GET /users/{user}` cuando quien consulta es **el propio usuario o un administrador**; no es visible para terceros. `GET /me` no la incluye.
+- `hasPassword` (boolean): whether the user has their own password. The client uses it to know if the last sign-in method can be unlinked.
+- `socialAccounts`: list of `{ provider, avatar }`. Only loaded in `GET /users/{user}` when the requester is **that user or an admin**. `GET /me` does not include it.
 
 ---
 
 ## 4. Endpoints
 
-| Método y ruta | Acceso | Descripción |
+| Method and route | Access | Description |
 | --- | --- | --- |
-| `GET /auth/{provider}/redirect` | Público | Inicia el flujo: redirige a la pantalla de autorización del proveedor. Acepta `?return_to=/ruta`. |
-| `GET /auth/{provider}/callback` | Público | Recibe al usuario de vuelta del proveedor, resuelve la cuenta, inicia la sesión y redirige al frontend. |
-| `DELETE /api/v1/users/{user}/social/{provider}` | Autenticado (el propio usuario o un administrador) | Desvincula una cuenta social. Cuerpo opcional: `{ "password": "…" }`. |
+| `GET /auth/{provider}/redirect` | Public | Starts the flow: redirects to the provider's authorisation screen. Accepts `?return_to=/path`. |
+| `GET /auth/{provider}/callback` | Public | Receives the user back, resolves the account, starts the session and redirects to the frontend. |
+| `DELETE /api/v1/users/{user}/social/{provider}` | Authenticated (that user or an admin) | Unlinks a social account. Optional body: `{ "password": "…" }`. |
 
-Las rutas OAuth **no llevan el prefijo `/api/v1`** (están en `web.php`): son `http://localhost:8000/auth/google/redirect`, etc.
+OAuth routes **have no `/api/v1` prefix** (they are in `web.php`): `http://localhost:8000/auth/google/redirect`, etc.
 
 ---
 
-## 5. El flujo de inicio de sesión
+## 5. The sign-in flow
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuario
-    participant F as Frontend React
-    participant B as Backend Laravel
-    participant P as Proveedor (Google o Discord)
+    participant U as User
+    participant F as React frontend
+    participant B as Laravel backend
+    participant P as Provider (Google or Discord)
 
-    U->>F: pulsa "Google" o "Discord"
-    F->>B: navegación a /auth/{provider}/redirect?return_to=/ruta
-    B->>B: guarda oauth_return_to en la sesión
-    B-->>U: 302 a la pantalla de autorización del proveedor
-    U->>P: inicia sesión y acepta los permisos
-    P-->>U: 302 a /auth/{provider}/callback?code=…&state=…
+    U->>F: clicks "Google" or "Discord"
+    F->>B: navigates to /auth/{provider}/redirect?return_to=/path
+    B->>B: stores oauth_return_to in the session
+    B-->>U: 302 to the provider's authorisation screen
+    U->>P: signs in and grants permissions
+    P-->>U: 302 to /auth/{provider}/callback?code=…&state=…
     U->>B: GET /auth/{provider}/callback
-    B->>P: intercambia el code por los datos del usuario
+    B->>P: exchanges the code for the user data
     B->>B: SocialAuthService.findOrCreateUser
-    B->>B: login en el guard web (remember) y regenera la sesión
-    B-->>U: 302 a FRONTEND_URL/ruta?login=success
-    U->>F: carga la SPA
-    F->>B: GET /api/v1/me (con la cookie de sesión)
-    B-->>F: datos del usuario
+    B->>B: login on the web guard (remember) and regenerate the session
+    B-->>U: 302 to FRONTEND_URL/path?login=success
+    U->>F: loads the SPA
+    F->>B: GET /api/v1/me (with the session cookie)
+    B-->>F: user data
 ```
 
-### Paso a paso
+### Step by step
 
-**1. Redirección** (`redirect`)
+**1. Redirect** (`redirect`)
 
-- Si el proveedor no está permitido → `404`.
-- Si llega `return_to`, se guarda en la sesión (`oauth_return_to`).
-- Para Discord se añaden los *scopes* `identify` y `email`.
-- Se devuelve la redirección del proveedor (Socialite genera el `state` y lo guarda en la sesión).
+- Provider not allowed → `404`.
+- If `return_to` is present it is stored in the session (`oauth_return_to`).
+- For Discord the `identify` and `email` scopes are added.
+- The provider redirect is returned (Socialite generates the `state` and stores it in the session).
 
-**2. *Callback***
+**2. Callback**
 
-- Se obtiene el usuario del proveedor con `Socialite::driver($provider)->user()`. Si falla (el usuario canceló, `state` inválido, error del proveedor…) se registra el error y se redirige a `/social-error?error=oauth_failed`.
-- Se lee si **ya hay una sesión activa** (`Auth::guard('web')->user()`): eso distingue entre *iniciar sesión* y *vincular a un perfil existente*.
-- `SocialAuthService::findOrCreateUser` resuelve (o crea) el usuario. Si falla, se traduce la causa a un código de error (ver [9](#9-gestión-de-errores)).
-- Si todo va bien: `Auth::guard('web')->login($user, remember: true)` y `session()->regenerate()` (previene la fijación de sesión).
-- Se recupera `oauth_return_to` de la sesión (por defecto `/`) y se redirige a `{FRONTEND_URL}{return_to}?login=success`.
+- The provider user is obtained with `Socialite::driver($provider)->user()`. On failure (user cancelled, invalid `state`, provider error…) the error is logged and the user goes to `/social-error?error=oauth_failed`.
+- It checks whether **a session is already active** (`Auth::guard('web')->user()`): that tells *signing in* apart from *linking to an existing profile*.
+- `SocialAuthService::findOrCreateUser` resolves (or creates) the user. On failure the cause becomes an error code (see [9](#9-error-handling)).
+- On success: `Auth::guard('web')->login($user, remember: true)` and `session()->regenerate()` (prevents session fixation).
+- `oauth_return_to` is read back (default `/`) and the user is redirected to `{FRONTEND_URL}{return_to}?login=success`.
 
 ---
 
-## 6. Resolución de la cuenta: `findOrCreateUser`
+## 6. Resolving the account: `findOrCreateUser`
 
-[`SocialAuthService::findOrCreateUser`](../backend/app/Services/Auth/SocialAuthService.php) recibe los datos del proveedor, el nombre del proveedor y el usuario con sesión activa (si lo hay).
+[`SocialAuthService::findOrCreateUser`](../backend/app/Services/Auth/SocialAuthService.php) receives the provider data, the provider name and the user with an active session (if any).
 
 ```mermaid
 flowchart TD
-    S["Datos del proveedor recibidos"] --> L{"¿Hay una sesión<br/>activa?"}
-    L -->|"sí"| A1{"¿Esa cuenta social<br/>ya existe?"}
-    A1 -->|"es de otro usuario"| E1["Error: provider_taken"]
-    A1 -->|"es del usuario actual"| A2["No hace nada nuevo"]
-    A1 -->|"no existe"| A3["Vincularla al usuario actual"]
-    L -->|"no"| B1{"¿Existe la cuenta social<br/>por provider + provider_id?"}
-    B1 -->|"sí"| B2["Actualizar la foto y devolver su usuario"]
-    B1 -->|"no"| B3{"¿El proveedor<br/>entrega un email?"}
-    B3 -->|"sin verificar"| E2["Error: email_unverified"]
-    B3 -->|"verificado y ya en uso"| E3["Error: account_exists"]
-    B3 -->|"sin email o email libre"| B5["Crear un usuario nuevo y vincular"]
+    S["Provider data received"] --> L{"Is there an<br/>active session?"}
+    L -->|"yes"| A1{"Does that social<br/>account exist?"}
+    A1 -->|"belongs to someone else"| E1["Error: provider_taken"]
+    A1 -->|"belongs to current user"| A2["Nothing new"]
+    A1 -->|"does not exist"| A3["Link it to the current user"]
+    L -->|"no"| B1{"Social account found by<br/>provider + provider_id?"}
+    B1 -->|"yes"| B2["Refresh picture, return its user"]
+    B1 -->|"no"| B3{"Does the provider<br/>give an email?"}
+    B3 -->|"unverified"| E2["Error: email_unverified"]
+    B3 -->|"verified and already in use"| E3["Error: account_exists"]
+    B3 -->|"no email or free email"| B5["Create a new user and link"]
 ```
 
-### Caso A: ya hay una sesión (vincular)
+### Case A: there is a session (linking)
 
-1. Se busca una `social_accounts` con ese `provider_name` + `provider_id`.
-2. Si existe y pertenece a **otro** usuario → se lanza `VND_ALREADY_LINKED_TO_OTHER` (se traduce a `provider_taken`).
-3. Si no existe, se **vincula** al usuario actual.
-4. Si el usuario no tenía foto de perfil, se usa la del proveedor.
-5. Se devuelve el **usuario de la sesión**: no se cambia de identidad.
+1. A `social_accounts` row with that `provider_name` + `provider_id` is searched.
+2. If it exists and belongs to **another** user → `VND_ALREADY_LINKED_TO_OTHER` (becomes `provider_taken`).
+3. If it does not exist, it is **linked** to the current user.
+4. If the user had no profile picture, the provider's is used.
+5. The **session user** is returned: identity does not change.
 
-### Caso B: no hay sesión (iniciar sesión o registrarse)
+### Case B: no session (sign in or register)
 
-1. **Cuenta social conocida.** Si ya existe la pareja `provider + provider_id`, se actualiza `provider_avatar` (por si cambió la foto en el proveedor), se completa el `avatar` del usuario si estaba vacío y se devuelve ese usuario.
-2. **Comprobación del correo.** Si el proveedor entrega un correo, debe estar **verificado** (`email_verified` en Google, `verified` en Discord); si no, se lanza `VND_EMAIL_NOT_VERIFIED`. Si ya pertenece a un usuario, se lanza `VND_ACCOUNT_EXISTS`: **nunca se vincula una cuenta existente solo por coincidir el correo**, hay que iniciar sesión y vincular desde el perfil.
-3. **Usuario nuevo.** Si no coincide nada, se crea (dentro de una **transacción**, para no dejar un usuario huérfano si falla la vinculación):
+1. **Known social account.** If `provider + provider_id` exists, `provider_avatar` is refreshed, the user's `avatar` is filled if empty and that user is returned.
+2. **Email check.** If the provider gives an email, it must be **verified** (`email_verified` in Google, `verified` in Discord); otherwise `VND_EMAIL_NOT_VERIFIED`. If it already belongs to a user, `VND_ACCOUNT_EXISTS`: **an existing account is never linked just because the email matches**; you have to sign in and link it from your profile.
+3. **New user.** Otherwise one is created (inside a **transaction**, so no orphan user is left if linking fails):
 
-| Campo | Valor |
+| Field | Value |
 | --- | --- |
-| `username` | Generado desde el nombre del proveedor (ver abajo). |
-| `email` | El del proveedor, o `{provider}_{id}@oauth.noemail` si no lo entrega. |
-| `password` | `null` (sin contraseña). |
+| `username` | Generated from the provider name (below). |
+| `email` | The provider's, or `{provider}_{id}@oauth.noemail` if none. |
+| `password` | `null`. |
 | `role` | `user`. |
 | `is_guest` | `false`. |
-| `avatar` | La foto del proveedor. |
+| `avatar` | The provider picture. |
 
-Se vincula además su primera cuenta social (`provider_name`, `provider_id`, `provider_avatar`).
+Its first social account is linked too (`provider_name`, `provider_id`, `provider_avatar`).
 
-### Generación del nombre de usuario
+### Username generation
 
-`generateUsername` parte del nombre (o *nickname*) del proveedor:
+`generateUsername` starts from the provider name (or nickname):
 
-1. Sustituye espacios por `_` y elimina todo lo que no sea `A-Z`, `a-z`, `0-9` o `_` (si queda vacío, usa `user`).
-2. Lo recorta a **12 caracteres**.
-3. Si ya existe (sin distinguir mayúsculas), añade un sufijo `_N` con el siguiente número libre (`Ana`, `Ana_2`, `Ana_3`…).
-
----
-
-## 7. Vincular una cuenta a un perfil existente
-
-Es el mismo *callback* con el **Caso A**. Desde el perfil, el usuario pulsa el botón de un proveedor no vinculado; el cliente navega a `/auth/{provider}/redirect`. Como el navegador ya tiene la cookie de sesión, el *callback* detecta la sesión y vincula en lugar de iniciar sesión.
-
-Rechazos posibles (todos acaban en `/social-error`):
-
-- La cuenta de Google/Discord **ya está vinculada a otro usuario** → `provider_taken`.
-- El usuario **ya tiene otra cuenta del mismo proveedor** vinculada (violaría `UNIQUE (user_id, provider_name)`) → `provider_taken`.
+1. Spaces become `_` and everything other than `A-Z`, `a-z`, `0-9` or `_` is removed (`user` if nothing is left).
+2. It is cut to **12 characters**.
+3. If taken (case-insensitive), a `_N` suffix with the next free number is added (`Ana`, `Ana_2`, `Ana_3`…).
 
 ---
 
-## 8. Desvincular una cuenta
+## 7. Linking an account to an existing profile
 
-`DELETE /api/v1/users/{user}/social/{provider}` — cuerpo opcional `{ "password": "…" }` (8 caracteres como mínimo).
+It is the same callback with **Case A**. From the profile the user clicks an unlinked provider; the client navigates to `/auth/{provider}/redirect`. Since the browser already has the session cookie, the callback links instead of signing in.
 
-**Autorización:** `Gate::authorize('update', $user)` ([`UserPolicy`](../backend/app/Policies/UserPolicy.php)): solo el propio usuario o un administrador.
+Possible rejections (all end in `/social-error`):
 
-**Regla de seguridad:** un usuario no puede quedarse **sin ningún método de acceso**. Dentro de una transacción:
+- The Google/Discord account **is already linked to another user** → `provider_taken`.
+- The user **already has another account from that provider** (would violate `UNIQUE (user_id, provider_name)`) → `provider_taken`.
+
+---
+
+## 8. Unlinking an account
+
+`DELETE /api/v1/users/{user}/social/{provider}` — optional body `{ "password": "…" }` (at least 8 characters).
+
+**Authorisation:** `Gate::authorize('update', $user)` ([`UserPolicy`](../backend/app/Policies/UserPolicy.php)): only that user or an admin.
+
+**Safety rule:** a user can never be left **without any sign-in method**. Inside a transaction:
 
 ```mermaid
 flowchart TD
-    D["Solicitud de desvinculación"] --> Q{"¿Tiene contraseña<br/>o más de una cuenta social?"}
-    Q -->|"sí"| OK["Eliminar la cuenta social"]
-    Q -->|"no: es su último método"| P{"¿Se envió password?"}
+    D["Unlink request"] --> Q{"Has a password<br/>or more than one social account?"}
+    Q -->|"yes"| OK["Delete the social account"]
+    Q -->|"no: it is the last method"| P{"Was a password sent?"}
     P -->|"no"| R["428 PASSWORD_REQUIRED"]
-    P -->|"sí"| S["Guardar la contraseña (con hash)<br/>y eliminar la cuenta social"]
+    P -->|"yes"| S["Save the password (hashed)<br/>and delete the social account"]
 ```
 
-| Situación del usuario | Resultado |
+| User situation | Result |
 | --- | --- |
-| Tiene contraseña | Se desvincula sin más (aunque sea su última cuenta social). |
-| Sin contraseña y con **2** cuentas sociales | Se desvincula una sin más; le queda la otra. |
-| Sin contraseña y con **1** cuenta social, sin `password` en la petición | `428` con `{ "error_code": "PASSWORD_REQUIRED", "message": "…" }`. |
-| Sin contraseña y con **1** cuenta social, con `password` | Se establece esa contraseña y luego se desvincula. |
+| Has a password | Unlinked directly (even if it is the last social account). |
+| No password, **2** social accounts | One is unlinked; the other remains. |
+| No password, **1** social account, no `password` sent | `428` with `{ "error_code": "PASSWORD_REQUIRED", "message": "…" }`. |
+| No password, **1** social account, with `password` | The password is set and then the account is unlinked. |
 
-Respuesta correcta (`200`):
+Successful response (`200`):
 
 ```json
 {
@@ -264,82 +272,82 @@ Respuesta correcta (`200`):
 }
 ```
 
-Cualquier otro fallo interno responde `500` con `"Error al desvincular la cuenta."`.
+Any other internal failure answers `500`.
 
-**Después de desvincular**, el usuario puede iniciar sesión con correo y contraseña. Antes de tener contraseña, el formulario de login rechaza esa cuenta con el mensaje «*Esta cuenta usa Google para iniciar sesión. Usa el botón correspondiente.*» (`AuthService::login`).
+**After unlinking**, the user can sign in with email and password. Before having a password, the login form rejects the account with a message telling them to use the provider button (`AuthService::login`).
 
-**Herramientas de administración relacionadas**
+**Related admin tools**
 
-- `PUT /users/{user}` admite los indicadores `unlinkGoogle` y `unlinkDiscord`, que eliminan la vinculación **sin** pedir contraseña (`UserService::updateUser`). El panel avisa si el usuario no tiene contraseña.
-- `POST /users/{user}/temp-password` (administrador) genera una contraseña temporal para recuperar el acceso de un usuario.
-- El panel de analíticas cuenta cuántos usuarios usan cada proveedor (`AnalyticsService::getSocialAuthStats`).
-
----
-
-## 9. Gestión de errores
-
-Los errores del *callback* no se devuelven como JSON, sino que **redirigen al frontend** a `/social-error?error={código}`, porque el usuario llega allí por navegación del navegador.
-
-| Código (`?error=`) | Causa | Cuándo ocurre |
-| --- | --- | --- |
-| `oauth_failed` | Fallo al hablar con el proveedor, o error genérico al asociar la cuenta. | El usuario cancela, el `state` no coincide, el proveedor rechaza la solicitud o hay un error inesperado. |
-| `provider_taken` | La credencial social ya está asignada a otro usuario, o el usuario ya tiene otra cuenta de ese proveedor. | Excepción `VND_ALREADY_LINKED_TO_OTHER` o violación de una de las restricciones únicas de `social_accounts` (error `1062` de MySQL). |
-| `email_unverified` | El proveedor no confirma que el correo esté verificado. | Excepción `VND_EMAIL_NOT_VERIFIED`, al registrarse con una cuenta social nueva. |
-| `account_exists` | Ya hay un usuario con ese correo y no hay sesión iniciada. | Excepción `VND_ACCOUNT_EXISTS`. |
-| `email_taken` | El correo ya pertenece a otra cuenta independiente. | Violación de `users_email_unique` al crear el usuario (error `1062`); solo aparece en condiciones de carrera o con usuarios eliminados. |
-
-La página [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinkingErrorPage.tsx) muestra un mensaje y un código para cada caso:
-
-| `?error=` | Código mostrado | Mensaje |
-| --- | --- | --- |
-| `email_taken` | `AUTH-409` | Este correo electrónico ya está registrado en el perfil de otro usuario. |
-| `provider_taken` | `AUTH-403` | Esta credencial de acceso ya está asignada a otro usuario. |
-| `email_unverified` | `AUTH-401` | Verifica tu correo en Google o Discord y vuelve a intentarlo. |
-| `account_exists` | `AUTH-412` | Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil. |
-| `oauth_failed` | `AUTH-502` | El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo. |
-| otro | `SYS-500` | Se ha producido un error inesperado al conectar cuentas. |
-
-Todos los errores se registran en el log (`Log::error`) con mensaje, archivo y línea.
+- `PUT /users/{user}` accepts `unlinkGoogle` and `unlinkDiscord`, which remove the link **without** asking for a password (`UserService::updateUser`). The panel warns if the user has none.
+- `POST /users/{user}/temp-password` (admin) generates a temporary password to recover a user's access.
+- The analytics panel counts users per provider (`AnalyticsService::getSocialAuthStats`).
 
 ---
 
-## 10. El lado del cliente
+## 9. Error handling
 
-| Responsabilidad | Código del frontend |
+Callback errors are not returned as JSON but **redirect to the frontend** at `/social-error?error={code}`, because the user got there by browser navigation.
+
+| Code (`?error=`) | Cause | When |
+| --- | --- | --- |
+| `oauth_failed` | Failure talking to the provider, or a generic linking error. | User cancels, `state` mismatch, provider rejects, or an unexpected error. |
+| `provider_taken` | The social credential belongs to another user, or the user already has an account from that provider. | `VND_ALREADY_LINKED_TO_OTHER` or a unique constraint violation on `social_accounts` (MySQL error `1062`). |
+| `email_unverified` | The provider does not confirm the email is verified. | `VND_EMAIL_NOT_VERIFIED`, when registering with a new social account. |
+| `account_exists` | A user with that email exists and there is no session. | `VND_ACCOUNT_EXISTS`. |
+| `email_taken` | The email belongs to another independent account. | `users_email_unique` violation when creating the user (`1062`); only under race conditions or with deleted users. |
+
+[`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinkingErrorPage.tsx) shows a message and a code for each case:
+
+| `?error=` | Code shown | Meaning |
+| --- | --- | --- |
+| `email_taken` | `AUTH-409` | The email is already registered on another profile. |
+| `provider_taken` | `AUTH-403` | This credential is already assigned to another user. |
+| `email_unverified` | `AUTH-401` | Verify your email with Google or Discord and try again. |
+| `account_exists` | `AUTH-412` | An account with this email exists. Sign in as you did the first time and link from your profile. |
+| `oauth_failed` | `AUTH-502` | The external provider rejected the request. |
+| other | `SYS-500` | Unexpected error while connecting accounts. |
+
+<p align="center">
+  <img src="assets/social-error.png" alt="Social sign-in error page" width="820">
+</p>
+
+Every error is logged (`Log::error`) with message, file and line.
+
+---
+
+## 10. The client side
+
+| Responsibility | Frontend code |
 | --- | --- |
-| Botones «Google» / «Discord» al iniciar sesión | `components/ui/Modals/AuthModal/LoginModal.tsx` |
-| Botones al registrarse | `components/ui/Modals/AuthModal/RegisterModal.tsx` |
-| Botones al entrar a una sala sin sesión | `components/lobby/GuestNameModal.tsx` |
-| Insignias de cuentas vinculadas en el perfil | `components/profile/information/LinkedAccounts.tsx` |
-| Vincular, desvincular y modal de contraseña | `store/profile/profileStoreActions.ts` (`handleProviderClick`, `confirmUnlink`) y `components/profile/information/ProfileModals.tsx` |
-| Retorno del flujo: leer `?login=success` y cargar la sesión | `hooks/useSessionGuard.ts` |
-| Página de error | `pages/errors/SocialLinkingErrorPage.tsx` |
+| "Google" / "Discord" buttons on sign-in | `components/ui/Modals/AuthModal/LoginModal.tsx` |
+| Buttons on registration | `components/ui/Modals/AuthModal/RegisterModal.tsx` |
+| Buttons when entering a room without a session | `components/lobby/GuestNameModal.tsx` |
+| Linked account badges in the profile | `components/profile/information/LinkedAccounts.tsx` |
+| Link, unlink and password modal | `store/profile/profileStoreActions.ts` (`handleProviderClick`, `confirmUnlink`) and `components/profile/information/ProfileModals.tsx` |
+| Flow return: read `?login=success` and load the session | `hooks/useSessionGuard.ts` |
+| Error page | `pages/errors/SocialLinkingErrorPage.tsx` |
 
-Detalles del comportamiento:
+Behaviour details:
 
-- **Iniciar sesión / registrarse:** el cliente hace una navegación completa (`window.location.href`) a `{VITE_API_URL}/auth/{provider}/redirect?return_to={ruta actual}`, de modo que el usuario vuelve a la página donde estaba (por ejemplo, la sala a la que quería unirse).
-- **Vincular desde el perfil:** si el proveedor no está vinculado, navega a `/auth/{provider}/redirect` **sin** `return_to`, por lo que el retorno es a la raíz (`/`).
-- **Al volver** con `?login=success`, `useSessionGuard` limpia el parámetro de la URL y llama a `GET /me` para cargar los datos del usuario en el *store* de autenticación.
-- **Desvincular:** si el proveedor está vinculado, abre un modal de confirmación y llama al `DELETE`. Si el servidor responde `428` (o `403`), se muestra un segundo modal que pide **crear una contraseña** y se reintenta con el campo `password`. Si tiene éxito, se actualiza el *store* con el usuario devuelto.
+- **Sign in / register:** the client does a full navigation (`window.location.href`) to `{VITE_API_URL}/auth/{provider}/redirect?return_to={current path}`, so the user returns to where they were (for example, the room they wanted to join).
+- **Linking from the profile:** navigates to `/auth/{provider}/redirect` **without** `return_to`, so it returns to the root (`/`).
+- **On return** with `?login=success`, `useSessionGuard` cleans the URL and calls `GET /me`.
+- **Unlinking:** opens a confirmation modal and calls `DELETE`. If the server answers `428` (or `403`), a second modal asks to **create a password** and retries with the `password` field.
 
 ---
 
-## 11. Consideraciones de seguridad y limitaciones
+## 11. Security considerations and limitations
 
-**Protecciones existentes**
+**Existing protections**
 
-- El parámetro **`state`** de OAuth, almacenado en la sesión, protege del CSRF durante el flujo.
-- La sesión se **regenera** tras el inicio de sesión (contra la fijación de sesión).
-- La identidad se determina por **`provider_id`**, no por el correo, y las restricciones únicas de la base de datos impiden que una cuenta social pertenezca a dos usuarios.
-- **Sin vinculación automática por correo.** Una cuenta social solo se vincula a un usuario existente desde su perfil, con la sesión iniciada. Además, los invitados no pueden cambiar su correo.
-- No se puede dejar a un usuario sin método de acceso: desvincular el último exige contraseña.
-- La desvinculación está protegida por una política (solo el propietario o un administrador).
+- The OAuth **`state`** parameter, stored in the session, protects the flow against CSRF.
+- The session is **regenerated** after sign-in (against session fixation).
+- Identity is determined by **`provider_id`**, not email, and database unique constraints stop a social account from belonging to two users.
+- **No automatic linking by email.** A social account is only linked to an existing user from their profile, while signed in. Guests cannot change their email either.
+- A user can never be left without a sign-in method: unlinking the last one requires a password.
+- Unlinking is protected by a policy (owner or admin only).
 
-**Puntos a tener en cuenta o mejorar**
+**Worth knowing**
 
-- **`return_to` no se valida.** El valor se concatena directamente a `FRONTEND_URL` (`{FRONTEND_URL}{return_to}?login=success`). Un valor que no empiece por `/` (por ejemplo `.sitio-malicioso.com` o `@sitio-malicioso.com`) podría redirigir a otro dominio tras el login. Convendría exigir que empiece por `/` y no por `//`.
-- **El registro con correo y contraseña no verifica el correo.** Alguien puede registrarse con un correo ajeno; no le da acceso a ninguna cuenta, pero impide que su dueño la cree con Google o Discord.
-- **Con sesión activa siempre se vincula.** Si el navegador ya tiene una sesión (incluida una de **invitado**) y se pulsa un botón social, el *callback* vincula la cuenta a **esa** sesión en lugar de iniciar sesión con la cuenta social.
-- **El proveedor no se valida al desvincular.** `DELETE …/social/{provider}` acepta cualquier texto; si no coincide con ninguna cuenta, no elimina nada y responde igualmente con éxito.
-- **Sin contraseña no hay inicio de sesión por correo.** Las cuentas creadas con Google/Discord no tienen contraseña (`null`); hasta que se establezca una, solo pueden entrar con su proveedor.
-- **Añadir más proveedores.** Incorporar otro proveedor exige incluirlo en `ALLOWED_PROVIDERS`, en `config/services.php`, en las variables de entorno y registrarlo en `AppServiceProvider` si es de `socialiteproviders`.
+- **No password, no email sign-in.** Accounts created with Google/Discord have no password (`null`); until one is set they can only use their provider.
+- **Adding providers.** A new provider must be added to `ALLOWED_PROVIDERS`, `config/services.php`, the environment variables and, if it comes from `socialiteproviders`, registered in `AppServiceProvider`.

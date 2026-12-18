@@ -1,62 +1,70 @@
-# Sistema de amistades
+**English** · [Español](friendships.es.md)
 
-Este documento describe cómo funciona el sistema de amistades de Chaos Inc.: el modelo de datos, el ciclo de vida de una solicitud, los endpoints, las reglas de negocio y cómo lo consume el frontend.
+[← Back to the README](../README.md)
 
-**Código fuente de referencia**
+# Friend system
 
-| Pieza | Archivo |
+This document describes how friendships work in Chaos Inc.: the data model, the lifecycle of a request, the endpoints, the business rules and how the frontend consumes them.
+
+**Reference source code**
+
+| Piece | File |
 | --- | --- |
-| Controlador | [`FriendshipController`](../backend/app/Http/Controllers/Auth/FriendshipController.php) |
-| Lógica de negocio | [`FriendshipService`](../backend/app/Services/Auth/FriendshipService.php) |
-| Modelos | [`Friendship`](../backend/app/Models/Friendship.php), [`User`](../backend/app/Models/User.php) (relaciones y *helpers*) |
-| Respuesta de solicitudes | [`FriendRequestResource`](../backend/app/Http/Resources/FriendRequestResource.php) |
-| Migración | [`2026_05_18_011329_friendships.php`](../backend/database/migrations/2026_05_18_011329_friendships.php) |
-| Rutas | [`routes/api.php`](../backend/routes/api.php) (grupo `friends`) |
+| Controller | [`FriendshipController`](../backend/app/Http/Controllers/Auth/FriendshipController.php) |
+| Business logic | [`FriendshipService`](../backend/app/Services/Auth/FriendshipService.php) |
+| Models | [`Friendship`](../backend/app/Models/Friendship.php), [`User`](../backend/app/Models/User.php) (relations and helpers) |
+| Request response | [`FriendRequestResource`](../backend/app/Http/Resources/FriendRequestResource.php) |
+| Migration | [`2026_05_18_011329_friendships.php`](../backend/database/migrations/2026_05_18_011329_friendships.php) |
+| Routes | [`routes/api.php`](../backend/routes/api.php) (`friends` group) |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Visión general](#1-visión-general)
-2. [Modelo de datos](#2-modelo-de-datos)
-3. [Ciclo de vida de una relación](#3-ciclo-de-vida-de-una-relación)
-4. [Referencia de endpoints](#4-referencia-de-endpoints)
-5. [Reglas de negocio](#5-reglas-de-negocio)
-6. [Formato de las respuestas](#6-formato-de-las-respuestas)
-7. [El lado del cliente](#7-el-lado-del-cliente)
-8. [Consideraciones y limitaciones](#8-consideraciones-y-limitaciones)
-
----
-
-## 1. Visión general
-
-La amistad es una relación **bidireccional y con confirmación**: un usuario envía una solicitud y la otra persona debe aceptarla. Una vez aceptada, ambos se ven mutuamente como amigos.
-
-- Se gestiona íntegramente en **MySQL** (tabla `friendships`); no usa Redis.
-- Es una funcionalidad **sin tiempo real**: no emite eventos por WebSocket. El cliente vuelve a pedir las listas tras cada acción.
-- Todas las rutas requieren estar autenticado (`auth:sanctum`) y están bajo el limitador `api` (50 peticiones/minuto).
-- La interfaz de amistades vive en el **perfil de usuario**.
+1. [Overview](#1-overview)
+2. [Data model](#2-data-model)
+3. [Lifecycle of a relationship](#3-lifecycle-of-a-relationship)
+4. [Endpoint reference](#4-endpoint-reference)
+5. [Business rules](#5-business-rules)
+6. [Response format](#6-response-format)
+7. [The client side](#7-the-client-side)
+8. [Considerations and limitations](#8-considerations-and-limitations)
 
 ---
 
-## 2. Modelo de datos
+## 1. Overview
 
-### Tabla `friendships`
+A friendship is a **two-way, confirmed** relationship: one user sends a request and the other must accept it. Once accepted, both see each other as friends.
 
-| Columna | Tipo | Descripción |
+<p align="center">
+  <img src="assets/friends.png" alt="Friend list in the profile" width="820">
+</p>
+
+- It is handled entirely in **MySQL** (`friendships` table); Redis is not used.
+- It is **not real-time**: no WebSocket events. The client requests the lists again after each action.
+- Every route requires authentication (`auth:sanctum`) and is under the `api` rate limiter (50 requests/minute).
+- The friendship interface lives in the **user profile**.
+
+---
+
+## 2. Data model
+
+### `friendships` table
+
+| Column | Type | Description |
 | --- | --- | --- |
-| `id` | bigint | Clave primaria. |
-| `sender_id` | FK → `users.id` | Quien envía la solicitud. `ON DELETE CASCADE`. |
-| `receiver_id` | FK → `users.id` | Quien la recibe. `ON DELETE CASCADE`. |
-| `status` | enum | `pending` (por defecto) o `accepted`. |
+| `id` | bigint | Primary key. |
+| `sender_id` | FK → `users.id` | Who sends the request. `ON DELETE CASCADE`. |
+| `receiver_id` | FK → `users.id` | Who receives it. `ON DELETE CASCADE`. |
+| `status` | enum | `pending` (default) or `accepted`. |
 | `created_at`, `updated_at` | timestamps | |
 
-Restricción única sobre `(sender_id, receiver_id)`: un usuario no puede enviar dos solicitudes a la misma persona.
+There is a unique constraint on `(sender_id, receiver_id)`: a user cannot send two requests to the same person.
 
 ```mermaid
 erDiagram
-    USERS ||--o{ FRIENDSHIPS : "envía (sender_id)"
-    USERS ||--o{ FRIENDSHIPS : "recibe (receiver_id)"
+    USERS ||--o{ FRIENDSHIPS : "sends (sender_id)"
+    USERS ||--o{ FRIENDSHIPS : "receives (receiver_id)"
     FRIENDSHIPS {
         bigint id PK
         bigint sender_id FK
@@ -67,122 +75,122 @@ erDiagram
     }
 ```
 
-### Relaciones en el modelo `User`
+### Relations in the `User` model
 
-Como la relación se guarda **en una sola dirección** (quien envió y quien recibió), el modelo `User` la reconstruye con dos relaciones y las une:
+The relationship is stored **in one direction only** (who sent and who received), so the `User` model rebuilds it with two relations and merges them:
 
-| Miembro | Descripción |
+| Member | Description |
 | --- | --- |
-| `friendsOfMine()` | Amigos cuya solicitud **envié yo** y fue aceptada. |
-| `friendOf()` | Amigos que **me enviaron** la solicitud y yo acepté. |
-| `getFriends()` | Une ambas colecciones (`merge` + `unique('id')`). Requiere que las dos relaciones estén cargadas. |
-| `sentFriendRequests()` / `receivedFriendRequests()` | Filas de `friendships` enviadas / recibidas. |
-| `friendshipWith(User $user)` | Busca la fila entre dos usuarios **en cualquier dirección**. Es la base de las comprobaciones del servicio. |
+| `friendsOfMine()` | Friends whose request **I sent** and was accepted. |
+| `friendOf()` | Friends who **sent me** a request that I accepted. |
+| `getFriends()` | Merges both collections (`merge` + `unique('id')`). Both relations must be loaded. |
+| `sentFriendRequests()` / `receivedFriendRequests()` | `friendships` rows sent / received. |
+| `friendshipWith(User $user)` | Finds the row between two users **in either direction**. The basis of the service checks. |
 
 ---
 
-## 3. Ciclo de vida de una relación
+## 3. Lifecycle of a relationship
 
-La relación entre dos usuarios solo puede estar en tres situaciones: **no existe**, **pendiente** o **aceptada**. No existen los estados «rechazada» ni «bloqueada»: rechazar, cancelar o eliminar **borran la fila**.
+Two users can only be in three situations: **no relationship**, **pending** or **accepted**. There are no "rejected" or "blocked" states: rejecting, cancelling or removing **deletes the row**.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending: sendRequest (A envía a B)
-    pending --> accepted: accept (solo B)
-    pending --> [*]: reject (solo B)
-    pending --> [*]: cancel (solo A)
-    pending --> [*]: remove (A o B)
-    accepted --> [*]: remove (A o B)
+    [*] --> pending: sendRequest (A to B)
+    pending --> accepted: accept (B only)
+    pending --> [*]: reject (B only)
+    pending --> [*]: cancel (A only)
+    pending --> [*]: remove (A or B)
+    accepted --> [*]: remove (A or B)
 ```
 
 ```mermaid
 sequenceDiagram
-    participant A as Usuario A
+    participant A as User A
     participant API as API
     participant DB as MySQL
-    participant B as Usuario B
+    participant B as User B
 
     A->>API: POST /friends/{B}/request
     API->>DB: INSERT friendships (A, B, pending)
-    API-->>A: 201 con la solicitud
+    API-->>A: 201 with the request
     B->>API: GET /friends/pending
-    API-->>B: solicitudes recibidas, incluida la de A
+    API-->>B: received requests, including A's
     B->>API: POST /friends/{A}/accept
     API->>DB: UPDATE status = accepted
-    API-->>B: 200 con la relación
+    API-->>B: 200 with the relationship
     A->>API: GET /friends
-    API-->>A: lista de amigos, incluido B
+    API-->>A: friend list, including B
 ```
 
 ---
 
-## 4. Referencia de endpoints
+## 4. Endpoint reference
 
-Prefijo `/api/v1/friends`. En las rutas con `{user}` se envía el **ID del otro usuario** (el *route model binding* de Laravel lo resuelve; si no existe, o es un usuario archivado, responde `404`).
+Prefix `/api/v1/friends`. Routes with `{user}` take the **other user's ID** (Laravel's route model binding resolves it; if it does not exist or is archived, the answer is `404`).
 
-| Método y ruta | Quién puede | Descripción | Respuesta correcta |
+| Method and route | Who | Description | Success |
 | --- | --- | --- | --- |
-| `GET /friends` | Autenticado | Lista de **amigos confirmados**. | `200` con `data` (lista de amigos). |
-| `GET /friends/pending` | Autenticado | Solicitudes **recibidas** pendientes. | `200` con `data` (lista de solicitudes). |
-| `GET /friends/sent` | Autenticado | Solicitudes **enviadas** pendientes. | `200` con `data` (lista de solicitudes). |
-| `POST /friends/{user}/request` | Autenticado | Envía una solicitud a `{user}`. | `201` con `data` (la relación creada). |
-| `POST /friends/{user}/accept` | **Receptor** | Acepta la solicitud que `{user}` le envió. | `200` con `data` (la relación). |
-| `POST /friends/{user}/reject` | **Receptor** | Rechaza la solicitud que `{user}` le envió. | `200` con `data: null`. |
-| `POST /friends/{user}/cancel` | **Remitente** | Cancela la solicitud pendiente que envió a `{user}`. | `200` con `message`. |
-| `DELETE /friends/{user}` | Cualquiera de los dos | Elimina la amistad o la solicitud pendiente con `{user}`. | `200` con `message`. |
+| `GET /friends` | Authenticated | List of **confirmed friends**. | `200` with `data` (friends). |
+| `GET /friends/pending` | Authenticated | **Received** pending requests. | `200` with `data` (requests). |
+| `GET /friends/sent` | Authenticated | **Sent** pending requests. | `200` with `data` (requests). |
+| `POST /friends/{user}/request` | Authenticated | Sends a request to `{user}`. | `201` with `data` (new relationship). |
+| `POST /friends/{user}/accept` | **Receiver** | Accepts the request from `{user}`. | `200` with `data`. |
+| `POST /friends/{user}/reject` | **Receiver** | Rejects the request from `{user}`. | `200` with `data: null`. |
+| `POST /friends/{user}/cancel` | **Sender** | Cancels the pending request sent to `{user}`. | `200` with `message`. |
+| `DELETE /friends/{user}` | Either of the two | Removes the friendship or pending request with `{user}`. | `200` with `message`. |
 
-Los endpoints no reciben cuerpo; toda la información viaja en la URL y en la sesión.
+The endpoints take no body; everything travels in the URL and the session.
 
-### Errores
+### Errors
 
-Todos los errores de negocio responden con `{ "message": "…" }`:
+Every business error answers with `{ "message": "…" }` (messages are in Spanish):
 
-| Situación | Endpoint | HTTP | Mensaje |
+| Situation | Endpoint | HTTP | Meaning |
 | --- | --- | :---: | --- |
-| Enviarse una solicitud a uno mismo | `request` | 422 | No puedes enviarte una solicitud a ti mismo. |
-| Ya sois amigos | `request` | 409 | Ya sois amigos. |
-| Ya existe una solicitud pendiente (en cualquier dirección) | `request` | 409 | Ya existe una solicitud pendiente. |
-| No hay solicitud pendiente de ese usuario | `accept`, `reject` | 404 | Solicitud no encontrada. |
-| No existe ninguna relación | `DELETE` | 404 | No existe ninguna relación con este usuario. |
-| Cancelar una solicitud a uno mismo | `cancel` | 422 | No puedes cancelar una solicitud a ti mismo. |
-| No hay solicitud pendiente enviada a ese usuario | `cancel` | 404 | No se encontró ninguna solicitud pendiente enviada a este usuario. |
-| Usuario inexistente o archivado | todos con `{user}` | 404 | — |
-| Sin sesión | todos | 401 | — |
-| Demasiadas peticiones | todos | 429 | — |
+| Sending a request to yourself | `request` | 422 | Not allowed. |
+| Already friends | `request` | 409 | You are already friends. |
+| A pending request already exists (either direction) | `request` | 409 | Pending request exists. |
+| No pending request from that user | `accept`, `reject` | 404 | Request not found. |
+| No relationship at all | `DELETE` | 404 | No relationship with this user. |
+| Cancelling a request to yourself | `cancel` | 422 | Not allowed. |
+| No pending request sent to that user | `cancel` | 404 | Nothing to cancel. |
+| Missing or archived user | all with `{user}` | 404 | — |
+| No session | all | 401 | — |
+| Too many requests | all | 429 | — |
 
 ---
 
-## 5. Reglas de negocio
+## 5. Business rules
 
-[`FriendshipService`](../backend/app/Services/Auth/FriendshipService.php) concentra las reglas; el controlador solo traduce el resultado a HTTP.
+[`FriendshipService`](../backend/app/Services/Auth/FriendshipService.php) holds the rules; the controller only translates the result to HTTP.
 
-**Enviar una solicitud (`sendRequest`)**
+**Sending a request (`sendRequest`)**
 
-1. No se puede enviar a uno mismo.
-2. Se busca una relación previa **en ambas direcciones** (`friendshipWith`). Si existe, se rechaza: `accepted` → «Ya sois amigos», `pending` → «Ya existe una solicitud pendiente».
-3. Si no hay nada, se crea la fila con estado `pending`.
+1. You cannot send one to yourself.
+2. An existing relationship is searched **in both directions** (`friendshipWith`). If found, the request is refused: `accepted` → already friends, `pending` → request already pending.
+3. Otherwise a `pending` row is created.
 
-> **No hay aceptación automática.** Si B ya había enviado una solicitud a A y A intenta enviarle otra a B, recibe `409`: debe aceptar la solicitud entrante.
+> **There is no automatic acceptance.** If B had already sent A a request and A tries to send one to B, A gets `409` and must accept the incoming one.
 
-**Aceptar (`acceptRequest`)** — el usuario autenticado es el **receptor**. Busca la fila `sender = {user}`, `receiver = yo`, `pending`; si no existe, `404`. Cambia el estado a `accepted`.
+**Accepting (`acceptRequest`)** — the authenticated user is the **receiver**. It looks for `sender = {user}`, `receiver = me`, `pending`; `404` if missing. The status becomes `accepted`.
 
-**Rechazar (`rejectRequest`)** — igual que aceptar, pero **borra** la fila. El remitente podrá volver a enviar una solicitud más adelante, pues no queda registro.
+**Rejecting (`rejectRequest`)** — like accepting, but it **deletes** the row. The sender can try again later, since nothing is recorded.
 
-**Cancelar (`cancelRequest`)** — el usuario autenticado es el **remitente**. Solo funciona si la solicitud sigue `pending`; la borra.
+**Cancelling (`cancelRequest`)** — the authenticated user is the **sender**. Only works while `pending`; deletes the row.
 
-**Eliminar (`removeFriend`)** — busca la relación en cualquier dirección y la borra, sea cual sea su estado. Sirve tanto para **eliminar un amigo** como para cancelar una solicitud (o rechazarla, si lo hace el receptor).
+**Removing (`removeFriend`)** — finds the relationship in either direction and deletes it, whatever its state. It works to **remove a friend** as well as to cancel a request (or reject it, if the receiver does it).
 
-**Quién ve qué**
+**Who sees what**
 
-- `GET /friends` devuelve la unión de `friendsOfMine` y `friendOf`.
-- `GET /friends/pending` filtra por `receiver = yo` y `pending`; `GET /friends/sent`, por `sender = yo` y `pending`.
-- La lista de amigos de **cualquier usuario es pública** para el resto de usuarios autenticados: `GET /users/{user}` carga las dos relaciones y `UserResource` incluye el campo `friends` (id, nombre, avatar y XP).
+- `GET /friends` returns the union of `friendsOfMine` and `friendOf`.
+- `GET /friends/pending` filters by `receiver = me` and `pending`; `GET /friends/sent` by `sender = me` and `pending`.
+- **Any user's friend list is public** to other authenticated users: `GET /users/{user}` loads both relations and `UserResource` includes `friends` (id, name, avatar and XP).
 
 ---
 
-## 6. Formato de las respuestas
+## 6. Response format
 
-### Amigo (`GET /friends`)
+### Friend (`GET /friends`)
 
 ```json
 {
@@ -192,9 +200,9 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
 }
 ```
 
-### Solicitud (`GET /friends/pending` y `GET /friends/sent`)
+### Request (`GET /friends/pending` and `GET /friends/sent`)
 
-[`FriendRequestResource`](../backend/app/Http/Resources/FriendRequestResource.php) calcula quién es «el otro» según el usuario autenticado, de modo que el cliente siempre recibe en `user` a la **otra persona**.
+[`FriendRequestResource`](../backend/app/Http/Resources/FriendRequestResource.php) works out who "the other one" is, so `user` is always the **other person**.
 
 ```json
 {
@@ -210,11 +218,11 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
 }
 ```
 
-`direction` es `received` si el usuario autenticado es el receptor, y `sent` si es el remitente.
+`direction` is `received` when the authenticated user is the receiver, and `sent` when they are the sender.
 
-### Relación creada o aceptada (`request`, `accept`)
+### Created or accepted relationship (`request`, `accept`)
 
-Devuelve el modelo `Friendship` tal cual:
+The `Friendship` model is returned as is:
 
 ```json
 { "data": { "id": 31, "sender_id": 12, "receiver_id": 7, "status": "pending",
@@ -223,34 +231,35 @@ Devuelve el modelo `Friendship` tal cual:
 
 ---
 
-## 7. El lado del cliente
+## 7. The client side
 
-| Responsabilidad | Código del frontend |
+| Responsibility | Frontend code |
 | --- | --- |
-| Estado y llamadas a la API | `store/auth/useFriendsStore.ts` |
-| Acceso al *store* desde componentes | `hooks/auth/useFriends.ts` |
-| Acciones del perfil con avisos (*toasts*) y recargas | `hooks/profile/useFriendActions.ts` |
-| Botones «agregar» / «eliminar amigo» y bandeja de solicitudes | `components/profile/information/UserNameAndActions.tsx` |
-| Bandeja con pestañas **entrantes** y **salientes** | `components/profile/information/FriendRequestsModal.tsx` |
-| Lista de amigos del perfil | `components/profile/information/FriendList.tsx` |
-| Tipos (`FriendSummary`, `FriendRequest`) | `types/user.ts` |
+| State and API calls | `store/auth/useFriendsStore.ts` |
+| Store access from components | `hooks/auth/useFriends.ts` |
+| Profile actions with toasts and reloads | `hooks/profile/useFriendActions.ts` |
+| "Add" / "remove friend" buttons and request inbox | `components/profile/information/UserNameAndActions.tsx` |
+| Inbox with **incoming** and **outgoing** tabs | `components/profile/information/FriendRequestsModal.tsx` |
+| Friend list in the profile | `components/profile/information/FriendList.tsx` |
+| Types (`FriendSummary`, `FriendRequest`) | `types/user.ts` |
 
-Comportamiento relevante:
+Relevant behaviour:
 
-- **Antes de cada operación que modifica datos**, el *store* pide `/sanctum/csrf-cookie` (`getCsrfCookie`).
-- Tras enviar, aceptar, rechazar o eliminar, **se recargan las listas** afectadas (no hay actualización en vivo): enviar recarga enviadas y recibidas; aceptar recarga amigos, recibidas y enviadas; rechazar recarga recibidas; eliminar recarga amigos y enviadas.
-- En el **perfil propio** se cargan las solicitudes recibidas al montar, para mostrar el *badge* con el número de solicitudes pendientes. Las enviadas se cargan al abrir la bandeja.
-- En el **perfil de otro usuario** se carga la lista de amigos propia para decidir si mostrar «Enviar solicitud» o «Eliminar de amigos».
-- La acción **«Cancelar»** de la pestaña de salientes usa `DELETE /friends/{user}` (`removeFriend`); el endpoint específico `POST /friends/{user}/cancel` existe en la API pero no lo utiliza el cliente actual.
-- Los **invitados no participan** en la práctica: su perfil es una vista reducida (`GuestProfileView`) y el perfil público de un invitado no es accesible, por lo que la interfaz no ofrece amistades con ellos.
+- **Before every write operation** the store requests `/sanctum/csrf-cookie` (`getCsrfCookie`).
+- After sending, accepting, rejecting or removing, the affected lists are **reloaded** (no live updates): sending reloads sent and received; accepting reloads friends, received and sent; rejecting reloads received; removing reloads friends and sent.
+- On **your own profile**, received requests are loaded on mount to show the badge with the pending count. Sent ones load when the inbox opens.
+- On **another user's profile**, your own friend list is loaded to decide between "Send request" and "Remove friend".
+- The **"Cancel"** action in the outgoing tab uses `DELETE /friends/{user}` (`removeFriend`); the specific `POST /friends/{user}/cancel` endpoint exists in the API but the current client does not use it.
+- **Guests do not take part** in practice: their profile is a reduced view (`GuestProfileView`) and a guest's public profile is not accessible, so the interface offers no friendships with them.
+
+<p align="center">
+  <img src="assets/friend-requests.gif" alt="Friend request inbox" width="820">
+</p>
 
 ---
 
-## 8. Consideraciones y limitaciones
+## 8. Considerations and limitations
 
-- **Sin restricción de invitados en el servidor.** La limitación anterior es solo de interfaz: el backend no comprueba `is_guest` al enviar o aceptar solicitudes.
-- **Sin notificaciones ni tiempo real.** Una solicitud nueva no se refleja hasta que el receptor recarga su bandeja o su perfil.
-- **Sin bloqueo de usuarios ni límites** de número de amigos ni de solicitudes; las listas no están paginadas.
-- **Duplicados cruzados.** La restricción única solo cubre una dirección (`sender → receiver`). La comprobación de la dirección contraria se hace en el servicio, sin transacción ni bloqueo; en teoría, dos solicitudes simultáneas cruzadas (A→B y B→A) podrían crear dos filas.
-- **Usuarios eliminados.** Al borrar una cuenta (se anonimiza y se archiva con *soft delete*, y lo mismo ocurre con los invitados que caducan) **sus filas de `friendships` no se eliminan**, pero el usuario deja de aparecer en las listas de amigos. El `ON DELETE CASCADE` solo actuaría ante un borrado físico.
-- **Método sin uso.** `FriendshipService::getFriends()` llama a `$user->friends()`, un método que no existe en el modelo. No se invoca en ningún sitio (el controlador usa `getFriends()` del modelo `User`), pero fallaría si se usara.
+- **No notifications, no real time.** A new request does not show until the receiver reloads their inbox or profile.
+- **No user blocking and no limits** on friends or requests; lists are not paginated.
+- **Deleted users.** When an account is deleted (anonymised and soft-deleted, as happens with expired guests) **its `friendships` rows are not removed**, but the user stops appearing in friend lists. `ON DELETE CASCADE` would only act on a physical delete.

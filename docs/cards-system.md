@@ -1,66 +1,71 @@
-# Sistema de cartas
+**English** · [Español](cards-system.es.md)
 
-Este documento explica cómo funcionan las cartas de Chaos Inc.: dónde se definen, cómo se construye y reparte el mazo, qué ocurre cuando se juega una carta, cómo se registran el uso y los descubrimientos, y cómo las muestra el frontend.
+[← Back to the README](../README.md)
 
-> Para **añadir una carta nueva**, consulta la guía paso a paso en [`new-cards.md`](new-cards.md). Este documento es la referencia de cómo funciona lo que ya existe.
+# Card system
 
-**Código fuente de referencia**
+This document explains how Chaos Inc. cards work: where they are defined, how the deck is built and dealt, what happens when a card is played, how usage and discoveries are recorded, and how the frontend shows them.
 
-| Pieza | Archivo |
+> To **add a new card**, follow the step-by-step guide in [`new-cards.md`](new-cards.md). This document is the reference for what already exists. Card names and texts are in Spanish, as in the game.
+
+**Reference source code**
+
+| Piece | File |
 | --- | --- |
-| Catálogo de cartas | [`config/game/cards.php`](../backend/config/game/cards.php) |
-| Pasivas permitidas | [`config/game/perks.php`](../backend/config/game/perks.php) |
-| Cartas caóticas (probabilidad) | [`config/game/chaotic.php`](../backend/config/game/chaotic.php) |
-| Mazo y reparto | [`DeckService`](../backend/app/Services/Game/Engine/DeckService.php) |
-| Jugar una carta | [`GameActionService`](../backend/app/Services/Game/Actions/GameActionService.php) |
-| Reglas de uso (validación) | [`CardValidationService`](../backend/app/Services/Game/Engine/CardValidationService.php) |
-| Efectos | [`CardEffectService`](../backend/app/Services/Game/Actions/CardEffectService.php) |
-| Mano, descartes y límite | [`PlayerHandService`](../backend/app/Services/Game/Engine/PlayerHandService.php) |
-| Reacciones (evasión, sabotaje…) | [`GameReactionService`](../backend/app/Services/Game/Actions/GameReactionService.php) |
-| Galería de cartas | [`GalleryService`](../backend/app/Services/GalleryService.php), [`CardHelper`](../backend/app/Support/CardHelper.php) |
+| Card catalogue | [`config/game/cards.php`](../backend/config/game/cards.php) |
+| Allowed passives | [`config/game/perks.php`](../backend/config/game/perks.php) |
+| Chaotic cards (probability) | [`config/game/chaotic.php`](../backend/config/game/chaotic.php) |
+| Deck and dealing | [`DeckService`](../backend/app/Services/Game/Engine/DeckService.php) |
+| Playing a card | [`GameActionService`](../backend/app/Services/Game/Actions/GameActionService.php) |
+| Usage rules (validation) | [`CardValidationService`](../backend/app/Services/Game/Engine/CardValidationService.php) |
+| Effects | [`CardEffectService`](../backend/app/Services/Game/Actions/CardEffectService.php) |
+| Hand, discards and limit | [`PlayerHandService`](../backend/app/Services/Game/Engine/PlayerHandService.php) |
+| Reactions (dodge, sabotage…) | [`GameReactionService`](../backend/app/Services/Game/Actions/GameReactionService.php) |
+| Card gallery | [`GalleryService`](../backend/app/Services/GalleryService.php), [`CardHelper`](../backend/app/Support/CardHelper.php) |
 
 ---
 
-## Índice
+## Table of contents
 
-1. [Visión general](#1-visión-general)
-2. [Anatomía de una carta](#2-anatomía-de-una-carta)
-3. [Catálogo actual](#3-catálogo-actual)
-4. [El mazo](#4-el-mazo)
-5. [Instancias de carta y la mano](#5-instancias-de-carta-y-la-mano)
-6. [Jugar una carta](#6-jugar-una-carta)
-7. [Reglas y efectos de cada carta](#7-reglas-y-efectos-de-cada-carta)
-8. [Pasivas (equipamiento)](#8-pasivas-equipamiento)
-9. [Cartas caóticas](#9-cartas-caóticas)
-10. [Uso, estadísticas y descubrimientos](#10-uso-estadísticas-y-descubrimientos)
-11. [Las cartas en el frontend](#11-las-cartas-en-el-frontend)
-12. [Puntos a revisar](#12-puntos-a-revisar)
+1. [Overview](#1-overview)
+2. [Anatomy of a card](#2-anatomy-of-a-card)
+3. [Current catalogue](#3-current-catalogue)
+4. [The deck](#4-the-deck)
+5. [Card instances and the hand](#5-card-instances-and-the-hand)
+6. [Playing a card](#6-playing-a-card)
+7. [Rules and effects of each card](#7-rules-and-effects-of-each-card)
+8. [Passives (equipment)](#8-passives-equipment)
+9. [Chaotic cards](#9-chaotic-cards)
+10. [Usage, statistics and discoveries](#10-usage-statistics-and-discoveries)
+11. [Cards in the frontend](#11-cards-in-the-frontend)
 
 ---
 
-## 1. Visión general
+## 1. Overview
+
+<p align="center">
+  <img src="assets/hand.png" alt="Hand of cards during a match" width="820">
+</p>
 
 ```mermaid
 flowchart LR
-    CFG["config/game/cards.php<br/>(fuente de verdad)"] --> DECK["DeckService<br/>construye el mazo"]
+    CFG["config/game/cards.php<br/>(source of truth)"] --> DECK["DeckService<br/>builds the deck"]
     CFG --> API["GET /cards<br/>GET /gallery"]
-    CFG --> SEED["CardSeeder"] --> DB[("tabla cards<br/>(MySQL)")]
-    DECK --> REDIS[("Redis<br/>mazo y manos")]
-    REDIS --> PLAY["GameActionService<br/>validar y aplicar"]
-    PLAY --> STATS["estadísticas y<br/>descubrimientos"]
+    CFG --> SEED["CardSeeder"] --> DB[("cards table<br/>(MySQL)")]
+    DECK --> REDIS[("Redis<br/>deck and hands")]
+    REDIS --> PLAY["GameActionService<br/>validate and apply"]
+    PLAY --> STATS["statistics and<br/>discoveries"]
     STATS --> DB2[("game_card_usage<br/>user_discovered_cards")]
 ```
 
-- **El catálogo vive en un archivo de configuración PHP**, no en la base de datos. Es la única fuente de verdad de lo que *es* una carta (nombre, texto, copias en el mazo, imagen…).
-- La tabla **`cards`** de MySQL es solo un **espejo mínimo** (`id`, `base_name`, `type`, `category`) que se rellena con `CardSeeder`. Existe para poder tener claves foráneas desde `game_card_usage` y `user_discovered_cards` y para las analíticas.
-- **El comportamiento no está en la configuración**, sino en código: cada carta se identifica por su `id` numérico y dos bloques `match` de `GameActionService` la enlazan con su regla de validación y su efecto.
-- Durante la partida, el mazo y las manos viven en **Redis** (ver [`rooms.md`](rooms.md)).
+- **The catalogue lives in a PHP configuration file**, not in the database. It is the only source of truth for what a card *is* (name, text, copies, image…).
+- The MySQL **`cards`** table is only a **minimal mirror** (`id`, `base_name`, `type`, `category`) filled by `CardSeeder`, so that `game_card_usage` and `user_discovered_cards` can have foreign keys and analytics work.
+- **Behaviour is not in the configuration** but in code: each card is identified by its numeric `id`, and two `match` blocks in `GameActionService` link it to its validation rule and effect.
+- During a match the deck and hands live in **Redis** (see [`rooms.md`](rooms.md)).
 
 ---
 
-## 2. Anatomía de una carta
-
-Cada entrada de `config/game/cards.php` (dentro de la clave `cards`) tiene este formato:
+## 2. Anatomy of a card
 
 ```php
 [
@@ -78,108 +83,116 @@ Cada entrada de `config/game/cards.php` (dentro de la clave `cards`) tiene este 
 ],
 ```
 
-| Campo | Tipo | Para qué sirve |
+| Field | Type | Purpose |
 | --- | --- | --- |
-| `id` | entero único | Identidad de la carta. Se usa en el código (`match`), en la base de datos (claves foráneas) y en el frontend. **No se debe cambiar ni reutilizar.** |
-| `type` | `attack` \| `heal` \| `default` \| `perk` | Clasificación mecánica. Define el color del borde en el frontend y el tipo de notificación. Es un `enum` en MySQL. |
-| `target` | `self` \| `opponent` \| `opponents` \| `all` \| `none` | A quién afecta. El **frontend** lo usa para decidir si la carta se juega con un botón («usar») o eligiendo a un rival. El servidor **no** lo consulta. |
-| `base_name` | texto | Nombre «mecánico» de la carta. Se guarda en la base de datos y se usa en analíticas. |
-| `display_name` | texto | Nombre que ve el jugador. |
-| `description` | texto | Descripción de la regla. |
-| `lore` | texto | Texto de ambientación humorístico. |
-| `icons` | lista | Iconos de la carta (ver abajo). |
-| `count` | entero | **Copias en el mazo.** Se ignora en las cartas caóticas. |
-| `image` | nombre de archivo | Imagen en `frontend/public/cards/`. |
-| `category` | `normal` \| `chaotic` | Las caóticas no entran al mazo base y exigen un sacrificio. |
+| `id` | unique integer | Card identity. Used in code (`match`), database (foreign keys) and frontend. **Never change or reuse it.** |
+| `type` | `attack` \| `heal` \| `default` \| `perk` | Mechanical classification. Sets the border colour and notification type. A MySQL `enum`. |
+| `target` | `self` \| `opponent` \| `opponents` \| `all` \| `none` | Who it affects. The **frontend** uses it to decide between a "use" button and picking a rival. The server does **not** read it. |
+| `base_name` | text | "Mechanical" name. Stored in the database and used in analytics. |
+| `display_name` | text | Name the player sees. |
+| `description` | text | Rule description. |
+| `lore` | text | Humorous flavour text. |
+| `icons` | list | Card icons (below). |
+| `count` | integer | **Copies in the deck.** Ignored for chaotic cards. |
+| `image` | file name | Image in `frontend/public/cards/`. |
+| `category` | `normal` \| `chaotic` | Chaotic cards are not in the base deck and require a sacrifice. |
 
-### Valores admitidos
+### Accepted values
 
 **`type`**
 
-| Valor | Significado | Color del borde |
+| Value | Meaning | Border colour |
 | --- | --- | --- |
-| `attack` | Inflige estrés. | Rojo |
-| `heal` | Reduce estrés (o revive). | Verde |
-| `perk` | Se equipa de forma permanente (pasiva). | Amarillo |
-| `default` | Utilidad: robo, bloqueo, evasión, sabotaje… | Gris azulado |
+| `attack` | Deals stress. | Red |
+| `heal` | Reduces stress (or revives). | Green |
+| `perk` | Equipped permanently (passive). | Yellow |
+| `default` | Utility: steal, block, dodge, sabotage… | Blue-grey |
 
-Las cartas con `category = chaotic` se pintan en **magenta** con un resplandor, sea cual sea su tipo.
+Cards with `category = chaotic` are painted **magenta** with a glow, whatever their type.
 
 **`target`**
 
-| Valor | Cómo se juega en la interfaz |
+| Value | How it is played |
 | --- | --- |
-| `self` | Botón «usar»; el cliente envía el ID del propio jugador como objetivo. |
-| `opponent` | Se selecciona la carta y luego a un rival. |
-| `opponents` | Botón «usar»; afecta a todos los rivales. |
-| `all` | Botón «usar»; afecta a todos, incluido el jugador. |
-| `none` | Botón «usar»; sin objetivo. |
+| `self` | "Use" button; the client sends the player's own ID as target. |
+| `opponent` | Select the card, then a rival. |
+| `opponents` | "Use" button; affects every rival. |
+| `all` | "Use" button; affects everyone, including the player. |
+| `none` | "Use" button; no target. |
 
-**`icons`** (`CardIconType`): `self`, `opponent`, `opponents`, `all`, `attack`, `heal`, `dodge`, `block`, `steal`, `discard`, `perk`. Se dibujan con `react-icons` en el componente `Card` y se explican en la guía de iconos (`data/ui/iconGuide.ts`).
+**`icons`** (`CardIconType`): `self`, `opponent`, `opponents`, `all`, `attack`, `heal`, `dodge`, `block`, `steal`, `discard`, `perk`. Drawn with `react-icons` in the `Card` component and explained in the icon guide (`data/ui/iconGuide.ts`).
 
 ---
 
-## 3. Catálogo actual
+## 3. Current catalogue
 
-17 cartas: 14 normales (94 copias en el mazo) y 3 caóticas.
+17 cards: 14 normal (94 copies in the deck) and 3 chaotic.
 
-| ID | Carta | Tipo | Objetivo | Copias | % del mazo | Efecto |
+| ID | Card | Type | Target | Copies | % of deck | Effect |
 | :-: | --- | --- | --- | :-: | :-: | --- |
-| 1 | Ataque | `attack` | `opponent` | 28 | 29,8 % | 1 de estrés a un oponente dentro de alcance. |
-| 2 | Té | `heal` | `self` | 7 | 7,4 % | −1 estrés propio. |
-| 3 | Evasión | `default` | `self` | 11 | 11,7 % | Evita un ataque (solo como reacción). |
-| 4 | Robo | `default` | `opponent` | 5 | 5,3 % | Roba una carta al azar a un oponente. |
-| 5 | Escudo | `perk` | `self` | 4 | 4,3 % | Bloquea el siguiente ataque. |
-| 6 | Laxante | `default` | `opponent` | 4 | 4,3 % | Bloquea el siguiente turno de un rival. |
-| 7 | Inspección Sorpresa | `attack` | `opponents` | 6 | 6,4 % | Ataque masivo a todos los oponentes. |
-| 8 | Viernes de Cañas | `heal` | `all` | 3 | 3,2 % | −1 estrés a todos los jugadores vivos. |
-| 9 | Sabotaje | `default` | `opponent` | 6 | 6,4 % | Obliga a un rival a descartar una carta. |
-| 10 | Catalejo | `perk` | `self` | 3 | 3,2 % | +1 de alcance (acumulable hasta +2). |
-| 11 | Teletrabajo | `perk` | `self` | 3 | 3,2 % | Los demás te ven a +1 de distancia. |
-| 12 | Recorte | `default` | `opponent` | 8 | 8,5 % | Quita una pasiva a un oponente. |
-| 13 | Riñonera | `perk` | `self` | 3 | 3,2 % | +1 al límite de mano. |
-| 14 | Suerte | `perk` | `self` | 3 | 3,2 % | 50 % de robar una carta extra al empezar el turno. |
-| 15 | Monos Locos | `default` | `opponents` | — | — | *(caótica)* Roba cartas a todos los oponentes. |
-| 16 | Lanzapatatas 3000 | `perk` | `self` | — | — | *(caótica)* Ataques básicos ilimitados a distancia 1. |
-| 17 | Resurrección | `default` | `opponent` | — | — | *(caótica)* Revive a un jugador eliminado. |
+| 1 | Ataque (attack) | `attack` | `opponent` | 28 | 29.8% | 1 stress to an opponent within range. |
+| 2 | Té (tea) | `heal` | `self` | 7 | 7.4% | −1 own stress. |
+| 3 | Evasión (dodge) | `default` | `self` | 11 | 11.7% | Avoids an attack (reaction only). |
+| 4 | Robo (steal) | `default` | `opponent` | 5 | 5.3% | Steals a random card from an opponent. |
+| 5 | Escudo (shield) | `perk` | `self` | 4 | 4.3% | Blocks the next attack. |
+| 6 | Laxante (laxative) | `default` | `opponent` | 4 | 4.3% | Blocks a rival's next turn. |
+| 7 | Inspección Sorpresa (surprise inspection) | `attack` | `opponents` | 6 | 6.4% | Mass attack on every opponent. |
+| 8 | Viernes de Cañas (Friday beers) | `heal` | `all` | 3 | 3.2% | −1 stress to every living player. |
+| 9 | Sabotaje (sabotage) | `default` | `opponent` | 6 | 6.4% | Forces a rival to discard a card. |
+| 10 | Catalejo (spyglass) | `perk` | `self` | 3 | 3.2% | +1 range (stacks up to +2). |
+| 11 | Teletrabajo (remote work) | `perk` | `self` | 3 | 3.2% | Others see you at +1 distance. |
+| 12 | Recorte (cutback) | `default` | `opponent` | 8 | 8.5% | Removes an opponent's passive. |
+| 13 | Riñonera (bum bag) | `perk` | `self` | 3 | 3.2% | +1 hand limit. |
+| 14 | Suerte (luck) | `perk` | `self` | 3 | 3.2% | 50% chance of an extra card at turn start. |
+| 15 | Monos Locos (crazy monkeys) | `default` | `opponents` | — | — | *(chaotic)* Steals cards from all opponents. |
+| 16 | Lanzapatatas 3000 (potato launcher) | `perk` | `self` | — | — | *(chaotic)* Unlimited basic attacks at distance 1. |
+| 17 | Resurrección (resurrection) | `default` | `opponent` | — | — | *(chaotic)* Revives an eliminated player. |
 
-Por tipo, el mazo base se reparte en 34 cartas de ataque, 34 de utilidad, 16 de pasivas y 10 de curación.
+By type, the base deck has 34 attack, 34 utility, 16 passive and 10 healing cards.
+
+<p align="center">
+  <img src="../frontend/public/cards/attack.png" alt="Attack" width="120">
+  <img src="../frontend/public/cards/heal.png" alt="Tea" width="120">
+  <img src="../frontend/public/cards/dodge.png" alt="Dodge" width="120">
+  <img src="../frontend/public/cards/shield.png" alt="Shield" width="120">
+  <img src="../frontend/public/cards/monkeys.png" alt="Crazy monkeys" width="120">
+</p>
 
 ---
 
-## 4. El mazo
+## 4. The deck
 
-### 4.1 Construcción
+### 4.1 Building
 
-`DeckService::buildDeck()` se ejecuta al iniciar la partida:
+`DeckService::buildDeck()` runs when the match starts:
 
-1. Recorre el catálogo y **omite las cartas caóticas**.
-2. Por cada carta crea tantas **instancias** como indique su `count`.
-3. **Baraja** el mazo (`shuffle`).
-4. Con una probabilidad configurable intenta **inyectar una carta caótica** ([sección 9](#9-cartas-caóticas)).
+1. Walks the catalogue and **skips chaotic cards**.
+2. Creates as many **instances** of each card as its `count`.
+3. **Shuffles** the deck.
+4. With a configurable probability tries to **inject a chaotic card** ([section 9](#9-chaotic-cards)).
 
-El resultado se guarda como JSON en `room:{id}:deck` (caducidad de 24 h). El frontend recibe en cada `/sync` solo el **número** de cartas restantes (`deck_count`).
+The result is stored as JSON in `room:{id}:deck` (24 h). On each `/sync` the frontend only receives the **number** of cards left (`deck_count`).
 
-### 4.2 Reparto
+### 4.2 Dealing
 
-| Momento | Cartas |
+| Moment | Cards |
 | --- | --- |
-| Inicio de la partida | **3** a cada jugador (`initialDeal`). |
-| Primer turno | El Jefe, que empieza, roba además **2** (5 en total). |
-| Cada turno | **2** cartas al empezar (`drawCardsForPlayer`). |
-| Con la pasiva Suerte | 50 % de probabilidad de robar **3** en lugar de 2. |
+| Match start | **3** to each player (`initialDeal`). |
+| First turn | The Boss, who starts, draws **2** more (5 in total). |
+| Every turn | **2** cards (`drawCardsForPlayer`). |
+| With the Luck passive | 50% chance of drawing **3**. |
 
-Se roba siempre de la parte superior del mazo (`array_shift`).
+Cards are always drawn from the top (`array_shift`).
 
-### 4.3 Mazo agotado
+### 4.3 Empty deck
 
-Si el mazo se vacía durante un reparto, **se construye un mazo completamente nuevo** (otra llamada a `buildDeck`). Las cartas descartadas **no se reciclan**: simplemente desaparecen al descartarse o jugarse. Por eso las proporciones del mazo se reinician cada vez que se agota y el número total de cartas en circulación no se conserva.
+If the deck runs out while dealing, **a brand new full deck is built**. Discarded cards are **not recycled**: they disappear. So deck proportions reset each time and the total number of cards in play is not preserved.
 
 ---
 
-## 5. Instancias de carta y la mano
+## 5. Card instances and the hand
 
-Cada carta física del mazo es una **instancia** con su propio identificador. El catálogo describe *qué es* una carta; la instancia es *una copia concreta*:
+The catalogue describes *what* a card is; an instance is *one specific copy*:
 
 ```json
 {
@@ -197,214 +210,184 @@ Cada carta física del mazo es una **instancia** con su propio identificador. El
 }
 ```
 
-| Campo | Significado |
+| Field | Meaning |
 | --- | --- |
-| `id` | Identificador **único de la copia** (`uniqid("{card_id}_", true)`). Es lo que envía el cliente al jugar, descartar o reaccionar. |
-| `card_id` | ID del catálogo. Es lo que usa la lógica del juego (`match`, comprobaciones de evasión…). |
-| `name` | Copia de `display_name`. |
-| Resto | Copia de los datos del catálogo en el momento de construir el mazo. |
+| `id` | **Unique copy** identifier (`uniqid("{card_id}_", true)`). What the client sends to play, discard or react. |
+| `card_id` | Catalogue ID, used by the game logic. |
+| `name` | Copy of `display_name`. |
+| Rest | Copy of the catalogue data at the time the deck was built. |
 
-Consecuencias:
+- **The instance is copied when the deck is built.** Changing the catalogue does not affect matches that already have a deck in Redis.
+- Each player's **hand** is a JSON list in `room:{id}:player:{pid}:hand`. Opponents only see the **count** (`cards_count`).
+- Cards **change hands** with *Robo* and *Monos Locos*, and **leave the match** when played, discarded or sabotaged.
 
-- **La instancia se copia al construir el mazo.** Cambiar el catálogo no afecta a las partidas que ya tienen su mazo en Redis; solo a las nuevas.
-- La **mano** de cada jugador es una lista JSON en `room:{id}:player:{pid}:hand`. Los oponentes solo ven su **cantidad** (`cards_count`), nunca el contenido.
-- Las cartas **cambian de mano** con *Robo* y *Monos Locos*, y **salen de la partida** al jugarse, descartarse o sufrir un *Sabotaje*.
+### Hand limit
 
-### Límite de mano
-
-`máx = max(1, (estrés_máx + 1) − estrés_actual) + Riñonera` (1 si la tiene), con estrés máximo 5 para el Jefe o jefe interino y 4 para el resto. A más estrés, menos cartas puedes tener. Al terminar el turno, si se supera el límite hay que descartar con `POST /discard`; el servidor impide pasar turno hasta entonces, y si el turno vence por tiempo recorta la mano él mismo (`enforceHandLimit`). Si el jugador **descarta toda su mano**, su turno termina.
+`max = max(1, (max_stress + 1) − current_stress) + bum bag` (1 if held), with max stress 5 for the Boss or acting boss and 4 for the rest. The more stress, the fewer cards. To end a turn over the limit you must discard with `POST /discard`; the server will not let you pass otherwise, and on timeout it trims the hand itself (`enforceHandLimit`). If a player **discards their whole hand**, their turn ends.
 
 ---
 
-## 6. Jugar una carta
+## 6. Playing a card
 
-`POST /rooms/{id}/action` con `card_id` (la instancia), `target_id` y, según la carta, `perk_key` y `sacrifice_card_id`.
+`POST /rooms/{id}/action` with `card_id` (the instance), `target_id` and, depending on the card, `perk_key` and `sacrifice_card_id`.
 
 ```mermaid
 flowchart TD
-    A["POST /action"] --> B{"¿Es mi turno y no hay<br/>ataque o sabotaje pendiente?"}
+    A["POST /action"] --> B{"My turn and no<br/>pending attack or sabotage?"}
     B -->|"no"| X["Error 403 / 422"]
-    B -->|"sí"| C{"¿El objetivo está en la sala<br/>y la carta en mi mano?"}
+    B -->|"yes"| C{"Target in the room<br/>and card in my hand?"}
     C -->|"no"| X
-    C -->|"sí"| D["match por card_id: VALIDAR<br/>CardValidationService"]
-    D -->|"incumple una regla"| X
-    D -->|"ok"| E["match por card_id: APLICAR EFECTO<br/>CardEffectService"]
-    E --> F["Retirar la carta de la mano<br/>(y la carta sacrificada)"]
-    F --> G["Estadísticas: cards_played,<br/>card_usage, passives_played"]
-    G --> H{"¿Quedó una acción<br/>pendiente de respuesta?"}
-    H -->|"sí"| I["Pausar el reloj del turno"]
-    H -->|"no"| J["Continuar"]
-    I --> K["Evento RoomStateUpdated<br/>con card_action"]
+    C -->|"yes"| D["match by card_id: VALIDATE<br/>CardValidationService"]
+    D -->|"breaks a rule"| X
+    D -->|"ok"| E["match by card_id: APPLY EFFECT<br/>CardEffectService"]
+    E --> F["Remove the card from the hand<br/>(and the sacrificed one)"]
+    F --> G["Statistics: cards_played,<br/>card_usage, passives_played"]
+    G --> H{"Is an answer<br/>pending?"}
+    H -->|"yes"| I["Pause the turn clock"]
+    H -->|"no"| J["Continue"]
+    I --> K["RoomStateUpdated event<br/>with card_action"]
     J --> K
 ```
 
-Puntos clave de [`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php):
+Key points of [`GameActionService::playAction`](../backend/app/Services/Game/Actions/GameActionService.php):
 
-- Hay **dos bloques `match` sobre `card_id`**: uno para **validar** y otro para **aplicar**. Primero se valida (si falla se lanza una `GameException` 422 y nada cambia) y después se aplica.
-- La carta se **retira de la mano después** de aplicar el efecto.
-- El servidor **siempre exige `target_id`**, aunque la carta no tenga objetivo. Para las cartas de auto-uso, el cliente envía el ID del propio jugador.
-- Si el efecto deja un estado pendiente (`pending_attack`, `pending_multi_attack` o `pending_sabotage`), el reloj del turno se pausa hasta que se resuelva (ver [`rooms.md`](rooms.md#64-reacciones)).
-- El evento incluye `card_action` (`card_id`, `source`, `target`), que el frontend usa para animar y notificar.
+- There are **two `match` blocks on `card_id`**: one to **validate** and one to **apply**. Validation first (on failure a 422 `GameException` and nothing changes).
+- The card is **removed from the hand after** applying the effect.
+- The server **always requires `target_id`**; for self-use cards the client sends the player's own ID.
+- If the effect leaves a pending state (`pending_attack`, `pending_multi_attack` or `pending_sabotage`), the turn clock pauses until resolved (see [`rooms.md`](rooms.md#64-reactions)).
+- The event includes `card_action` (`card_id`, `source`, `target`), used by the frontend to animate and notify.
 
-> **Un `card_id` sin rama en los `match` no falla**: la rama `default => null` hace que no se valide ni se aplique nada, pero la carta **se consume igualmente**. Una carta añadida al catálogo sin enlazar su lógica se «gasta» sin efecto.
+> **A `card_id` with no `match` branch does not fail**: `default => null` neither validates nor applies anything, but the card **is still consumed**.
 
 ---
 
-## 7. Reglas y efectos de cada carta
+## 7. Rules and effects of each card
 
-Comprobaciones de validación (`CardValidationService`) y efecto aplicado (`CardEffectService`). Además, para todas, `playAction` exige que sea tu turno y que el objetivo esté en la sala.
+Besides these, `playAction` requires it to be your turn and the target to be in the room.
 
-| ID | Carta | Validación | Efecto |
+| ID | Card | Validation | Effect |
 | :-: | --- | --- | --- |
-| 1 | Ataque | No a uno mismo. Primer ataque: objetivo dentro de alcance. Ataque adicional en el turno: solo con Lanzapatatas y a distancia 1. | Marca el ataque como usado. Con **Escudo**: se rompe y no hay daño. Si el objetivo tiene **Evasión** en mano: queda pendiente y abre una ventana de 18 s. Si no: **1 de estrés directo**. |
-| 2 | Té | Estrés > 0. | −1 estrés y `healing_done` +1. |
-| 3 | Evasión | *(Sin validación en servidor.)* | Sin efecto al jugarla; se usa como **reacción** en `/react` o `/react-multi`. |
-| 4 | Robo | No a uno mismo; el objetivo tiene cartas. *(No exige alcance.)* | Pasa una carta aleatoria del objetivo a tu mano y registra su descubrimiento. |
-| 5 | Escudo | Objetivo = uno mismo; sin escudo activo; límite de pasivas. | `has_shield = 1`. |
-| 6 | Laxante | No a uno mismo; objetivo vivo y no bloqueado ya. | `is_blocked = 1`: al llegar su turno, el rival debe superar la prueba de suerte. |
-| 7 | Inspección Sorpresa | No haber usado ya un ataque masivo en el turno. | Afecta a todos los rivales vivos y conectados (sin límite de alcance): rompe escudos, abre ventana a quien tenga Evasión y daña directamente al resto. |
-| 8 | Viernes de Cañas | Algún jugador vivo con estrés > 0. | −1 estrés a cada jugador vivo con estrés. |
-| 9 | Sabotaje | Objetivo distinto de uno mismo, vivo, conectado y con cartas. | `must_discard` + `pending_sabotage`; el objetivo descarta una carta o, a los 18 s, se descarta una al azar. |
-| 10 | Catalejo | `vision_bonus` < 2; si es el primero, límite de pasivas. | `vision_bonus` +1 (alcance = 1 + bono). |
-| 11 | Teletrabajo | Objetivo = uno mismo; sin la pasiva ya; límite de pasivas. | `has_distance = 1` (+1 a la distancia que ven los demás). |
-| 12 | Recorte | No a uno mismo; `perk_key` obligatorio; el objetivo debe tener esa pasiva activa. | Pone esa pasiva a 0 (y reinicia la racha de Suerte si era Suerte). |
-| 13 | Riñonera | Sin la pasiva ya; límite de pasivas. | `has_storage = 1`. |
-| 14 | Suerte | Sin la pasiva ya; límite de pasivas. | `has_luck = 1`. |
-| 15 | Monos Locos | Exige carta sacrificada válida. | Roba a cada oponente vivo y conectado: **3** si solo hay 1, **2** si hay 2, **1** si hay 3 o más. |
-| 16 | Lanzapatatas 3000 | Exige sacrificio; no tenerla ya. | `has_potato_launcher = 1`. |
-| 17 | Resurrección | Exige sacrificio; objetivo **muerto** y distinto de uno mismo. | Revive al objetivo con `stress = 2`, sin turno saltado ni bloqueo. |
+| 1 | Attack | Not yourself. First attack: target within range. Extra attack in the turn: only with the potato launcher at distance 1. | Marks the attack as used. With **Shield**: it breaks, no damage. If the target holds a **Dodge**: pending, 18 s window. Otherwise **1 stress**. |
+| 2 | Tea | Stress > 0. | −1 stress and `healing_done` +1. |
+| 3 | Dodge | *(No server validation.)* | Nothing when played; used as a **reaction** in `/react` or `/react-multi`. |
+| 4 | Steal | Not yourself; target has cards. *(No range required.)* | Moves a random card to your hand and records its discovery. |
+| 5 | Shield | Target = yourself; no active shield; passive limit. | `has_shield = 1`. |
+| 6 | Laxative | Not yourself; target alive and not already blocked. | `is_blocked = 1`: on their turn they face the luck challenge. |
+| 7 | Surprise inspection | No mass attack already used this turn. | Hits every living, connected rival (no range limit): breaks shields, opens a window for dodgers, damages the rest. |
+| 8 | Friday beers | Some living player with stress > 0. | −1 stress to each. |
+| 9 | Sabotage | Target other than yourself, alive, connected, with cards. | `must_discard` + `pending_sabotage`; the target discards, or a random card goes after 18 s. |
+| 10 | Spyglass | `vision_bonus` < 2; if first, passive limit. | `vision_bonus` +1 (range = 1 + bonus). |
+| 11 | Remote work | Target = yourself; not already equipped; passive limit. | `has_distance = 1`. |
+| 12 | Cutback | Not yourself; `perk_key` required; target must have that passive. | Sets it to 0 (and resets the luck streak if it was Luck). |
+| 13 | Bum bag | Not equipped; passive limit. | `has_storage = 1`. |
+| 14 | Luck | Not equipped; passive limit. | `has_luck = 1`. |
+| 15 | Crazy monkeys | Valid sacrificed card. | Steals from each living, connected opponent: **3** if there is 1, **2** if there are 2, **1** if 3 or more. |
+| 16 | Potato launcher | Sacrifice; not already equipped. | `has_potato_launcher = 1`. |
+| 17 | Resurrection | Sacrifice; target **dead** and not yourself. | Revives with `stress = 2`, no skipped turn or block. |
 
-> La carta de Resurrección dice «revive con 2 puntos de vida», pero el código fija **2 de estrés**. Para un jugador normal (máximo 4) equivale a 2 de vida; para el Jefe (máximo 5), a 3.
+> The Resurrection card says "revives with 2 health", but the code sets **2 stress**. For a regular player (max 4) that is 2 health; for the Boss (max 5), 3.
 
-### Cómo se calcula el daño
+### How damage works
 
-Todo daño pasa por [`CombatService::applyDamageAndCheck`](../backend/app/Services/Game/Engine/CombatService.php): suma 1 de estrés al objetivo y, si alcanza su máximo (5 el Jefe, 4 el resto), lo **elimina**, anota quién lo eliminó (`killer_name`), suma una eliminación al atacante y comprueba la victoria.
+All damage goes through [`CombatService::applyDamageAndCheck`](../backend/app/Services/Game/Engine/CombatService.php): +1 stress and, at the maximum (5 Boss, 4 others), the target is **eliminated**, `killer_name` is recorded, the attacker gets an elimination and victory is checked.
 
-### Distancia y alcance
+### Distance and range
 
-La mesa es circular. La distancia entre dos jugadores es la más corta entre sus asientos (contando solo a **vivos y conectados**) más 1 si el objetivo tiene **Teletrabajo**. El alcance de un jugador es `1 + vision_bonus` (**Catalejo**). Un ataque exige `distancia ≤ alcance`.
+The table is round. Distance is the shortest way between seats (counting only **living, connected** players) plus 1 if the target has **Remote work**. Range is `1 + vision_bonus` (**Spyglass**). An attack requires `distance ≤ range`.
 
 ---
 
-## 8. Pasivas (equipamiento)
+## 8. Passives (equipment)
 
-Las cartas de tipo `perk` se **equipan** y permanecen hasta que se eliminan. Su estado vive en el hash `room:{id}:player:{pid}:perks`.
+`perk` cards are **equipped** and stay until removed, in the hash `room:{id}:player:{pid}:perks`.
 
-| Clave | Carta | Valor | Efecto |
+| Key | Card | Value | Effect |
 | --- | --- | :-: | --- |
-| `has_shield` | Escudo | 0 / 1 | Absorbe el siguiente ataque y se consume. |
-| `vision_bonus` | Catalejo | 0–2 | Suma al alcance. |
-| `has_distance` | Teletrabajo | 0 / 1 | Suma 1 a la distancia que ven los demás. |
-| `has_storage` | Riñonera | 0 / 1 | +1 al límite de mano. |
-| `has_luck` | Suerte | 0 / 1 | 50 % de robo extra al empezar el turno. |
-| `has_potato_launcher` | Lanzapatatas 3000 | 0 / 1 | Ataques básicos adicionales a distancia 1. |
-| `is_blocked` | *(estado, no pasiva)* | 0 / 1 | Pendiente de prueba de suerte (carta Laxante). |
+| `has_shield` | Shield | 0 / 1 | Absorbs the next attack and is consumed. |
+| `vision_bonus` | Spyglass | 0–2 | Adds to range. |
+| `has_distance` | Remote work | 0 / 1 | +1 to the distance others see. |
+| `has_storage` | Bum bag | 0 / 1 | +1 hand limit. |
+| `has_luck` | Luck | 0 / 1 | 50% extra card at turn start. |
+| `has_potato_launcher` | Potato launcher | 0 / 1 | Extra basic attacks at distance 1. |
+| `is_blocked` | *(state, not a passive)* | 0 / 1 | Pending luck challenge (Laxative). |
 
-**Límite de 3 pasivas.** `checkPerkLimit` cuenta cuántas de las cinco pasivas normales están activas y rechaza equipar otra si ya hay 3. *Catalejo* es especial: su segundo nivel (+2) **no ocupa un hueco nuevo**.
+**Limit of 3 passives.** `checkPerkLimit` counts which of the five normal passives are active and refuses a fourth. *Spyglass* is special: its second level (+2) **takes no new slot**.
 
-**Cómo se pierden:**
-
-- Con la carta **Recorte** de un rival (elige la pasiva con `perk_key`).
-- Descartándolas voluntariamente con `POST /discard-perks` (durante el propio turno). Solo se aceptan las claves de [`config/game/perks.php`](../backend/config/game/perks.php).
-- Se consumen solas: el Escudo al absorber un ataque.
-
-Si se pierde *Suerte*, se reinicia la racha de robos extra (`luck_streak`), que es la que desbloquea un logro.
+**How they are lost:** with a rival's **Cutback**, by discarding them with `POST /discard-perks` (on your own turn; only keys in [`config/game/perks.php`](../backend/config/game/perks.php)), or consumed (Shield). Losing *Luck* resets the extra draw streak (`luck_streak`), which unlocks an achievement.
 
 ---
 
-## 9. Cartas caóticas
+## 9. Chaotic cards
 
-Las cartas con `category = chaotic` (Monos Locos, Lanzapatatas 3000 y Resurrección) son especiales:
+Cards with `category = chaotic` (Crazy monkeys, Potato launcher, Resurrection) are special:
 
-- **No están en el mazo base** (se omiten en `buildDeck`; su `count` se ignora).
-- Con una probabilidad de `chance_per_cycle` (**15 %**, `config/game/chaotic.php`) se intenta **inyectar una** (elegida al azar) en el mazo en una posición aleatoria entre `min_position` (**40**) y el final. Si el mazo tiene menos cartas que esa posición, se añade al final. Ocurre cada vez que se construye un mazo: al inicio y cada vez que se agota.
-- **Para jugarlas hay que sacrificar otra carta de la mano** (`sacrifice_card_id`). Ambas se retiran. No se pueden usar con una sola carta en mano.
-- En el frontend se muestran con borde magenta y activan un modo de selección de sacrificio.
-
-> **Estado actual:** la inyección lee la ruta `game.game.cards.cards`, que no existe (la correcta es `game.cards.cards`), por lo que no encuentra cartas caóticas y **no se inyecta ninguna** (ver [puntos a revisar](#12-puntos-a-revisar)). Hasta corregirlo, las cartas caóticas solo se pueden obtener en salas de depuración.
+- **Not in the base deck** (skipped in `buildDeck`; `count` ignored).
+- With probability `chance_per_cycle` (**15%**, `config/game/chaotic.php`) one random chaotic card is meant to be **injected** at a random position between `min_position` (**40**) and the end, every time a deck is built.
+- **Playing one requires sacrificing another card** (`sacrifice_card_id`). Both are removed.
+- The frontend shows them with a magenta border and a sacrifice selection mode.
 
 ---
 
-## 10. Uso, estadísticas y descubrimientos
+## 10. Usage, statistics and discoveries
 
-### Estadísticas de uso
+### Usage statistics
 
-Al jugar una carta, `playAction` registra, en Redis:
+When a card is played, `playAction` records in Redis:
 
-| Dónde | Qué |
+| Where | What |
 | --- | --- |
-| `…:player:{pid}:stats` → `cards_played` | Contador general de cartas jugadas. |
-| `…:player:{pid}:stats` → `passives_played` | Si la carta es de tipo `perk`. |
-| `…:player:{pid}:card_usage` → `card_{id}` | Veces que se jugó cada carta concreta. |
+| `…:player:{pid}:stats` → `cards_played` | General counter. |
+| `…:player:{pid}:stats` → `passives_played` | If the card is a `perk`. |
+| `…:player:{pid}:card_usage` → `card_{id}` | Times each card was played. |
 
-Al terminar la partida, `GameService::createGame` guarda en MySQL:
+At match end `GameService::createGame` saves to MySQL each player's statistics (`game_user`) and per-card usage (**`game_card_usage`**). They feed match history, the profile charts, the gallery's "times played" and the admin **top 10 cards**.
 
-- Las estadísticas de cada jugador en `game_user`.
-- El uso por carta en **`game_card_usage`** (`game_id`, `user_id`, `card_id`, `card_name`, `times_played`), para cada jugador que tenga usuario (los invitados lo tienen hasta que se purgan).
+### Discoveries and gallery
 
-Estos datos alimentan el historial de partidas, las gráficas del perfil («cartas más usadas»), el contador «veces jugada» de la galería y el **top 10 de cartas** del panel de administración.
+<p align="center">
+  <img src="assets/gallery.png" alt="Gallery of discovered cards" width="820">
+</p>
 
-### Descubrimientos y galería
+Players **discover** cards the first time they see them in their hand:
 
-Cada jugador va **descubriendo** cartas la primera vez que las ve en una mano:
+1. At match start, registered users' discovered cards are loaded into `room:{id}:player:{pid}:known_cards`.
+2. Each time a card not in `known_cards` reaches their hand (initial deal, turn draw, *Steal*, *Crazy monkeys*, debug), it is added to `new_cards`.
+3. At match end `new_cards` are saved with `insertOrIgnore` into **`user_discovered_cards`**.
+4. **Guests save no discoveries**.
 
-1. Al iniciar la partida, para usuarios registrados se cargan sus cartas ya descubiertas desde `user_discovered_cards` en `room:{id}:player:{pid}:known_cards`.
-2. Cada vez que una carta llega a su mano (reparto inicial, robo de turno, *Robo*, *Monos Locos*, carta añadida en depuración) y no está en `known_cards`, se añade a `new_cards`.
-3. Al finalizar la partida, las `new_cards` se guardan con `insertOrIgnore` en **`user_discovered_cards`** (únicas por usuario y carta).
-4. Los **invitados no guardan descubrimientos**.
+`GET /gallery` returns the **whole catalogue**: full data if discovered, otherwise `{ id, display_name: "???", is_discovered: false }`. A new card therefore appears locked for everyone.
 
-`GET /gallery` devuelve **todo el catálogo**. Para cada carta, `CardHelper::formatCard` entrega los datos completos si está descubierta o solo `{ id, display_name: "???", is_discovered: false }` si no. Así, una carta nueva aparece automáticamente en la galería como bloqueada para todos los usuarios.
+### Related endpoints
 
-### Endpoints relacionados
-
-| Ruta | Acceso | Devuelve |
+| Route | Access | Returns |
 | --- | --- | --- |
-| `GET /api/v1/cards` | Público | El catálogo completo (`CardCatalogResource`). Lo usa la herramienta de depuración. |
-| `GET /api/v1/gallery` | Autenticado | Cartas (con estado de descubrimiento y veces jugada), roles, finales y extras desbloqueados. |
+| `GET /api/v1/cards` | Public | The full catalogue (`CardCatalogResource`). Used by the debug tool. |
+| `GET /api/v1/gallery` | Authenticated | Cards (discovery and times played), roles, endings and unlocked extras. |
 
 ---
 
-## 11. Las cartas en el frontend
+## 11. Cards in the frontend
 
-El servidor es el que manda; el cliente **replica parte de las reglas solo para guiar al jugador** (deshabilitar cartas imposibles, resaltar objetivos válidos). Esas copias hay que mantenerlas sincronizadas con el backend.
+The server decides; the client **replicates part of the rules only to guide the player** (disabling impossible cards, highlighting valid targets). Those copies must stay in sync with the backend.
 
-| Responsabilidad | Archivo |
+| Responsibility | File |
 | --- | --- |
-| Dibujar una carta (imagen `/cards/{image}`, iconos, borde por tipo, estilo caótico) | `components/game/ui/Card.tsx` |
-| Mano del jugador, selección y modo sacrificio | `components/game/player/PlayerHand.tsx` |
-| Cuándo una carta está deshabilitada | `hooks/game/players/useCardPlayability.ts` |
-| Qué rivales son objetivos válidos para la carta seleccionada | `hooks/game/players/useOpponentTargeting.ts`, `components/game/board/OpponentsBoard.tsx` |
-| Botón «usar», descarte y fin de turno | `hooks/game/players/usePlayerActions.ts` |
-| Llamada a `/action` y reacciones | `store/game/useGameActions.ts` |
-| Mensaje de notificación y registro al jugarse una carta | `data/game/cardNotifications.ts`, `hooks/game/core/useGameEventParser.ts` |
-| Pasivas: ranuras y datos de cada una | `data/game/perks.ts`, `data/game/passiveCards.ts`, `hooks/game/players/useDisplayPerks.ts` |
-| Tipos (`CardInstance`, `PlayerPerks`, `CardIconType`) | `types/live-game.ts` |
-| Galería | `components/profile/information/gallery/*` |
-| Guía de iconos | `data/ui/iconGuide.ts` |
+| Drawing a card | `components/game/ui/Card.tsx` |
+| Hand, selection and sacrifice mode | `components/game/player/PlayerHand.tsx` |
+| When a card is disabled | `hooks/game/players/useCardPlayability.ts` |
+| Valid targets for the selected card | `hooks/game/players/useOpponentTargeting.ts`, `components/game/board/OpponentsBoard.tsx` |
+| "Use" button, discard and end turn | `hooks/game/players/usePlayerActions.ts` |
+| Calling `/action` and reactions | `store/game/useGameActions.ts` |
+| Notification and log when a card is played | `data/game/cardNotifications.ts`, `hooks/game/core/useGameEventParser.ts` |
+| Passives: slots and data | `data/game/perks.ts`, `data/game/passiveCards.ts`, `hooks/game/players/useDisplayPerks.ts` |
+| Types | `types/live-game.ts` |
+| Gallery | `components/profile/information/gallery/*` |
+| Icon guide | `data/ui/iconGuide.ts` |
 
-**Flujo de juego de una carta**
+**Play flow**
 
-1. El jugador pulsa una carta en su mano. `useCardPlayability` ya la habrá marcado como seleccionable o no.
-2. Según su `target`:
-   - **`opponent`** → se resaltan los rivales válidos (`useOpponentTargeting`) y al pulsar uno se llama a `playTurn(carta, rival)`.
-   - **`self` / `all` / `opponents` / `none`** → aparece el botón «usar», que llama a `playTurn(carta, miId)`.
-   - **Recorte** (id 12) → se elige el rival y la pasiva concreta (`perk_key`).
-   - **Caótica** → antes hay que elegir la carta a sacrificar (`sacrifice_card_id`).
-3. La respuesta de `/action` reemplaza el estado local; el evento `RoomStateUpdated` con `card_action` genera la notificación para todos.
+1. The player clicks a card (`useCardPlayability` has already marked whether it can be used).
+2. Depending on `target`: **`opponent`** highlights valid rivals and clicking one calls `playTurn(card, rival)`; **`self` / `all` / `opponents` / `none`** shows "use"; **Cutback** picks rival and passive; **chaotic** first picks the sacrifice.
+3. The `/action` response replaces local state; the `RoomStateUpdated` event with `card_action` notifies everyone.
 
-Las **pasivas equipadas** se muestran como tres ranuras bajo el jugador y bajo cada rival (`useDisplayPerks`); en modo descarte se pueden marcar para quitarlas.
-
----
-
-## 12. Puntos a revisar
-
-Observaciones sobre el comportamiento actual del código, para verificarlas y corregirlas si procede.
-
-| # | Dónde | Observación |
-| :-: | --- | --- |
-| 1 | `DeckService::maybeInjectChaoticCard` | Usa `config('game.game.cards.cards')`; debería ser `game.cards.cards`. Con la ruta actual **nunca se inyectan cartas caóticas**. |
-| 2 | `PlayerHandService::findAndRemoveCard` + `GameActionService::playAction` | Ambos incrementan `cards_played`: jugar una carta cuenta **dos veces**. Además, retirar una carta para esquivar, descartar por sabotaje o sacrificar también suma 1, aunque no se «jueguen». El contador está inflado. |
-| 3 | `CardValidationService::checkPerkLimit` | Cuenta cinco pasivas e ignora `has_potato_launcher`; el frontend (`useCardPlayability`) sí la cuenta. El cliente puede bloquear una carta que el servidor permitiría. |
-| 4 | `GameActionService::playAction` | No impide jugar la **Evasión** (id 3) con `/action` (solo el frontend la deshabilita): se consumiría sin efecto. Lo mismo ocurre con cualquier `card_id` sin rama en los `match`. |
-| 5 | `data/game/perks.ts` | `has_potato_launcher` apunta a `cardType: 14` (Suerte); debería ser `16` para mostrar la información de la carta correcta. |
-| 6 | `usePlayerActions` | `hasEquippedPerks` no contempla `has_potato_launcher`, así que quien solo la lleva no puede abrir el modo descarte para quitarla. |
+Equipped passives show as three slots under the player and each rival (`useDisplayPerks`); in discard mode they can be marked for removal.
