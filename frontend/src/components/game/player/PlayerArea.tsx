@@ -228,8 +228,8 @@ export function PlayerArea({ turnTimeLeft, isTurnPaused }: PlayerAreaProps) {
 					role="tabpanel"
 					aria-labelledby="tab-stats"
 					hidden={isCompactScreen && activeTab !== "stats"}
-					className={`shrink-0 z-40 w-full h-[99%] relative transform ${isCompactScreen
-							? (activeTab === "stats" ? "block" : "hidden")
+					className={`shrink-0 z-40 h-[99%] relative transform ${isCompactScreen
+							? (activeTab === "stats" ? "block w-full" : "hidden")
 							: "block w-65 -mt-6 rotate-2"
 						}`}
 				>

@@ -6,7 +6,8 @@ import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import styles from "./OpponentCard.module.css";
 import type { PerkSlot } from "../../../hooks/game/players/useDisplayPerks.ts";
-import { useOpponentTargeting } from "../../../hooks/game/players/useOpponentTargeting.ts"; 
+import { useOpponentTargeting } from "../../../hooks/game/players/useOpponentTargeting.ts";
+import { getFullAvatarUrl } from "../../../utils/avatar.ts";
 
 interface OpponentCardProps {
 	player: Opponent;
@@ -47,11 +48,7 @@ export function OpponentCard({
 	} = useOpponentTargeting(player, selectedCard, isMyTurn);
 
 	// Resoluciones visuales
-	const avatarUrl = player.avatar?.startsWith("http")
-		? player.avatar
-		: player.avatar
-			? `http://localhost:8000/storage/${player.avatar}`
-			: undefined;
+	const avatarUrl = getFullAvatarUrl(player.avatar ?? null) ?? undefined;
 
 	const showAvatar = !!avatarUrl && !avatarError;
 	const initials = player.name.substring(0, 2).toUpperCase();
