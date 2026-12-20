@@ -1,6 +1,6 @@
-**English** · [Español](achievements.es.md)
+🌐 **English** · [Español](achievements.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Achievements: how they work and how to create one
 

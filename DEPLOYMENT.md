@@ -1,6 +1,6 @@
-**English** · [Español](DEPLOYMENT.es.md)
+🌐 **English** · [Español](DEPLOYMENT.es.md)
 
-[← Back to the README](README.md)
+[⬅️ Back to the README](README.md)
 
 # Production Deployment Guide – Chaos Inc.
 

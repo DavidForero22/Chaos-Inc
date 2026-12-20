@@ -1,4 +1,4 @@
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Posibles bugs detectados
 

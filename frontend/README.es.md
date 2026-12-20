@@ -1,4 +1,6 @@
-**Español** · [English](README.md)
+🌐 **Español** · [English](README.md)
+
+[⬅️ Volver al README](../README.es.md)
 
 # Chaos Inc. — Frontend
 

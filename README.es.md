@@ -1,4 +1,4 @@
-**Español** · [English](README.md)
+🌐 **Español** · [English](README.md)
 
 # Chaos Inc.
 

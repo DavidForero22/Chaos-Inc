@@ -1,6 +1,6 @@
-**Español** · [English](levels.md)
+🌐 **Español** · [English](levels.md)
 
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Sistema de niveles y experiencia
 

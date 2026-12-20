@@ -1,6 +1,6 @@
-**Español** · [English](rooms.md)
+🌐 **Español** · [English](rooms.md)
 
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Sistema de salas y partidas
 

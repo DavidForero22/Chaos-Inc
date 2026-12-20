@@ -1,6 +1,6 @@
-**English** · [Español](rooms.es.md)
+🌐 **English** · [Español](rooms.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Rooms and matches
 

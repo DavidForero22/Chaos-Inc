@@ -1,6 +1,6 @@
-**English** · [Español](cards-system.es.md)
+🌐 **English** · [Español](cards-system.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Card system
 

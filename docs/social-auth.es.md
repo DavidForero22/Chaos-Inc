@@ -1,6 +1,6 @@
-**Español** · [English](social-auth.md)
+🌐 **Español** · [English](social-auth.md)
 
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Autenticación social
 

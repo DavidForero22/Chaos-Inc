@@ -1,6 +1,6 @@
-**English** · [Español](friendships.es.md)
+🌐 **English** · [Español](friendships.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Friend system
 

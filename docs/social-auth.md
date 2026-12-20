@@ -1,6 +1,6 @@
-**English** · [Español](social-auth.es.md)
+🌐 **English** · [Español](social-auth.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Social sign-in
 

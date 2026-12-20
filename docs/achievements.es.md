@@ -1,6 +1,6 @@
-**Español** · [English](achievements.md)
+🌐 **Español** · [English](achievements.md)
 
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Logros: cómo funcionan y cómo crear uno nuevo
 

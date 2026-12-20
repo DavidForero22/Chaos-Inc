@@ -1,6 +1,6 @@
-**English** · [Español](levels.es.md)
+🌐 **English** · [Español](levels.es.md)
 
-[← Back to the README](../README.md)
+[⬅️ Back to the README](../README.md)
 
 # Levels and experience
 

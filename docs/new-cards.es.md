@@ -1,6 +1,6 @@
-**Español** · [English](new-cards.md)
+🌐 **Español** · [English](new-cards.md)
 
-[← Volver al README](../README.es.md)
+[⬅️ Volver al README](../README.es.md)
 
 # Guía: crear una carta nueva
 
