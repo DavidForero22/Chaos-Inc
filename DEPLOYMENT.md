@@ -37,9 +37,9 @@ flowchart TD
 
 ### 1. Create the server (Oracle Cloud Always Free)
 
-- A **VM.Standard.A1.Flex** (ARM) instance with Ubuntu. The stack uses about 400 MB at rest; 1 OCPU and 6 GB are plenty.
+- A **VM.Standard.A1.Flex** (ARM) instance with Ubuntu, **1 OCPU and 3 GB** of memory. The containers use about 500 MB at rest. Do not go over 2 OCPU and 12 GB in total, which is the *Always Free* limit.
 - In the network's *Security List*, open TCP ports **80** and **443**. Oracle's Ubuntu images also ship their own `iptables` rules; since Docker publishes the ports, you normally do not need to touch them.
-- Oracle may reclaim *Always Free* instances it considers idle. Check the current conditions in your console.
+- Oracle may reclaim an *Always Free* instance if, over 7 days, CPU, network **and** memory use all stay below 20% (memory only counts on A1). A site with few visitors will not reach that on CPU or network, so keep the memory small enough to stay above 20%: with 3 GB it should; with 6 GB or more the instance would count as idle. After a few days, look at the memory graph in the console and check the current conditions.
 
 ### 2. Point the domain
 

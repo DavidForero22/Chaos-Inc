@@ -37,9 +37,9 @@ flowchart TD
 
 ### 1. Crear el servidor (Oracle Cloud Always Free)
 
-- Instancia **VM.Standard.A1.Flex** (ARM) con Ubuntu. La pila consume unos 400 MB en reposo; 1 OCPU y 6 GB sobran.
+- Instancia **VM.Standard.A1.Flex** (ARM) con Ubuntu, **1 OCPU y 3 GB** de memoria. Los contenedores consumen unos 500 MB en reposo. No pases de 2 OCPU y 12 GB en total, que es el límite *Always Free*.
 - En la *Security List* de la red, abre los puertos TCP **80** y **443**. Las imágenes Ubuntu de Oracle traen además reglas propias de `iptables`; como los puertos los publica Docker, normalmente no hace falta tocarlas.
-- Oracle puede recuperar instancias *Always Free* que considere inactivas. Comprueba las condiciones vigentes en tu consola.
+- Oracle puede recuperar una instancia *Always Free* si durante 7 días la CPU, la red **y** la memoria están por debajo del 20 % (la memoria cuenta solo en las A1). Una web con pocas visitas no llegará en CPU ni en red, así que la memoria debe ser lo bastante pequeña para superar ese 20 %: con 3 GB debería superarlo; con 6 GB o más contaría como inactiva. Pasados unos días, mira la gráfica de memoria en la consola y comprueba las condiciones vigentes.
 
 ### 2. Apuntar el dominio
 
