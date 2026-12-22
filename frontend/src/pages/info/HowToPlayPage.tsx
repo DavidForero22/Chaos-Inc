@@ -5,6 +5,7 @@ import CoreMechanics from "../../components/how-to-play/CoreMechanics";
 import GameTheme from "../../components/how-to-play/GameTheme";
 import RolesAndObjectives from "../../components/how-to-play/RolesAndObjectives";
 import TurnFlow from "../../components/how-to-play/TurnFlow";
+import type React from "react";
 import PageTitle from "../../components/ui/PageTitle";
 import styles from "./HowToPlayPage.module.css";
 
@@ -16,6 +17,33 @@ const CHAPTERS = [
 	{ id: "flow-title", label: "Turnos", color: "#bfe0c0" },
 	{ id: "board-title", label: "El tablero", color: "#d6c8e6" },
 ];
+
+// Las imágenes del manual se cargan al acercarse y empujan el contenido:
+// se cargan antes de desplazarse para que el capítulo quede en su sitio.
+async function goToChapter(event: React.MouseEvent<HTMLAnchorElement>, id: string) {
+	event.preventDefault();
+	const target = document.getElementById(id);
+	if (!target) return;
+
+	const lazyImages = Array.from(
+		document.querySelectorAll<HTMLImageElement>('main img[loading="lazy"]'),
+	);
+	lazyImages.forEach((img) => (img.loading = "eager"));
+
+	// Esperar a las imágenes (como mucho 800 ms) y desplazarse con suavidad
+	await Promise.race([
+		Promise.allSettled(lazyImages.map((img) => img.decode())),
+		new Promise((resolve) => setTimeout(resolve, 800)),
+	]);
+	const reduceMotion = window.matchMedia(
+		"(prefers-reduced-motion: reduce)",
+	).matches;
+	target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+
+	history.replaceState(null, "", `#${id}`);
+	target.setAttribute("tabindex", "-1");
+	target.focus({ preventScroll: true });
+}
 
 export default function HowToPlayPage() {
 	return (
@@ -31,6 +59,7 @@ export default function HowToPlayPage() {
 						<li key={chapter.id}>
 							<a
 								href={`#${chapter.id}`}
+								onClick={(event) => goToChapter(event, chapter.id)}
 								style={{ backgroundColor: chapter.color }}
 							>
 								{chapter.label}

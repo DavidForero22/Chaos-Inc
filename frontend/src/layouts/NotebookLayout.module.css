@@ -59,6 +59,26 @@
 	z-index: 10;
 }
 
+/* Borde superior de la carpeta: tapa la parte baja de las pestañas */
+.notebookContainer::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 26px;
+	z-index: 2;
+	border-radius: 3px 4px 0 0;
+	background:
+		var(--ar-fibra),
+		var(--ar-grano),
+		linear-gradient(#d3a86f, #cfa269);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.3),
+		0 2px 3px -1px rgba(80, 50, 15, 0.35);
+	pointer-events: none;
+}
+
 /* Rótulo mecanografiado pegado a la carpeta */
 .folderLabel {
 	position: absolute;
@@ -104,11 +124,13 @@
 }
 
 .notebookPaper::before {
-	transform: rotate(-0.6deg) translate(-6px, 8px);
+	/* Solo desplazadas: girarlas hacía que en páginas largas
+	   (Cómo jugar) sobresalieran de la carpeta */
+	transform: translate(-6px, 7px);
 }
 
 .notebookPaper::after {
-	transform: rotate(0.4deg) translate(8px, 5px);
+	transform: translate(6px, 4px);
 	background-color: #e2dccd;
 }
 
@@ -238,26 +260,33 @@
 	position: fixed;
 	bottom: 2rem;
 	right: 2rem;
-	width: 65px;
-	height: 65px;
+	width: 56px;
+	height: 56px;
+	border: 0;
 	border-radius: 50%;
-	background: linear-gradient(var(--ar-teal), var(--ar-teal-osc));
+	background-color: var(--ar-teal);
 	color: #fff;
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	font-size: 1.65rem;
-	border: 2px solid transparent;
+	font-size: 1.3rem;
 	cursor: pointer;
 	z-index: 100;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-	/* Transición suave para todos los estados */
-	transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+	transition:
+		opacity 0.25s ease,
+		transform 0.25s ease,
+		background-color 0.2s ease,
+		visibility 0.25s;
 }
 
 .scrollToTopBtn:hover {
-	filter: brightness(1.15);
-	transform: scale(1.1) translateY(0);
+	background-color: var(--ar-teal-osc);
+}
+
+.scrollToTopBtn:focus-visible {
+	outline: 3px solid var(--ar-tinta);
+	outline-offset: 3px;
 }
 
 /* --- Estados de la animación --- */
@@ -270,7 +299,7 @@
 .scrollToTopBtn.visible {
 	opacity: 1;
 	visibility: visible;
-	transform: translateY(0) scale(1);
+	transform: translateY(0);
 }
 
 /* Media Query para móviles */
@@ -283,6 +312,11 @@
 		max-width: none;
 		border-radius: 0;
 		padding: 12px 0 52px 10px;
+	}
+
+	.notebookContainer::before {
+		height: 12px;
+		border-radius: 0;
 	}
 
 	.notebookPaper {
@@ -306,10 +340,10 @@
 	}
 
 	.scrollToTopBtn {
-		bottom: 1.5rem;
-		right: 1.5rem;
-		width: 45px;
-		height: 45px;
+		bottom: 1rem;
+		right: 1rem;
+		width: 46px;
+		height: 46px;
 		font-size: 1.1rem;
 	}
 }

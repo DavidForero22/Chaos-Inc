@@ -73,6 +73,13 @@
 	margin-top: 12px;
 }
 
+.polaroidKicker {
+	font: 700 0.72rem / 1.2 var(--ar-maquina);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ar-tinta-2);
+}
+
 .polaroidName {
 	font: 700 2.8rem / 1 var(--ar-titulo);
 	font-stretch: 75%;
@@ -231,18 +238,20 @@
 		margin-top: 0;
 	}
 
-	.polaroidName {
-		font-size: 2.1rem;
-	}
 
 	.polaroidNote {
 		font-size: 1.1rem;
 	}
 
 	.stamp {
-		top: 8px;
-		right: -12px;
+		top: auto;
+		bottom: -14px;
+		right: -10px;
 		font-size: 1rem;
+	}
+
+	.polaroidName {
+		font-size: 1.8rem;
 	}
 
 	.avatarLarge {

@@ -81,6 +81,9 @@ export default function LeaderboardPage() {
 								/>
 							</span>
 							<span aria-hidden="true" className={styles.polaroidText}>
+								<span className={styles.polaroidKicker}>
+									Empleado del mes · Puesto 1
+								</span>
 								<span className={styles.polaroidName}>
 									{users[0].username}
 								</span>

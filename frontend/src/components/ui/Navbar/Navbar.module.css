@@ -4,8 +4,11 @@
 
 /* --- CONTENEDOR DE PESTAÑAS --- */
 .bookmarksContainer {
+	/* Las pestañas bajan 20px por detrás del borde de la carpeta.
+	   Sin z-index propio: cada pestaña queda bajo el borde y el
+	   desplegable móvil puede quedar por encima de todo. */
 	position: absolute;
-	bottom: 100%;
+	bottom: calc(100% - 20px);
 	left: 0;
 	right: 0;
 	display: flex;
@@ -14,7 +17,6 @@
 	gap: 4px;
 	padding: 0 28px;
 	pointer-events: none;
-	z-index: 20;
 }
 
 /* --- PESTAÑA BASE: plástico de color --- */
@@ -25,7 +27,8 @@
 	position: relative;
 	display: flex;
 	align-items: flex-end;
-	padding: 9px 9px 0;
+	padding: 9px 9px 20px;
+	z-index: 1;
 	border: 0;
 	border-radius: 9px 9px 0 0;
 	background: var(--tab);
@@ -35,7 +38,7 @@
 		inset 0 2px 0 rgba(255, 255, 255, 0.35),
 		inset 0 -6px 8px -6px rgba(0, 0, 0, 0.35),
 		0 -2px 6px rgba(0, 0, 0, 0.18);
-	transform: translateY(6px);
+	transform: translateY(5px);
 	transition: transform 0.15s ease;
 }
 
@@ -65,12 +68,14 @@
 	transform: translateY(0);
 }
 
-/* Pestaña activa: se funde con el cartón de la carpeta */
+/* Pestaña activa: sobresale más que el resto */
 .bookmarkActive {
-	background: var(--ar-fibra), linear-gradient(#d1a56d, var(--ar-carton)) !important;
-	transform: translateY(0);
-	padding-top: 12px;
-	box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3) !important;
+	transform: translateY(-4px);
+}
+
+.bookmarkActive:hover,
+.bookmarkActive:focus-visible {
+	transform: translateY(-4px);
 }
 
 .bookmarkActive .label {
@@ -156,7 +161,7 @@
 	transition:
 		opacity 0.3s ease,
 		transform 0.3s ease;
-	z-index: 10;
+	z-index: 30;
 }
 
 /* Clase que se añade cuando el menú está abierto */
@@ -216,6 +221,14 @@
 	border-top: 2px dashed rgba(57, 62, 66, 0.3);
 	margin-top: 4px;
 	padding-top: 4px;
+}
+
+/* En móvil el borde de la carpeta mide 12px */
+@media (max-width: 768px) {
+	.bookmarksContainer {
+		bottom: calc(100% - 6px);
+		padding: 0 14px;
+	}
 }
 
 /* --- MEDIA QUERY --- */

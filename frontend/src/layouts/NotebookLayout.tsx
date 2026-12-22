@@ -65,7 +65,7 @@ export default function NotebookLayout() {
 				aria-label="Volver al inicio de la página"
 				title="Volver arriba"
 			>
-				<FaArrowUp />
+				<FaArrowUp aria-hidden="true" />
 			</button>
 		</div>
 	);

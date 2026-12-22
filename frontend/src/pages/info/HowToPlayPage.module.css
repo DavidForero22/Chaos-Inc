@@ -12,9 +12,10 @@
 	position: absolute;
 	top: 0;
 	bottom: 0;
-	right: calc(-3rem - 120px);
+	right: calc(-3rem - 130px);
 	width: 150px;
-	z-index: 4;
+	/* Por detrás de la hoja: solo asoma la parte que sobresale */
+	z-index: -1;
 }
 
 .flags ul {
@@ -30,11 +31,12 @@
 
 .flags a {
 	display: block;
-	font: 700 0.9rem / 1 var(--ar-titulo);
-	letter-spacing: 0.04em;
+	font: 700 0.82rem / 1 var(--ar-titulo);
+	letter-spacing: 0.03em;
 	color: var(--ar-tinta);
 	text-decoration: none;
-	padding: 12px 14px 12px 22px;
+	padding: 12px 10px 12px 22px;
+	text-align: right;
 	border-radius: 0 5px 5px 0;
 	box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
 	transform: translateX(-26px);
@@ -76,10 +78,11 @@
 	scroll-margin-top: 1.5rem;
 }
 
-@media (max-width: 1255px) {
+@media (max-width: 1360px) {
 	/* Sin hueco junto a la carpeta: el índice pasa a una tira horizontal */
 	.flags {
 		position: static;
+		z-index: auto;
 		width: auto;
 		margin: -0.5rem 0 1.5rem;
 	}
@@ -93,6 +96,7 @@
 
 	.flags a {
 		transform: none;
+		text-align: left;
 		border-radius: 3px;
 		padding: 12px 14px;
 	}
