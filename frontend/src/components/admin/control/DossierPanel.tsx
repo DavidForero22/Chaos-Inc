@@ -311,6 +311,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 			{data && dialog === "avatar" && (
 				<ConfirmDialog
 					title="Quitar foto"
+					danger
 					subtitle={data.username}
 					text="Se borrará su foto de perfil y volverá a mostrar sus iniciales. Podrá subir otra."
 					confirmText="Quitar foto"
@@ -325,6 +326,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 			{data && dialog === "delete" && (
 				<ConfirmDialog
 					title="Borrar cuenta"
+					danger
 					subtitle={data.username}
 					text={`Se borrará la cuenta de ${data.username} para siempre. Con ella se van sus estadísticas, amigos y logros. No se puede deshacer. Si solo quieres apartarla un tiempo, mejor suspéndela.`}
 					confirmText="Borrar para siempre"

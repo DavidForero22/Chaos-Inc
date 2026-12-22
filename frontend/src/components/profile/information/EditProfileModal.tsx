@@ -63,7 +63,7 @@ export default function EditProfileModal({
 
 	return (
 		<ModalLayout
-			title="EDITAR IDENTIDAD"
+			title="Editar identidad"
 			subtitle="Modifica tus credenciales de acceso"
 			onClose={onClose}
 			onSubmit={handleSubmit}

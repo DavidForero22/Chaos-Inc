@@ -11,6 +11,8 @@ interface AnimatedOverlayProps {
 	ariaModal?: boolean;
 	ariaLabelledby?: string;
 	ariaDescribedby?: string;
+	/** En móvil la ventana se pega abajo, a todo el ancho */
+	sheetOnMobile?: boolean;
 }
 
 export default function AnimatedOverlay({
@@ -21,10 +23,11 @@ export default function AnimatedOverlay({
 	ariaModal = true,
 	ariaLabelledby,
 	ariaDescribedby,
+	sheetOnMobile = false,
 }: AnimatedOverlayProps) {
 	return (
 		<div
-			className={`${styles.overlay} ${isClosing ? styles.fadeOut : styles.fadeIn}`}
+			className={`${styles.overlay} ${sheetOnMobile ? styles.sheetOnMobile : ""} ${isClosing ? styles.fadeOut : styles.fadeIn}`}
 			onClick={onBackdropClick}
 			role={role}
 			aria-modal={ariaModal}

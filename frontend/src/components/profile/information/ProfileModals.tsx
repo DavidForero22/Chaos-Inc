@@ -66,7 +66,7 @@ export default function ProfileModals() {
 			{/* ── MODAL DE ACTUALIZAR AVATAR ── */}
 			{showAvatarModal && (
 				<ModalLayout
-					title="ACTUALIZAR AVATAR"
+					title="Cambiar foto"
 					subtitle="Elige tu foto corporativa"
 					onClose={() => setShowAvatarModal(false)}
 					onSubmit={handleManualUploadClick}
@@ -109,7 +109,8 @@ export default function ProfileModals() {
 			{/* ── MODAL DE DESVINCULAR CUENTA ── */}
 			{showUnlinkModal && (
 				<ModalLayout
-					title="DESVINCULAR CUENTA"
+					title="Desvincular cuenta"
+					danger="Precaución"
 					subtitle={`¿Seguro que quieres quitar ${providerToUnlink?.toUpperCase()}?`}
 					onClose={() => setShowUnlinkModal(false)}
 					onSubmit={(e) => {
@@ -134,7 +135,7 @@ export default function ProfileModals() {
 			{/* ── MODAL DE CONTRASEÑA FORZADA ── */}
 			{showForcePasswordModal && (
 				<ModalLayout
-					title="ACCIÓN REQUERIDA"
+					title="Acción requerida"
 					subtitle="Establece una contraseña de seguridad"
 					onClose={closeForcePasswordModal}
 					onSubmit={(e) => {
@@ -191,7 +192,8 @@ export default function ProfileModals() {
 			{/* ── MODAL CONFIRMAR ELIMINAR AMIGO ── */}
 			{showRemoveFriendModal && (
 				<ModalLayout
-					title="ELIMINAR AMIGO"
+					title="Quitar amigo"
+					danger
 					subtitle={`¿Seguro que quieres eliminar a ${displayUser} de tus amigos?`}
 					onClose={() => setShowRemoveFriendModal(false)}
 					onSubmit={(e) => {

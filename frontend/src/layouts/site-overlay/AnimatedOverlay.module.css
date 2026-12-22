@@ -3,8 +3,8 @@
 .overlay {
 	position: fixed;
 	inset: 0;
-	background-color: rgba(57, 62, 66, 0.75);
-	backdrop-filter: blur(3px);
+	background-color: rgba(31, 35, 38, 0.72);
+	backdrop-filter: blur(2px);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -37,7 +37,7 @@
 
 /* Animaciones del Modal (Desplazamiento vertical) */
 .slideUp {
-	animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .slideDown {
@@ -64,7 +64,7 @@
 
 @keyframes slideUp {
 	from {
-		transform: translateY(100vh); /* Empieza fuera de la pantalla (abajo) */
+		transform: translateY(40px) rotate(-1.5deg); /* Entra desde poco más abajo, algo torcida */
 		opacity: 0;
 	}
 	to {
@@ -79,7 +79,44 @@
 		opacity: 1;
 	}
 	to {
-		transform: translateY(100vh); /* Sale hacia abajo */
+		transform: translateY(60px); /* Sale hacia abajo */
 		opacity: 0;
+	}
+}
+
+/* Móvil: la ventana sube desde abajo y ocupa todo el ancho */
+@media (max-width: 560px) {
+	.sheetOnMobile {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	.sheetOnMobile .slideUp {
+		animation-name: sheetUp;
+	}
+
+	.sheetOnMobile .slideDown {
+		animation-name: sheetDown;
+	}
+}
+
+@keyframes sheetUp {
+	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes sheetDown {
+	to {
+		transform: translateY(100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.slideUp,
+	.slideDown,
+	.fadeIn,
+	.fadeOut {
+		animation-duration: 0.01ms;
 	}
 }

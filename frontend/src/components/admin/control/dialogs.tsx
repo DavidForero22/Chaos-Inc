@@ -146,6 +146,7 @@ export function ConfirmDialog({
 	confirmText,
 	onClose,
 	onConfirm,
+	danger,
 }: {
 	title: string;
 	subtitle: string;
@@ -153,6 +154,7 @@ export function ConfirmDialog({
 	confirmText: string;
 	onClose: () => void;
 	onConfirm: () => Promise<void>;
+	danger?: boolean | string;
 }) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
@@ -170,7 +172,7 @@ export function ConfirmDialog({
 	};
 
 	return (
-		<ModalLayout title={title} subtitle={subtitle} onClose={onClose} onSubmit={submit} isLoading={busy} submitText={confirmText} loadingText="Un momento…">
+		<ModalLayout title={title} subtitle={subtitle} onClose={onClose} onSubmit={submit} isLoading={busy} submitText={confirmText} loadingText="Un momento…" danger={danger}>
 			<p className={s.dialogText} style={{ lineHeight: 1.5 }}>
 				{text}
 			</p>

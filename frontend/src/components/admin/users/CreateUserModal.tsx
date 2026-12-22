@@ -40,7 +40,7 @@ export default function CreateUserModal({
 
   return (
     <ModalLayout
-      title="REGISTRAR NUEVO USUARIO"
+      title="Nuevo usuario"
       subtitle="Completa los datos del nuevo usuario"
       onClose={onClose}
       onSubmit={handleSubmit}

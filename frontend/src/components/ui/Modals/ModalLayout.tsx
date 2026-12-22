@@ -1,6 +1,8 @@
-// src/components/ui/ModalLayout.tsx
+// src/components/ui/Modals/ModalLayout.tsx
+// Ventana emergente del archivo: carpeta de cartón con pestaña y un folio dentro.
 
 import type { ReactNode } from "react";
+import { FaTimes } from "react-icons/fa";
 import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay.tsx";
 import { useModalOverlay } from "../../../hooks/ui/useModalOverlay.ts";
 import styles from "./ModalLayout.module.css";
@@ -18,6 +20,46 @@ interface ModalLayoutProps {
 	disableBackdropClick?: boolean;
 	hideSubmit?: boolean;
 	closeOnly?: boolean;
+	/** Texto de la pestaña de la carpeta (por defecto, «Chaos Inc.») */
+	tab?: string;
+	/** Acción delicada: cinta de precaución y botón rojo. Con texto, sustituye al de la cinta */
+	danger?: boolean | string;
+}
+
+/** Cabecera común: pestaña, botón de cerrar, cinta de peligro, título y subtítulo */
+export function ModalShellHeader({
+	title,
+	subtitle,
+	danger,
+	onClose,
+}: {
+	title: string;
+	subtitle: string;
+	danger?: boolean | string;
+	onClose: () => void;
+}) {
+	return (
+		<>
+			<button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
+				<FaTimes aria-hidden="true" />
+			</button>
+			{danger && (
+				<div className={styles.dangerBand} aria-hidden="true">
+					{typeof danger === "string" ? danger : "Precaución · No se puede deshacer"}
+				</div>
+			)}
+			<header className={styles.header}>
+				<h2 id="modal-title" className={styles.headerTitle}>
+					{title}
+				</h2>
+				{subtitle && (
+					<p id="modal-description" className={styles.headerSub}>
+						{subtitle}
+					</p>
+				)}
+			</header>
+		</>
+	);
 }
 
 export default function ModalLayout({
@@ -33,12 +75,11 @@ export default function ModalLayout({
 	disableBackdropClick = false,
 	hideSubmit = false,
 	closeOnly = false,
+	tab = "Chaos Inc.",
+	danger = false,
 }: ModalLayoutProps) {
-	// Usar el hook para manejar las animaciones de cierre
-	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(
-		onClose,
-		disableBackdropClick,
-	);
+	// Animación de cierre, Escape y clic fuera
+	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(onClose, disableBackdropClick);
 
 	const ContentWrapper = closeOnly ? "div" : "form";
 	const wrapperProps = closeOnly ? {} : { onSubmit, "aria-label": title };
@@ -47,66 +88,44 @@ export default function ModalLayout({
 		<AnimatedOverlay
 			isClosing={isClosing}
 			onBackdropClick={handleBackdropClick}
+			sheetOnMobile
 			ariaLabelledby="modal-title"
-			ariaDescribedby="modal-description"
+			ariaDescribedby={subtitle ? "modal-description" : undefined}
 		>
-			<div className={styles.card}>
-				<div className={styles.header}>
-					<div>
-						<p className={styles.headerTitle}>
-							<span id="modal-title" className={styles.headerTitleText}>
-								{title}
-							</span>
-							<span id="modal-description" className={styles.headerSub}>
-								{subtitle}
-							</span>
-						</p>
-					</div>
-					{/* Sustituir onClose por closeAnimated */}
-					<button
-						className={styles.closeBtn}
-						onClick={closeAnimated}
-						title="Cerrar"
-						aria-label="Cerrar modal"
-					>
-						✕
-					</button>
+			<div className={`${styles.card} ${danger ? styles.danger : ""}`}>
+				<div className={styles.tab} aria-hidden="true">
+					{tab}
 				</div>
+				<div className={styles.sheet}>
+					<ModalShellHeader title={title} subtitle={subtitle} danger={danger} onClose={closeAnimated} />
 
-				<ContentWrapper className={styles.formWrapper} {...wrapperProps}>
-					<div className={styles.body}>{children}</div>
-					<div className={styles.footer}>
-						{switchButton ? <div>{switchButton}</div> : <div />}
-						<div className={styles.actions}>
-							{closeOnly ? (
-								<button
-									type="button"
-									className={styles.btnPrimary}
-									onClick={closeAnimated}
-								>
-									Cerrar
-								</button>
-							) : !hideSubmit ? (
-								<>
-									<button
-										type="button"
-										className={styles.btnSecondary}
-										onClick={closeAnimated}
-									>
-										Cancelar
+					<ContentWrapper className={styles.formWrapper} {...wrapperProps}>
+						<div className={styles.body}>{children}</div>
+						<div className={styles.footer}>
+							{switchButton ? <div className={styles.switchWrap}>{switchButton}</div> : <div />}
+							<div className={styles.actions}>
+								{closeOnly ? (
+									<button type="button" className={styles.btnPrimary} onClick={closeAnimated}>
+										Cerrar
 									</button>
-									<button
-										type="submit"
-										className={styles.btnPrimary}
-										disabled={isLoading}
-									>
-										{isLoading ? loadingText : submitText}
-									</button>
-								</>
-							) : null}
+								) : !hideSubmit ? (
+									<>
+										<button type="button" className={styles.btnSecondary} onClick={closeAnimated} disabled={isLoading}>
+											Cancelar
+										</button>
+										<button
+											type="submit"
+											className={`${styles.btnPrimary} ${danger ? styles.btnDanger : ""}`}
+											disabled={isLoading}
+										>
+											{isLoading ? loadingText : submitText}
+										</button>
+									</>
+								) : null}
+							</div>
 						</div>
-					</div>
-				</ContentWrapper>
+					</ContentWrapper>
+				</div>
 			</div>
 		</AnimatedOverlay>
 	);

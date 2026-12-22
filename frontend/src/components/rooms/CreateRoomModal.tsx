@@ -72,8 +72,8 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 
 	return (
 		<ModalLayout
-			title="Chaos Inc."
-			subtitle="Formulario de Reserva de Sala — Anexo S-4"
+			title="Crear sala"
+			subtitle="Formulario de reserva de sala · Anexo S-4"
 			onClose={onClose}
 			onSubmit={handleCreateRoom}
 			isLoading={isLoading}

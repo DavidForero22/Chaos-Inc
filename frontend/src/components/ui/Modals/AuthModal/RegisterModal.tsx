@@ -61,9 +61,9 @@ export default function RegisterModal({
 
 	return (
 		<ModalLayout
-			title="Chaos Inc."
+			title="Registro"
 			subtitle={
-				isGuestFlow ? "Regístrate para Unirte" : "Solicitud de Alta de Empleado"
+				isGuestFlow ? "Regístrate para unirte a la sala" : "Solicitud de alta de empleado"
 			}
 			onClose={onClose}
 			onSubmit={handleRegister}

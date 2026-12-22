@@ -160,6 +160,7 @@ export default function LiveRoomsSection() {
 			{closing && (
 				<ModalLayout
 					title="Cerrar sala"
+					danger={closing.status === "in_game" ? "Precaución · La partida se perderá" : "Precaución"}
 					subtitle={closing.name}
 					onClose={() => setClosing(null)}
 					onSubmit={confirmClose}

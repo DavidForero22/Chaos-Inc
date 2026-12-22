@@ -50,7 +50,7 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 	return (
 		<ModalLayout
 			title="Editar Sala"
-			subtitle="Modificación de Reserva — Anexo S-4B"
+			subtitle="Modificación de reserva · Anexo S-4B"
 			onClose={onClose}
 			onSubmit={handleUpdateRoom}
 			isLoading={isLoading}

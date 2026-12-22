@@ -86,8 +86,8 @@ export default function GuestNameModal({
 	if (view === "guest_input") {
 		return (
 			<ModalLayout
-				title="Chaos Inc."
-				subtitle="Pase de Jugador Temporal"
+				title="Pase temporal"
+				subtitle="Juega sin cuenta con un nombre provisional"
 				onClose={() => setView("menu")}
 				onSubmit={handleGuestSubmit}
 				isLoading={loading}
@@ -136,8 +136,8 @@ export default function GuestNameModal({
 	// Vista Principal del Menú
 	return (
 		<ModalLayout
-			title="Chaos Inc."
-			subtitle="Identificación Requerida"
+			title="Identificación"
+			subtitle="Necesitas una cuenta o un pase temporal para entrar"
 			onClose={onClose}
 			hideSubmit={true}
 		>

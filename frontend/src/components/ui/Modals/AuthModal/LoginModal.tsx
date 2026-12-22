@@ -45,9 +45,9 @@ export default function LoginModal({
 
 	return (
 		<ModalLayout
-			title="Chaos Inc."
+			title="Acceso"
 			subtitle={
-				isGuestFlow ? "Inicia Sesión para Unirte" : "Acceso de Empleado"
+				isGuestFlow ? "Inicia sesión para unirte a la sala" : "Identificación del personal"
 			}
 			onClose={onClose}
 			onSubmit={handleLogin}

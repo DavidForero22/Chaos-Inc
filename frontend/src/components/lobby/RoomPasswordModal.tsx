@@ -27,7 +27,7 @@ export default function RoomPasswordBoard({
 
 	return (
 		<ModalLayout
-			title="SALA CERRADA"
+			title="Sala privada"
 			subtitle={`Clave de acceso para la sala: ${roomId}`}
 			onClose={onCancel}
 			onSubmit={handleSubmit}
