@@ -39,10 +39,10 @@
 		inset 0 -6px 8px -6px rgba(0, 0, 0, 0.35),
 		0 -2px 6px rgba(0, 0, 0, 0.18);
 	transform: translateY(5px);
-	transition: transform 0.15s ease;
+	transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
 
-/* Etiqueta de papel insertada en la pestaña */
+/* Texto impreso directamente sobre el plástico */
 .label {
 	display: flex;
 	align-items: center;
@@ -50,13 +50,18 @@
 }
 
 .bookmark .label {
-	background: var(--ar-papel) var(--ar-grano);
 	color: var(--ar-tinta);
 	padding: 8px 14px 9px;
-	font: 600 0.88rem / 1 var(--ar-titulo);
+	font: 700 0.88rem / 1 var(--ar-titulo);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* En el plástico oscuro el texto va en claro */
+.tabRegister .label {
+	color: #fff;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
 }
 
 .bookmark .label svg {
@@ -68,20 +73,17 @@
 	transform: translateY(0);
 }
 
-/* Pestaña activa: sobresale más que el resto */
-.bookmarkActive {
-	transform: translateY(-4px);
+@media (prefers-reduced-motion: reduce) {
+	.bookmark {
+		transition: none;
+	}
 }
 
+/* Pestaña activa: mismo tamaño que el resto; sube entera con el texto */
+.bookmarkActive,
 .bookmarkActive:hover,
 .bookmarkActive:focus-visible {
-	transform: translateY(-4px);
-}
-
-.bookmarkActive .label {
-	font-weight: 700;
-	font-size: 0.98rem;
-	padding: 10px 18px 14px;
+	transform: translateY(-9px);
 }
 
 /* --- COLORES POR PESTAÑA --- */
