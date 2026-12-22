@@ -7,6 +7,7 @@ import RoomList from "../../components/rooms/RoomList";
 import CreateRoomModal from "../../components/rooms/CreateRoomModal";
 import GuestNameModal from "../../components/lobby/GuestNameModal";
 import styles from "./RoomsPage.module.css";
+import PageTitle from "../../components/ui/PageTitle";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import RoomPasswordBoard from "../../components/lobby/RoomPasswordModal.tsx";
 
@@ -97,26 +98,17 @@ export default function RoomsPage() {
 	}
 
 	return (
-		<main className="pl-6 pb-10">
+		<main className="pb-6">
 			{/* ── CABECERA ── */}
 			<header className="mb-6">
-				<h1
-					className="text-4xl mb-6 font-black"
-					style={{ color: "var(--color-lomo)" }}
-				>
-					SALAS
-				</h1>
-				<h2 className="text-xl mb-6 opacity-80 border-b border-gray-400 pb-2 font-bold">
-					Listado de salas áctivas
-				</h2>
-
-				{/* Cuerpo del manual */}
-				<div className="space-y-6 text-gray-800 leading-relaxed mb-10">
-					<p>
-						Crea una partida para jugar con tus amigos o unete a salas
-						existentes.
-					</p>
-				</div>
+				<PageTitle
+					title="Salas de reuniones"
+					kicker="Libro de reservas · Planta 3"
+				/>
+				<p className={styles.intro}>
+					Crea una partida para jugar con tus amigos o únete a una sala que
+					admita gente.
+				</p>
 
 				{/* Buscador + Filtros */}
 				<div className={styles.controlsDiv}>
@@ -187,27 +179,27 @@ export default function RoomsPage() {
 						<div className={styles.createBtnWrapper}>
 							<button
 								disabled
-								className={styles.createBtnLocked}
+								className={`ar-btn ${styles.createBtn}`}
 								style={{ opacity: 0.5 }}
 								aria-label="Crear sala no disponible, validando conexión"
 								aria-disabled="true"
 							>
-								+ Crear Sala
+								Reservar una sala <span aria-hidden="true">+</span>
 							</button>
 						</div>
 					) : canCreateRoom && !isAlreadyInRoom ? (
 						<button
 							onClick={() => setShowCreateModal(true)}
-							className={styles.createBtn}
+							className={`ar-btn ${styles.createBtn}`}
 							aria-label="Crear nueva sala"
 						>
-							+ Crear Sala
+							Reservar una sala <span aria-hidden="true">+</span>
 						</button>
 					) : (
 						<div className={styles.createBtnWrapper}>
 							<button
 								disabled
-								className={styles.createBtnLocked}
+								className={`ar-btn ${styles.createBtn}`}
 								title={
 									isAlreadyInRoom
 										? "Ya estás en una sala"
@@ -217,7 +209,7 @@ export default function RoomsPage() {
 								aria-label={lockedMessage}
 								aria-disabled="true"
 							>
-								+ Crear Sala
+								Reservar una sala <span aria-hidden="true">+</span>
 							</button>
 							<p className={styles.lockedNote} role="status" aria-live="polite">
 								{lockedMessage}
@@ -230,7 +222,7 @@ export default function RoomsPage() {
 					disabled={isJoinDisabled}
 					onClick={onJoinClick}
 					title={joinTitle}
-					className={isJoinDisabled ? styles.joinBtnDisabled : styles.joinBtn}
+					className={`ar-btn ${styles.joinBtn}`}
 					style={isAlreadyInRoom ? { cursor: "not-allowed" } : {}}
 					aria-label={
 						!user && !isJoinDisabled
@@ -240,8 +232,11 @@ export default function RoomsPage() {
 					aria-disabled={isJoinDisabled}
 				>
 					{!user && !isJoinDisabled
-						? "Entrar como Invitado"
-						: "Unirse a la Sala"}
+						? "Entrar como invitado"
+						: "Unirse a la sala"}{" "}
+					<span className="ar-flecha" aria-hidden="true">
+						→
+					</span>
 				</button>
 			</footer>
 

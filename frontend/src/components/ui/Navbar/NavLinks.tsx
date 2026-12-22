@@ -45,7 +45,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Ir a la página de inicio"
 			>
-				<IoHome aria-hidden="true" /> Inicio
+				<span className={styles.label}><IoHome aria-hidden="true" /> Inicio</span>
 			</NavLink>
 
 			<NavLink
@@ -54,7 +54,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Ver todas las salas disponibles"
 			>
-				<IoGameController aria-hidden="true" /> Salas
+				<span className={styles.label}><IoGameController aria-hidden="true" /> Salas</span>
 			</NavLink>
 
 			<NavLink
@@ -63,7 +63,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Clasificación de jugadores"
 			>
-				<FaTrophy  aria-hidden="true" /> Clasificación
+				<span className={styles.label}><FaTrophy aria-hidden="true" /> Clasificación</span>
 			</NavLink>
 
 			<NavLink
@@ -72,7 +72,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Ver instrucciones y reglas del juego"
 			>
-				<FaBook aria-hidden="true" /> Cómo Jugar
+				<span className={styles.label}><FaBook aria-hidden="true" /> Cómo Jugar</span>
 			</NavLink>
 
 			<NavLink
@@ -81,7 +81,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Más información sobre Chaos Inc."
 			>
-				<FaQuestion aria-hidden="true" /> Saber Más
+				<span className={styles.label}><FaQuestion aria-hidden="true" /> Saber Más</span>
 			</NavLink>
 
 			{/* ── Zona de Perfil o Autenticación ── */}
@@ -98,7 +98,7 @@ export function NavLinks({
 							onClick={onItemClick}
 							aria-label="Panel de administración"
 						>
-							<FaFolder aria-hidden="true" /> Admin
+							<span className={styles.label}><FaFolder aria-hidden="true" /> Admin</span>
 						</NavLink>
 					)}
 					<NavLink
@@ -107,7 +107,7 @@ export function NavLinks({
 						onClick={onItemClick}
 						aria-label={isGuest ? "Perfil de invitado" : "Ver mi perfil"}
 					>
-						<GoPersonFill  aria-hidden="true" /> {isGuest ? "Invitado" : "Perfil"}
+						<span className={styles.label}><GoPersonFill aria-hidden="true" /> {isGuest ? "Invitado" : "Perfil"}</span>
 					</NavLink>
 				</div>
 			) : (
@@ -128,7 +128,7 @@ export function NavLinks({
 						}
 						aria-label="Crear una nueva cuenta"
 					>
-						Registrarse
+						<span className={styles.label}>Registrarse</span>
 					</button>
 					<button
 						onClick={() => {
@@ -142,7 +142,7 @@ export function NavLinks({
 						}
 						aria-label="Iniciar sesión con cuenta existente"
 					>
-						Iniciar Sesión
+						<span className={styles.label}>Iniciar Sesión</span>
 					</button>
 				</div>
 			)}

@@ -35,23 +35,23 @@ export default function NotebookLayout() {
 	};
 
 	return (
-		<div className={styles.pageWrapper}>
+		<div className={styles.pageWrapper} data-archivo>
 			<main className={styles.notebookContainer}>
 				{/* ── Pestañas + auth (gestionado en Navbar) ── */}
 				<Navbar />
 
-				{/* ── Lomo (decorativo) ── */}
-				<div
-					className={styles.notebookSpine}
-					aria-hidden="true"
-					role="presentation"
-				/>
-
-				{/* ── Hoja de papel ── */}
+				{/* ── Hoja de papel dentro de la carpeta ── */}
 				<div className={styles.notebookPaper}>
+					<span className={styles.punch} style={{ top: 130 }} aria-hidden="true" />
+					<span className={styles.punch} style={{ top: 300 }} aria-hidden="true" />
 					{/* Contenido principal */}
 					<Outlet />
 				</div>
+
+				{/* ── Rótulo de la carpeta (decorativo) ── */}
+				<span className={styles.folderLabel} aria-hidden="true">
+					Archivo general · No sacar de la oficina
+				</span>
 			</main>
 
 			<Footer />

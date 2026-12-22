@@ -4,24 +4,17 @@
    ===================================================== */
 
 .listContainer {
-	border: 1.5px solid rgba(143, 158, 155, 0.5);
-	border-radius: 4px;
-	overflow: hidden;
 	position: relative;
 	min-height: 200px;
-	margin-inline: 1rem;
-	/* Sombra sutil hacia abajo, como papel apilado */
-	box-shadow:
-		0 2px 0 rgba(143, 158, 155, 0.3),
-		0 4px 0 rgba(143, 158, 155, 0.15),
-		0 6px 12px rgba(57, 62, 66, 0.08);
+	border-top: 3px double var(--ar-tinta);
+	border-bottom: 3px double var(--ar-tinta);
 }
 
 /* --- ESTADO: CARGANDO --- */
 .loadingOverlay {
 	position: absolute;
 	inset: 0;
-	background-color: rgba(210, 212, 209, 0.75);
+	background-color: rgba(243, 241, 234, 0.8);
 	backdrop-filter: blur(2px);
 	display: flex;
 	flex-direction: column;
@@ -72,24 +65,22 @@
 	text-align: center;
 	font-family: "Courier New", Courier, monospace;
 	font-size: 0.85rem;
-	color: #5e584e;
+	color: var(--ar-tinta-2);
 	font-style: italic;
-	line-height: 32px;
+	line-height: 1.6;
 }
 
-/* --- FILA DE SALA --- */
+/* --- FILA DE SALA: renglón del libro --- */
 .roomRow {
-	padding: 0.75rem 1.25rem;
-	border-bottom: 1px solid rgba(143, 158, 155, 0.25);
+	padding: 0.95rem 1rem 0.95rem 1.1rem;
+	border-bottom: 1px solid #b9b3a4;
 	cursor: pointer;
-	transition: background-color 0.12s ease;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	border-left: 4px solid transparent;
-	background-color: transparent;
-	/* Mantiene el ritmo de líneas del papel */
-	min-height: 64px;
+	min-height: 72px;
+	transition: background-color 0.12s ease;
 }
 
 .roomRow:last-child {
@@ -97,83 +88,87 @@
 }
 
 .roomRow:hover {
-	background-color: rgba(41, 92, 96, 0.05);
-	border-left-color: rgba(41, 92, 96, 0.3);
+	background-color: rgba(31, 90, 94, 0.06);
 }
 
+.roomRow:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: -3px;
+}
+
+/* Sala elegida: subrayada con fluorescente y marcada a boli */
 .roomRowSelected {
-	background-color: rgba(41, 92, 96, 0.1) !important;
-	border-left-color: #295c60 !important;
+	background: linear-gradient(100deg, transparent 0 0.4%, rgba(255, 243, 92, 0.9) 1%, rgba(255, 236, 60, 0.82) 99%, transparent 99.6%) !important;
+	border-left-color: var(--ar-boli-rojo) !important;
+}
+
+.roomRowDebug {
+	border-left-color: #b39d16;
+	background-color: rgba(214, 198, 59, 0.12);
 }
 
 /* --- INFO IZQUIERDA --- */
 .roomInfo {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 3px;
+	min-width: 0;
 }
 
 .roomName {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.9rem;
-	font-weight: bold;
-	color: #393e42;
+	font: 700 1.2rem / 1.25 var(--ar-titulo);
+	color: var(--ar-tinta);
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	line-height: 1.4;
+	flex-wrap: wrap;
+	gap: 6px 10px;
 }
 
 .roomPrivateIcon {
-	font-size: 0.75rem;
-	opacity: 0.7;
+	font-size: 0.8rem;
 }
 
-/* Badge de estado */
-.badgeWaiting {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.6rem;
-	font-weight: bold;
+/* Estados como sellos de tinta */
+.badgeWaiting,
+.badgeInGame,
+.badgeDebug {
+	font: 700 0.75rem / 1 var(--ar-titulo);
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 1px 7px;
+	padding: 5px 7px 4px;
+	border: 2px solid currentColor;
 	border-radius: 2px;
-	background-color: rgba(203, 190, 52, 0.15);
-	color: #6b6118;
-	border: 1px solid rgba(203, 190, 52, 0.5);
+	-webkit-mask: var(--ar-tinta-mascara);
+	mask: var(--ar-tinta-mascara);
+}
+
+.badgeWaiting {
+	color: var(--ar-beca);
+	transform: rotate(-2deg);
 }
 
 .badgeInGame {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.6rem;
-	font-weight: bold;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 1px 7px;
-	border-radius: 2px;
-	background-color: rgba(152, 144, 131, 0.15);
-	color: #4d473f;
-	border: 1px solid rgba(152, 144, 131, 0.4);
+	color: var(--ar-tinta-2);
+	transform: rotate(1.5deg);
+}
+
+.badgeDebug {
+	color: #6b5d00;
 }
 
 .roomOwner {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.7rem;
-	color: #576360;
-	line-height: 1.4;
+	font: 700 0.8rem / 1.4 var(--ar-maquina);
+	color: var(--ar-tinta-2);
 }
 
 .roomOwnerName {
-	color: #393e42;
-	font-weight: bold;
+	color: var(--ar-tinta);
 }
 
+/* Asistentes firmados a boli azul */
 .roomPlayers {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.68rem;
-	color: #295c60;
-	opacity: 0.8;
-	line-height: 1.4;
+	font: 400 1.05rem / 1.3 var(--ar-boli);
+	color: var(--ar-boli-azul);
 }
 
 /* --- INFO DERECHA --- */
@@ -188,28 +183,27 @@
 }
 
 .roomId {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.75rem;
-	color: #5e584e;
-	letter-spacing: 1px;
-	border-bottom: 1px dotted rgba(152, 144, 131, 0.5);
-	padding-bottom: 2px;
+	font: 700 0.85rem / 1 var(--ar-maquina);
+	letter-spacing: 0.12em;
+	color: var(--ar-tinta-2);
 }
 
 .roomCapacity {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.85rem;
-	font-weight: bold;
-	color: #295c60;
+	font: 700 1.25rem / 1 var(--ar-maquina);
+	color: var(--ar-tinta);
 }
 
 .roomCapacityFull {
-	color: #5e584e;
+	color: var(--ar-tinta-2);
 }
 
-/* Media Query para móviles */
 @media (max-width: 768px) {
-	.listContainer {
-		margin-inline: 0rem;
+	.roomRow {
+		padding: 0.85rem 0.5rem 0.85rem 0.6rem;
+		align-items: flex-start;
+	}
+
+	.roomName {
+		font-size: 1.05rem;
 	}
 }

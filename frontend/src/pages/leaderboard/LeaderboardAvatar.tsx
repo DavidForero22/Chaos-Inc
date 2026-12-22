@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { getFullAvatarUrl } from "../../utils/avatar";
+import styles from "./Leaderboard.module.css";
 
 export function LeaderboardAvatar({
 	avatarUrl,
 	username,
+	large = false,
 }: {
 	avatarUrl: string | null;
 	username: string;
+	large?: boolean;
 }) {
 	const [avatarError, setAvatarError] = useState(false);
 
@@ -15,22 +18,16 @@ export function LeaderboardAvatar({
 	const initials = username.substring(0, 2).toUpperCase();
 
 	return (
-		<div className="w-14 h-14 rounded-sm overflow-hidden mx-4 border-2 border-gray-800 shrink-0 bg-white shadow-inner flex items-center justify-center">
+		<div className={`${styles.avatar} ${large ? styles.avatarLarge : ""}`}>
 			{showAvatar ? (
 				<img
 					src={fullSrc}
 					alt=""
-					className="w-full h-full object-cover"
 					onError={() => setAvatarError(true)}
 					referrerPolicy="no-referrer"
 				/>
 			) : (
-				<span
-					aria-hidden="true"
-					className="text-3xl font-black text-gray-400 opacity-50"
-				>
-					{initials}
-				</span>
+				<span aria-hidden="true">{initials}</span>
 			)}
 		</div>
 	);

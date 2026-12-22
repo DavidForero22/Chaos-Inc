@@ -1,0 +1,114 @@
+/* =====================================================
+   CÓMO JUGAR — Manual del empleado
+   ===================================================== */
+
+.manual {
+	position: relative;
+	padding-bottom: 1rem;
+}
+
+/* --- Índice: pestañas adhesivas que asoman por el borde de la hoja --- */
+.flags {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: calc(-3rem - 120px);
+	width: 150px;
+	z-index: 4;
+}
+
+.flags ul {
+	position: sticky;
+	top: 110px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	list-style: none;
+	margin: 40px 0 0;
+	padding: 0;
+}
+
+.flags a {
+	display: block;
+	font: 700 0.9rem / 1 var(--ar-titulo);
+	letter-spacing: 0.04em;
+	color: var(--ar-tinta);
+	text-decoration: none;
+	padding: 12px 14px 12px 22px;
+	border-radius: 0 5px 5px 0;
+	box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
+	transform: translateX(-26px);
+	transition: transform 0.15s;
+}
+
+.flags a:hover,
+.flags a:focus-visible {
+	transform: translateX(-12px);
+}
+
+.flags a:focus-visible {
+	outline: 3px solid var(--ar-tinta);
+	outline-offset: 2px;
+}
+
+/* --- Cuerpo: titulares de capítulo en la voz del archivo --- */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	padding-right: 2rem;
+}
+
+.body hr {
+	border: 0;
+	border-top: 2px solid var(--ar-tinta);
+}
+
+.body :global(section > h3) {
+	font: 700 2.4rem / 1 var(--ar-titulo) !important;
+	font-stretch: 75% !important;
+	text-transform: uppercase;
+	color: var(--ar-tinta) !important;
+	scroll-margin-top: 1.5rem;
+}
+
+.body :global(section) {
+	scroll-margin-top: 1.5rem;
+}
+
+@media (max-width: 1255px) {
+	/* Sin hueco junto a la carpeta: el índice pasa a una tira horizontal */
+	.flags {
+		position: static;
+		width: auto;
+		margin: -0.5rem 0 1.5rem;
+	}
+
+	.flags ul {
+		position: static;
+		flex-direction: row;
+		flex-wrap: wrap;
+		margin: 0;
+	}
+
+	.flags a {
+		transform: none;
+		border-radius: 3px;
+		padding: 12px 14px;
+	}
+
+	.flags a:hover,
+	.flags a:focus-visible {
+		transform: translateY(-2px);
+	}
+
+	.body {
+		padding-right: 0;
+	}
+}
+
+@media (max-width: 768px) {
+	.body :global(section > h3) {
+		font-size: 1.9rem !important;
+	}
+}

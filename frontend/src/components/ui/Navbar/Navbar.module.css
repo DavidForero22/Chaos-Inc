@@ -1,173 +1,135 @@
 /* =====================================================
-   NAVBAR (NOTEBOOK TABS) — CSS Module
+   NAVBAR — Separadores de plástico con etiqueta de papel
    ===================================================== */
 
 /* --- CONTENEDOR DE PESTAÑAS --- */
 .bookmarksContainer {
 	position: absolute;
 	bottom: 100%;
-	left: 45px; /* Ancho exacto del lomo */
+	left: 0;
 	right: 0;
 	display: flex;
 	flex-direction: row;
 	align-items: flex-end;
-	gap: 10px;
-	padding: 0 20px;
+	gap: 4px;
+	padding: 0 28px;
 	pointer-events: none;
+	z-index: 20;
 }
 
-/* --- PESTAÑA BASE --- */
+/* --- PESTAÑA BASE: plástico de color --- */
 .bookmark {
+	--tab: #b9b3a6;
 	pointer-events: all;
 	white-space: nowrap;
-	padding: 12px 22px 18px 22px;
-	border-radius: 8px 8px 0 0;
-	font-family: "Courier New", Courier, monospace;
-	font-weight: bold;
-	font-size: 0.8rem;
-	text-transform: uppercase;
-	text-decoration: none;
-	letter-spacing: 1.5px;
-	box-shadow: 2px -4px 12px rgba(0, 0, 0, 0.2);
-	transition:
-		padding-bottom 0.2s ease,
-		filter 0.2s ease,
-		box-shadow 0.2s ease;
 	position: relative;
+	display: flex;
+	align-items: flex-end;
+	padding: 9px 9px 0;
+	border: 0;
+	border-radius: 9px 9px 0 0;
+	background: var(--tab);
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow:
+		inset 0 2px 0 rgba(255, 255, 255, 0.35),
+		inset 0 -6px 8px -6px rgba(0, 0, 0, 0.35),
+		0 -2px 6px rgba(0, 0, 0, 0.18);
+	transform: translateY(6px);
+	transition: transform 0.15s ease;
+}
+
+/* Etiqueta de papel insertada en la pestaña */
+.label {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.bookmark .label {
+	background: var(--ar-papel) var(--ar-grano);
+	color: var(--ar-tinta);
+	padding: 8px 14px 9px;
+	font: 600 0.88rem / 1 var(--ar-titulo);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.bookmark .label svg {
+	opacity: 0.7;
 }
 
 .bookmark:hover,
 .bookmark:focus-visible {
-	padding-bottom: 24px;
-	filter: brightness(1.12);
-	box-shadow: 2px -6px 16px rgba(0, 0, 0, 0.25);
+	transform: translateY(0);
 }
 
+/* Pestaña activa: se funde con el cartón de la carpeta */
 .bookmarkActive {
-	padding-bottom: 26px !important;
-	filter: brightness(1.05);
-	box-shadow: 2px -6px 18px rgba(0, 0, 0, 0.3) !important;
+	background: var(--ar-fibra), linear-gradient(#d1a56d, var(--ar-carton)) !important;
+	transform: translateY(0);
+	padding-top: 12px;
+	box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
-.tabHome,
-.tabRooms,
-.tabHowTo,
-.tabKnow,
-.tabProfile,
-.tabAdmin,
-.tabLeaderboard {
-	display: flex;
-	gap: 7px;
-	align-items: center;
+.bookmarkActive .label {
+	font-weight: 700;
+	font-size: 0.98rem;
+	padding: 10px 18px 14px;
 }
 
 /* --- COLORES POR PESTAÑA --- */
 .tabHome {
-    background-color: #9daeb6; 
-    color: black;
+	--tab: #9fb3bd;
 }
 .tabRooms {
-	background-color: #42878b;
-	color: black;
+	--tab: #4f9ea0;
 }
 .tabLeaderboard {
-    background-color: #cbbe34;
-    color: black;
+	--tab: #d6c63b;
 }
 .tabHowTo {
-	background-color: #86b648;
-	color: black;
+	--tab: #8dbb4e;
 }
 .tabKnow {
-	background-color: #999184;
-	color: black;
+	--tab: #b5ab9b;
 }
-
 .tabProfile {
-	background-color: #a08080;
-	color: black;
+	--tab: #c9b9b1;
+}
+.tabAdmin {
+	--tab: #d08b80;
+}
+.tabLogin {
+	--tab: #d9d5cc;
+}
+.tabRegister {
+	--tab: var(--ar-teal);
 }
 
-/* --- AUTH TABS (cuando no hay sesión) --- */
-/* Grupo que ocupa el espacio de "Perfil" a la derecha */
+/* --- GRUPOS DE LA DERECHA (perfil o acceso) --- */
 .userGroup,
 .authGroup {
 	margin-left: auto;
 	display: flex;
 	align-items: flex-end;
-	gap: 8px; /* Separación entre las pestañas agrupadas */
+	gap: 4px;
 	pointer-events: all;
-}
-
-.tabLogin {
-	background-color: #ddd6d0;
-	color: black;
-	border: 1.5px solid rgba(57, 62, 66, 0.25);
-	border-bottom: none;
-}
-
-.tabRegister {
-	background-color: #393e42;
-	color: #d2d4d1;
-}
-
-/* --- BADGE DE USUARIO (dentro del tab Perfil) --- */
-
-.profileAvatar {
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	background-color: #d2d4d1;
-	color: #393e42;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 0.6rem;
-	font-weight: 900;
-	flex-shrink: 0;
-}
-
-/* Admin link pequeño dentro de la zona de pestañas */
-.tabAdmin {
-	pointer-events: all;
-	white-space: nowrap;
-	padding: 8px 14px 18px 14px;
-	border-radius: 8px 8px 0 0;
-	font-family: "Courier New", Courier, monospace;
-	font-weight: bold;
-	font-size: 0.7rem;
-	text-transform: uppercase;
-	text-decoration: none;
-	letter-spacing: 1px;
-
-	/* Cambiado a rojo corporativo */
-	background-color: #ad5252;
-	color: black;
-
-	box-shadow: 2px -4px 12px rgba(0, 0, 0, 0.2);
-	transition:
-		padding-bottom 0.2s ease,
-		filter 0.2s ease;
 }
 
 /* Contenedor exclusivo de escritorio */
 .desktopGroup {
 	display: flex;
 	align-items: flex-end;
-	gap: 10px;
+	gap: 4px;
 	width: 100%;
 }
 
 /* Pestaña del Menú Móvil (oculta por defecto) */
 .mobileMenuTab {
 	display: none;
-	background-color: #393e42;
-	color: #d2d4d1;
-	cursor: pointer;
-	border: none;
-	outline: none;
-	gap: 8px;
-	align-items: center;
+	--tab: #9fb3bd;
 }
 
 /* El desplegable móvil estilo papel */
@@ -175,9 +137,9 @@
 	position: absolute;
 	top: 100%;
 	left: 20px;
-	background-color: #e8e9e6;
-	border: 3px solid #393e42;
-	border-radius: 0 8px 8px 8px;
+	background-color: var(--ar-papel);
+	border: 0;
+	border-radius: 0 0 4px 4px;
 	box-shadow: 8px 12px 25px rgba(0, 0, 0, 0.55);
 
 	display: flex;
@@ -186,13 +148,7 @@
 	padding: 8px 0;
 	pointer-events: none;
 
-	/* Fondo rayado */
-	background-image: repeating-linear-gradient(
-		transparent,
-		transparent 31px,
-		rgba(146, 158, 156, 0.5) 31px,
-		rgba(146, 158, 156, 0.5) 32px
-	);
+	background-image: var(--ar-grano);
 
 	/* Animación de entrada/salida */
 	opacity: 0;
@@ -221,11 +177,12 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	color: #393e42;
+	color: var(--ar-tinta);
 	text-decoration: none;
-	font-family: "Courier New", Courier, monospace;
-	font-weight: bold;
-	font-size: 0.9rem;
+	font-family: var(--ar-titulo);
+	font-weight: 600;
+	font-size: 1rem;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	background: transparent;
 	border: none;
@@ -248,7 +205,8 @@
 }
 
 .mobileItemActive {
-	background-color: rgba(69, 81, 90, 0.356);
+	background: linear-gradient(100deg, transparent 0 1%, var(--ar-marca) 2%, var(--ar-marca) 97%, transparent 99%);
+	font-weight: 700;
 }
 
 .mobileUserGroup {

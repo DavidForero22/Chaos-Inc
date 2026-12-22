@@ -47,7 +47,7 @@ export default function RoomList({
 
 						// Clase condicional para oscurecer y cambiar cursor
 						const opacityStyle = isRoomFull
-							? { opacity: 0.5, cursor: "not-allowed" }
+							? { opacity: 0.65, cursor: "not-allowed" }
 							: {};
 
 						return (
@@ -72,7 +72,7 @@ export default function RoomList({
 								style={opacityStyle}
 								className={`${styles.roomRow} ${
 									isSelected ? styles.roomRowSelected : ""
-								} ${isDebug ? "border-l-4 border-[#cbbe34] bg-[#cbbe34]/10" : ""} ${
+								} ${isDebug ? styles.roomRowDebug : ""} ${
 									isRoomFull ? "pointer-events-none" : ""
 								}`}
 							>
@@ -85,15 +85,17 @@ export default function RoomList({
 										<span>{room.name}</span>
 
 										{/* BADGE DE ESTADO */}
-										{room.status === "waiting" ? (
-											<span className={styles.badgeWaiting}>Esperando</span>
+										{room.status === "waiting" && !isRoomFull ? (
+											<span className={styles.badgeWaiting}>Admite gente</span>
+										) : room.status === "waiting" ? (
+											<span className={styles.badgeInGame}>Completa</span>
 										) : (
-											<span className={styles.badgeInGame}>En Partida</span>
+											<span className={styles.badgeInGame}>Reunidos</span>
 										)}
 
 										{/* BADGE DE DEBUG */}
 										{isDebug && (
-											<span className="ml-2 bg-[#8ec45d] text-black text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+											<span className={styles.badgeDebug}>
 												Pruebas
 											</span>
 										)}

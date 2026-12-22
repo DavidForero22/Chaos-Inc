@@ -9,6 +9,34 @@ export interface VersionRecord {
 
 export const CHANGELOG_DATA: VersionRecord[] = [
 	{
+		id: 8,
+		version: "1.1.0",
+		date: "22-12-2026",
+		description: "Rediseño: el archivo de la empresa.",
+		notes: [],
+		changes: [
+			"Nuevo diseño de carpeta de archivo con pestañas, papel y sellos.",
+			"Rediseñadas las páginas de inicio, salas, clasificación y cómo jugar.",
+			"Mejorado el contraste de los filtros de salas.",
+			"Corregidas erratas en la página de salas.",
+			"Corregido el arranque en local de Reverb y las colas con Docker.",
+		],
+	},
+	{
+		id: 7,
+		version: "1.0.1",
+		date: "18-12-2026",
+		description: "Parches de seguridad y optimización.",
+		notes: [],
+		changes: [
+			"Actualizado a Laravel 13 y MySQL 8.4.",
+			"Parches de seguridad en el inicio de sesión social, la edición de perfil y los límites de peticiones.",
+			"Herramientas de depuración restringidas a administradores.",
+			"Compresión, caché de PHP y fondo en WebP para cargar más rápido.",
+			"Corregida la mano de cartas invisible en escritorio y el avatar de los rivales.",
+		],
+	},
+	{
 		id: 6,
 		version: "1.0.0",
 		date: "10-06-2026",

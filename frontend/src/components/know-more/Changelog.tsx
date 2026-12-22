@@ -55,6 +55,7 @@ export default function Changelog() {
                                     ))}
                                 </ul>
 
+                                {release.notes.length > 0 && (
                                 <div className={styles.notesSection}>
                                     <button
                                         className={styles.notesToggle}
@@ -83,6 +84,7 @@ export default function Changelog() {
                                         </div>
                                     </div>
                                 </div>
+                                )}
                             </section>
                         ))}
                     </div>

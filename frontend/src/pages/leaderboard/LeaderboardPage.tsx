@@ -1,36 +1,30 @@
 import { Link } from "react-router-dom";
 import { useLeaderboard } from "../../hooks/leaderboard/useLeaderboard";
 import { LeaderboardAvatar } from "./LeaderboardAvatar";
+import PageTitle from "../../components/ui/PageTitle";
+import { useAuthStore } from "../../store/auth/useAuthStore";
+import styles from "./Leaderboard.module.css";
+
+// Separador de miles con punto, también en cifras de cuatro dígitos
+const formatXp = (xp: number) =>
+	String(xp).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 // ─── PÁGINA PRINCIPAL ───
 export default function LeaderboardPage() {
 	const { users, isLoading } = useLeaderboard();
+	const myId = useAuthStore((state) => state.id);
 
 	return (
-		<main className="pl-6 pb-10 pr-6">
-			{/* Cabecera */}
-			<header className="mb-8 md:mb-10">
-				<h1
-					className="text-4xl mb-6 font-black"
-					style={{ color: "var(--color-lomo)" }}
-				>
-					CLASIFICACIÓN
-				</h1>
-				<h2 className="text-xl mb-8 opacity-80 border-b border-gray-400 pb-2 font-bold">
-					Los Mejores Empleados
-				</h2>
-
-				<div className="space-y-6 text-gray-800 leading-relaxed mb-10">
-					<p>
-						Aquí se encuentran los empleados más dedicados de Chaos Inc.
-						Asciende en la jerarquía acumulando experiencia en las partidas y
-						demuestra quién manda realmente en la oficina.
-					</p>
-					<p className="italic text-xs md:text-sm text-gray-600">
-						Nota: Los invitados no figuran en este registro.
-					</p>
-				</div>
-			</header>
+		<main className="pb-6">
+			<PageTitle
+				title="Los que más tragan"
+				kicker="Cuadro de méritos · Los invitados no constan"
+			/>
+			<p className={styles.intro}>
+				Los empleados más dedicados de Chaos Inc. Asciende acumulando
+				experiencia en las partidas y demuestra quién manda realmente en la
+				oficina.
+			</p>
 
 			{/* Contenedor del Leaderboard */}
 			<section aria-live="polite">
@@ -65,98 +59,87 @@ export default function LeaderboardPage() {
 							Cargando clasificación de empleados...
 						</span>
 					</div>
+				) : users.length === 0 ? (
+					<p className={styles.empty}>
+						Aún no hay expedientes registrados en la base de datos.
+					</p>
 				) : (
-					/* Lista de usuarios */
-					<div className="flex flex-col gap-3 md:gap-4">
-						{users.map((user, index) => {
-							const rank = index + 1;
+					<div className={styles.board}>
+						{/* Nº 1: polaroid clavada en el corcho */}
+						<Link
+							to={`/profile/${users[0].id}`}
+							className={styles.polaroid}
+							aria-label={`Posición 1: ${users[0].username}, Nivel ${users[0].level}, ${users[0].total_xp} puntos de experiencia`}
+							title={`Ver perfil de ${users[0].username}`}
+						>
+							<span className={styles.pin} aria-hidden="true" />
+							<span aria-hidden="true" className={styles.frame}>
+								<LeaderboardAvatar
+									avatarUrl={users[0].avatar}
+									username={users[0].username}
+									large
+								/>
+							</span>
+							<span aria-hidden="true" className={styles.polaroidText}>
+								<span className={styles.polaroidName}>
+									{users[0].username}
+								</span>
+								<span className="ar-maquina">
+									Nivel {users[0].level} · {formatXp(users[0].total_xp)} XP
+								</span>
+								<span className={`ar-boli ${styles.polaroidNote}`}>
+									Imprescindible hasta nuevo aviso
+								</span>
+							</span>
+							<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
+								Nº 1
+							</span>
+						</Link>
 
-							// Valores por defecto
-							let rankColor = "text-[#7a8a92]";
-							let rankSize = "text-xl md:text-2xl";
-							let frameStyle =
-								"border-gray-800 bg-black/5 hover:bg-black/10 shadow-sm";
-							let frameThickness = "border md:border-[2px]";
+						{/* Resto: libro de méritos */}
+						<ol className={styles.ledger} start={2}>
+							<li className={styles.ledgerHead} aria-hidden="true">
+								<span>Pto.</span>
+								<span>Empleado</span>
+								<span>Nivel</span>
+								<span>XP</span>
+							</li>
+							{users.slice(1).map((user, index) => {
+								const rank = index + 2;
+								const isMe = myId !== null && String(user.id) === String(myId);
 
-							// Top 3 (Oro, Plata, Bronce)
-							if (rank === 1) {
-								rankColor = "text-[#d4af37] drop-shadow-md"; // Oro
-								rankSize = "text-3xl md:text-4xl";
-								frameStyle =
-									"border-[#d4af37] bg-gradient-to-r from-yellow-50 to-white shadow-md";
-								frameThickness = "border-[3px] md:border-[5px] border-double";
-							} else if (rank === 2) {
-								rankColor = "text-[#a8a9ad] drop-shadow-md"; // Plata
-								rankSize = "text-2xl md:text-[1.8rem]";
-								frameStyle =
-									"border-[#a8a9ad] bg-gradient-to-r from-gray-50 to-white shadow-md";
-								frameThickness = "border-[3px] md:border-[5px] border-double";
-							} else if (rank === 3) {
-								rankColor = "text-[#cd7f32] drop-shadow-md"; // Bronce
-								rankSize = "text-2xl md:text-[1.6rem]";
-								frameStyle =
-									"border-[#cd7f32] bg-gradient-to-r from-orange-50 to-white shadow-md";
-								frameThickness = "border-[3px] md:border-[5px] border-double";
-							}
-
-							return (
-								<Link
-									key={user.id}
-									to={`/profile/${user.id}`}
-									className={`flex items-center gap-2 md:gap-4 p-3 md:p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl rounded-lg relative ${frameThickness} ${frameStyle}`}
-									aria-label={`Posición ${rank}: ${user.username}, Nivel ${user.level}, ${user.total_xp} puntos de experiencia`}
-									title={`Ver perfil de ${user.username}`}
-								>
-									{/* Detalle decorativo (Oculto a lectores) */}
-									<div
-										aria-hidden="true"
-										className="absolute top-1 left-1/2 -translate-x-1/2 w-1.5 md:w-2 h-1.5 md:h-2 rounded-full bg-black/20 shadow-inner"
-									></div>
-
-									{/* Posición */}
-									<div
-										aria-hidden="true"
-										className={`font-black w-8 md:w-14 text-center shrink-0 ${rankColor} ${rankSize}`}
-									>
-										#{rank}
-									</div>
-
-									{/* Avatar */}
-									<div aria-hidden="true" className="shrink-0">
-										<LeaderboardAvatar
-											avatarUrl={user.avatar}
-											username={user.username}
-										/>
-									</div>
-
-									{/* Info Usuario (Crece para ocupar el centro) */}
-									<div aria-hidden="true" className="grow min-w-0">
-										<h3 className="text-lg md:text-xl font-bold m-0 text-gray-900 leading-tight tracking-wide truncate">
-											{user.username}
-										</h3>
-										<p className="text-xs md:text-sm font-semibold text-[#5c6b75] m-0 uppercase tracking-widest mt-0.5 md:mt-1">
-											Nivel {user.level}
-										</p>
-									</div>
-
-									{/* Experiencia */}
-									<div
-										aria-hidden="true"
-										className="shrink-0 font-mono font-bold text-sm md:text-lg text-white bg-[#295c60] px-2 md:px-3 py-1 rounded-sm shadow-inner"
-									>
-										{user.total_xp.toLocaleString()}{" "}
-										<span className="text-[10px] md:text-xs font-sans">XP</span>
-									</div>
-								</Link>
-							);
-						})}
-
-						{/* Estado vacío */}
-						{users.length === 0 && (
-							<div className="text-center py-8 italic text-[#7a8a92] border-t border-gray-300">
-								Aún no hay expedientes registrados en la base de datos.
-							</div>
-						)}
+								return (
+									<li key={user.id}>
+										<Link
+											to={`/profile/${user.id}`}
+											className={`${styles.row} ${isMe ? styles.rowMe : ""}`}
+											aria-label={`Posición ${rank}: ${user.username}${isMe ? " (tú)" : ""}, Nivel ${user.level}, ${user.total_xp} puntos de experiencia`}
+											title={`Ver perfil de ${user.username}`}
+										>
+											<span aria-hidden="true" className={styles.rank}>
+												{rank}
+											</span>
+											<span aria-hidden="true" className={styles.who}>
+												<LeaderboardAvatar
+													avatarUrl={user.avatar}
+													username={user.username}
+												/>
+												<span className={styles.name}>
+													{user.username}
+													{isMe && " (tú)"}
+												</span>
+											</span>
+											<span aria-hidden="true" className={`ar-maquina ${styles.num}`}>
+												{user.level}
+											</span>
+											<span aria-hidden="true" className={`ar-maquina ${styles.num}`}>
+												{formatXp(user.total_xp)}
+											</span>
+										</Link>
+									</li>
+								);
+							})}
+						</ol>
 					</div>
 				)}
 			</section>

@@ -1,112 +1,276 @@
-.container {
-	padding: 2rem;
-	max-width: 800px;
-	margin: 0 auto;
-	color: #262626; /* Texto oscuro base */
-}
+/* =====================================================
+   CLASIFICACIÓN — Cuadro de méritos
+   ===================================================== */
 
-.title {
-	font-size: 2.5rem;
-	font-weight: 900;
-	text-transform: uppercase;
-	text-align: center;
+.intro {
+	font-size: 1.15rem;
+	max-width: 36em;
 	margin-bottom: 2rem;
-	border-bottom: 3px solid #cbbe34; /* El amarillo de la pestaña */
-	padding-bottom: 1rem;
-	letter-spacing: 2px;
 }
 
-.list {
+.empty {
+	padding: 2rem 0;
+	font-style: italic;
+	color: var(--ar-tinta-2);
+	border-top: 2px solid var(--ar-tinta);
+}
+
+.board {
+	display: grid;
+	grid-template-columns: 300px minmax(0, 1fr);
+	gap: 56px;
+	align-items: start;
+}
+
+/* --- Nº 1: polaroid con chincheta --- */
+.polaroid {
+	position: relative;
+	display: block;
+	margin: 20px 0 0 -30px;
+	background: #fbfaf6;
+	padding: 14px 14px 18px;
+	transform: rotate(-3deg);
+	text-decoration: none;
+	color: var(--ar-tinta);
+	box-shadow:
+		0 2px 3px rgba(0, 0, 0, 0.25),
+		0 22px 30px -12px rgba(0, 0, 0, 0.55);
+	transition: transform 0.18s;
+}
+
+.polaroid:hover {
+	transform: rotate(-1deg) translateY(-4px);
+}
+
+.polaroid:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 4px;
+}
+
+.pin {
+	position: absolute;
+	top: -12px;
+	left: 50%;
+	width: 26px;
+	height: 26px;
+	margin-left: -13px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #ff8b7a, #c4261d 45%, #7c120c);
+	box-shadow: 3px 7px 6px rgba(0, 0, 0, 0.45);
+	z-index: 2;
+}
+
+.frame {
+	display: block;
+	background: radial-gradient(circle at 50% 40%, #efe1bd, #cdb582);
+	padding: 18px;
+}
+
+.polaroidText {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 2px;
+	margin-top: 12px;
 }
 
-.row {
+.polaroidName {
+	font: 700 2.8rem / 1 var(--ar-titulo);
+	font-stretch: 75%;
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+
+.polaroidNote {
+	color: var(--ar-boli-azul);
+	font-size: 1.3rem;
+	margin-top: 2px;
+}
+
+.stamp {
+	position: absolute;
+	right: -26px;
+	top: 38%;
+	transform: rotate(12deg);
+	font-size: 2rem;
+	background: rgba(255, 255, 255, 0.35);
+}
+
+/* --- Avatares --- */
+.avatar {
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
 	display: flex;
 	align-items: center;
-	background-color: rgba(0, 0, 0, 0.03);
-	border: 1px solid rgba(0, 0, 0, 0.1);
-	border-radius: 8px;
-	padding: 1rem;
-	transition:
-		transform 0.2s ease,
-		box-shadow 0.2s ease;
-	text-decoration: none;
-	color: inherit;
-}
-
-.row:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-	background-color: rgba(0, 0, 0, 0.05);
-}
-
-.rank {
-	font-size: 1.5rem;
-	font-weight: bold;
-	width: 40px;
-	text-align: center;
-	color: #7a8a92;
-}
-
-/* 🏆 Estilos para el Top 3 */
-.rank1 .rank {
-	color: #d4af37;
-	font-size: 2rem;
-} /* Oro */
-.rank2 .rank {
-	color: #c0c0c0;
-	font-size: 1.8rem;
-} /* Plata */
-.rank3 .rank {
-	color: #cd7f32;
-	font-size: 1.6rem;
-} /* Bronce */
-
-.avatarContainer {
-	width: 50px;
-	height: 50px;
-	border-radius: 50%;
+	justify-content: center;
 	overflow: hidden;
-	margin: 0 1rem;
-	border: 2px solid #7a8a92;
+	background: #ece4d1;
+	border-radius: 3px;
+	font: 700 1rem / 1 var(--ar-titulo);
+	color: var(--ar-tinta-2);
 }
 
-.avatar {
+.avatar img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
 
-.info {
-	flex-grow: 1;
+.avatarLarge {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	background: transparent;
+	font-size: 4.5rem;
+	color: rgba(31, 35, 38, 0.45);
 }
 
-.username {
-	font-size: 1.2rem;
-	font-weight: bold;
+/* --- Libro de méritos --- */
+.ledger {
+	list-style: none;
+	padding: 0;
 	margin: 0;
 }
 
-.level {
-	font-size: 0.9rem;
-	color: #5c6b75;
-	margin: 0;
+.ledgerHead,
+.row {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr) 70px 100px;
+	gap: 8px;
+	align-items: center;
 }
 
-.xp {
-	font-family: "Courier New", Courier, monospace;
-	font-weight: bold;
-	font-size: 1.1rem;
+.ledgerHead {
+	font: 700 0.8rem / 1 var(--ar-maquina);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ar-tinta-2);
+	padding: 10px 8px;
+	border-bottom: 2px solid var(--ar-tinta);
+}
+
+.ledgerHead span:nth-child(n + 3) {
 	text-align: right;
-	color: #295c60;
 }
 
-.error,
-.loading {
-	text-align: center;
-	padding: 3rem;
-	font-style: italic;
-	color: #7a8a92;
+.row {
+	padding: 10px 8px;
+	min-height: 64px;
+	border-bottom: 1px solid #c2bcae;
+	text-decoration: none;
+	color: var(--ar-tinta);
+	transition: background-color 0.12s;
+}
+
+.row:hover {
+	background-color: rgba(31, 90, 94, 0.07);
+}
+
+.row:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: -3px;
+}
+
+/* Tu fila, marcada con fluorescente */
+.rowMe {
+	background: linear-gradient(100deg, transparent 0 0.6%, rgba(255, 243, 92, 0.92) 1.2%, rgba(255, 236, 60, 0.85) 98.6%, transparent 99.4%);
+}
+
+.rowMe:hover {
+	background: linear-gradient(100deg, transparent 0 0.6%, rgba(255, 243, 92, 1) 1.2%, rgba(255, 236, 60, 1) 98.6%, transparent 99.4%);
+}
+
+.rank {
+	font: 700 1.9rem / 1 var(--ar-titulo);
+	font-stretch: 75%;
+	color: var(--ar-tinta-2);
+}
+
+.rowMe .rank {
+	color: var(--ar-tinta);
+}
+
+.who {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.name {
+	font: 700 1.2rem / 1.2 var(--ar-titulo);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.num {
+	text-align: right;
+	font-size: 1.05rem;
+}
+
+@media (max-width: 900px) {
+	.board {
+		display: block;
+	}
+
+	.polaroid {
+		display: grid;
+		grid-template-columns: 110px 1fr;
+		gap: 0 14px;
+		align-items: center;
+		margin: 16px 20px 2.5rem -4px;
+		padding: 12px;
+	}
+
+	.frame {
+		padding: 8px;
+	}
+
+	.polaroidText {
+		margin-top: 0;
+	}
+
+	.polaroidName {
+		font-size: 2.1rem;
+	}
+
+	.polaroidNote {
+		font-size: 1.1rem;
+	}
+
+	.stamp {
+		top: 8px;
+		right: -12px;
+		font-size: 1rem;
+	}
+
+	.avatarLarge {
+		font-size: 2.5rem;
+	}
+}
+
+@media (max-width: 768px) {
+	.ledgerHead,
+	.row {
+		grid-template-columns: 34px minmax(0, 1fr) 46px 64px;
+		gap: 6px;
+		padding-inline: 4px;
+	}
+
+	.rank {
+		font-size: 1.5rem;
+	}
+
+	.who .avatar {
+		display: none;
+	}
+
+	.name {
+		font-size: 1.02rem;
+	}
+
+	.num {
+		font-size: 0.95rem;
+	}
 }
