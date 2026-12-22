@@ -82,6 +82,28 @@ function App() {
 						<Route path="/how-to-play" element={<HowToPlayPage />} />
 						<Route path="/know-more" element={<KnowMorePage />} />
 
+						{/* ── Páginas de Error Explícitas ── */}
+						<Route path="/room-not-found" element={<RoomNotFoundPage />} />
+						<Route path="/social-error" element={<SocialLinkingErrorPage />} />
+						<Route path="/unauthorized" element={<UnauthorizedPage />} />
+						<Route path="/user-not-found" element={<UserNotFoundPage />} />
+						<Route path="/room-full" element={<RoomFullPage />} />
+						<Route
+							path="/game-already-started"
+							element={<GameAlreadyStartedPage />}
+						/>
+						<Route
+							path="/already-in-another-room"
+							element={<AlreadyInAnotherRoomPage />}
+						/>
+
+						{/* ── Rutas Trampa para URLs incorrectas ── */}
+						<Route
+							path="/rooms/*"
+							element={<Navigate to="/room-not-found" replace />}
+						/>
+						<Route path="*" element={<PageNotFoundPage />} />
+
 						{/* ── Ruta protegida para administradores ── */}
 						<Route element={<AdminGuard />}>
 							<Route path="/admin" element={<AdminPage />} />
@@ -92,27 +114,6 @@ function App() {
 					<Route path="/rooms/:id" element={<RoomJoinInterceptor />} />
 					<Route path="/game/:id" element={<GameBoardPage />} />
 
-					{/* ── Páginas de Error Explícitas ── */}
-					<Route path="/room-not-found" element={<RoomNotFoundPage />} />
-					<Route path="/social-error" element={<SocialLinkingErrorPage />} />
-					<Route path="/unauthorized" element={<UnauthorizedPage />} />
-					<Route path="/user-not-found" element={<UserNotFoundPage />} />
-					<Route path="/room-full" element={<RoomFullPage />} />
-					<Route
-						path="/game-already-started"
-						element={<GameAlreadyStartedPage />}
-					/>
-					<Route
-						path="/already-in-another-room"
-						element={<AlreadyInAnotherRoomPage />}
-					/>
-
-					{/* ── Rutas Trampa para URLs incorrectas ── */}
-					<Route
-						path="/rooms/*"
-						element={<Navigate to="/room-not-found" replace />}
-					/>
-					<Route path="*" element={<PageNotFoundPage />} />
 				</Routes>
 			</Suspense>
 

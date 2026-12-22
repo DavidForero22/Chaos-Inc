@@ -1,5 +1,5 @@
 // src/layouts/ErrorLayout.tsx
-// Accesibilidad comprobada: SI
+// Página de error dentro de la carpeta del archivo: título, textos y un sello rojo.
 
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
@@ -11,73 +11,46 @@ interface ErrorLayoutProps {
 	subtitle: string;
 	buttonText?: string;
 	returnPath?: string;
+	/** Código del error (404, 403, AUTH-409…), se muestra en el sello */
+	code?: string;
+	/** Palabra del sello: «No consta», «Denegado», «Completo»… */
+	stamp?: string;
+	/** Nota a boli junto al sello */
+	note?: string;
 }
 
 export default function ErrorLayout({
 	title,
 	description,
 	subtitle,
-	buttonText = "Volver al puesto de trabajo",
+	buttonText = "Volver al inicio",
 	returnPath = "/",
+	code,
+	stamp = "Error",
+	note,
 }: ErrorLayoutProps) {
-
-
 	return (
-		<div
-			className={styles.sceneBackground}
-			role="main"
-			aria-label="Página de error"
-		>
-			<div className={styles.sign3dContainer}>
-				<div className={styles.signBoard}>
-					<div className={styles.handleWrapper}>
-						<div className={styles.handle}></div>
-					</div>
-
-					<div className={styles.contentBody}>
-						<p className={styles.cautionText}>CUIDADO</p>
-
-						<h1 className={styles.title}>{title}</h1>
-
-						<div className={styles.triangleContainer}>
-							<svg
-								viewBox="0 0 100 90"
-								className={styles.triangleSvg}
-								aria-hidden="true"
-							>
-								<polygon
-									points="50,10 90,80 10,80"
-									className={styles.trianglePolygon}
-								/>
-							</svg>
-							<div className={styles.iconOverlay}>
-								<span className={styles.fallbackIcon} aria-hidden="true">
-									!
-								</span>
-							</div>
-						</div>
-
-						<div
-							className={styles.descriptionBox}
-							role="status"
-							aria-live="polite"
-						>
-							<p className={styles.mainDescription}>{description}</p>
-							<p className={styles.subtitle}>{subtitle}</p>
-						</div>
-
-						<Link
-							to={returnPath}
-							className={styles.button}
-							aria-label={buttonText}
-						>
-							{buttonText}
-						</Link>
-					</div>
+		<section className={styles.page} aria-labelledby="error-title">
+			<div className={styles.text}>
+				<h1 id="error-title" className={styles.title}>
+					<mark>{title}</mark>
+				</h1>
+				<div role="status">
+					<p className={styles.description}>{description}</p>
+					<p className={styles.subtitle}>{subtitle}</p>
 				</div>
-
-				<div className={styles.floorShadow}></div>
+				<Link to={returnPath} className="ar-btn">
+					{buttonText}
+				</Link>
 			</div>
-		</div>
+
+			<div className={styles.side} aria-hidden="true">
+				{note && <span className={styles.note}>{note}</span>}
+				<div className={styles.stamp}>
+					{stamp}
+					{code && <small>Ref. {code}</small>}
+				</div>
+			</div>
+		</section>
 	);
 }

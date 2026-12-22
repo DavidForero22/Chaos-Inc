@@ -1,268 +1,122 @@
-/* src/layouts/ErrorLayout.module.css */
+/* src/layouts/ErrorLayout.module.css
+   Página de error dentro de la hoja de la carpeta */
 
-:root {
-    --sign-yellow: #facc15;
-    --sign-yellow-dark: #ca8a04;
-    --sign-red: #dc2626;
-    --sign-black: #111827;
+.page {
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+	gap: 2rem;
+	align-items: center;
+	min-height: 52vh;
+	padding: 2.5rem 0 3rem;
 }
 
-/* --- LA HABITACIÓN (Pared + Base del Suelo) --- */
-.sceneBackground {
-    min-height: 100vh;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1.5rem;
-    
-    /* LA PARED: Blanco hueso / Gris súper claro */
-    background-color: #6593c0; 
-    
-    /* Textura de gotelé muy sutil en tonos grises */
-    background-image: radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-    background-size: 20px 20px;
-    
-    z-index: 0;
-}
-
-/* 🔥 EL SUELO: Dibujado usando un pseudo-elemento 🔥 */
-.sceneBackground::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    
-    /* Ocupa el 28% inferior de la pantalla (justo detrás de las patas) */
-    height: 28vh; 
-    min-height: 220px;
-    
-    /* Fondo oscuro de las baldosas/madera */
-    background-color: #1f1d1a;
-    
-    /* Textura del suelo (las líneas que ya teníamos) */
-    background-image: 
-        linear-gradient(90deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
-        linear-gradient(0deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px);
-    background-size: 120px 30px;
-    
-    /* El Rodapié / Zócalo: Línea gruesa oscura que separa pared y suelo */
-    border-top: 14px solid #111;
-    
-    /* Sombra interna para oscurecer la esquina de la habitación */
-    box-shadow: inset 0 40px 50px rgba(0, 0, 0, 0.4);
-    
-    z-index: -1; 
-}
-
-/* --- A PARTIR DE AQUÍ, TODO TU CÓDIGO ANTERIOR SE MANTIENE --- */
-.sign3dContainer {
-    position: relative;
-    width: 100%;
-    max-width: 400px;
-    perspective: 1400px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.signBoard {
-    width: 100%;
-    transform: rotateX(15deg);
-    transform-origin: bottom center;
-    z-index: 10;
-}
-
-.handleWrapper {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-bottom: -4px;
-}
-
-.handle {
-    width: 42%;
-    height: 60px;
-    border: 24px solid var(--sign-yellow-dark);
-    border-bottom: none;
-    border-radius: 24px 24px 0 0;
-    background-color: transparent;
-    box-shadow: inset 0 4px 4px rgba(255, 255, 255, 0.2);
-}
-
-.contentBody {
-    position: relative;
-    background-color: var(--sign-yellow);
-    border: 14px solid var(--sign-yellow-dark);
-    border-top: 4px solid var(--sign-yellow-dark);
-    border-radius: 8px 8px 24px 24px;
-    min-height: 650px; 
-    padding: 2.5rem 2rem 5rem 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    box-shadow: 
-        inset 0 15px 25px rgba(255, 255, 255, 0.4),
-        inset 0 -15px 30px rgba(0, 0, 0, 0.15),
-        0 10px 25px rgba(0, 0, 0, 0.4);
-    clip-path: polygon(
-        0% 0%, 100% 0%, 100% 100%, 82% 100%, 50% 92%, 18% 100%, 0% 100%
-    );
-}
-
-.contentBody::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 130px;
-    background-image: repeating-linear-gradient(
-        to bottom, rgba(202, 138, 4, 0.25) 0px, rgba(202, 138, 4, 0.25) 4px, transparent 4px, transparent 16px
-    );
-    pointer-events: none;
-    z-index: 0; 
-}
-
-.cautionText, .title, .triangleContainer, .descriptionBox, .button {
-    z-index: 1;
-}
-
-.cautionText {
-    font-size: 2.8rem;
-    font-weight: 1000;
-    color: var(--sign-black);
-    letter-spacing: 0.05em;
-    margin-bottom: 0.25rem;
-    line-height: 1;
+.text {
+	min-width: 0;
 }
 
 .title {
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: #1e293b;
-    text-transform: uppercase;
-    margin-bottom: 1.5rem;
-    max-width: 90%;
+	margin: 0;
+	font: 700 clamp(2.4rem, 6vw, 4rem) / 0.9 var(--ar-titulo);
+	font-stretch: 75%;
+	text-transform: uppercase;
+	color: var(--ar-tinta);
+	overflow-wrap: anywhere;
 }
 
-.triangleContainer {
-    position: relative;
-    width: 170px;
-    height: 150px;
-    margin-bottom: 2rem;
+.title mark {
+	background: none;
+	color: inherit;
+	box-shadow: inset 0 -0.32em 0 var(--ar-marca);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
 }
 
-.triangleSvg {
-    width: 100%;
-    height: 100%;
-}
-
-.trianglePolygon {
-    fill: transparent;
-    stroke: var(--sign-red);
-    stroke-width: 8;
-    stroke-linejoin: round;
-}
-
-.iconOverlay {
-    position: absolute;
-    top: 55%;
-    left: 50%;
-    transform: translate(-50%, -40%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.innerIcon {
-    font-size: 3rem;
-    color: var(--sign-red); 
-}
-
-.fallbackIcon {
-    font-size: 4rem;
-    font-weight: 700;
-    font-family: 'Arial', sans-serif;
-    color: var(--sign-red);
-    line-height: 1;
-}
-
-.descriptionBox {
-    margin-bottom: auto;
-    width: 90%;
-}
-
-.mainDescription {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #27272a;
-    line-height: 1.4;
-    margin-bottom: 0.75rem;
+.description {
+	margin: 1.1rem 0 0.4rem;
+	font-size: 1.15rem;
+	font-weight: 600;
+	color: var(--ar-tinta);
 }
 
 .subtitle {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: var(--sign-red);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+	margin: 0 0 1.6rem;
+	max-width: 54ch;
+	color: var(--ar-tinta-2);
 }
 
-.button {
-    margin-top: 2rem;
-    padding: 1rem 1.5rem;
-    background-color: var(--sign-black);
-    color: var(--sign-yellow);
-    font-weight: 900;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.06em;
-    border-radius: 4px;
-    width: 85%;
-    text-decoration: none;
-    box-shadow: 0 4px 0px #000;
-    transition: all 0.1s ease;
-    margin-bottom: 1.5rem; 
+/* --- Sello y nota a boli --- */
+.side {
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: 240px;
 }
 
-.button:hover {
-    background-color: #1f2937;
+.note {
+	position: absolute;
+	top: 8%;
+	left: 4%;
+	max-width: 14ch;
+	font: 1.3rem / 1.15 var(--ar-boli);
+	color: var(--ar-boli-rojo);
+	transform: rotate(-6deg);
 }
 
-.button:active {
-    transform: translateY(4px);
-    box-shadow: 0 0px 0px #000;
+.stamp {
+	padding: 0.45rem 1rem 0.35rem;
+	border: 5px solid var(--ar-sello);
+	border-radius: 5px;
+	color: var(--ar-sello);
+	font: 700 clamp(2.2rem, 5vw, 3.2rem) / 1 var(--ar-titulo);
+	letter-spacing: 0.06em;
+	text-align: center;
+	text-transform: uppercase;
+	white-space: nowrap;
+	opacity: 0.85;
+	mix-blend-mode: multiply;
+	transform: rotate(-12deg);
+	animation: stampIn 0.45s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
-.floorShadow {
-    position: absolute;
-    bottom: -25px;
-    width: 95%;
-    height: 55px;
-    background-color: rgba(0, 0, 0, 0.6);
-    border-radius: 50%;
-    filter: blur(14px);
-    transform: rotateX(85deg);
-    z-index: 1;
+.stamp small {
+	display: block;
+	margin-top: 0.2rem;
+	font-size: 0.85rem;
+	letter-spacing: 0.16em;
 }
 
-@media (max-width: 480px) {
-    .sign3dContainer {
-        max-width: 320px;
-    }
-    .cautionText {
-        font-size: 2.3rem;
-    }
-    .contentBody {
-        border-width: 10px;
-        padding: 2rem 1rem 4rem 1rem;
-        min-height: 550px;
-    }
-    .triangleContainer {
-        width: 130px;
-        height: 115px;
-    }
+@keyframes stampIn {
+	from {
+		opacity: 0;
+		transform: rotate(-12deg) scale(2.2);
+	}
+}
+
+/* --- Móvil: el sello arriba, más pequeño --- */
+@media (max-width: 760px) {
+	.page {
+		grid-template-columns: 1fr;
+		gap: 1rem;
+		min-height: 0;
+		padding: 1.5rem 0 2rem;
+	}
+
+	.side {
+		order: -1;
+		min-height: 130px;
+	}
+
+	.note {
+		display: none;
+	}
+
+	.stamp {
+		font-size: 2rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stamp {
+		animation: none;
+	}
 }

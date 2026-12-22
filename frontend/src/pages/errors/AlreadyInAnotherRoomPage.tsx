@@ -10,8 +10,11 @@ export default function AlreadyInAnotherRoomPage() {
 	return (
 		<ErrorLayout
 			title="Ya estás en otra sala"
+			code="409"
+			stamp="Duplicado"
+			note="¿Tienes un gemelo?"
 			description={`Ya te encuentras en otra sala o partida en curso (Sala: ${roomId}).`}
-			subtitle="¡Decidete en que sala vas a jugar y deja de hacer tonterias!"
+			subtitle="¡Decídete en qué sala vas a jugar y deja de hacer tonterías!"
 			buttonText="Volver al menú principal"
 			returnPath="/"
 		/>

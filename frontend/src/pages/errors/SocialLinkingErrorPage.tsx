@@ -51,10 +51,13 @@ export default function SocialLinkingErrorPage() {
 
 	return (
 		<ErrorLayout
-			title={`Fallo de Credenciales (${getErrorCode()})`}
+			title="Fallo de credenciales"
+			code={getErrorCode()}
+			stamp="Rechazado"
+			note="No nos mires así."
 			description={getErrorMessage()}
 			subtitle="Quizás la culpa no sea nuestra, no nos mires así."
-			buttonText={isSignInError ? "Volver al Inicio" : "Volver al Perfil"}
+			buttonText={isSignInError ? "Volver al inicio" : "Volver al perfil"}
 			returnPath={isSignInError ? "/" : "/profile"}
 		/>
 	);
