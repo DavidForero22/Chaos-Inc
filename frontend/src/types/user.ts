@@ -41,4 +41,6 @@ export interface UserRecord {
 	achievements?: UserAchievement[];
 	totalXp?: number;
 	friends?: FriendSummary[];
+	lastSeenAt?: string | null;
+	suspension?: { since: string | null; until: string | null; reason: string | null };
 }

@@ -2,12 +2,13 @@
 // Cabecera del perfil: polaroid, nombre, nivel y acciones principales.
 
 import { useRef, useState } from "react";
-import { FaRegImage } from "react-icons/fa";
+import { FaFlag, FaRegImage } from "react-icons/fa";
 import { IoPersonAddSharp, IoPersonRemove } from "react-icons/io5";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
 import { getLevelProgress, getRankLabel } from "../../../utils/experience";
 import styles from "./ProfileHeader.module.css";
+import ReportPlayerDialog from "../../report/ReportPlayerDialog";
 
 function formatJoinedAt(date?: string | null) {
 	if (!date) return null;
@@ -41,6 +42,9 @@ export default function ProfileHeader() {
 		joinedAt: myJoinedAt,
 		socialAccounts: mySocialAccounts,
 	} = useAuthStore();
+
+	const myId = useAuthStore((s) => s.id);
+	const [reporting, setReporting] = useState(false);
 
 	// ── Datos derivados ──
 	const displayUser = (notMyProfile ? userRecord?.username : myUser) ?? "";
@@ -203,7 +207,19 @@ export default function ProfileHeader() {
 							<FaRegImage aria-hidden="true" /> Galería
 						</button>
 					)}
+					{notMyProfile && myId && userRecord && (
+						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setReporting(true)}>
+							<FaFlag aria-hidden="true" /> Denunciar
+						</button>
+					)}
 				</div>
+				{reporting && userRecord && (
+					<ReportPlayerDialog
+						reportedName={userRecord.username}
+						reportedUserId={userRecord.id}
+						onClose={() => setReporting(false)}
+					/>
+				)}
 			</div>
 		</header>
 	);

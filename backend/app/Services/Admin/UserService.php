@@ -22,7 +22,8 @@ class UserService
 
         // Filtro: Búsqueda por nombre
         if (!empty($filters['search'])) {
-            $query->where('username', 'LIKE', '%' . $filters['search'] . '%');
+            $term = '%' . addcslashes($filters['search'], '%_\\') . '%';
+            $query->where(fn($q) => $q->where('username', 'LIKE', $term)->orWhere('email', 'LIKE', $term));
         }
 
         // Filtro: Rol
@@ -35,12 +36,23 @@ class UserService
             }
         }
 
+        // Filtro: Estado (suspendidos)
+        if (($filters['status'] ?? 'all') === 'suspended') {
+            $query->whereNotNull('suspended_at')
+                ->where(fn($q) => $q->whereNull('suspended_until')->orWhere('suspended_until', '>', now()));
+        }
+
         // Ordenación
         $sortField = $filters['sortField'] ?? 'username';
         $sortDir = (!empty($filters['sortDir']) && $filters['sortDir'] === 'desc') ? 'desc' : 'asc';
 
         // Mapeamos el campo del frontend ('joinedAt') a la columna real de la BD ('created_at')
-        $dbField = $sortField === 'joinedAt' ? 'created_at' : 'username';
+        $dbField = match ($sortField) {
+            'joinedAt'   => 'created_at',
+            'lastSeenAt' => 'last_seen_at',
+            'totalXp'    => 'total_xp',
+            default      => 'username',
+        };
 
         $query->orderBy($dbField, $sortDir);
 

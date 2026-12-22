@@ -190,6 +190,7 @@ class RoomService
             'max_players' => $data['max_players'],
             'turn_timeout' => $data['turn_timeout'],
             'is_debug'    => ($data['is_debug']) ? '1' : '0',
+            'created_at'  => (string) now('UTC')->timestamp,
         ];
 
         $stateData = [
@@ -312,6 +313,8 @@ class RoomService
         // Eliminar de active_rooms
         Redis::srem("active_rooms", $roomId);
 
+        // Avisar a quien siga dentro (sala de espera o partida) de que la sala se ha cerrado
+        event(new \App\Events\RoomStateUpdated($roomId, roomClosed: true));
         event(new RoomListUpdated($roomId));
     }
 }

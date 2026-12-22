@@ -57,3 +57,10 @@ Artisan::command('guests:purge', function () use ($purgeGuestsTask) {
 Schedule::call($purgeGuestsTask)
     ->hourly()
     ->name('purge-guests');
+
+
+// LATIDO DEL PROGRAMADOR (cada minuto): la Sala de control lo usa para saber
+// si las tareas programadas siguen funcionando
+Schedule::call(function () {
+    \Illuminate\Support\Facades\Cache::put(\App\Services\Admin\SystemService::HEARTBEAT_KEY, now()->timestamp, 600);
+})->everyMinute()->name('scheduler-heartbeat');

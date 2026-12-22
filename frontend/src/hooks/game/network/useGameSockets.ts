@@ -1,5 +1,6 @@
 // src/hooks/game/useGameSockets.ts
 
+import { useToastStore } from "../../../store/ui/useToastStore";
 import { useEffect } from "react";
 import echo from "../../../echo";
 import { logWithTime } from "../../../utils/logger";
@@ -65,6 +66,14 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 			})
 			.listen(".RoomStateUpdated", (data: any) => {
 				const state = useGameStore.getState();
+
+				// La administración ha cerrado la sala en plena partida
+				if (data.room_closed) {
+					useToastStore.getState().showToast("La administración ha cerrado esta partida.", "warn");
+					// Dar tiempo a leer el aviso antes de salir
+					window.setTimeout(() => window.location.assign("/rooms"), 2500);
+					return;
+				}
 
 				// Lógica de Logros
 				if (

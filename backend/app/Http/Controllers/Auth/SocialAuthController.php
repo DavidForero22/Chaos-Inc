@@ -107,6 +107,11 @@ class SocialAuthController extends Controller
             return redirect("{$frontendUrl}/social-error?error={$errorCode}");
         }
 
+        // Una cuenta suspendida no puede entrar con Google ni Discord
+        if ($user->isSuspended()) {
+            return redirect("{$frontendUrl}/social-error?error=account_suspended");
+        }
+
         Auth::guard('web')->login($user, remember: true);
         request()->session()->regenerate();
 

@@ -5,6 +5,7 @@ import axios from "axios";
 import { useAuthStore } from "../store/auth/useAuthStore.ts";
 import { useLoadingStore } from "../store/ui/useLoadingStore.ts";
 import { logWithTime } from "../utils/logger.ts";
+import { useToastStore } from "../store/ui/useToastStore.ts";
 
 const sanitizeUrl = (url: string) => url.replace(/\/$/, "");
 
@@ -62,6 +63,26 @@ api.interceptors.response.use(
 
 		const status = error.response?.status;
 		const url = error.config?.url ?? "";
+
+		const errorType = error.response?.data?.errorType;
+
+		// ─── CUENTA SUSPENDIDA: el servidor ya ha cerrado la sesión ───
+		if (status === 403 && errorType === "ACCOUNT_SUSPENDED") {
+			localStorage.removeItem("game_token");
+			useAuthStore.getState().logout();
+			useToastStore
+				.getState()
+				.showToast(error.response?.data?.message ?? "Tu cuenta está suspendida.", "danger");
+			return Promise.reject(error);
+		}
+
+		// ─── MANTENIMIENTO: mostrar la franja al momento ───
+		if (status === 503 && errorType === "MAINTENANCE") {
+			import("../store/ui/useAnnouncementStore.ts").then(({ useAnnouncementStore }) =>
+				useAnnouncementStore.getState().setMaintenance(error.response?.data?.message ?? null),
+			);
+			return Promise.reject(error);
+		}
 
 		// ─── MANEJO DE RATE LIMIT (TOO MANY REQUESTS) ───
 		if (status === 429) {

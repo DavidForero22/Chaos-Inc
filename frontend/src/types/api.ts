@@ -59,6 +59,7 @@ export interface GameRecord {
 	totalRounds: number;
 	totalEliminations: number;
 	playedAt: string;
+	durationSeconds?: number | null;
 	players: GameParticipant[];
 }
 

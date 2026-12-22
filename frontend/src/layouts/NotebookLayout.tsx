@@ -4,6 +4,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../components/ui/Navbar/Navbar";
+import AnnouncementBanner from "../components/ui/Announcement/AnnouncementBanner";
 import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
 import { FaArrowUp } from "react-icons/fa";
@@ -46,6 +47,8 @@ export default function NotebookLayout() {
 					<span className={styles.punch} style={{ top: 130 }} aria-hidden="true" />
 					<span className={styles.punch} style={{ top: 300 }} aria-hidden="true" />
 					{/* Contenido principal */}
+					{/* Aviso de la administración o mantenimiento */}
+					<AnnouncementBanner />
 					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
 					<Suspense fallback={<SkeletonPage />}>
 						<Outlet />

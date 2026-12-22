@@ -21,6 +21,7 @@ class GameResource extends JsonResource
             'totalRounds'       => $this->total_rounds,
             'totalEliminations' => $this->total_eliminations,
             'playedAt'          => $this->created_at->toIso8601String(),
+            'durationSeconds'   => $this->duration_seconds,
 
             'players' => $this->whenLoaded('participants', function () {
                 return $this->participants->map(function ($participant) {

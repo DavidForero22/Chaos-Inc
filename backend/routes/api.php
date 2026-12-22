@@ -2,6 +2,13 @@
 // /routes/api.php
 
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AuditController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Admin\GameController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\UserController;
@@ -11,6 +18,8 @@ use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Lobby\DebugController;
 use App\Http\Controllers\Lobby\LiveGameController;
 use App\Http\Controllers\Lobby\LiveRoomController;
+use App\Http\Middleware\BlockDuringMaintenance;
+use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\IsDebugRoom;
 use Illuminate\Support\Facades\Broadcast;
@@ -49,6 +58,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/rooms/{id}', [RoomController::class, 'show']);
         Route::get('/cards', [GameController::class, 'getCards']);
         Route::get('/leaderboard', [UserController::class, 'leaderboard']);
+        Route::get('/announcements/current', [AnnouncementController::class, 'current']);
     });
 
     /*
@@ -56,16 +66,16 @@ Route::prefix('v1')->group(function () {
     | Rutas Protegidas (Requieren token de Sanctum)
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum', EnsureAccountActive::class])->group(function () {
 
         // ==========================================================
         // ESCUDO JUEGO: Rutas de juego y salas
         // ==========================================================
         Route::middleware(['throttle:game-actions'])->group(function () {
-            Route::post('/rooms/{id}/join', [LiveRoomController::class, 'join']);
+            Route::post('/rooms/{id}/join', [LiveRoomController::class, 'join'])->middleware(BlockDuringMaintenance::class);
             Route::post('/rooms/{id}/leave', [LiveRoomController::class, 'leave']);
             Route::post('/rooms/{id}/kick', [LiveRoomController::class, 'kick']);
-            Route::post('/rooms', [RoomController::class, 'store']);
+            Route::post('/rooms', [RoomController::class, 'store'])->middleware(BlockDuringMaintenance::class);
             Route::put('/rooms/{id}', [RoomController::class, 'update']);
 
             Route::post('/rooms/{id}/start', [LiveGameController::class, 'start']);
@@ -107,6 +117,9 @@ Route::prefix('v1')->group(function () {
             Route::delete('/users/{user}/social/{provider}', [SocialAuthController::class, 'unlinkSocialAccount']);
             Route::delete('/users/{user}', [UserController::class, 'destroy']);
 
+            // Denunciar a otro jugador
+            Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:10,1');
+
             // Solicitudes de amistad
             Route::prefix('friends')->group(function () {
                 Route::get('/',        [FriendshipController::class, 'index']);
@@ -132,6 +145,37 @@ Route::prefix('v1')->group(function () {
                 Route::post('/games', [GameController::class, 'store']);
                 Route::post('/users/{user}/temp-password', [UserController::class, 'generateTempPassword']);
                 Route::delete('/rooms/{id}', [RoomController::class, 'destroy']);
+
+                // ── Sala de control ──
+                Route::prefix('admin')->group(function () {
+                    Route::get('/overview', [DashboardController::class, 'overview']);
+                    Route::get('/live-rooms', [DashboardController::class, 'liveRooms']);
+                    Route::post('/live-rooms/{id}/close', [DashboardController::class, 'closeRoom']);
+                    Route::get('/system', [DashboardController::class, 'system']);
+                    Route::post('/system/clear-cache', [DashboardController::class, 'clearCache']);
+                    Route::get('/content', [DashboardController::class, 'content']);
+
+                    Route::get('/moderation', [ModerationController::class, 'queue']);
+                    Route::get('/users/{user}/dossier', [ModerationController::class, 'dossier']);
+                    Route::post('/users/{user}/approve', [ModerationController::class, 'approve']);
+                    Route::post('/users/{user}/rename', [ModerationController::class, 'rename']);
+                    Route::post('/users/{user}/remove-avatar', [ModerationController::class, 'removeAvatar']);
+                    Route::post('/users/{user}/suspend', [ModerationController::class, 'suspend']);
+                    Route::post('/users/{user}/unsuspend', [ModerationController::class, 'unsuspend']);
+
+                    Route::get('/reports', [AdminReportController::class, 'index']);
+                    Route::post('/reports/{report}/resolve', [AdminReportController::class, 'resolve']);
+
+                    Route::get('/announcements', [AnnouncementController::class, 'index']);
+                    Route::post('/announcements', [AnnouncementController::class, 'store']);
+                    Route::post('/announcements/{announcement}/withdraw', [AnnouncementController::class, 'withdraw']);
+                    Route::post('/maintenance', [AnnouncementController::class, 'maintenance']);
+
+                    Route::get('/actions', [AuditController::class, 'index']);
+
+                    Route::get('/export/users', [ExportController::class, 'users']);
+                    Route::get('/export/games', [ExportController::class, 'games']);
+                });
             });
         });
     });

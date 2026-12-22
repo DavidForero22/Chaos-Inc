@@ -14,6 +14,8 @@ import { ACHIEVEMENTS } from "../../../../data/app/achievements.ts";
 import type { PlayerRole } from "../../../../types/live-game.ts";
 import { ROLE_LABELS } from "../../../../data/game/roles.ts";
 import { useGameStore } from "../../../../store/game/useGameStore.ts";
+import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
+import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
 import { XpSummaryCard } from "./XPSummaryCard.tsx";
 
 interface GameOverModalProps {
@@ -33,6 +35,12 @@ export function GameOverModal({
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const [showArrow, setShowArrow] = useState(false);
 	const xpSummary = useGameStore((s) => s.xpSummary);
+	const opponents = useGameStore((s) => (s.gameData?.game?.opponents ?? []) as any[]);
+	const roomId = useRoomStore((s) => s.roomId);
+	// Solo se puede denunciar a quien tiene cuenta (los invitados no dejan rastro)
+	const reportable = opponents.filter((o) => o.user_id && !o.is_guest);
+	const [reportTarget, setReportTarget] = useState<string>("");
+	const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
 
 	// Resolver configuración a prueba de fallos
 	const normalizedRole = winnerRole?.trim().toLowerCase() as ConfigKey;
@@ -230,6 +238,30 @@ export function GameOverModal({
 					</div>
 				)}
 
+				{reportable.length > 0 && (
+					<div className={styles.reportRow}>
+						<label htmlFor="report-player">¿Algún problema con alguien?</label>
+						<select id="report-player" value={reportTarget} onChange={(e) => setReportTarget(e.target.value)}>
+							<option value="">Elige a quién…</option>
+							{reportable.map((o) => (
+								<option key={o.id} value={o.user_id}>
+									{o.name}
+								</option>
+							))}
+						</select>
+						<button
+							type="button"
+							disabled={!reportTarget}
+							onClick={() => {
+								const o = reportable.find((x) => String(x.user_id) === reportTarget);
+								if (o) setReporting({ id: Number(o.user_id), name: o.name });
+							}}
+						>
+							Denunciar
+						</button>
+					</div>
+				)}
+
 				<button
 					onClick={onClose}
 					className={`${styles.exitButton} focus:outline-none focus-visible:ring-4 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#fdfbf2]`}
@@ -237,6 +269,14 @@ export function GameOverModal({
 				>
 					Volver al Menú Principal
 				</button>
+				{reporting && (
+					<ReportPlayerDialog
+						reportedName={reporting.name}
+						reportedUserId={reporting.id}
+						roomId={roomId}
+						onClose={() => setReporting(null)}
+					/>
+				)}
 			</div>
 
 			{/* FLECHA INDICADORA */}

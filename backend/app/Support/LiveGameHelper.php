@@ -5,6 +5,20 @@ namespace App\Support;
 
 class LiveGameHelper
 {
+    /**
+     * Segundos transcurridos desde la marca de inicio guardada en Redis.
+     * Devuelve null si la partida no la tiene (partidas empezadas antes del cambio).
+     */
+    public static function durationSeconds(mixed $startedAt): ?int
+    {
+        $start = (int) $startedAt;
+        if ($start <= 0) {
+            return null;
+        }
+
+        return max(0, now('UTC')->timestamp - $start);
+    }
+
     public static function generateRolesDistribution(int $count): array
     {
         $roleTable = [

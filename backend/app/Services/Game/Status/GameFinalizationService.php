@@ -12,6 +12,7 @@ use App\Services\Admin\GameService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\ExperienceService;
 use App\Support\CastHelper;
+use App\Support\LiveGameHelper;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Redis;
@@ -135,6 +136,7 @@ class GameFinalizationService
             'winner_role'        => $winnerRole,
             'total_rounds'       => $totalRounds,
             'total_eliminations' => $totalEliminations,
+            'duration_seconds'   => LiveGameHelper::durationSeconds($roomState['started_at'] ?? null),
             'players'            => $playersData,
         ]);
 
@@ -211,7 +213,11 @@ class GameFinalizationService
         }
 
         // Guardar la partida cancelada
-        $this->gameService->createCanceledGame($playersData, $roundNumber);
+        $this->gameService->createCanceledGame(
+            $playersData,
+            $roundNumber,
+            LiveGameHelper::durationSeconds(Redis::hget($roomStateKey, 'started_at')),
+        );
 
         // Marcar estado para que el /sync no falle
         Redis::hset($roomStateKey, 'game_over', 1);

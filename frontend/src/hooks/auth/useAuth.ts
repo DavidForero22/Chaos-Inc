@@ -51,7 +51,7 @@ export function useAuth() {
 
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || "Error al registrar la cuenta.");
+			setError(err.response?.data?.message || err.response?.data?.error || "Error al registrar la cuenta.");
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -79,7 +79,7 @@ export function useAuth() {
 			);
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || "Credenciales incorrectas.");
+			setError(err.response?.data?.message || err.response?.data?.error || "Credenciales incorrectas.");
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -108,7 +108,7 @@ export function useAuth() {
 
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || "Error al subir el archivo.");
+			setError(err.response?.data?.message || err.response?.data?.error || "Error al subir el archivo.");
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -134,7 +134,7 @@ export function useAuth() {
 
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || "Error al actualizar el perfil.");
+			setError(err.response?.data?.message || err.response?.data?.error || "Error al actualizar el perfil.");
 			throw err;
 		} finally {
 			setIsLoading(false);

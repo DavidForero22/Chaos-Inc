@@ -49,6 +49,7 @@ class GameService
                 'winner_role'        => $validatedData['winner_role'],
                 'total_rounds'       => $validatedData['total_rounds'],
                 'total_eliminations' => $validatedData['total_eliminations'],
+                'duration_seconds'   => $validatedData['duration_seconds'] ?? null,
             ]);
 
             // Insertar los expedientes de cada jugador
@@ -101,14 +102,14 @@ class GameService
         });
     }
 
-    public function createCanceledGame(array $playersData, int $roundNumber): ?Game
+    public function createCanceledGame(array $playersData, int $roundNumber, ?int $durationSeconds = null): ?Game
     {
         // Crear el juego cancelado
         $game = Game::create([
             'winner_role'        => 'canceled',
             'total_rounds'       => $roundNumber,
             'total_eliminations' => 0,
-            'ended_at'           => now(),
+            'duration_seconds'   => $durationSeconds,
         ]);
 
         // Crear los registros game_user para cada jugador

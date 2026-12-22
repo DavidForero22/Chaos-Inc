@@ -14,6 +14,7 @@ class UserException extends Exception
     public const USERNAME_ALREADY_EXISTS = 'USERNAME_ALREADY_EXISTS';
     public const INVALID_DATA = 'INVALID_DATA';
     public const GENERAL_ERROR = 'GENERAL_ERROR';
+    public const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED';
 
     protected string $errorType;
 

@@ -58,6 +58,14 @@ class UserResource extends JsonResource
             }),
 
             'joinedAt'     => $this->created_at->toIso8601String(),
+
+            // Datos de administración (solo el propio usuario o un administrador)
+            'lastSeenAt'  => $this->when($canViewSensitiveData, fn() => $this->last_seen_at?->toIso8601String()),
+            'suspension'  => $this->when($canViewSensitiveData && $this->isSuspended(), fn() => [
+                'since'  => $this->suspended_at?->toIso8601String(),
+                'until'  => $this->suspended_until?->toIso8601String(),
+                'reason' => $this->suspension_reason,
+            ]),
             'games'        => GameResource::collection($this->whenLoaded('games')),
             'achievements' => $this->whenLoaded('achievements', function () {
                 return $this->achievements->map(function ($ach) {

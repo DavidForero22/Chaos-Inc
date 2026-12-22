@@ -19,6 +19,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
     public ?array $achievementsUnlocked;
     public ?string $playerDrewExtraCard;
     public ?string $kickedPlayerId;
+    public bool $roomClosed;
 
     public function __construct(
         string $roomId,
@@ -26,7 +27,8 @@ class RoomStateUpdated implements ShouldBroadcastNow
         ?array $cardAction = null,
         ?array $achievementsUnlocked = null,
         ?string $playerDrewExtraCard = null,
-        ?string $kickedPlayerId = null
+        ?string $kickedPlayerId = null,
+        bool $roomClosed = false
     ) {
         $this->roomId = $roomId;
         $this->logMessage = $logMessage;
@@ -34,6 +36,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
         $this->achievementsUnlocked = $achievementsUnlocked;
         $this->playerDrewExtraCard = $playerDrewExtraCard;
         $this->kickedPlayerId = $kickedPlayerId;
+        $this->roomClosed = $roomClosed;
     }
 
     public function broadcastWith(): array
@@ -45,6 +48,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
             'achievement_notifications' => $this->achievementsUnlocked,
             'player_drew_extra_card'    => $this->playerDrewExtraCard,
             'kicked_player_id'          => $this->kickedPlayerId,
+            'room_closed'               => $this->roomClosed,
         ];
     }
 

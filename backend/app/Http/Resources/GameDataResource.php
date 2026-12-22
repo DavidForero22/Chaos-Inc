@@ -66,6 +66,8 @@ class GameDataResource extends JsonResource
                 'id'          => $playerId,
                 'name'        => $pInfo['username'],
                 'avatar'      => self::resolveAvatar($pInfo),
+                'user_id'     => isset($pInfo['user_id']) && $pInfo['user_id'] !== '' ? (int) $pInfo['user_id'] : null,
+                'is_guest'    => CastHelper::toBool($pInfo['is_guest'] ?? 0),
 
                 // :info
                 'stress'      => (int) ($pInfo['stress'] ?? 0),

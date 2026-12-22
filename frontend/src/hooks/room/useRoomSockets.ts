@@ -1,4 +1,5 @@
 // src/hooks/room/useRoomSockets.ts
+import { useToastStore } from "../../store/ui/useToastStore";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import echo from "../../echo";
@@ -35,6 +36,13 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 			})
 			.listen(".RoomStateUpdated", (event: any) => {
 				const myPlayerId = useAuthStore.getState().id;
+
+				// La administración ha cerrado la sala
+				if (event.room_closed) {
+					useToastStore.getState().showToast("La administración ha cerrado esta sala.", "warn");
+					navigate("/rooms", { replace: true });
+					return;
+				}
 
 				// Comprobar si el evento trae un expulsado y si eres tu
 				if (

@@ -9,6 +9,7 @@ use App\Http\Requests\User\UpdateAvatarRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\LeaderBoardResource;
 use App\Http\Resources\UserResource;
+use App\Services\Admin\AuditService;
 use App\Services\Admin\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,15 +18,17 @@ use Illuminate\Support\Facades\Gate;
 class UserController extends Controller
 {
     protected $userService;
+    protected AuditService $audit;
 
-    public function __construct(UserService $userService)
+    public function __construct(UserService $userService, AuditService $audit)
     {
         $this->userService = $userService;
+        $this->audit = $audit;
     }
 
     public function index(Request $request)
     {
-        $filters = $request->only(['search', 'role', 'sortField', 'sortDir']);
+        $filters = $request->only(['search', 'role', 'status', 'sortField', 'sortDir']);
 
         $users = $this->userService->getAllUsers(20, $filters);
 
@@ -35,6 +38,8 @@ class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         $user = $this->userService->createUser($request->validated());
+        $this->audit->log($request->user(), 'user.create', 'user', $user->id, $user->username, ['role' => $user->role]);
+
         return new UserResource($user);
     }
 
@@ -86,8 +91,17 @@ class UserController extends Controller
             ], 200);
         }
 
+        $before = $targetUser->username;
         $user = $this->userService->updateUser($id, $dataToUpdate);
         $user->load('socialAccounts');
+
+        // Solo se apunta cuando un administrador edita a otra persona
+        if ($authUser->role === 'admin' && $authUser->id !== $targetUser->id) {
+            $this->audit->log($authUser, 'user.update', 'user', $user->id, $user->username, [
+                'fields' => array_values(array_diff(array_keys($dataToUpdate), ['password_confirmation', 'current_password'])),
+                'from'   => $before !== $user->username ? $before : null,
+            ]);
+        }
 
         return response()->json([
             'message' => 'Perfil actualizado con éxito.',
@@ -104,6 +118,8 @@ class UserController extends Controller
         }
 
         $rawPassword = $this->userService->generateTempPassword($id);
+        $target = $this->userService->getUserById($id);
+        $this->audit->log($authUser, 'user.temp_password', 'user', $target->id, $target->username);
 
         return response()->json([
             'message' => 'Contraseña temporal generada con éxito.',
@@ -133,7 +149,12 @@ class UserController extends Controller
 
         Gate::authorize('delete', $targetUser);
 
+        $label = $targetUser->username;
         $this->userService->deleteUser($id);
+
+        if (request()->user()->id !== $targetUser->id) {
+            $this->audit->log(request()->user(), 'user.delete', 'user', $id, $label);
+        }
         return response()->noContent();
     }
 

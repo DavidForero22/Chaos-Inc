@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Game extends Model
 {
-    protected $fillable = ['winner_role', 'total_rounds', 'total_eliminations'];
+    protected $fillable = ['winner_role', 'total_rounds', 'total_eliminations', 'duration_seconds'];
 
     // Relación: Una partida tiene muchos usuarios participantes
     public function users()

@@ -278,6 +278,9 @@ class LiveGameService
 
         Redis::hset($roomStateKey, 'turn_expires_at', $expireAt->timestamp);
 
+        // Hora de inicio: sirve para la duración de la partida y para «Salas en vivo»
+        Redis::hset($roomStateKey, 'started_at', now('UTC')->timestamp);
+
         Redis::setex(
             "room:{$roomId}:turn_order",
             86400,

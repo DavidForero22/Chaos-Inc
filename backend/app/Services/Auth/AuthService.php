@@ -98,7 +98,15 @@ class AuthService
             );
         }
 
-        return Auth::guard('web')->user();
+        $user = Auth::guard('web')->user();
+
+        // Una cuenta suspendida no puede iniciar sesión
+        if ($user->isSuspended()) {
+            Auth::guard('web')->logout();
+            throw new UserException(UserException::ACCOUNT_SUSPENDED, $user->suspensionMessage(), 403);
+        }
+
+        return $user;
     }
 
 

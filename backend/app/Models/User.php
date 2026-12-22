@@ -65,7 +65,52 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
             'is_guest'          => 'boolean',
+            'suspended_at'       => 'datetime',
+            'suspended_until'    => 'datetime',
+            'last_seen_at'       => 'datetime',
+            'avatar_changed_at'  => 'datetime',
+            'avatar_reviewed_at' => 'datetime',
+            'name_reviewed_at'   => 'datetime',
         ];
+    }
+
+    /**
+     * Marca los cambios de nombre y foto para la revisión de la administración.
+     * Los campos de moderación no están en $fillable: solo se tocan desde el servidor.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('avatar') && !$user->isDirty('avatar_reviewed_at')) {
+                $user->avatar_changed_at = $user->avatar ? now() : null;
+            }
+            if ($user->isDirty('username') && !$user->isDirty('name_reviewed_at')) {
+                $user->name_reviewed_at = null;
+            }
+        });
+    }
+
+    /**
+     * La suspensión está activa si tiene fecha de inicio y no ha terminado
+     * (sin fecha de fin = para siempre).
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null
+            && ($this->suspended_until === null || $this->suspended_until->isFuture());
+    }
+
+    /**
+     * Mensaje que ve el usuario suspendido al intentar entrar.
+     */
+    public function suspensionMessage(): string
+    {
+        $until = $this->suspended_until
+            ? 'hasta el ' . $this->suspended_until->timezone('Europe/Madrid')->format('d/m/Y H:i')
+            : 'de forma indefinida';
+        $reason = $this->suspension_reason ? " Motivo: {$this->suspension_reason}." : '';
+
+        return "Tu cuenta está suspendida {$until}.{$reason}";
     }
 
 
