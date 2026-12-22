@@ -1,0 +1,152 @@
+/* Esqueletos de carga: papel algo más oscuro con un brillo que lo recorre */
+
+.skel {
+	display: block;
+	flex: none;
+	max-width: 100%;
+	border-radius: 2px;
+	background-color: rgba(120, 100, 60, 0.16);
+	background-image: linear-gradient(
+		100deg,
+		transparent 20%,
+		rgba(255, 255, 255, 0.55) 50%,
+		transparent 80%
+	);
+	background-size: 220% 100%;
+	background-repeat: no-repeat;
+	animation: brillo 1.4s ease-in-out infinite;
+}
+
+.round {
+	border-radius: 50%;
+}
+
+@keyframes brillo {
+	from {
+		background-position: 130% 0;
+	}
+	to {
+		background-position: -30% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.skel {
+		animation: none;
+		background-image: none;
+	}
+}
+
+.region {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* --- Filas --- */
+.rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 56px;
+	padding: 8px 12px;
+	border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+.push {
+	margin-left: auto;
+}
+
+.push + .push {
+	margin-left: 18px;
+}
+
+/* --- Rejilla --- */
+.grid {
+	display: grid;
+	gap: 10px;
+}
+
+.square {
+	aspect-ratio: 1;
+}
+
+/* --- Página genérica --- */
+.page {
+	padding: 8px 0;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	margin: 14px 0;
+}
+
+/* --- Perfil --- */
+.profile {
+	gap: 22px;
+}
+
+.profileHead {
+	display: grid;
+	grid-template-columns: 150px 1fr;
+	gap: 28px;
+	align-items: center;
+}
+
+.polaroid {
+	aspect-ratio: 0.88;
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+}
+
+.level {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: -22px;
+}
+
+.folder {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 22px;
+	background: rgba(239, 224, 189, 0.6);
+}
+
+@media (max-width: 640px) {
+	.cards {
+		grid-template-columns: 1fr;
+	}
+
+	.profileHead {
+		grid-template-columns: 86px 1fr;
+		gap: 16px;
+	}
+
+	.tabs {
+		margin-bottom: 0;
+	}
+
+	.folder {
+		padding: 16px;
+	}
+}

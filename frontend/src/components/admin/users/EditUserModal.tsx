@@ -6,6 +6,7 @@ import { ACHIEVEMENTS } from "../../../data/app/achievements";
 import { useUsersData } from "../../../hooks/admin/useUsersData";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import { getFullAvatarUrl } from "../../../utils/avatar";
+import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
 
 interface EditUserModalProps {
 	user: UserRecord;
@@ -146,9 +147,14 @@ export default function EditUserModal({
 				onClose={onClose}
 				onSubmit={(e) => e.preventDefault()}
 			>
-				<div className="flex justify-center items-center h-48">
-					<div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#295c60]"></div>
-				</div>
+				<SkeletonRegion label={`Cargando a ${user.username}`}>
+					<Skel w={120} h={12} />
+					<Skel h={40} />
+					<Skel w={120} h={12} />
+					<Skel h={40} />
+					<Skel w={120} h={12} />
+					<Skel h={40} />
+				</SkeletonRegion>
 			</TabsModalLayout>
 		);
 	}

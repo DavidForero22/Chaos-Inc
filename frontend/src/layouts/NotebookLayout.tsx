@@ -1,12 +1,13 @@
 // src/layouts/NotebookLayout.tsx
 // Accesibilidad comprobada: SI
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../components/ui/Navbar/Navbar";
 import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
 import { FaArrowUp } from "react-icons/fa";
+import { SkeletonPage } from "../components/ui/Skeleton/Skeleton";
 
 export default function NotebookLayout() {
 	const [showScrollTop, setShowScrollTop] = useState(false);
@@ -45,7 +46,10 @@ export default function NotebookLayout() {
 					<span className={styles.punch} style={{ top: 130 }} aria-hidden="true" />
 					<span className={styles.punch} style={{ top: 300 }} aria-hidden="true" />
 					{/* Contenido principal */}
-					<Outlet />
+					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
+					<Suspense fallback={<SkeletonPage />}>
+						<Outlet />
+					</Suspense>
 				</div>
 
 				{/* ── Rótulo de la carpeta (decorativo) ── */}

@@ -2,6 +2,10 @@
 // Accesibilidad comprobada: SI
 
 import type { RoomData } from "../../types/api";
+import {
+	SkeletonRegion,
+	SkeletonRows,
+} from "../ui/Skeleton/Skeleton";
 import styles from "./RoomList.module.css";
 
 interface RoomListProps {
@@ -24,10 +28,9 @@ export default function RoomList({
 		<div className={styles.listContainer}>
 			{/* ── OVERLAY: Cargando ── */}
 			{isLoading && (
-				<div className={styles.loadingOverlay} role="status" aria-live="polite">
-					<div className={styles.loadingSpinner} aria-hidden="true" />
-					<span className={styles.loadingText}>Consultando salas...</span>
-				</div>
+				<SkeletonRegion label="Consultando salas">
+					<SkeletonRows rows={5} cols={3} />
+				</SkeletonRegion>
 			)}
 
 			{/* ── ESTADO VACÍO ── */}

@@ -35,7 +35,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 	fetchFriends: async () => {
 		set({ isLoading: true, error: null });
 		try {
-			const { data } = await api.get("/friends");
+			const { data } = await api.get("/friends", { hideLoader: true } as any);
 			set({ friends: data.data, isLoading: false });
 		} catch (err: any) {
 			set({
@@ -48,7 +48,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 	fetchPendingReceived: async () => {
 		set({ isLoading: true, error: null });
 		try {
-			const { data } = await api.get("/friends/pending");
+			const { data } = await api.get("/friends/pending", { hideLoader: true } as any);
 			set({ pendingReceived: data.data, isLoading: false });
 		} catch (err: any) {
 			set({
@@ -63,7 +63,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 	fetchPendingSent: async () => {
 		set({ isLoading: true, error: null });
 		try {
-			const { data } = await api.get("/friends/sent");
+			const { data } = await api.get("/friends/sent", { hideLoader: true } as any);
 			set({ pendingSent: data.data, isLoading: false });
 		} catch (err: any) {
 			set({

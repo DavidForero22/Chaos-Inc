@@ -2,6 +2,10 @@ import { useState, useEffect } from "react";
 
 import GalleryGrid from "./GalleryGrid";
 import GalleryDetail from "./GalleryDetail";
+import {
+	SkeletonGrid,
+	SkeletonRegion,
+} from "../../../ui/Skeleton/Skeleton";
 import styles from "./GalleryModal.module.css";
 import { useModalOverlay } from "../../../../hooks/ui/useModalOverlay.ts";
 import AnimatedOverlay from "../../../../layouts/site-overlay/AnimatedOverlay.tsx";
@@ -128,14 +132,20 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 							Álbum de desbloqueables
 						</h2>
 
-						{(loading || error) && (
-							<div className={styles.loadingOverlay}>
-								{loading ? (
-									<div className={styles.statusBox}>
-										<div className={styles.spinner}></div>
-										<p>Desempolvando álbum...</p>
+						{loading && (
+							<div className={styles.skeletonOverlay}>
+								<SkeletonRegion label="Desempolvando álbum">
+									<div className={styles.skeletonPages}>
+										<SkeletonGrid count={9} size={110} />
+										<SkeletonGrid count={9} size={110} />
 									</div>
-								) : (
+								</SkeletonRegion>
+							</div>
+						)}
+
+						{!loading && error && (
+							<div className={styles.loadingOverlay}>
+								{(
 									<div className={styles.statusBox}>
 										<p className={styles.errorText}>Error: {error}</p>
 										<button
@@ -150,7 +160,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 						)}
 
 						<div
-							className={`${styles.contentWrapper} ${loading || error ? styles.dimmed : ""}`}
+							className={`${styles.contentWrapper} ${loading ? styles.invisible : error ? styles.dimmed : ""}`}
 						>
 							{!isMobile ? (
 								<div className={styles.desktopLayout}>

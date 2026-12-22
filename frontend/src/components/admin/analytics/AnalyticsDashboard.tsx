@@ -6,6 +6,7 @@ import WinRateChart from "./WinRateChart";
 import TopCardsChart from "./TopCardsChart";
 import UserGrowthChart from "./UserGrowthChart";
 import SocialLoginChart from "./SocialLoginChart";
+import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
 
 export default function AnalyticsDashboard({
 	initialDays = 30,
@@ -30,10 +31,19 @@ export default function AnalyticsDashboard({
 
 	if (loading && !data) {
 		return (
-			<div className="flex justify-center items-center h-96" aria-live="polite">
-				<div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#295c60]"></div>
-				<span className="ml-3 font-mono">Cargando analíticas...</span>
-			</div>
+			<SkeletonRegion label="Cargando analíticas">
+				<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+					<Skel h={90} />
+					<Skel h={90} />
+					<Skel h={90} />
+					<Skel h={90} />
+				</div>
+				<Skel h={280} />
+				<div className="grid md:grid-cols-2 gap-4">
+					<Skel h={220} />
+					<Skel h={220} />
+				</div>
+			</SkeletonRegion>
 		);
 	}
 

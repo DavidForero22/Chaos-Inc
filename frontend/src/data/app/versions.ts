@@ -18,6 +18,7 @@ export const CHANGELOG_DATA: VersionRecord[] = [
 			"Nuevo diseño de carpeta de archivo con pestañas, papel y sellos.",
 			"Rediseñadas las páginas de inicio, salas, clasificación y cómo jugar.",
 			"Nuevo perfil con separadores: logros, amigos con búsqueda y orden, estadísticas, historial filtrable y cuenta.",
+			"Esqueletos de carga en lugar de la pantalla de «Cargando» fuera de la partida.",
 			"Mejorado el contraste de los filtros de salas.",
 			"Corregidas erratas en la página de salas.",
 			"Corregido el arranque en local de Reverb y las colas con Docker.",

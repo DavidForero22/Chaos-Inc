@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import GuestProfileView from "../../components/profile/GuestProfileView";
 import api from "../../api/axios";
+import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
 import styles from "../../components/profile/Profile.module.css";
 
 export default function ProfilePage() {
@@ -52,17 +53,6 @@ export default function ProfilePage() {
 
 	// Mientras calcula si es invitado o hace el redirect
 	return (
-		<div
-			className={styles.loadingWrapper}
-			role="status"
-			aria-live="polite"
-			aria-label="Cargando perfil"
-			aria-busy="true"
-		>
-			<div className={styles.loadingSpinner} aria-hidden="true" />
-			<span className={styles.loadingText}>
-				Accediendo a la base de datos...
-			</span>
-		</div>
+		<SkeletonProfile />
 	);
 }

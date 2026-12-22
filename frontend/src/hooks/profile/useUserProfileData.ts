@@ -82,8 +82,8 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 		setFriendsLoading(true);
 		try {
 			const [receivedRes, sentRes] = await Promise.all([
-				api.get("/friends/pending"),
-				api.get("/friends/sent"),
+				api.get("/friends/pending", { hideLoader: true } as any),
+				api.get("/friends/sent", { hideLoader: true } as any),
 			]);
 			setPendingReceived(receivedRes.data.data ?? []);
 			setPendingSent(sentRes.data.data ?? []);

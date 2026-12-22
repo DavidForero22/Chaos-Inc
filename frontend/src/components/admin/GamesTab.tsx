@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useGamesData } from "../../hooks/admin/useGamesData.ts";
 import Pagination from "./Pagination.tsx";
 import { FaSync } from "react-icons/fa";
+import { Skel, SkeletonRegion, SkeletonRows } from "../ui/Skeleton/Skeleton";
 
 // Constantes
 const PAGE_SIZE = 20;
@@ -81,14 +82,10 @@ export default function GamesTab() {
 
 	if (loading && games.length === 0) {
 		return (
-			<div
-				className="pl-6 pb-10 flex justify-center items-center h-[60vh]"
-				role="status"
-				aria-live="polite"
-			>
-				<div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#295c60]"></div>
-				<span className="ml-3 font-mono">Cargando partidas...</span>
-			</div>
+			<SkeletonRegion label="Cargando partidas" className="pl-6 pb-10">
+				<Skel w={260} h={40} />
+				<SkeletonRows rows={8} avatar={false} cols={4} />
+			</SkeletonRegion>
 		);
 	}
 

@@ -9,6 +9,7 @@ import GuestProfileView from "../../components/profile/GuestProfileView";
 import GuestNotAvailableView from "../../components/profile/GuestNotAvailableView";
 import styles from "../../components/profile/Profile.module.css";
 import api from "../../api/axios";
+import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
 import { ProfileProvider } from "../../store/profile/useProfileStore";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
@@ -45,7 +46,7 @@ export default function PublicProfilePage() {
 	const refreshProfile = useCallback(async () => {
 		if (isMe && myId) {
 			try {
-				const response = await api.get(`/users/${myId}`);
+				const response = await api.get(`/users/${myId}`, { hideLoader: true } as any);
 				const updatedUser = response.data.data ?? response.data;
 
 				setAuth(
@@ -93,16 +94,7 @@ export default function PublicProfilePage() {
 
 	if (loading) {
 		return (
-			<main
-				className={styles.loadingWrapper}
-				role="status"
-				aria-live="polite"
-				aria-label="Cargando perfil"
-				aria-busy="true"
-			>
-				<div className={styles.loadingSpinner} aria-hidden="true" />
-				<span className={styles.loadingText}>Cargando perfil...</span>
-			</main>
+			<SkeletonProfile />
 		);
 	}
 
