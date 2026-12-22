@@ -13,8 +13,8 @@
 	padding: 12px 15px;
 	align-items: center;
 	cursor: pointer;
-	font-size: 0.8rem;
-	font-weight: bold;
+	font-size: 0.88rem;
+	font-weight: 600;
 	transition: background-color 0.15s;
 }
 
@@ -23,14 +23,15 @@
 }
 
 .gameRowWin {
-	border-left: 4px solid #1e3a8a;
+	border-left: 5px solid var(--ar-beca);
 }
 .gameRowLoss {
-	border-left: 4px solid #d32f2f;
+	border-left: 5px solid var(--ar-sello);
 }
 
 .gameDate {
-	color: #555;
+	font-family: var(--ar-maquina);
+	color: var(--ar-tinta-2);
 }
 
 .gameRole {
@@ -46,12 +47,12 @@
 }
 
 .resultWin {
-	color: #1e3a8a;
+	color: var(--ar-beca);
 	font-weight: 900;
 }
 
 .resultLoss {
-	color: #d32f2f;
+	color: var(--ar-sello);
 	font-weight: 900;
 }
 

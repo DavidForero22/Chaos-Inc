@@ -1,6 +1,6 @@
 // src/hooks/profile/useUserProfileData.ts
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios.ts";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
@@ -18,6 +18,7 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 	const [pendingReceived, setPendingReceived] = useState<FriendRequest[]>([]);
 	const [pendingSent, setPendingSent] = useState<FriendRequest[]>([]);
 	const [friendsLoading, setFriendsLoading] = useState(false);
+	const loadedUserId = useRef<string | null>(null);
 
 	const fetchData = useCallback(async () => {
 		if (!userId || (!myId && !isGuest)) {
@@ -25,7 +26,9 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 			return;
 		}
 
-		setLoading(true);
+		// Solo se muestra la pantalla de carga al abrir otro perfil; al refrescar
+		// el mismo (quitar un amigo, aceptar una solicitud…) se mantiene la vista
+		if (loadedUserId.current !== userId) setLoading(true);
 		try {
 			const gamesEndpoint =
 				String(myId) === userId ? "/me/games" : `/users/${userId}/games`;
@@ -44,6 +47,7 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 
 			setProfileUser(normalizedProfileUser);
 			setGames(newGames);
+			loadedUserId.current = userId;
 
 			// Si es mi perfil, también actualizar AuthStore con los datos más recientes
 			if (String(myId) === userId && newProfileUser) {

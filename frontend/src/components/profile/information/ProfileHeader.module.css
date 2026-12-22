@@ -1,0 +1,208 @@
+/* Cabecera del perfil — sistema «Archivo de empresa» */
+
+.header {
+	display: grid;
+	grid-template-columns: 150px 1fr;
+	gap: 28px;
+	align-items: center;
+	padding-bottom: 26px;
+}
+
+/* --- Polaroid con chincheta --- */
+.polaroid {
+	position: relative;
+	background: #fff;
+	padding: 8px 8px 26px;
+	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+	transform: rotate(-3deg);
+}
+
+.pin {
+	position: absolute;
+	top: -8px;
+	left: 50%;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 35%, #ff6a5e, var(--ar-sello));
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+	z-index: 1;
+}
+
+.photo {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	overflow: hidden;
+	background: linear-gradient(135deg, #e5d3a6, #c8ad73);
+}
+
+.photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.initials {
+	font: 700 2.6rem var(--ar-titulo);
+	color: rgba(60, 45, 20, 0.55);
+}
+
+.photoButton {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.photoButton:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 4px;
+}
+
+.photoButton:hover .photo {
+	filter: brightness(0.92);
+}
+
+.photoHint {
+	position: absolute;
+	bottom: 3px;
+	left: 0;
+	right: 0;
+	text-align: center;
+	font: 0.8rem var(--ar-boli);
+	color: var(--ar-boli-azul);
+}
+
+/* --- Datos --- */
+.data {
+	min-width: 0;
+}
+
+.kicker {
+	margin: 0 0 6px;
+	font: 700 0.76rem var(--ar-maquina);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ar-tinta-2);
+}
+
+.nameRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.name {
+	margin: 0;
+	font: 700 3rem / 0.95 var(--ar-titulo);
+	font-stretch: 75%;
+	text-transform: uppercase;
+	color: var(--ar-tinta);
+	overflow-wrap: anywhere;
+}
+
+.roleBadge {
+	font: 700 0.7rem var(--ar-titulo);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	padding: 2px 7px;
+	border: 2px solid currentColor;
+	border-radius: 2px;
+	color: var(--ar-jefe);
+}
+
+.level {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 12px;
+	max-width: 420px;
+}
+
+.levelChip {
+	flex: none;
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	background: var(--ar-tinta);
+	color: #fff;
+	display: grid;
+	place-content: center;
+	text-align: center;
+	font: 700 1.4rem / 1 var(--ar-titulo);
+}
+
+.levelChip small {
+	display: block;
+	font: 700 0.5rem var(--ar-maquina);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.levelInfo {
+	flex: 1;
+	min-width: 0;
+}
+
+.levelText {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 8px;
+	margin-bottom: 5px;
+	font: 0.8rem var(--ar-maquina);
+	color: var(--ar-tinta);
+}
+
+.bar {
+	height: 10px;
+	background: #fff;
+	box-shadow: inset 0 0 0 2px var(--ar-tinta);
+}
+
+.bar i {
+	display: block;
+	height: 100%;
+	background: var(--ar-teal);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+	.header {
+		grid-template-columns: 86px 1fr;
+		gap: 16px;
+		align-items: start;
+	}
+
+	.polaroid {
+		padding: 5px 5px 14px;
+	}
+
+	.initials {
+		font-size: 1.5rem;
+	}
+
+	.photoHint {
+		display: none;
+	}
+
+	.name {
+		font-size: 2rem;
+	}
+
+	.levelChip {
+		width: 44px;
+		height: 44px;
+		font-size: 1.1rem;
+	}
+}

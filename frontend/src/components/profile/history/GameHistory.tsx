@@ -1,5 +1,6 @@
 // src/components/profile/GameHistory.tsx
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
+import { ROLE_LABELS } from "../../../data/game/roles";
 import type { GameRecord } from "../../../types/api";
 import styles from "./GameHistory.module.css";
 import viewStyles from "../RegisteredProfileView.module.css";
@@ -13,6 +14,15 @@ interface GameHistoryProps {
 
 const ITEMS_PER_PAGE = 20;
 
+type ResultFilter = "all" | "won" | "lost";
+type SortKey = "recent" | "oldest" | "rounds" | "damage";
+
+const RESULT_FILTERS: { id: ResultFilter; label: string }[] = [
+	{ id: "all", label: "Todas" },
+	{ id: "won", label: "Victorias" },
+	{ id: "lost", label: "Derrotas" },
+];
+
 export default function GameHistory({ games, user }: GameHistoryProps) {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [expandedGameId, setExpandedGameId] = useState<number | string | null>(
@@ -20,9 +30,57 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 	);
 	const historyTopRef = useRef<HTMLDivElement>(null);
 
-	const totalPages = Math.ceil(games.length / ITEMS_PER_PAGE) || 1;
+	// ── Filtros y orden ──
+	const [result, setResult] = useState<ResultFilter>("all");
+	const [role, setRole] = useState("");
+	const [mate, setMate] = useState("");
+	const [sort, setSort] = useState<SortKey>("recent");
+
+	const filteredGames = useMemo(() => {
+		const q = mate.trim().toLowerCase();
+		const rows = games
+			.map((game) => ({
+				game,
+				me: game.players.find((p) => p.displayName === user),
+			}))
+			.filter(({ game, me }) => {
+				if (!me) return false;
+				if (result === "won" && !me.stats.hasWon) return false;
+				if (result === "lost" && me.stats.hasWon) return false;
+				if (role && me.stats.role !== role) return false;
+				if (
+					q &&
+					!game.players.some(
+						(p) => p !== me && p.displayName.toLowerCase().includes(q),
+					)
+				)
+					return false;
+				return true;
+			});
+		const time = (g: GameRecord) => new Date(g.playedAt).getTime();
+		rows.sort((a, b) => {
+			switch (sort) {
+				case "oldest":
+					return time(a.game) - time(b.game);
+				case "rounds":
+					return b.game.totalRounds - a.game.totalRounds;
+				case "damage":
+					return (b.me?.stats.damageDealt ?? 0) - (a.me?.stats.damageDealt ?? 0);
+				default:
+					return time(b.game) - time(a.game);
+			}
+		});
+		return rows.map(({ game }) => game);
+	}, [games, user, result, role, mate, sort]);
+
+	const resetPage = () => {
+		setCurrentPage(1);
+		setExpandedGameId(null);
+	};
+
+	const totalPages = Math.ceil(filteredGames.length / ITEMS_PER_PAGE) || 1;
 	const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-	const visibleGames = games.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+	const visibleGames = filteredGames.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
 	const handlePageChange = useCallback(
 		(newPage: number) => {
@@ -44,13 +102,85 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 	}, []);
 
 	const showingStart = startIndex + 1;
-	const showingEnd = Math.min(startIndex + ITEMS_PER_PAGE, games.length);
+	const showingEnd = Math.min(startIndex + ITEMS_PER_PAGE, filteredGames.length);
 
 	return (
 		<section aria-labelledby="game-history-title">
 			<h1 id="game-history-title" className={viewStyles.sectionTitle}>
-				HISTORIAL DE PARTIDAS
+				Historial de partidas
 			</h1>
+
+			{games.length > 0 && (
+				<div className={styles.toolbar}>
+					<div className={styles.field}>
+						<span id="history-result-label">Resultado</span>
+						<div
+							className={styles.chips}
+							role="group"
+							aria-labelledby="history-result-label"
+						>
+							{RESULT_FILTERS.map((r) => (
+								<button
+									key={r.id}
+									type="button"
+									className={styles.chip}
+									aria-pressed={result === r.id}
+									onClick={() => {
+										setResult(r.id);
+										resetPage();
+									}}
+								>
+									{r.label}
+								</button>
+							))}
+						</div>
+					</div>
+					<label className={styles.field}>
+						Rol
+						<select
+							value={role}
+							onChange={(e) => {
+								setRole(e.target.value);
+								resetPage();
+							}}
+						>
+							<option value="">Todos</option>
+							{Object.entries(ROLE_LABELS).map(([id, label]) => (
+								<option key={id} value={id}>
+									{label}
+								</option>
+							))}
+						</select>
+					</label>
+					<label className={`${styles.field} ${styles.grow}`}>
+						Compañero
+						<input
+							type="search"
+							value={mate}
+							placeholder="Jugó con…"
+							onChange={(e) => {
+								setMate(e.target.value);
+								resetPage();
+							}}
+						/>
+					</label>
+					<label className={styles.field}>
+						Ordenar
+						<select
+							value={sort}
+							onChange={(e) => {
+								setSort(e.target.value as SortKey);
+								resetPage();
+							}}
+						>
+							<option value="recent">Más recientes</option>
+							<option value="oldest">Más antiguas</option>
+							<option value="rounds">Más rondas</option>
+							<option value="damage">Más daño hecho</option>
+						</select>
+					</label>
+				</div>
+			)}
 
 			<div
 				className={styles.historySection}
@@ -59,9 +189,11 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 				role="region"
 				aria-label="Historial de partidas"
 			>
-				{games.length === 0 ? (
+				{filteredGames.length === 0 ? (
 					<p className={styles.emptyHistory} role="status" aria-live="polite">
-						[ SIN REGISTROS DE ACTIVIDAD ]
+						{games.length === 0
+							? "Todavía no hay partidas registradas."
+							: "Ninguna partida coincide con los filtros."}
 					</p>
 				) : (
 					<>
@@ -96,7 +228,7 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 							totalPages={totalPages}
 							showingStart={showingStart}
 							showingEnd={showingEnd}
-							totalItems={games.length}
+							totalItems={filteredGames.length}
 							onPageChange={handlePageChange}
 						/>
 					</>

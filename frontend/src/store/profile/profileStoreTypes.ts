@@ -1,13 +1,20 @@
 import type { GameRecord } from "../../types/api";
 import type { UserRecord, FriendRequest } from "../../types/user";
 
+export type ProfileTab =
+	| "achievements"
+	| "friends"
+	| "stats"
+	| "history"
+	| "account";
+
 export interface ProfilePageState {
 	userId: number | null;
 	notMyProfile: boolean;
 	games: GameRecord[];
 	userRecord: UserRecord | null;
 
-	activeTab: "info" | "stats" | "history";
+	activeTab: ProfileTab;
 
 	showAvatarModal: boolean;
 	showUnlinkModal: boolean;

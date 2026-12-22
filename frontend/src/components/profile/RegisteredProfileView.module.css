@@ -1,337 +1,119 @@
-/* src/components/profile/RegisteredProfileView.module.css */
+/* Perfil registrado — carpeta con separadores (sistema «Archivo de empresa») */
 
-.dossierContainer {
-	padding: 1rem;
-	margin: 0 auto;
-	font-family: "Courier New", Courier, monospace;
-	position: relative;
-	max-width: 900px;
+.profile {
+	--cartulina: #efe0bd;
+	--cartulina-2: #d9c39a;
+	color: var(--ar-tinta);
+	font-family: var(--ar-texto);
 }
 
-/* El cuerpo del documento (Hoja de papel pegada) */
-.dossier {
-	background-color: #e2ddd2; /* Color papel más claro, para contrastar con la carpeta */
-	border: 1px solid #d1cbbd;
-	color: #2b2b2b;
-	position: relative;
-	/* Sombra sutil para dar la impresión de ser una hoja encima de otra superficie */
-	box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.15);
-	padding: 2.5rem;
-	border-radius: 2px;
-	min-height: 850px;
-}
-
-/* ========================================
-   CINTA ADHESIVA (CELO)
-   ======================================== */
-.tape {
-	position: absolute;
-	width: 100px;
-	height: 25px;
-	background-color: rgba(255, 255, 255, 0.4);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-	backdrop-filter: blur(2px); /* Da el efecto de plástico translúcido */
-	/* Bordes irregulares simulando el corte del celo */
-	border-left: 2px dashed rgba(255, 255, 255, 0.5);
-	border-right: 2px dashed rgba(255, 255, 255, 0.5);
-}
-
-.tapeTopLeft {
-	top: 10px;
-	left: -35px;
-	transform: rotate(-45deg);
-}
-
-.tapeTopRight {
-	top: 10px;
-	right: -35px;
-	transform: rotate(45deg);
-}
-
-.tapeBottomLeft {
-	bottom: 5px;
-	left: -35px;
-	transform: rotate(45deg);
-}
-
-.tapeBottomRight {
-	bottom: 5px;
-	right: -30px;
-	transform: rotate(-45deg);
-}
-
-/* Cabecera del ministerio/departamento */
-.topSecretHeader {
+/* --- Separadores --- */
+.tabs {
 	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	border-bottom: 3px double #2b2b2b;
-	padding-bottom: 0.5rem;
-	margin-bottom: 2rem;
-	font-size: 0.75rem;
-	font-weight: 900;
-	letter-spacing: 1px;
-	position: relative;
-	z-index: 1;
+	gap: 4px;
+	padding-left: 10px;
 }
 
-.expedientNumber {
-	text-align: right;
-	line-height: 1.4;
-}
-
-/* ========================================
-   SECCIÓN: FOTO Y DATOS (GRID)
-   ======================================== */
-.header {
-	display: flex;
-	gap: 2rem;
-	align-items: flex-start;
-	position: relative;
-	z-index: 1;
-}
-
-/* --- FOTO TIPO POLAROID --- */
-.photoAttachment {
-	position: relative;
-	display: flex;
-	flex-direction: column;
+.tab {
+	display: inline-flex;
 	align-items: center;
-}
-
-.clip {
-	position: absolute;
-	top: -15px;
-	left: 40%;
-	width: 15px;
-	height: 40px;
-	border: 3px solid #8e9496;
-	border-radius: 10px;
-	background: transparent;
-	z-index: 2;
-	transform: rotate(15deg);
-	box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1);
-}
-
-.avatarContainer {
-	width: 140px;
-	height: 140px;
-	background-color: #d1c8b8;
-	border: 4px solid #fff;
-	box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.2);
-	position: relative;
+	gap: 7px;
+	border: 0;
 	cursor: pointer;
-	overflow: hidden;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transform: rotate(-2deg);
-	transition: transform 0.2s ease;
-}
-
-.avatarContainer:hover {
-	transform: rotate(0deg) scale(1.02);
-}
-
-.avatarImage {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	filter: contrast(1.1) sepia(0.2);
-}
-
-.avatarFallback {
-	font-size: 2rem;
-	font-weight: 900;
-	color: #333;
-	letter-spacing: 2px;
-}
-
-.avatarOverlay {
-	position: absolute;
-	inset: 0;
-	background-color: rgba(0, 0, 0, 0.7);
-	color: white;
-	font-weight: bold;
-	text-align: center;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	opacity: 0;
-	transition: opacity 0.2s ease;
-	font-size: 0.8rem;
-	letter-spacing: 1px;
-}
-
-.avatarContainer:hover .avatarOverlay {
-	opacity: 1;
-}
-
-/* --- FORMULARIO DE DATOS --- */
-.employeeData {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	gap: 1.25rem;
-}
-
-.formGroup {
-	display: flex;
-	flex-direction: column;
-}
-
-.formGroup label {
-	font-size: 0.65rem;
-	font-weight: 900;
-	color: #333;
-	margin-bottom: 4px;
-}
-
-.formRow {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 1rem;
-}
-
-.formValue {
-	border-bottom: 2px dotted #2b2b2b;
-	padding-bottom: 4px;
-	font-weight: bold;
-	min-height: 24px;
-	display: flex;
-	align-items: flex-end;
-}
-
-.employeeName {
-	font-size: 1.8rem;
-	font-weight: 900;
-	color: #1a1a1a;
-	margin: 0;
+	padding: 11px 18px 13px;
+	font: 700 0.9rem var(--ar-titulo);
 	text-transform: uppercase;
-	letter-spacing: 1px;
+	letter-spacing: 0.05em;
+	border-radius: 8px 8px 0 0;
+	background: var(--cartulina-2);
+	color: var(--ar-tinta-2);
+	transform: translateY(4px);
+	transition: transform 0.12s;
 }
 
-/* --- SELLOS Y BADGES --- */
-.roleBadge {
-	display: inline-block;
-	padding: 4px 8px;
-	font-size: 0.75rem;
-	font-weight: 900;
-	border: 2px solid;
-	text-align: center;
-	transform: rotate(-1deg);
+.tab:hover {
+	transform: translateY(1px);
+	color: var(--ar-tinta);
 }
 
-.roleAdmin {
-	color: #b71c1c;
-	border-color: #b71c1c;
-	background-color: rgba(211, 47, 47, 0.05);
+.tab[aria-selected="true"] {
+	background: var(--cartulina);
+	color: var(--ar-tinta);
+	transform: none;
 }
 
-.roleUser {
-	color: #1e3a8a;
-	border-color: #1e3a8a;
-	background-color: rgba(30, 58, 138, 0.05);
+.tab:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 2px;
 }
 
-/* ========================================
-   SECCIONES INFERIORES
-   ======================================== */
-.divider {
-	height: 2px;
-	background: repeating-linear-gradient(
-		90deg,
-		#2b2b2b,
-		#2b2b2b 10px,
-		transparent 10px,
-		transparent 20px
-	);
-	margin: 2rem 0;
-	position: relative;
-	z-index: 1;
+.badge {
+	background: var(--ar-sello);
+	color: #fff;
+	font: 700 0.65rem var(--ar-titulo);
+	border-radius: 9px;
+	padding: 2px 6px;
 }
 
-.sectionsWrapper {
-	position: relative;
-	z-index: 1;
+/* --- Interior de la carpeta --- */
+.folder {
+	background: var(--ar-grano), var(--cartulina);
+	padding: 26px 26px 30px;
+	box-shadow: 0 4px 10px rgba(80, 50, 15, 0.18);
+	min-height: 360px;
 }
 
-/* ========================================
-   ÍNDICE DE NAVEGACIÓN (TABS)
-   ======================================== */
-.navMenu {
-	display: flex;
-	gap: 1rem;
-	margin-bottom: 1.5rem;
-	position: relative;
-	z-index: 1;
-	flex-wrap: wrap; /* Por si estamos en móvil */
+.panel:focus-visible {
+	outline: 2px solid var(--ar-teal);
+	outline-offset: 4px;
 }
 
-.navBtn {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.85rem;
-	font-weight: 900;
-	color: #2b2b2b;
-	background: transparent;
-	border: none;
-	border-bottom: 3px solid transparent;
-	padding: 6px 10px;
-	cursor: pointer;
-	transition: all 0.2s ease;
-	letter-spacing: 1px;
-}
-
-.navBtn:hover {
-	background-color: rgba(0, 0, 0, 0.05);
-	border-bottom-color: #2b2b2b;
-}
-
-/* El efecto "Rotulador Fosforito" para la pestaña activa */
-.navBtnActive {
-	background-color: #fff065; /* Amarillo rotulador */
-	color: #000;
-	border-bottom-color: #000;
-	box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
-}
-
+/* --- Títulos que reutilizan las secciones internas --- */
 .sectionLabel,
 .sectionTitle {
+	display: block;
+	margin: 0 0 16px;
+	font: 700 1.7rem / 1 var(--ar-titulo);
+	font-stretch: 75%;
 	text-transform: uppercase;
-	letter-spacing: 2px;
-	color: #2b2b2b;
-	margin: 0 0 1rem 0;
-	border-bottom: 2px solid #2b2b2b;
-	margin-bottom: 30px;
-	display: inline-block;
+	color: var(--ar-tinta);
 }
 
-.sectionTitle {
-	font-size: 1.1rem;
-	font-weight: 1000;
+.section {
+	display: block;
 }
 
-.sectionLabel {
-	font-size: 0.85rem;
-	font-weight: 900;
-}
-
-/* Asegurar que los paneles ocultos no sean accesibles */
+/* Paneles ocultos fuera del árbol de accesibilidad */
 [hidden] {
 	display: none !important;
 }
 
-/* Mejora el focus visible para los paneles */
-[role="tabpanel"]:focus-visible {
-	outline: 2px solid #0066cc;
-	outline-offset: 2px;
-	border-radius: 4px;
+@media (max-width: 640px) {
+	.tabs {
+		flex-wrap: wrap;
+		padding-left: 0;
+		gap: 3px;
+	}
+
+	.tab {
+		padding: 10px 12px 12px;
+		font-size: 0.78rem;
+		border-radius: 6px 6px 0 0;
+		transform: none;
+	}
+
+	.tab:hover {
+		transform: none;
+	}
+
+	.folder {
+		padding: 16px 10px 20px;
+	}
 }
 
-/* Estilo para pestañas activas con alto contraste */
 @media (prefers-contrast: high) {
-	[aria-selected="true"] {
-		border-bottom: 3px solid currentColor;
-		font-weight: bold;
+	.tab[aria-selected="true"] {
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 }

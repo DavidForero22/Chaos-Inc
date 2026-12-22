@@ -1,395 +1,263 @@
-/* src/components/profile/ProfileAchievements.module.css */
+/* Logros: marco que cambia de material según el porcentaje conseguido */
 
-.achievementsSection {
-	padding-top: 0.5rem;
-	padding-bottom: 0.5rem;
-}
-
-.sectionLabel {
-	font-size: 0.65rem;
-	font-weight: 900;
-	color: #555;
-	margin-bottom: 1rem;
-	letter-spacing: 1px;
-}
-
-/* El álbum de pegatinas base (Sin estilo / 0%) */
-.stickersGrid {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1.5rem;
-	padding: 2rem 3rem;
-	background-color: rgba(0, 0, 0, 0.02);
-	/* Borde base punteado y fino para cuando no hay nivel */
-	border: 2px dashed #2b2b2b;
-	border-radius: 8px; /* Un poco más curvo ayuda al efecto 3D después */
-	min-height: 100px;
-	justify-content: center;
-	transition: all 0.4s ease-in-out;
-}
-
-/* 🥉 BRONCE: Marco cálido, mate y con relieve básico */
-.gridLevelBronze {
-	border: 4px solid #b87333; /* Borde sólido y más grueso */
-	background: linear-gradient(
-		135deg,
-		rgba(184, 115, 51, 0.1),
-		rgba(138, 51, 36, 0.05)
-	);
-	box-shadow:
-		0 4px 8px rgba(0, 0, 0, 0.2),
-		/* Sombra exterior para profundidad */ inset 0 0 15px
-			rgba(184, 115, 51, 0.2),
-		/* Brillo interior del metal */ inset 0 3px 6px rgba(0, 0, 0, 0.4); /* Sombra interior oscura (bisel del marco) */
-}
-
-/* 🥈 PLATA: Marco más grueso, brillo frío y elegante */
-.gridLevelSilver {
-	border: 5px solid #c0c0c0;
-	background: linear-gradient(
-		135deg,
-		rgba(192, 192, 192, 0.15),
-		rgba(112, 128, 144, 0.05)
-	);
-	box-shadow:
-		0 6px 12px rgba(0, 0, 0, 0.3),
-		/* Mayor profundidad */ 0 0 5px rgba(192, 192, 192, 0.3),
-		/* Ligero resplandor exterior */ inset 0 0 20px rgba(192, 192, 192, 0.25),
-		inset 0 4px 8px rgba(0, 0, 0, 0.5);
-}
-
-/* 🥇 ORO: Marco imponente, dorado vibrante que casi parece iluminado */
-.gridLevelGold {
-	border: 6px solid #dbba00;
-	background: linear-gradient(
-		135deg,
-		rgba(255, 215, 0, 0.15),
-		rgba(218, 165, 32, 0.05)
-	);
-	box-shadow:
-		0 8px 16px rgba(0, 0, 0, 0.4),
-		0 0 10px rgba(255, 215, 0, 0.4),
-		/* Resplandor exterior dorado visible */ inset 0 0 25px
-			rgba(255, 215, 0, 0.3),
-		inset 0 5px 10px rgba(0, 0, 0, 0.6);
-}
-
-/* 💎 PLATINO: Marco máximo, destello premium con tonos hielo/diamante */
-.gridLevelPlatinum {
-	border: 7px solid #e5e4e2;
-	background: linear-gradient(
-		135deg,
-		rgba(229, 228, 226, 0.2),
-		rgba(135, 206, 235, 0.1)
-	);
-	box-shadow:
-		0 12px 24px rgba(0, 0, 0, 0.5),
-		/* Sombra exterior muy dramática */ 0 0 15px rgba(229, 228, 226, 0.6),
-		/* Resplandor exterior blanco/platino */ 0 0 5px rgba(135, 206, 250, 0.5),
-		/* Toque sutil azulado exterior */ inset 0 0 35px rgba(229, 228, 226, 0.4),
-		inset 0 6px 12px rgba(0, 0, 0, 0.7); /* El marco se ve muy profundo */
-}
-
-/* ========================================
-   EFECTO PEGATINA DESBLOQUEADA
-   ======================================== */
-.achStickerContainer {
+.frame {
+	--marco: #bfae86;
+	--marco-2: #a8966c;
 	position: relative;
-	display: inline-block;
-
-	width: 64px;
-	height: 64px;
-	overflow: hidden;
-	border-radius: 4px;
-
-	transition:
-		transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-		z-index 0s;
-	z-index: 1;
+	padding: 16px;
+	background: linear-gradient(135deg, var(--marco), var(--marco-2));
+	box-shadow:
+		inset 0 0 0 2px rgba(0, 0, 0, 0.25),
+		0 6px 16px rgba(0, 0, 0, 0.22);
+	transition: background 0.4s;
 }
 
-.achStickerContainer::before {
+.frame[data-rank="bronze"] {
+	--marco: #c98a4b;
+	--marco-2: #8a4f22;
+}
+
+.frame[data-rank="silver"] {
+	--marco: #e3e5e8;
+	--marco-2: #9aa1a8;
+}
+
+.frame[data-rank="gold"] {
+	--marco: #f3d36b;
+	--marco-2: #b58a12;
+}
+
+.frame[data-rank="platinum"] {
+	--marco: #f4f7fa;
+	--marco-2: #9fc3d6;
+}
+
+/* Destello que recorre el marco de platino */
+.frame[data-rank="platinum"]::after {
 	content: "";
-	position: absolute;
-	top: 0;
-	left: -100%;
-	width: 50%;
-	height: 100%;
-
-	background: linear-gradient(
-		to right,
-		rgba(255, 255, 255, 0) 0%,
-		rgba(255, 255, 255, 0.4) 50%,
-		rgba(255, 255, 255, 0) 100%
-	);
-
-	transform: skewX(-25deg);
-	z-index: 2;
-	pointer-events: none;
-}
-
-.achStickerContainer:hover {
-	transform: rotate(0deg) scale(1.15) !important;
-	z-index: 10;
-}
-
-.achStickerContainer:hover::before {
-	left: 150%;
-	transition: left 0.4s ease-out;
-}
-
-.achSticker {
-	object-fit: contain;
-	filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white)
-		drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white);
-}
-
-.achStickerContainer::after {
-	content: "";
-	position: absolute;
-	inset: -2px;
-	background: transparent;
-	border-radius: 4px;
-	z-index: -1;
-	filter: drop-shadow(3px 4px 3px rgba(0, 0, 0, 0.3));
-}
-
-/* ========================================
-   EFECTO PEGATINA BLOQUEADA
-   ======================================== */
-.lockedStickerContainer {
-	position: relative;
-	display: inline-block;
-	width: 64px;
-	height: 64px;
-	overflow: hidden;
-	border-radius: 4px;
-	z-index: 1;
-}
-
-.lockedSticker {
-	object-fit: contain;
-	filter: grayscale(100%) opacity(0.5) drop-shadow(2px 0 0 white)
-		drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white)
-		drop-shadow(0 -2px 0 white);
-	transition: opacity 0.2s ease;
-}
-
-.lockedStickerContainer::after {
-	content: "";
-	position: absolute;
-	inset: -2px;
-	background: transparent;
-	border-radius: 4px;
-	z-index: -1;
-	filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.15));
-}
-
-/* Overlay de la Interrogación */
-.lockedOverlay {
 	position: absolute;
 	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	opacity: 0;
-	transition: opacity 0.2s ease;
 	pointer-events: none;
+	background: linear-gradient(
+		115deg,
+		transparent 30%,
+		rgba(255, 255, 255, 0.55) 45%,
+		transparent 60%
+	);
+	background-size: 250% 100%;
+	animation: destello 4s ease-in-out infinite;
 }
 
-.lockedOverlay span {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 2.5rem;
-	font-weight: 900;
-	color: #2b2b2b;
-
-	-webkit-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
-	user-select: none;
-}
-
-/* Animaciones en Hover para Logros Bloqueados */
-.lockedStickerContainer:hover .lockedOverlay {
-	opacity: 1;
-}
-
-.lockedStickerContainer:hover .lockedSticker {
-	opacity: 0.6;
-}
-
-/* ========================================
-   MODAL DE DETALLES DEL LOGRO
-   ======================================== */
-.modalOverlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
-	background-color: rgba(0, 0, 0, 0.6);
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	z-index: 9999;
-	backdrop-filter: blur(2px);
-}
-
-.modalContent {
-	background-color: #f4f1ea;
-	border: 2px solid #2b2b2b;
-	border-radius: 4px;
-	padding: 2rem;
-	width: 90%;
-	max-width: 550px;
-	position: relative;
-	box-shadow: 8px 8px 0px rgba(43, 43, 43, 0.2);
-	animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-@keyframes popIn {
+@keyframes destello {
 	from {
-		transform: scale(0.9);
-		opacity: 0;
+		background-position: 120% 0;
 	}
 	to {
-		transform: scale(1);
-		opacity: 1;
+		background-position: -120% 0;
 	}
 }
 
-.closeButton {
-	position: absolute;
-	top: 10px;
-	right: 15px;
-	background: none;
-	border: none;
-	font-size: 1.2rem;
-	cursor: pointer;
-	color: #555;
-	transition: color 0.2s;
+.inner {
+	background: var(--ar-grano), #fbfaf5;
+	padding: 22px 22px 24px;
+	box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.closeButton:hover {
-	color: #d9381e;
-}
-
-.modalHeader {
+.head {
 	display: flex;
-	gap: 1.5rem;
+	flex-wrap: wrap;
+	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 1.5rem;
+	gap: 10px;
+	margin-bottom: 16px;
 }
 
-.modalIconWrapper {
-	width: 140px;
-	height: 140px;
-	flex-shrink: 0;
+.title {
+	margin: 0;
+	font: 700 1.7rem / 1 var(--ar-titulo);
+	font-stretch: 75%;
+	text-transform: uppercase;
+	color: var(--ar-tinta);
 }
 
-.modalIcon {
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
-	filter: drop-shadow(3px 4px 3px rgba(0, 0, 0, 0.2));
-	border-radius: 5px;
-}
-
-.modalIconLocked {
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
-	filter: grayscale(100%) opacity(0.5) drop-shadow(2px 0 0 white)
-		drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white)
-		drop-shadow(0 -2px 0 white);
-}
-
-.modalTextInfo {
+.filters {
 	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
+	flex-wrap: wrap;
+	gap: 6px;
 }
 
-.modalTitle {
-	margin: 0;
-	font-size: 1.3rem;
-	color: #2b2b2b;
-	font-weight: 900;
-}
-
-.modalDescription {
-	margin: 0;
-	font-size: 0.9rem;
-	color: #555;
-	line-height: 1.4;
-}
-
-.modalBody {
-	border-top: 1px dashed #ccc;
-	padding-top: 1.5rem;
-}
-
-.modalLore {
-	font-style: italic;
-	color: #4a4a4a;
-	font-size: 0.95rem;
-	line-height: 1.5;
-	margin: 0 0 1.5rem 0;
-	border-left: 3px solid #d9381e;
-	padding-left: 1rem;
-}
-
-.modalDate {
-	margin: 0;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.75rem;
-	font-weight: bold;
-	color: #444;
-	text-align: right;
-	letter-spacing: 1px;
-}
-
-.visually-hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border-width: 0;
-}
-
-.achStickerButton,
-.lockedStickerButton {
+.chip {
+	border: 2px solid var(--ar-tinta);
+	background: #fff;
+	color: var(--ar-tinta);
+	padding: 6px 11px;
+	font: 700 0.75rem var(--ar-titulo);
+	text-transform: uppercase;
 	cursor: pointer;
+	border-radius: 2px;
 }
 
-.achStickerButton:focus-visible,
-.lockedStickerButton:focus-visible {
-	outline: 3px solid #0066cc;
+.chip[aria-pressed="true"] {
+	background: var(--ar-tinta);
+	color: #fff;
+}
+
+.chip:focus-visible {
+	outline: 3px solid var(--ar-teal);
 	outline-offset: 2px;
-	border-radius: 8px;
 }
 
-/* Progreso */
-.progressHeader {
-	display: inline-block;
-	justify-content: center;
-	padding: 0.4rem 1.2rem;
-	border-radius: 20px;
-	font-weight: 700;
+/* --- Miniaturas pequeñas: a este tamaño no se nota el pixelado --- */
+.grid {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 72px);
+	gap: 12px;
+}
+
+.sticker {
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: #fff center / cover no-repeat;
+	box-shadow:
+		0 0 0 2px var(--ar-tinta),
+		0 2px 4px rgba(0, 0, 0, 0.2);
+	cursor: pointer;
+	transition: transform 0.12s;
+}
+
+button.sticker:hover,
+button.sticker:focus-visible,
+.sticker[aria-pressed="true"] {
+	transform: translateY(-2px);
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 3px;
+}
+
+.locked {
+	filter: grayscale(1) contrast(0.75);
+	opacity: 0.45;
+}
+
+.upcoming {
+	cursor: default;
+	background: repeating-linear-gradient(
+		45deg,
+		#eee9dc 0 6px,
+		#e4dece 6px 12px
+	);
+	box-shadow: 0 0 0 2px #b9a97f;
+	font: 700 1.4rem var(--ar-titulo);
+	color: #a79c80;
+}
+
+.empty {
+	margin: 0;
 	font-size: 0.9rem;
-	letter-spacing: 0.5px;
-	margin-top: 1rem;
-	background: #f0f0f0;
-	color: #555;
-	border: 1px solid #ddd;
+	color: var(--ar-tinta-2);
+}
+
+/* --- Ficha del logro seleccionado --- */
+.detail {
+	margin-top: 18px;
+	min-height: 3em;
+}
+
+.detailTitle {
+	margin: 0 0 3px;
+	font: 700 1rem var(--ar-titulo);
+	color: var(--ar-tinta);
+}
+
+.state {
+	margin-left: 8px;
+	font: 700 0.62rem var(--ar-maquina);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	border: 1px solid currentColor;
+	padding: 1px 4px;
+	color: var(--ar-tinta-2);
+	vertical-align: 2px;
+}
+
+.detailText {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	color: var(--ar-tinta);
+}
+
+.lore {
+	margin: 6px 0 0;
+	font: 1rem / 1.35 var(--ar-boli);
+	color: var(--ar-boli-azul);
+}
+
+/* --- Barra de progreso --- */
+.progress {
+	margin-top: 14px;
+	padding-top: 14px;
+	border-top: 1px dashed #b9a97f;
 }
 
 .progressText {
 	display: flex;
-	align-items: center;
-	gap: 0.25rem;
+	justify-content: space-between;
+	margin-bottom: 6px;
+	font: 700 0.72rem var(--ar-maquina);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--ar-tinta-2);
+}
+
+.progressText strong {
+	font: 700 0.95rem var(--ar-titulo);
+	letter-spacing: 0;
+	color: var(--ar-tinta);
+}
+
+.bar {
+	height: 12px;
+	background: #fff;
+	box-shadow: inset 0 0 0 2px var(--ar-tinta);
+}
+
+.bar i {
+	display: block;
+	height: 100%;
+	background: linear-gradient(90deg, var(--marco-2), var(--marco));
+	transition: width 0.4s;
+}
+
+@media (max-width: 640px) {
+	.frame {
+		padding: 9px;
+	}
+
+	.inner {
+		padding: 14px 10px;
+	}
+
+	.grid {
+		grid-template-columns: repeat(auto-fill, 60px);
+		gap: 9px;
+	}
+
+	.sticker {
+		width: 60px;
+		height: 60px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.frame[data-rank="platinum"]::after {
+		animation: none;
+	}
 }

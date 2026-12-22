@@ -3,7 +3,6 @@ import { useRef, type FormEvent } from "react";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore.tsx";
 import ModalLayout from "../../ui/Modals/ModalLayout.tsx";
-import FriendRequestsModal from "./FriendRequestsModal";
 import styles from "./UserInfo.module.css";
 import GalleryModal from "./gallery/GalleryModal.tsx";
 
@@ -19,15 +18,6 @@ export default function ProfileModals() {
 	);
 	const unlinkPassword = useProfileStore((s) => s.unlinkPassword);
 	const unlinkPasswordError = useProfileStore((s) => s.unlinkPasswordError);
-	const showFriendRequestsModal = useProfileStore(
-		(s) => s.showFriendRequestsModal,
-	);
-	const setShowFriendRequestsModal = useProfileStore(
-		(s) => s.setShowFriendRequestsModal,
-	);
-	const pendingReceived = useProfileStore((s) => s.pendingReceived);
-	const pendingSent = useProfileStore((s) => s.pendingSent);
-	const friendsLoading = useProfileStore((s) => s.friendsLoading);
 	const showRemoveFriendModal = useProfileStore((s) => s.showRemoveFriendModal);
 	const setShowRemoveFriendModal = useProfileStore(
 		(s) => s.setShowRemoveFriendModal,
@@ -43,9 +33,6 @@ export default function ProfileModals() {
 		(s) => s.closeForcePasswordModal,
 	);
 	const setUnlinkPassword = useProfileStore((s) => s.setUnlinkPassword);
-	const acceptRequest = useProfileStore((s) => s.acceptRequest);
-	const rejectRequest = useProfileStore((s) => s.rejectRequest);
-	const cancelRequest = useProfileStore((s) => s.cancelRequest);
 	const removeFriend = useProfileStore((s) => s.removeFriend);
 	const handleFileChange = useProfileStore((s) => s.handleFileChange);
 
@@ -199,20 +186,6 @@ export default function ProfileModals() {
 						</div>
 					</div>
 				</ModalLayout>
-			)}
-
-			{/* ── MODAL DE SOLICITUDES DE AMISTAD ── */}
-			{showFriendRequestsModal && (
-				<FriendRequestsModal
-					show={showFriendRequestsModal}
-					onClose={() => setShowFriendRequestsModal(false)}
-					pendingReceived={pendingReceived}
-					pendingSent={pendingSent}
-					isLoading={friendsLoading}
-					onAcceptRequest={acceptRequest}
-					onRejectRequest={rejectRequest}
-					onCancelRequest={cancelRequest}
-				/>
 			)}
 
 			{/* ── MODAL CONFIRMAR ELIMINAR AMIGO ── */}

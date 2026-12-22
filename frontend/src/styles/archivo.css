@@ -121,6 +121,41 @@
 	transform: translateX(4px);
 }
 
+/* Variantes: pequeño, secundario (contorno) y peligro */
+.ar-btn--sm {
+	gap: 0.5rem;
+	font-size: 0.85rem;
+	padding: 0.7rem 1rem 0.65rem;
+	box-shadow:
+		0 3px 0 #0c2a2c,
+		0 6px 10px -4px rgba(0, 0, 0, 0.45),
+		inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.ar-btn--sec,
+.ar-btn--peligro {
+	background: #fff;
+	color: var(--ar-tinta);
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.ar-btn--peligro {
+	color: var(--ar-sello);
+}
+
+.ar-btn--sec:hover,
+.ar-btn--peligro:hover {
+	transform: none;
+	background: var(--ar-papel-2);
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.ar-btn--sec:active,
+.ar-btn--peligro:active {
+	transform: translateY(1px);
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+
 /* --- Enlace subrayado a tinta --- */
 .ar-enlace {
 	font-weight: 700;

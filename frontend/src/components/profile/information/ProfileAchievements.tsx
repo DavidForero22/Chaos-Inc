@@ -1,286 +1,179 @@
 // src/components/profile/ProfileAchievements.tsx
 // Accesibilidad comprobada: SI
 
-import { useEffect, useState, useRef } from "react";
-import {
-	ACHIEVEMENTS,
-	type Achievement,
-	type UnactiveAchievement,
-} from "../../../data/app/achievements.ts";
+import { useState } from "react";
+import { ACHIEVEMENTS } from "../../../data/app/achievements.ts";
 import type { UserAchievement } from "../../../types/user.ts";
 import styles from "./ProfileAchievements.module.css";
-import viewStyles from "../RegisteredProfileView.module.css";
 
 interface ProfileAchievementsProps {
 	userAchievements?: UserAchievement[];
 }
 
+type Filter = "all" | "unlocked" | "locked";
+
+const FILTERS: { id: Filter; label: string }[] = [
+	{ id: "all", label: "Todos" },
+	{ id: "unlocked", label: "Conseguidos" },
+	{ id: "locked", label: "Pendientes" },
+];
+
+// El marco sube de rango con el porcentaje de logros activos conseguidos
+function getRank(percentage: number) {
+	if (percentage === 0) return "none";
+	if (percentage <= 25) return "bronze";
+	if (percentage <= 50) return "silver";
+	if (percentage <= 99) return "gold";
+	return "platinum";
+}
+
+const formatUnlockDate = (date?: string) =>
+	date
+		? new Date(date).toLocaleDateString("es-ES", {
+				day: "numeric",
+				month: "long",
+				year: "numeric",
+			})
+		: null;
+
 export default function ProfileAchievements({
 	userAchievements = [],
 }: ProfileAchievementsProps) {
-	// Estado para controlar el modal
-	const [selectedAchievement, setSelectedAchievement] =
-		useState<Achievement | null>(null);
-
-	// Referencia para el botón que abrió el modal (para restaurar el foco al cerrar)
-	const lastFocusedElementRef = useRef<HTMLElement | null>(null);
-
-	const getImagePath = (path: string) =>
-		path.startsWith("/") ? path : `/${path}`;
-
-	const unactiveAch: UnactiveAchievement = {
-		title: "Próximamente...",
-		technicalDescription: "¡Estamos trabajando en ello!",
-		image: "/achievements/ach_placeholder.jpg",
-	};
+	const [filter, setFilter] = useState<Filter>("all");
+	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	const unlockedMap = new Map<string, string>();
-	userAchievements.forEach((ach) => {
-		unlockedMap.set(String(ach.id), ach.unlockedAt);
-	});
+	userAchievements.forEach((ach) =>
+		unlockedMap.set(String(ach.id), ach.unlockedAt),
+	);
+	const isUnlocked = (id: string) => unlockedMap.has(String(id));
 
-	const isAchievementUnlocked = (id: string) => unlockedMap.has(String(id));
-
-	const formatUnlockDate = (dateString?: string) => {
-		if (!dateString) return "FECHA DESCONOCIDA";
-		const d = new Date(dateString);
-		return d.toLocaleString("es-ES", {
-			day: "2-digit",
-			month: "2-digit",
-			year: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-		});
-	};
-
-	useEffect(() => {
-		if (selectedAchievement) {
-			// Guardar el elemento que tenía el foco
-			lastFocusedElementRef.current = document.activeElement as HTMLElement;
-			document.body.style.overflow = "hidden";
-			// Añadir atributo ARIA para lectores de pantalla
-			document.body.setAttribute("aria-hidden", "true");
-		} else {
-			document.body.style.overflow = "auto";
-			document.body.removeAttribute("aria-hidden");
-			// Restaurar el foco al elemento que abrió el modal
-			if (lastFocusedElementRef.current) {
-				lastFocusedElementRef.current.focus();
-			}
-		}
-
-		return () => {
-			document.body.style.overflow = "auto";
-			document.body.removeAttribute("aria-hidden");
-		};
-	}, [selectedAchievement]);
-
-	// Función para cerrar el modal
-	const closeModal = () => setSelectedAchievement(null);
-
-	// Manejar tecla Escape para cerrar el modal
-	const handleKeyDown = (e: React.KeyboardEvent) => {
-		if (e.key === "Escape" && selectedAchievement) {
-			closeModal();
-		}
-	};
-
-	// Solo contar logros activos para el progreso
-	const activeAchievements = ACHIEVEMENTS.filter((a) => a.active);
-	const totalActive = activeAchievements.length;
-
-	// Logros desbloqueados que además estén activos
-	const unlockedActiveCount = userAchievements.filter((ua) =>
-		activeAchievements.some((a) => a.id === ua.id),
-	).length;
-
+	// Solo los logros activos cuentan para el progreso
+	const active = ACHIEVEMENTS.filter((a) => a.active);
+	const upcoming = ACHIEVEMENTS.filter((a) => !a.active);
+	const unlockedCount = active.filter((a) => isUnlocked(a.id)).length;
 	const percentage =
-		totalActive > 0 ? Math.round((unlockedActiveCount / totalActive) * 100) : 0;
+		active.length > 0 ? Math.round((unlockedCount / active.length) * 100) : 0;
+	const rank = getRank(percentage);
 
-	// Determinar nivel visual
-	let gridLevelClass = "";
-	if (percentage === 0) {
-		gridLevelClass = styles.gridLevelNone;
-	} else if (percentage <= 25) {
-		gridLevelClass = styles.gridLevelBronze;
-	} else if (percentage <= 50) {
-		gridLevelClass = styles.gridLevelSilver;
-	} else if (percentage <= 99) {
-		gridLevelClass = styles.gridLevelGold;
-	} else {
-		gridLevelClass = styles.gridLevelPlatinum;
-	}
+	const visible = active.filter((a) =>
+		filter === "all"
+			? true
+			: filter === "unlocked"
+				? isUnlocked(a.id)
+				: !isUnlocked(a.id),
+	);
+	const selected = active.find((a) => a.id === selectedId) ?? null;
 
 	return (
-		<section aria-labelledby="achievements-heading" onKeyDown={handleKeyDown}>
-			<h1 id="achievements-heading" className={viewStyles.sectionLabel}>
-				LOGROS
-			</h1>
-
-			<div className={styles.achievementsSection}>
-				<div
-					className={`${styles.stickersGrid} ${gridLevelClass}`}
-					role="list"
-					aria-label="Lista de logros"
-				>
-					{ACHIEVEMENTS.map((ach) => {
-						const isUnlocked = isAchievementUnlocked(ach.id);
-						const displayImage = getImagePath(ach.image);
-						const isActive = ach.active;
-
-						const title = isActive ? ach.title : unactiveAch.title;
-						const description = isActive
-							? ach.technicalDescription
-							: unactiveAch.technicalDescription;
-						const statusText = isUnlocked ? "desbloqueado" : "bloqueado";
-
-						if (isUnlocked) {
-							return (
-								/* ── PEGATINA DESBLOQUEADA ── */
-								<div
-									key={ach.id}
-									role="listitem"
-									className={styles.achStickerContainer}
-								>
-									<button
-										onClick={() => setSelectedAchievement(ach)}
-										className={styles.achStickerButton}
-										aria-label={`Ver detalles de ${title}, ${statusText}`}
-										aria-describedby={`achievement-desc-${ach.id}`}
-										title={description}
-									>
-										<img
-											src={getImagePath(displayImage)}
-											alt=""
-											aria-hidden="true"
-											className={styles.achSticker}
-											width="64"
-											height="64"
-											loading="lazy"
-										/>
-										<span className="sr-only">{title}</span>
-									</button>
-									<div id={`achievement-desc-${ach.id}`} className="sr-only">
-										{description}
-									</div>
-								</div>
-							);
-						} else {
-							return (
-								/* ── PEGATINA BLOQUEADA ── */
-								<div
-									key={`locked-${ach.id}`}
-									role="listitem"
-									className={styles.lockedStickerContainer}
-								>
-									<button
-										onClick={() => setSelectedAchievement(ach)}
-										className={styles.lockedStickerButton}
-										aria-label={`${title}, ${statusText}. ${description}`}
-										title={description}
-									>
-										<img
-											src={
-												isActive
-													? getImagePath(displayImage)
-													: unactiveAch.image
-											}
-											alt=""
-											aria-hidden="true"
-											className={styles.lockedSticker}
-											width="64"
-											height="64"
-											loading="lazy"
-										/>
-										<div className={styles.lockedOverlay} aria-hidden="true">
-											<span>?</span>
-										</div>
-										<span className="sr-only">{title} (bloqueado)</span>
-									</button>
-								</div>
-							);
-						}
-					})}
-				</div>
-
-				<div className="flex justify-end">
-					<div className={styles.progressHeader}>
-						<span className={styles.progressText}>
-							{unlockedActiveCount}/{totalActive} – {percentage}%
-						</span>
-					</div>
-				</div>
-
-				{/* ── MODAL DE DETALLES DEL LOGRO ── */}
-				{selectedAchievement && (
-					<div
-						className={styles.modalOverlay}
-						onClick={closeModal}
-						role="dialog"
-						aria-modal="true"
-						aria-labelledby="modal-title"
-						aria-describedby="modal-description"
-					>
-						<div
-							className={styles.modalContent}
-							onClick={(e) => e.stopPropagation()}
-							role="document"
-						>
+		<section
+			className={styles.frame}
+			data-rank={rank}
+			aria-labelledby="achievements-heading"
+		>
+			<div className={styles.inner}>
+				<div className={styles.head}>
+					<h2 id="achievements-heading" className={styles.title}>
+						Logros
+					</h2>
+					<div className={styles.filters} role="group" aria-label="Filtrar logros">
+						{FILTERS.map((f) => (
 							<button
-								className={styles.closeButton}
-								onClick={closeModal}
-								aria-label="Cerrar diálogo de logro"
+								key={f.id}
+								type="button"
+								className={styles.chip}
+								aria-pressed={filter === f.id}
+								onClick={() => setFilter(f.id)}
 							>
-								<span aria-hidden="true">✖</span>
-								<span className="sr-only">Cerrar</span>
+								{f.label}
 							</button>
-
-							<div className={styles.modalHeader}>
-								<div className={styles.modalIconWrapper}>
-									<img
-										src={getImagePath(selectedAchievement.image)}
-										alt=""
-										aria-hidden="true"
-										className={
-											isAchievementUnlocked(selectedAchievement.id) ||
-											!selectedAchievement.active
-												? styles.modalIcon
-												: `${styles.lockedSticker}`
-										}
-									/>
-								</div>
-								<div className={styles.modalTextInfo}>
-									<h3 id="modal-title" className={styles.modalTitle}>
-										{selectedAchievement.active
-											? selectedAchievement.title
-											: unactiveAch.title}
-									</h3>
-									<p id="modal-description" className={styles.modalDescription}>
-										{selectedAchievement.active
-											? selectedAchievement.technicalDescription
-											: unactiveAch.technicalDescription}
-									</p>
-								</div>
-							</div>
-
-							{selectedAchievement.active && (
-								<div className={styles.modalBody}>
-									<p className={styles.modalLore}>
-										"{selectedAchievement.lore}"
-									</p>
-									<p className={styles.modalDate}>
-										<strong>DESBLOQUEADO:</strong>{" "}
-										{isAchievementUnlocked(selectedAchievement.id)
-											? formatUnlockDate(
-													unlockedMap.get(selectedAchievement.id),
-												)
-											: "Por descubrir"}
-									</p>
-								</div>
-							)}
-						</div>
+						))}
 					</div>
+				</div>
+
+				<ul className={styles.grid} aria-label="Lista de logros">
+					{visible.map((ach) => {
+						const unlocked = isUnlocked(ach.id);
+						return (
+							<li key={ach.id}>
+								<button
+									type="button"
+									className={`${styles.sticker} ${unlocked ? "" : styles.locked}`}
+									style={{ backgroundImage: `url(${ach.image})` }}
+									aria-pressed={selectedId === ach.id}
+									aria-controls="achievement-detail"
+									title={ach.title}
+									onClick={() => setSelectedId(ach.id)}
+								>
+									<span className="sr-only">
+										{ach.title}, {unlocked ? "conseguido" : "bloqueado"}
+									</span>
+								</button>
+							</li>
+						);
+					})}
+					{filter !== "unlocked" &&
+						upcoming.map((ach) => (
+							<li key={ach.id}>
+								<span
+									className={`${styles.sticker} ${styles.upcoming}`}
+									title="Próximamente"
+								>
+									<span aria-hidden="true">?</span>
+									<span className="sr-only">Logro por llegar</span>
+								</span>
+							</li>
+						))}
+				</ul>
+				{visible.length === 0 && (
+					<p className={styles.empty}>
+						{filter === "unlocked"
+							? "Todavía no hay logros conseguidos."
+							: "¡Los tienes todos!"}
+					</p>
 				)}
+
+				<div id="achievement-detail" className={styles.detail} aria-live="polite">
+					{selected ? (
+						<>
+							<p className={styles.detailTitle}>
+								{selected.title}
+								<span className={styles.state}>
+									{isUnlocked(selected.id)
+										? `Conseguido el ${formatUnlockDate(unlockedMap.get(selected.id)) ?? "—"}`
+										: "Bloqueado"}
+								</span>
+							</p>
+							<p className={styles.detailText}>{selected.technicalDescription}</p>
+							{isUnlocked(selected.id) && (
+								<p className={styles.lore}>«{selected.lore}»</p>
+							)}
+						</>
+					) : (
+						<p className={styles.detailText}>
+							Pulsa un logro para ver qué hay que hacer.
+						</p>
+					)}
+				</div>
+
+				<div className={styles.progress}>
+					<div className={styles.progressText}>
+						<span>Progreso</span>
+						<strong>
+							{unlockedCount} de {active.length} · {percentage} %
+						</strong>
+					</div>
+					<div
+						className={styles.bar}
+						role="progressbar"
+						aria-valuenow={percentage}
+						aria-valuemin={0}
+						aria-valuemax={100}
+						aria-label="Logros conseguidos"
+					>
+						<i style={{ width: `${percentage}%` }} />
+					</div>
+				</div>
 			</div>
 		</section>
 	);

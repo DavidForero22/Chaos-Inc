@@ -64,7 +64,7 @@ export function ProfileProvider({
 			pendingSent,
 			friendsLoading,
 			isFriend,
-			activeTab: "info",
+			activeTab: "achievements",
 			showAvatarModal: false,
 			showUnlinkModal: false,
 			showFriendRequestsModal: false,

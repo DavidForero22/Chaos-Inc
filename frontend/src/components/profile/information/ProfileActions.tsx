@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import styles from "./ProfileActions.module.css";
-import viewStyles from "../RegisteredProfileView.module.css";
 import EditProfileModal from "./EditProfileModal.tsx";
 import type { UserRecord } from "../../../types/user.ts";
 
@@ -101,90 +100,92 @@ export default function ProfileActions({
 	};
 
 	return (
-		<section className={styles.section} aria-labelledby="actions-heading">
-			<h2 id="actions-heading" className={viewStyles.sectionLabel}>
-				ACCIONES DISPONIBLES
+		<section className={styles.card} aria-labelledby="actions-heading">
+			<h2 id="actions-heading" className={styles.cardTitle}>
+				Datos y sesión
 			</h2>
+			<p className={styles.cardText}>
+				Cambia tu nombre, tu correo o tu contraseña, o cierra la sesión en este
+				dispositivo.
+			</p>
 
-			<div
-				className={styles.actionsGrid}
-				role="group"
-				aria-label="Acciones de perfil"
-			>
-				{/* ── BOTÓN DE EDITAR PERFIL ── */}
+			<div className={styles.actionsRow} role="group" aria-label="Acciones de perfil">
 				<button
 					ref={editButtonRef}
-					className={`${styles.actionBtn} ${styles.actionBtnEdit}`}
+					type="button"
+					className="ar-btn ar-btn--sm"
 					onClick={() => setIsEditModalOpen(true)}
-					aria-label="Editar información del perfil"
 					aria-haspopup="dialog"
 				>
-					EDITAR PERFIL
+					Editar perfil
 				</button>
-
-				{/* ── BOTÓN DE CERRAR SESIÓN ── */}
 				<button
-					className={`${styles.actionBtn} ${styles.actionBtnLogout}`}
+					type="button"
+					className="ar-btn ar-btn--sm ar-btn--sec"
 					onClick={handleLogout}
-					aria-label="Cerrar sesión de tu cuenta"
 				>
-					CERRAR SESIÓN
+					Cerrar sesión
 				</button>
+			</div>
 
-				{/* ── BOTÓN DE BORRAR CUENTA ── */}
+			<div className={styles.dangerZone}>
 				{!confirmDelete ? (
-					<button
-						className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
-						onClick={() => setConfirmDelete(true)}
-						aria-label="Borrar cuenta permanentemente - Acción irreversible"
-					>
-						BORRAR CUENTA
-					</button>
+					<>
+						<p className={styles.cardText}>
+							Borrar la cuenta elimina tu historial, tus logros y tus amigos.{" "}
+							<strong>No se puede deshacer.</strong>
+						</p>
+						<button
+							type="button"
+							className={`ar-btn ar-btn--sm ar-btn--peligro ${styles.actionBtnDelete}`}
+							onClick={() => setConfirmDelete(true)}
+						>
+							Borrar cuenta
+						</button>
+					</>
 				) : (
 					<div
 						ref={warningBoxRef}
-						className={`${styles.warningBox} ${styles.criticalWarning}`}
+						className={styles.warningBox}
 						role="alertdialog"
 						aria-labelledby="warning-title"
 						aria-describedby="warning-description"
 						aria-modal="true"
 						onKeyDown={handleKeyDownOnWarning}
 					>
-						<p id="warning-title" className={styles.warningText}>
-							<strong>⚠️ ALERTA DE PURGA DE DATOS:</strong>
+						<p id="warning-title" className={styles.warningTitle}>
+							¿Seguro que quieres borrar tu cuenta?
 						</p>
-						<p id="warning-description" className={styles.warningText}>
-							Esta acción es <strong>irreversible</strong>. Todos los registros,
-							beneficios y estadísticas del sujeto serán eliminados de los
-							servidores de Chaos Inc.
+						<p id="warning-description" className={styles.cardText}>
+							Esta acción es <strong>irreversible</strong>. Todos tus registros,
+							logros y estadísticas se eliminarán de los servidores de Chaos Inc.
 						</p>
 						<div
-							className={styles.confirmBtns}
+							className={styles.actionsRow}
 							role="group"
 							aria-label="Opciones de confirmación"
 						>
 							<button
 								ref={cancelDeleteButtonRef}
-								className={styles.btnCancel}
+								type="button"
+								className="ar-btn ar-btn--sm ar-btn--sec"
 								onClick={() => setConfirmDelete(false)}
-								aria-label="Cancelar eliminación de cuenta"
 							>
-								CANCELAR
+								Cancelar
 							</button>
 							<button
 								ref={confirmDeleteButtonRef}
-								className={styles.btnConfirmDelete}
+								type="button"
+								className={`ar-btn ar-btn--sm ${styles.confirmDelete}`}
 								onClick={handleDeleteAccount}
-								aria-label="Confirmar eliminación permanente de cuenta"
 							>
-								CONFIRMAR
+								Sí, borrar mi cuenta
 							</button>
 						</div>
 					</div>
 				)}
 			</div>
 
-			{/* ── RENDER DEL MODAL ── */}
 			{isEditModalOpen && user && (
 				<EditProfileModal
 					user={user}
