@@ -7,9 +7,11 @@ import { createPortal } from "react-dom";
 import styles from "./GameLog.module.css";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
 import { useFocusTrap } from "../../../hooks/ui/useFocusTrap";
+import { useGameLab } from "../lab/GameLabContext";
 
 export function GameLog() {
 	const logs = useNotificationStore((state) => state.logs);
+	const { fixes } = useGameLab();
 
 	const activeModal = useGameUIStore((state) => state.activeModal);
 	const setActiveModal = useGameUIStore((state) => state.setActiveModal);
@@ -210,7 +212,7 @@ export function GameLog() {
 									aria-hidden="true"
 								>
 									<p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">
-										Slack Empresarial
+										{fixes ? "Correo interno" : "Slack Empresarial"}
 									</p>
 									<p className="text-xs text-white font-bold">
 										# general-partida
@@ -255,7 +257,7 @@ export function GameLog() {
 							aria-hidden="true"
 						>
 							<p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">
-								Slack Empresarial
+								{fixes ? "Correo interno" : "Slack Empresarial"}
 							</p>
 							<p className="text-xs text-white font-bold"># general-partida</p>
 						</div>

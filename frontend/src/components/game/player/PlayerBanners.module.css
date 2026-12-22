@@ -22,7 +22,7 @@
 	align-items: flex-end;
 	transform: rotate(-1deg);
 	/* Textura de papel rugoso */
-	background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+	background-image: var(--lab-tex-papel, url("https://www.transparenttextures.com/patterns/paper-fibers.png"));
 	animation: slamDown 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 

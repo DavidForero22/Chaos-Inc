@@ -142,7 +142,7 @@
         position: absolute;
         inset: 0;
         opacity: 0.1;
-        background-image: url("https://www.transparenttextures.com/patterns/cardboard.png");
+        background-image: var(--lab-tex-carton, url("https://www.transparenttextures.com/patterns/cardboard.png"));
     }
 
     .folderTabProtrusion {

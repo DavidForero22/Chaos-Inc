@@ -23,6 +23,7 @@ import ScrollToTop from "./components/ui/ScrollToTop.tsx";
 const MainMenuPage = lazy(() => import("./pages/MainMenuPage.tsx"));
 const RoomsPage = lazy(() => import("./pages/rooms/RoomsPage.tsx"));
 const GameBoardPage = lazy(() => import("./pages/GameBoardPage.tsx"));
+const GameLabPage = lazy(() => import("./pages/GameLabPage.tsx"));
 const ProfilePage = lazy(() => import("./pages/profile/ProfilePage.tsx"));
 const PublicProfilePage = lazy(
 	() => import("./pages/profile/PublicProfilePage.tsx"),
@@ -113,6 +114,7 @@ function App() {
 					{/* ── Rutas con diseño propio ── */}
 					<Route path="/rooms/:id" element={<RoomJoinInterceptor />} />
 					<Route path="/game/:id" element={<GameBoardPage />} />
+					<Route path="/pruebas/partida" element={<GameLabPage />} />
 
 				</Routes>
 			</Suspense>

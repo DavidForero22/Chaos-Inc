@@ -8,6 +8,7 @@ import styles from "./OpponentCard.module.css";
 import type { PerkSlot } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { useOpponentTargeting } from "../../../hooks/game/players/useOpponentTargeting.ts";
 import { getFullAvatarUrl } from "../../../utils/avatar.ts";
+import { useGameLab, formatClock } from "../lab/GameLabContext.ts";
 
 interface OpponentCardProps {
 	player: Opponent;
@@ -27,6 +28,7 @@ export function OpponentCard({
 	isTurnPaused,
 }: OpponentCardProps) {
 	const opponentPerks = useOpponentPerks(player);
+	const lab = useGameLab();
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
 	const [avatarError, setAvatarError] = useState(false);
 
@@ -116,6 +118,7 @@ export function OpponentCard({
 
 	return (
 		<article
+			data-lab-player={player.id}
 			className={`
                 relative flex flex-col items-center
                 ${styles.cardBase}
@@ -288,10 +291,14 @@ export function OpponentCard({
 						{isTurnPaused ? (
 							<span className="text-white animate-pulse">PAUSA</span>
 						) : (
-							`0:${turnTimeLeft.toString().padStart(2, "0")}`
+							lab.fixes
+								? formatClock(turnTimeLeft)
+								: `0:${turnTimeLeft.toString().padStart(2, "0")}`
 						)}
 					</div>
 				)}
+
+			{lab.renderOpponentExtra?.(player)}
 
 			{infoCard && (
 				<CardInfoModal card={infoCard} onClose={() => setInfoCard(null)} />

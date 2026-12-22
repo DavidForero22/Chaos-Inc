@@ -9,6 +9,7 @@ import { PlayerTimer } from "./PlayerTimer.tsx";
 import { PerkSlot } from "./PerkSlot.tsx";
 import type { CardInstance } from "../../../types/live-game";
 import styles from "./PlayerStats.module.css";
+import { useGameLab, ROLE_INK } from "../lab/GameLabContext.ts";
 
 interface PlayerStatsProps {
 	me: MyData;
@@ -25,10 +26,12 @@ export function PlayerStats({
 	const { roleConfig, displayPerks, hasAnyCondition, myRange } =
 		usePlayerStats(me);
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
+	const lab = useGameLab();
 
 	return (
 		<section
 			aria-label="Estadísticas de tu personaje"
+			data-lab-player={me.id}
 			className="relative w-full h-full"
 		>
 			{/* Temporizador Escritorio */}
@@ -67,7 +70,10 @@ export function PlayerStats({
 				<dl className="m-0 p-0">
 					<div className={styles.formRow}>
 						<dt className={styles.formLabel}>Rol</dt>
-						<dd className={`${styles.formValue} ${roleConfig.color} m-0`}>
+						<dd
+							className={`${styles.formValue} ${lab.fixes ? "" : roleConfig.color} m-0`}
+							style={lab.fixes ? { color: ROLE_INK[me.role] } : undefined}
+						>
 							{roleConfig.label}
 						</dd>
 					</div>

@@ -28,7 +28,7 @@
 	position: absolute;
 	inset: 0;
 	opacity: 0.15;
-	background-image: url("https://www.transparenttextures.com/patterns/cardboard.png");
+	background-image: var(--lab-tex-carton, url("https://www.transparenttextures.com/patterns/cardboard.png"));
 	pointer-events: none;
 	z-index: 1;
 }

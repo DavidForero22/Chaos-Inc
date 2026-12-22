@@ -2,6 +2,7 @@
 // Accesibilidad comprobada: SI
 
 import { useGameStore } from "../../../store/game/useGameStore.ts";
+import { useGameLab, formatClock } from "../lab/GameLabContext.ts";
 
 
 interface PlayerTimerProps {
@@ -16,6 +17,7 @@ export function PlayerTimer({
 	className = "",
 }: PlayerTimerProps) {
 	const gameData = useGameStore((state) => state.gameData);
+	const lab = useGameLab();
 
 	if (!gameData || !gameData.me || !gameData.game) return null;
 
@@ -64,7 +66,11 @@ export function PlayerTimer({
 
 			{/* CONTENIDO VISUAL (Oculto a la voz para evitar redundancia y ruido de emojis) */}
 			<span aria-hidden="true">
-				{isTurnPaused ? "PAUSA" : `⏳ ${turnTimeLeft}s`}
+				{isTurnPaused
+					? "PAUSA"
+					: lab.fixes
+						? `⏳ ${formatClock(turnTimeLeft)}`
+						: `⏳ ${turnTimeLeft}s`}
 			</span>
 		</div>
 	);
