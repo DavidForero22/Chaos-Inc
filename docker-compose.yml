@@ -49,6 +49,7 @@ services:
       dockerfile: ./docker/Dockerfile.php
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
     ports:
       - "8080:8080"
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
@@ -75,6 +76,7 @@ services:
       dockerfile: ./docker/Dockerfile.php
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
     command: php artisan queue:work --tries=3 --timeout=90 --memory=128 --sleep=1
     depends_on:
       redis:
@@ -101,6 +103,7 @@ services:
       dockerfile: ./docker/Dockerfile.php
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
     command: php artisan schedule:work
     depends_on:
       redis:
