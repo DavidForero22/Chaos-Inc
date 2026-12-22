@@ -1,73 +1,138 @@
-.postItContainer {
-	margin-top: 4rem; /* Espacio entre la libreta y el post-it */
-	display: flex;
-	justify-content: center;
-	align-items: center;
+/* src/components/Footer.module.css
+   Ficha de tarjetero bajo la carpeta */
+
+.wrap {
 	width: 100%;
-	z-index: 5;
+	max-width: 920px;
+	margin: 4rem auto 2.5rem;
+	padding: 0 1rem;
+	container-type: inline-size;
 }
 
-.postIt {
+.card {
 	position: relative;
-	background-color: #fdfd96; /* Amarillo pastel clásico de Post-it */
-	width: 200px;
-	padding: 2rem 1.5rem 1.5rem 1.5rem;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 1.2rem;
-
-	/* Rotación ligera para que parezca pegado con prisas */
-	transform: rotate(-3deg);
-
-	/* Sombra realista: más intensa abajo a la derecha simulando que se levanta un poco */
-	box-shadow:
-		2px 4px 6px rgba(0, 0, 0, 0.3),
-		8px 10px 15px rgba(0, 0, 0, 0.2);
-
-	/* Pequeño detalle para hacer la esquina inferior derecha algo curva */
-	border-bottom-right-radius: 40px 5px;
-
-	font-family: "Courier New", Courier, monospace;
-	color: #393e42;
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+	background: var(--ar-grano), #fbfaf5;
+	border-radius: 4px;
+	box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4);
+	color: var(--ar-tinta);
+	font-family: var(--ar-texto);
+	transform: rotate(-0.5deg);
 }
 
-/* Tira de celo semitransparente arriba */
-.tape {
+/* Muesca del tarjetero */
+.card::before {
+	content: "";
 	position: absolute;
-	top: -10px;
 	left: 50%;
-	transform: translateX(-50%) rotate(2deg);
-	width: 80px;
-	height: 25px;
-	background-color: rgba(255, 255, 255, 0.4);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-	z-index: 2;
+	top: -14px;
+	width: 120px;
+	height: 18px;
+	margin-left: -60px;
+	border-radius: 9px 9px 0 0;
+	background: rgba(0, 0, 0, 0.2);
+	box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
 }
 
-.title {
-	font-size: 1.2rem;
-	font-weight: bold;
+.col {
+	min-width: 0;
+	padding: 22px 24px 20px;
+	border-right: 1.5px dashed rgba(31, 35, 38, 0.22);
+}
+
+.col:nth-child(3) {
+	border-right: 0;
+}
+
+.name {
 	margin: 0;
+	font: 700 2.2rem / 0.9 var(--ar-titulo);
+	font-stretch: 75%;
 	text-transform: uppercase;
-	border-bottom: 2px dashed rgba(57, 62, 66, 0.4);
-	padding-bottom: 0.2rem;
 }
 
-.links {
-	display: flex;
-	gap: 1.2rem;
+.tagline {
+	margin: 8px 0 0;
+	font-size: 0.95rem;
+	color: var(--ar-tinta-2);
 }
 
-.iconLink {
-	color: #393e42;
-	transition:
-		color 0.2s ease,
-		transform 0.2s ease;
-	display: inline-block;
+.heading {
+	margin: 0 0 8px;
+	font: 700 0.68rem var(--ar-maquina);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ar-tinta-2);
 }
 
-.iconLink:hover {
-	color: #000;
-	transform: translateY(-3px) scale(1.1); /* Efecto de saltito al hacer hover */
+.list {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 34px;
+	color: var(--ar-tinta);
+	font-weight: 600;
+	text-decoration: none;
+	transition: box-shadow 0.15s;
+}
+
+.link:hover {
+	box-shadow: inset 0 -0.45em 0 var(--ar-marca);
+}
+
+.link:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 2px;
+}
+
+.contact {
+	color: var(--ar-teal);
+}
+
+.contact svg {
+	width: 1.1em;
+	height: 1.1em;
+	flex: none;
+}
+
+.bar {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding: 10px 24px;
+	border-top: 2px solid var(--ar-tinta);
+	font: 700 0.7rem var(--ar-maquina);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ar-tinta-2);
+}
+
+/* Estrecho: la marca arriba y dos columnas debajo */
+@container (max-width: 620px) {
+	.card {
+		grid-template-columns: 1fr 1fr;
+		transform: none;
+	}
+
+	.brand {
+		grid-column: 1 / -1;
+		border-right: 0;
+		border-bottom: 1.5px dashed rgba(31, 35, 38, 0.22);
+	}
+
+	.col {
+		padding: 18px;
+	}
+
+	.link {
+		min-height: 40px;
+	}
 }
