@@ -1,73 +1,37 @@
 // src/components/game/player/PerkSlot.tsx
 // Accesibilidad comprobada: SI
 
+import type { PerkSlot as Perk } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import styles from "./PlayerStats.module.css";
 
 interface PerkSlotProps {
-	id: string;
-	icon: string;
-	title: string;
-	cardType?: number;
-	name?: string;
-	lore?: string;
+	perk: Perk;
+	/** Un sabotaje solo se paga con cartas de la mano */
 	isUnderSabotage?: boolean;
-	onInfoClick?: (
-		id: string,
-		type: number,
-		name: string,
-		description: string,
-		lore: string,
-	) => void;
+	onInfo: (perk: Perk) => void;
 }
 
-export function PerkSlot({
-	id,
-	icon,
-	title,
-	cardType,
-	name,
-	lore,
-	isUnderSabotage = false,
-	onInfoClick,
-}: PerkSlotProps) {
+export function PerkSlot({ perk, isUnderSabotage = false, onInfo }: PerkSlotProps) {
 	const { isDiscardMode, perksToDiscard, toggleDiscardPerk } = useGameUIStore();
-	const isMarked = perksToDiscard.includes(id);
-
-	// Variable auxiliar para simplificar la lógica
-	const isDiscardActive = isDiscardMode && !isUnderSabotage;
-
-	let modeClasses = "cursor-help hover:scale-110";
-
-	if (isDiscardActive) {
-		modeClasses = isMarked
-			? "scale-110 ring-2 ring-red-600 bg-red-100 text-red-600 border-red-600"
-			: "hover:scale-110 animate-pulse border-[#295c60] text-[#295c60]";
-	}
-
-	const handleClick = () => {
-		if (isDiscardActive) {
-			toggleDiscardPerk(id);
-		} else if (cardType !== undefined && name !== undefined && onInfoClick) {
-			onInfoClick(id, cardType, name, title, lore || "");
-		}
-	};
-
-	// Etiqueta dinámica para el lector de pantalla según el contexto del juego
-	const ariaLabel = isDiscardActive
-		? `${isMarked ? "Desmarcar" : "Marcar"} pasiva ${name || title} para descartar`
-		: `Ver información de la pasiva: ${name || title}`;
+	const isMarked = perksToDiscard.includes(perk.id);
+	const canDiscard = isDiscardMode && !isUnderSabotage;
+	const name = perk.name ?? perk.title;
 
 	return (
 		<button
 			type="button"
-			onClick={handleClick}
-			aria-label={ariaLabel}
-			aria-pressed={isDiscardActive ? isMarked : undefined}
-			title={isDiscardActive ? "Marcar esta pasiva para descartar" : title}
-			className={`${styles.perkSlot} ${modeClasses} flex items-center justify-center transition-all w-7 h-7 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1`}
+			onClick={() => (canDiscard ? toggleDiscardPerk(perk.id) : onInfo(perk))}
+			aria-label={
+				canDiscard
+					? `${isMarked ? "Desmarcar" : "Marcar"} pasiva ${name} para descartar`
+					: `Ver información de la pasiva: ${name}`
+			}
+			aria-pressed={canDiscard ? isMarked : undefined}
+			title={canDiscard ? "Marcar esta pasiva para descartar" : perk.title}
+			className={`${styles.perk} ${canDiscard ? styles.discardable : ""} ${canDiscard && isMarked ? styles.marked : ""}`}
 		>
-			<span aria-hidden="true">{icon}</span>
+			<img src={perk.image} alt="" draggable={false} />
 		</button>
 	);
 }

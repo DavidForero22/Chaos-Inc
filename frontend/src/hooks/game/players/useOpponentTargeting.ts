@@ -2,6 +2,15 @@ import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import type { Opponent, CardInstance } from "../../../types/live-game";
 
+/** Qué se le hace al rival con cada carta */
+const VERBS: Record<number, string> = {
+	1: "Atacar",
+	4: "Robar",
+	6: "Bloquear",
+	9: "Sabotear",
+	17: "Revivir",
+};
+
 type NonOpponentTarget = Exclude<CardInstance["target"], "opponent">;
 
 const isOpponentTargetCard = (
@@ -33,12 +42,15 @@ export function useOpponentTargeting(
 		player.conditions?.is_blocked ?? (player as any).is_blocked ?? false;
 
 	let tooltipMessage = "";
+	/** Por qué no se le puede elegir, en dos palabras, para su etiqueta */
+	let reason = "No disponible";
 	let isUnclickable = false;
 	let canBeTargeted = false;
 
 	// 1. Condiciones generales (independientes de la carta)
 	if (!player.is_online) {
 		tooltipMessage = "Este jugador está desconectado.";
+		reason = "Sin conexión";
 		isUnclickable = true;
 	}
 
@@ -53,14 +65,16 @@ export function useOpponentTargeting(
 			} else {
 				canBeTargeted = false;
 				isUnclickable = true;
-				tooltipMessage = player.is_dead
-					? "Este jugador ya está vivo"
-					: "Solo puedes revivir a jugadores derrotados";
+				if (!player.is_dead) {
+					tooltipMessage = "Solo puedes revivir a jugadores despedidos.";
+					reason = "Sigue vivo";
+				}
 			}
 		} else {
 			// OTRAS CARTAS: comportamiento original
 			if (player.is_dead) {
-				tooltipMessage = "Este jugador ya está muerto.";
+				tooltipMessage = "Este jugador ya está despedido.";
+				reason = "Despedido";
 				isUnclickable = true;
 			} else {
 				// Validar rango, robo, bloqueo, sabotaje...
@@ -83,17 +97,23 @@ export function useOpponentTargeting(
 				const isSabotageUntargetable =
 					selectedCard?.card_id === 9 && player.cards_count === 0;
 
-				if (isOutOfRange) {
+				if (!player.is_online) {
+					// Ya tiene su motivo
+				} else if (isOutOfRange) {
+					reason = "Muy lejos";
 					tooltipMessage =
 						"Este jugador está demasiado lejos para tu rango actual.";
 					isUnclickable = true;
 				} else if (isUnstealable) {
+					reason = "Sin cartas";
 					tooltipMessage = "Este jugador no tiene cartas que robar.";
 					isUnclickable = true;
 				} else if (isPlayerBlocked) {
+					reason = "Ya bloqueado";
 					tooltipMessage = "Este jugador ya tiene un bloqueo activo.";
 					isUnclickable = true;
 				} else if (isSabotageUntargetable) {
+					reason = "Sin cartas";
 					tooltipMessage = "Este jugador no tiene cartas que descartar.";
 					isUnclickable = true;
 				}
@@ -123,12 +143,13 @@ export function useOpponentTargeting(
 
 	return {
 		tooltipMessage,
+		reason,
+		verb: VERBS[selectedCard?.card_id ?? 0] ?? "Elegir",
 		isUnclickable,
 		canBeTargeted,
 		isCurrentlyBlocked,
 		isWaitingForSacrifice,
-		isNonOpponentTarget,
-		isReviveCard,
+		isTargetingCard,
 		canCleanGlobally,
 	};
 }

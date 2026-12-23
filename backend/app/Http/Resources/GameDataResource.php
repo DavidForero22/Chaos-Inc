@@ -37,10 +37,7 @@ class GameDataResource extends JsonResource
         $isGameOver  = CastHelper::toBool($roomState['game_over'] ?? 0);
         $revealRoles = $isGameOver || ($roomInfo['is_debug'] ?? '0') === '1';
 
-        foreach ($snapshot->playerIds as $playerId) {
-
-            // Saltar si es el mismo jugador
-            if ($playerId === $myPlayerId) continue;
+        foreach ($snapshot->rivalsBySeat($myPlayerId) as $playerId) {
 
             $player = $snapshot->player($playerId);
             $pInfo  = $player['info'];

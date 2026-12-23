@@ -1,7 +1,6 @@
 // frontend/src/components/game/player/PlayerHand.tsx
 // Accesibilidad comprobada: SI
 
-import { useRef, useState } from "react";
 import { Card } from "../ui/Card.tsx";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameActions } from "../../../store/game/useGameActions.ts";
@@ -41,62 +40,8 @@ export function PlayerHand() {
 		isDiscardMode,
 	);
 
-	// --- REFERENCIAS PARA EL SCROLL POR ARRASTRE ---
-	const scrollContainerRef = useRef<HTMLUListElement>(null);
-	const isDragging = useRef(false);
-	const startX = useRef(0);
-	const scrollLeft = useRef(0);
-	const dragDistance = useRef(0);
-
-	const [isGrabbing, setIsGrabbing] = useState(false);
-
 	if (!gameData || !id) return null;
 	const { me } = gameData;
-
-	// --- TU LÓGICA DE TARGETING REINCORPORADA ---
-	const selectedCard = me?.cards.find((c) => c.id === selectedCardId);
-	const isTargetingMode = selectedCard?.target === "opponent";
-
-	// --- LÓGICA DE ARRASTRE (DRAG TO SCROLL) ---
-	const handleMouseDown = (e: React.MouseEvent) => {
-		if (!scrollContainerRef.current) return;
-		isDragging.current = true;
-		setIsGrabbing(true);
-		dragDistance.current = 0;
-		startX.current = e.pageX - scrollContainerRef.current.offsetLeft;
-		scrollLeft.current = scrollContainerRef.current.scrollLeft;
-	};
-
-	const handleMouseLeave = () => {
-		isDragging.current = false;
-		setIsGrabbing(false);
-	};
-
-	const handleMouseUp = () => {
-		isDragging.current = false;
-		setIsGrabbing(false);
-	};
-
-	const handleMouseMove = (e: React.MouseEvent) => {
-		if (!isDragging.current || !scrollContainerRef.current) return;
-		e.preventDefault();
-
-		const x = e.pageX - scrollContainerRef.current.offsetLeft;
-		const walk = x - startX.current;
-
-		// Acumular la distancia total movida en valor absoluto
-		dragDistance.current += Math.abs(x - startX.current);
-		scrollContainerRef.current.scrollLeft = scrollLeft.current - walk;
-	};
-
-	// Interceptar clics en fase de captura para evitar jugar cartas al arrastrar
-	const handleClickCapture = (e: React.MouseEvent) => {
-		// Si el usuario movió el ratón más de 10 píxeles, se considera un "scroll"
-		if (dragDistance.current > 10) {
-			e.stopPropagation();
-			e.preventDefault();
-		}
-	};
 
 	// --- MANEJADOR DE CLIC CENTRALIZADO DE LA CARTA ---
 	const handleCardClick = (card: CardInstance) => {
@@ -170,69 +115,41 @@ export function PlayerHand() {
 		setSelectedCardId(selectedCardId === card.id ? null : card.id);
 	};
 
+	// Cuánto se aparta cada carta del centro del abanico; con la mano llena se abre menos
+	const middle = (me.cards.length - 1) / 2;
+	const spread = Math.min(1, 2.5 / Math.max(middle, 1));
+
 	return (
-		<section
-			className={styles.handContainer}
-			// Si isTargetingMode es true, todo este bloque se vuelve "fantasma" para el teclado
-			// y los lectores de pantalla, evitando que la UI móvil se rompa por un focus forzado.
-			// @ts-ignore
-			inert={isTargetingMode ? "" : undefined}
-			aria-hidden={isTargetingMode}
-		>
-			<ul
-				ref={scrollContainerRef}
-				className={`${styles.cardsScrollArea} m-0 p-0 list-none flex ${isGrabbing ? "cursor-grabbing" : "cursor-grab"}`}
-				// Eventos de arrastre
-				onMouseDown={handleMouseDown}
-				onMouseLeave={handleMouseLeave}
-				onMouseUp={handleMouseUp}
-				onMouseMove={handleMouseMove}
-				onClickCapture={handleClickCapture}
-				aria-label="Tu mano de cartas"
-			>
-				{me.cards.length === 0 ? (
-					<li className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-[#3b2f24] rounded-lg text-[#3b2f24] opacity-60 h-auto m-7 pointer-events-none">
-						<p className="italic text-xl font-bold uppercase tracking-widest">
-							Sin Cartas
-						</p>
+		<ul className={styles.hand} aria-label="Tu mano de cartas">
+			{me.cards.length === 0 && <li className={styles.empty}>Sin cartas</li>}
+			{me.cards.map((card, i) => {
+				const { isSelectable: normalSelectable, canUseDodgeNow } = evaluateCard(card);
+				const isSelected = selectedCardId === card.id;
+
+				// En modo sacrificio se puede elegir cualquier carta que no sea caótica
+				const isSelectable = (isSacrificeMode && card.category !== "chaotic") || normalSelectable;
+
+				return (
+					<li
+						key={card.id}
+						className={`${styles.slot} ${isSelected || canUseDodgeNow ? styles.selected : ""}`}
+						style={{ "--lejos": (i - middle) * spread } as React.CSSProperties}
+					>
+						<Card
+							card={card}
+							isSelectable={isSelectable}
+							isSelected={!isDiscardMode && isSelected}
+							isHighlighted={!isDiscardMode && canUseDodgeNow}
+							isMarkedForDiscard={isDiscardMode && cardsToDiscard.includes(card.id)}
+							isSacrificeSelected={sacrificeCardId === card.id}
+							isCrowded={me.cards.length > 6}
+							onClick={() => {
+								if (isSelectable) handleCardClick(card);
+							}}
+						/>
 					</li>
-				) : (
-					me.cards.map((card) => {
-						const { isSelectable: normalSelectable, canUseDodgeNow } =
-							evaluateCard(card);
-						const isSelected = selectedCardId === card.id;
-						const isMarkedForDiscard = cardsToDiscard.includes(card.id);
-						const isSacrificeSelected = sacrificeCardId === card.id;
-
-						// La carta caótica seleccionada no debe ser seleccionable para sacrificio
-						const isSacrificeSelectable =
-							isSacrificeMode && card.category !== "chaotic";
-
-						/**  La carta es seleccionable si:
-						 - Esta en modo sacrificio y es una carta normal (no caótica)
-						 - O Esta en modo normal y la carta es seleccionable según las reglas del juego
-						 */
-						const isSelectable = isSacrificeSelectable || normalSelectable;
-
-						return (
-							<li key={card.id} className="shrink-0">
-								<Card
-									card={card}
-									isSelectable={isSelectable}
-									isSelected={!isDiscardMode && isSelected}
-									isHighlighted={!isDiscardMode && canUseDodgeNow}
-									isMarkedForDiscard={isDiscardMode && isMarkedForDiscard}
-									isSacrificeSelected={isSacrificeSelected}
-									onClick={() => {
-										if (!isSelectable) return;
-										handleCardClick(card);
-									}}
-								/>
-							</li>
-						);
-					})
-				)}
-			</ul>
-		</section>
+				);
+			})}
+		</ul>
 	);
 }

@@ -1,77 +1,301 @@
-/* src/components/game/board/OpponentCard.module.css */
-
-/* --- TARJETA BASE --- */
-.cardBase {
+/* Un rival: su personaje sentado y, delante, su cartel de mesa */
+.rival {
+	--figura: calc(176 * var(--u));
+	--asoma: calc(132 * var(--u));
 	position: relative;
-	padding: 12px 12px 16px 12px;
-	width: 176px; /* w-44 */
+	width: calc(212 * var(--u));
+}
+
+.figure {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% - 54 * var(--u));
+	width: var(--figura);
+	max-width: none;
+	translate: -50% 0;
+	pointer-events: none;
+}
+
+.plate {
+	position: relative;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	text-align: center;
-	box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.4);
-	z-index: 10;
-	transition: all 0.3s ease;
-	font-family: monospace;
-	background-color: #f8f9f8;
-	border-radius: 12px;
-	border: 1px solid #d1d5db;
-}
-
-/* --- FOTO DE PERFIL --- */
-.photoBox {
-	position: relative;
-	width: 96px;
-	height: 96px;
-	background-color: #e5e7eb;
-	border: 2px solid #393e42;
-	margin-bottom: 12px;
-	display: flex;
-	align-items: center;
 	justify-content: center;
-	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-	overflow: hidden;
-	margin-top: 25px;
-}
-
-/* --- SELLO DORADO DEL JEFE --- */
-/* Un sello notarial dorado con bordes dentados y relieve */
-.goldSeal {
-	position: absolute;
-	top: -10px;
-	right: -15px;
-	width: 45px;
-	height: 45px;
-	background: linear-gradient(
-		135deg,
-		#bf953f,
-		#fcf6ba,
-		#b38728,
-		#fbf5b7,
-		#aa771c
-	);
-	border-radius: 50%;
-	z-index: 40;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	gap: calc(5 * var(--u));
+	min-height: calc(102 * var(--u));
+	padding: calc(6 * var(--u)) calc(11 * var(--u)) calc(7 * var(--u));
+	border: calc(4 * var(--u)) solid var(--negro);
+	background:
+		linear-gradient(105deg, #fff0 20%, #fff8 21% 30%, #fff0 31% 36%, #fff7 37% 40%, #fff0 41%),
+		var(--placa, #a9c4ce);
 	box-shadow:
-		0 4px 6px rgba(0, 0, 0, 0.3),
-		inset 0 0 5px rgba(0, 0, 0, 0.3);
-	border: 1px dashed #8b6914; 
-	color: #5e430b;
-	font-size: 20px;
-	transform: rotate(15deg);
+		0 calc(7 * var(--u)) 0 var(--canto, #5f7780),
+		0 calc(7 * var(--u)) 0 calc(4 * var(--u)) var(--negro);
+	transition: background-color 0.2s;
 }
 
-/* Círculo interior del sello para dar más relieve */
-.goldSeal::after {
+.row {
+	display: flex;
+	align-items: center;
+	gap: calc(9 * var(--u));
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.name {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font: 900 calc(25 * var(--u)) / 1.1 var(--rotulo);
+	text-overflow: ellipsis;
+}
+
+.boss {
+	flex: none;
+	padding: 0 calc(5 * var(--u)) calc(1 * var(--u));
+	border: calc(2 * var(--u)) solid var(--negro);
+	background: var(--amarillo);
+	font: 400 calc(18 * var(--u)) / 1.1 var(--rotulo);
+}
+
+.fact {
+	display: inline-flex;
+	align-items: center;
+	gap: calc(3 * var(--u));
+}
+
+.fact svg {
+	width: calc(15 * var(--u));
+	height: calc(15 * var(--u));
+}
+
+/* Sus pasivas, de pie sobre la mesa junto a él */
+.perks {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 4 * var(--u));
+	z-index: 3;
+	display: grid;
+	grid-template-columns: repeat(2, auto);
+	gap: calc(3 * var(--u));
+	direction: rtl;
+}
+
+.perk {
+	position: relative;
+	width: calc(32 * var(--u));
+	height: calc(29 * var(--u));
+	padding: 0;
+	border: calc(2 * var(--u)) solid var(--negro);
+	background: var(--hueso);
+	cursor: help;
+}
+
+/* Zona de toque más grande que el dibujo */
+.perk::after {
 	content: "";
 	position: absolute;
-	top: 5px;
-	left: 5px;
-	right: 5px;
-	bottom: 5px;
-	border: 1px dotted #8b6914;
-	border-radius: 50%;
+	inset: calc(-5 * var(--u)) calc(-1.5 * var(--u));
+}
+
+.perk img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.perk:focus-visible {
+	outline: 3px solid var(--azul);
+	outline-offset: 2px;
+}
+
+.perkTarget {
+	background: #ffb3ac;
+	outline: calc(3 * var(--u)) solid var(--rojo);
+	cursor: crosshair;
+}
+
+/* --- Todo el rival se puede pulsar al apuntar --- */
+.hit {
+	position: absolute;
+	inset: calc(-1 * var(--asoma)) 0 calc(-7 * var(--u));
+	z-index: 2;
+	cursor: default;
+}
+
+.hit:focus {
+	outline: none;
+}
+
+.hit:focus-visible {
+	outline: 4px solid var(--azul);
+	outline-offset: 3px;
+}
+
+.tag {
+	position: absolute;
+	bottom: calc(100% + 1px);
+	left: 50%;
+	z-index: 1;
+	padding: calc(4 * var(--u)) calc(11 * var(--u)) calc(5 * var(--u));
+	background: var(--negro);
+	color: #fff;
+	font: 400 max(13px, calc(19 * var(--u))) / 1 var(--rotulo);
+	white-space: nowrap;
+	transform: translateX(-50%) rotate(-2deg);
+	pointer-events: none;
+}
+
+/* Si hay etiqueta, las pasivas le dejan sitio subiendo */
+.plate:has(.tag) .perks {
+	bottom: calc(100% + max(20px, 33 * var(--u)));
+}
+
+.valid {
+	--placa: #d6e6ff;
+	--canto: var(--azul);
+}
+
+.valid .plate {
+	outline: calc(4 * var(--u)) solid #fff;
+	outline-offset: calc(4 * var(--u));
+}
+
+.valid .hit {
+	cursor: crosshair;
+}
+
+.valid .tag {
+	background: var(--azul);
+}
+
+.valid:hover .figure {
+	translate: -50% calc(-8 * var(--u));
+}
+
+.figure {
+	transition: translate 0.2s ease;
+}
+
+.invalid {
+	--placa: #8b9698;
+	--canto: #5a6467;
+}
+
+.invalid .hit {
+	cursor: not-allowed;
+}
+
+.turn {
+	--placa: #ffe777;
+	--canto: #c79d0a;
+}
+
+.turn .tag {
+	border: calc(3 * var(--u)) solid var(--negro);
+	background: var(--amarillo);
+	color: var(--negro);
+}
+
+.away .figure {
+	filter: grayscale(1) brightness(1.15);
+}
+
+.fired .figure {
+	filter: grayscale(1) brightness(0.85);
+}
+
+.fired:not(.valid) .plate {
+	background: #77716a;
+	box-shadow: none;
+	color: #f3ead6;
+}
+
+.fired .name {
+	text-decoration: line-through;
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.rival {
+		--figura: calc(84 * var(--u));
+		--asoma: calc(60 * var(--u));
+		width: calc(154 * var(--u));
+	}
+
+	.figure {
+		bottom: calc(100% - 29 * var(--u));
+	}
+
+	.plate {
+		gap: calc(3 * var(--u));
+		min-height: calc(72 * var(--u));
+		padding: calc(3 * var(--u)) calc(7 * var(--u));
+		border-width: calc(3 * var(--u));
+		box-shadow:
+			0 calc(4 * var(--u)) 0 var(--canto, #5f7780),
+			0 calc(4 * var(--u)) 0 calc(3 * var(--u)) var(--negro);
+	}
+
+	.row {
+		gap: calc(7 * var(--u));
+	}
+
+	.name {
+		font-size: calc(19 * var(--u));
+	}
+
+	.boss {
+		font-size: max(12.5px, calc(14.5 * var(--u)));
+	}
+
+	.fact svg {
+		width: calc(12 * var(--u));
+		height: calc(12 * var(--u));
+	}
+
+	.perk {
+		width: calc(22 * var(--u));
+		height: calc(21 * var(--u));
+	}
+
+	.tag {
+		padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u));
+		font-size: max(13px, calc(16 * var(--u)));
+	}
+
+	.valid .plate {
+		outline-width: calc(2.5 * var(--u));
+		outline-offset: calc(3 * var(--u));
+	}
+}
+
+@media (max-width: 759px) {
+	.rival {
+		width: calc(122 * var(--u));
+	}
+
+	.plate {
+		padding-inline: calc(5 * var(--u));
+	}
+
+	.row {
+		gap: calc(5 * var(--u));
+	}
+
+	.perk {
+		width: calc(20 * var(--u));
+		height: calc(20 * var(--u));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.figure {
+		transition: none;
+	}
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.plate:has(.tag) .perks {
+		bottom: calc(100% + 29 * var(--u));
+	}
 }

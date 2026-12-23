@@ -1,9 +1,10 @@
 export const PERKS_DICTIONARY: Record<
 	string,
-	{ icon: string; title: string; cardType: number; name: string; lore: string }
+	{ icon: string; image: string; title: string; cardType: number; name: string; lore: string }
 > = {
 	has_shield: {
 		icon: "🛡️",
+		image: "/cards/shield.png",
 		title: "El siguiente ataque será bloqueado",
 		cardType: 5,
 		name: "Escudo",
@@ -11,6 +12,7 @@ export const PERKS_DICTIONARY: Record<
 	},
 	has_distance: {
 		icon: "💻",
+		image: "/cards/distance.png",
 		title: "Los demás te ven a +1 de alcance",
 		cardType: 11,
 		name: "Teletrabajo",
@@ -18,6 +20,7 @@ export const PERKS_DICTIONARY: Record<
 	},
 	has_storage: {
 		icon: "🎒",
+		image: "/cards/storage.png",
 		title: "Límite de cartas en mano +1",
 		cardType: 13,
 		name: "Riñonera",
@@ -25,6 +28,7 @@ export const PERKS_DICTIONARY: Record<
 	},
 	has_luck: {
 		icon: "🍀",
+		image: "/cards/luck.png",
 		title: "50% de tomar una carta extra al inicio del turno.",
 		cardType: 14,
 		name: "Suerte",
@@ -32,6 +36,7 @@ export const PERKS_DICTIONARY: Record<
 	},
 	has_potato_launcher: {
 		icon: "💣",
+		image: "/cards/potato_launcher.png",
 		title: "Permite usar el ataque básico más de una vez a 1 de distancia.",
 		cardType: 14,
 		name: "Lanzapatatas 3000",

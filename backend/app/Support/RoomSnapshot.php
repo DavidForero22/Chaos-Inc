@@ -100,6 +100,26 @@ final class RoomSnapshot
         return $seats;
     }
 
+    /**
+     * Rivales en el orden en que se sientan, empezando por quien juega después de ti.
+     * Quien no figure en el orden de turnos va al final.
+     *
+     * @return list<string>
+     */
+    public function rivalsBySeat(string $viewerId): array
+    {
+        $seats = array_values(array_intersect(array_map('strval', $this->turnOrder), $this->playerIds));
+        $mine  = array_search($viewerId, $seats, true);
+
+        if ($mine !== false) {
+            $seats = [...array_slice($seats, $mine + 1), ...array_slice($seats, 0, $mine)];
+        }
+
+        $rest = array_diff($this->playerIds, $seats, [$viewerId]);
+
+        return [...$seats, ...array_values($rest)];
+    }
+
     /** El jefe titular figura como desconectado: puede tocar repartir la herencia. */
     public function bossIsOffline(): bool
     {

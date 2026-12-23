@@ -1,0 +1,212 @@
+/* El despacho donde se juega. Todo se mide en «u»: una unidad de dibujo que crece y
+   mengua con la pantalla, así la mesa conserva sus proporciones en cualquier tamaño. */
+.office {
+	--u: min(100vw / 1366, 100dvh / 768);
+	--alto: 768;
+	/* Hueco que sobra a lo alto: baja un poco la mesa en pantallas muy altas */
+	--y0: calc((100dvh - var(--alto) * var(--u)) * 0.45);
+	--suelo: 250;
+	--mesa: 236;
+	--mesa-alto: 410;
+	--trazo: calc(5 * var(--u));
+	--letra: max(13px, calc(15 * var(--u)));
+	--rotulo: "Londrina Solid", "Bahnschrift", Impact, sans-serif;
+	--normal: "Segoe UI", system-ui, sans-serif;
+	--negro: #12100f;
+	--hueso: #fbf6e6;
+	--rojo: #c8281f;
+	--azul: #1f63e6;
+	--amarillo: #ffd935;
+
+	position: relative;
+	width: 100%;
+	height: 100dvh;
+	overflow: hidden;
+	background: var(--ar-grano), #a5b9c1;
+	color: var(--negro);
+	font: 400 var(--letra) / 1.2 var(--normal);
+}
+
+.floor {
+	position: absolute;
+	inset: calc(var(--y0) + var(--suelo) * var(--u)) 0 0;
+	border-top: var(--trazo) solid var(--negro);
+	background: var(--ar-grano), #66767c;
+}
+
+/* Rodapié */
+.floor::before {
+	content: "";
+	position: absolute;
+	inset: calc(-20 * var(--u)) 0 auto;
+	height: calc(15 * var(--u));
+	border-top: calc(4 * var(--u)) solid var(--negro);
+	background: #7f959e;
+}
+
+.table {
+	position: absolute;
+	top: calc(var(--y0) + var(--mesa) * var(--u));
+	left: 6%;
+	width: 88%;
+	height: calc(var(--mesa-alto) * var(--u));
+	border: var(--trazo) solid var(--negro);
+	border-radius: 50%;
+	background: var(--ar-fibra), #764b38;
+	box-shadow: 0 calc(24 * var(--u)) 0 #2c1a12, 0 calc(24 * var(--u)) 0 var(--trazo) var(--negro);
+}
+
+.table::after {
+	content: "";
+	position: absolute;
+	inset: 5% 3.5%;
+	border: calc(4 * var(--u)) solid #935f48;
+	border-radius: 50%;
+}
+
+.window,
+.chart {
+	position: absolute;
+	top: calc(var(--y0) + 26 * var(--u));
+	height: calc(116 * var(--u));
+}
+
+.window {
+	left: 39.5%;
+	translate: -50% 0;
+}
+
+.chart {
+	left: 60.5%;
+	translate: -50% 0;
+}
+
+/* --- Botones de arriba y datos de la partida --- */
+.tools {
+	position: absolute;
+	top: calc(12 * var(--u));
+	left: calc(14 * var(--u));
+	z-index: 48;
+	display: flex;
+	gap: 6px;
+}
+
+.tools > button,
+.tools > a {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 3px solid var(--negro);
+	border-radius: 0;
+	background: var(--hueso);
+	box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+	color: var(--negro);
+}
+
+.tools > button:hover,
+.tools > a:hover {
+	background: var(--amarillo);
+	color: var(--negro);
+}
+
+.tools > button:focus-visible,
+.tools > a:focus-visible {
+	outline: 4px solid var(--azul);
+	outline-offset: 2px;
+}
+
+.tools > :first-child {
+	background: var(--rojo);
+	color: #fff;
+}
+
+.tools > :first-child:hover {
+	background: #a01c15;
+	color: #fff;
+}
+
+.info {
+	position: absolute;
+	top: 0;
+	right: calc(24 * var(--u));
+	z-index: 30;
+	padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
+	border: 3px solid var(--negro);
+	border-top: 0;
+	background: var(--hueso);
+	font: 400 max(15px, calc(20 * var(--u))) / 1 var(--rotulo);
+	white-space: nowrap;
+}
+
+/* --- Pantalla baja o estrecha: móvil apaisado y tableta --- */
+@media (max-width: 1099px), (max-height: 619px) {
+	.office {
+		--u: min(100vw / 844, 100dvh / 390);
+		--alto: 390;
+		--suelo: 128;
+		--mesa: 122;
+		--mesa-alto: 208;
+		--trazo: calc(3.5 * var(--u));
+		--letra: max(12.5px, calc(14 * var(--u)));
+	}
+
+	.floor::before {
+		inset: calc(-11 * var(--u)) 0 auto;
+		height: calc(8 * var(--u));
+		border-top-width: calc(2.5 * var(--u));
+	}
+
+	.table {
+		box-shadow: 0 calc(12 * var(--u)) 0 #2c1a12, 0 calc(12 * var(--u)) 0 var(--trazo) var(--negro);
+	}
+
+	.table::after {
+		border-width: calc(3 * var(--u));
+	}
+
+	.window,
+	.chart {
+		top: calc(var(--y0) * 0.35);
+		height: calc(58 * var(--u));
+	}
+
+	.tools {
+		top: calc(4 * var(--u));
+		left: calc(4 * var(--u));
+		gap: 4px;
+	}
+
+	.tools > button,
+	.tools > a {
+		width: 42px;
+		height: 42px;
+	}
+
+	.info {
+		right: calc(6 * var(--u));
+		padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u));
+		border-width: 2.5px;
+		font-size: max(14px, calc(16 * var(--u)));
+	}
+
+	.room {
+		display: none;
+	}
+}
+
+/* En un móvil apaisado la pared no da para más que las caras */
+@media (max-height: 619px) {
+	.window,
+	.chart {
+		display: none;
+	}
+}
+
+@media (max-width: 759px) {
+	.office {
+		--u: min(100vw / 667, 100dvh / 375);
+		--alto: 375;
+	}
+}

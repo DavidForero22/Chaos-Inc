@@ -1,0 +1,97 @@
+/* La hoja del centro de la mesa: qué está pasando y cuánto tiempo queda */
+.sign {
+	position: absolute;
+	top: calc(var(--y0) + 374 * var(--u));
+	left: 50%;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	gap: calc(14 * var(--u));
+	width: calc(390 * var(--u));
+	min-height: calc(76 * var(--u));
+	padding: calc(8 * var(--u)) calc(16 * var(--u));
+	border: calc(4 * var(--u)) solid var(--negro);
+	background: var(--ar-grano), var(--hueso);
+	box-shadow: calc(4 * var(--u)) calc(6 * var(--u)) 0 rgba(0, 0, 0, 0.35);
+	translate: -50% 0;
+	pointer-events: none;
+}
+
+.text {
+	flex: 1;
+	min-width: 0;
+}
+
+.title {
+	overflow: hidden;
+	font: 900 calc(28 * var(--u)) / 1.1 var(--rotulo);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detail {
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+
+.clock {
+	font: 900 calc(36 * var(--u)) / 1 var(--rotulo);
+	white-space: nowrap;
+}
+
+.low {
+	color: var(--rojo);
+}
+
+.more {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.mine {
+	background: var(--ar-grano), var(--amarillo);
+}
+
+.urgent {
+	background: var(--rojo);
+	color: #fff;
+	animation: golpe 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes golpe {
+	from {
+		scale: 1.25;
+		opacity: 0;
+	}
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.sign {
+		top: calc(var(--y0) + 168 * var(--u));
+		width: calc(400 * var(--u));
+		min-height: calc(50 * var(--u));
+		padding: calc(4 * var(--u)) calc(12 * var(--u));
+		border-width: calc(3 * var(--u));
+		box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.title {
+		font-size: calc(21 * var(--u));
+	}
+
+	.clock {
+		font-size: calc(28 * var(--u));
+	}
+}
+
+@media (max-width: 759px) {
+	.sign {
+		width: calc(343 * var(--u));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.urgent {
+		animation: none;
+	}
+}

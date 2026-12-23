@@ -454,19 +454,6 @@
 	color: var(--ar-tinta-2);
 }
 
-.exitTab {
-	display: block;
-	padding: 14px 12px 8px;
-	font: 700 0.75rem / 1 var(--ar-maquina);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--ar-papel);
-	text-decoration: none;
-	background: var(--ar-sello);
-	border-radius: 0 0 5px 5px;
-	box-shadow: 0 4px 8px -3px rgba(0, 0, 0, 0.6);
-}
-
 /* ───────────── Fin de partida ───────────── */
 
 .endBackdrop {

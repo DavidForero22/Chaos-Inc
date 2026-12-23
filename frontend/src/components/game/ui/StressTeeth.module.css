@@ -1,0 +1,27 @@
+.teeth {
+	display: flex;
+	flex: 1;
+	gap: calc(1.5 * var(--u));
+	padding: calc(1.5 * var(--u)) calc(2.5 * var(--u));
+	border: calc(2.5 * var(--u)) solid var(--negro);
+	border-radius: calc(6 * var(--u));
+	background: #7c1f1c;
+}
+
+.teeth i {
+	flex: 1;
+	height: calc(13 * var(--u));
+	border-radius: 1px 1px calc(4 * var(--u)) calc(4 * var(--u));
+	background: #f7f0dc;
+	transition: background-color 0.3s;
+}
+
+.teeth .bad {
+	background: var(--negro);
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.teeth i {
+		height: calc(10 * var(--u));
+	}
+}

@@ -1,102 +1,76 @@
-/* src/components/game/player/PlayerActions.module.css */
-
-/* --- CINTA DYMO (Contador de cartas) --- */
-.dymoTape {
-	font-family: "Courier New", Courier, monospace;
-	font-weight: bold;
-	font-size: 0.85rem;
-	color: #f3f4f6;
-	background-color: #1a1a1a;
-	padding: 4px 12px;
-	letter-spacing: 2px;
-	text-transform: uppercase;
-	box-shadow:
-		2px 2px 0px rgba(0, 0, 0, 0.5),
-		inset 1px 1px 2px rgba(255, 255, 255, 0.2);
-	border: 1px solid #000;
-	transform: rotate(-1deg);
-	display: inline-block;
-	user-select: none;
+.actions {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: calc(9 * var(--u));
+	width: calc(210 * var(--u));
 }
 
-.dymoTapeRed {
-	background-color: #8b0000;
-	border-color: #4a0000;
-}
-
-/* --- TINTA DE SELLO (Botones) --- */
-.inkStamp {
-	font-family: "Courier New", Courier, monospace;
-	font-weight: 900;
-	font-size: 0.8rem; 
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	padding: 6px 12px;
-	background: rgba(
-		255,
-		255,
-		255,
-		0.9
-	); 
-	backdrop-filter: blur(2px);
-	border: 3px solid;
-	border-radius: 4px;
+.button {
+	min-height: max(44px, calc(46 * var(--u)));
+	padding: 0 calc(6 * var(--u));
+	border: calc(4 * var(--u)) solid var(--negro);
+	background: var(--hueso);
+	box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.4);
+	color: var(--negro);
+	font: 400 max(16px, calc(23 * var(--u))) / 1 var(--rotulo);
+	white-space: nowrap;
 	cursor: pointer;
-	transition: all 0.1s ease-out;
-	opacity: 0.9;
-	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+	transition: translate 0.08s, box-shadow 0.08s;
 }
 
-/* Al pasar el ratón se oscurece, y al hacer clic se "estampa" hundiéndose */
-.inkStamp:hover:not(.stampDisabled) {
-	opacity: 1;
-	background: #fff;
-}
-.inkStamp:active:not(.stampDisabled) {
-	transform: scale(0.92);
-	opacity: 1;
-	box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);
+.button:hover:not(:disabled) {
+	filter: brightness(1.08);
 }
 
-/* Colores para las distintas acciones */
-.stampRed {
-	color: #dc2626;
-	border-color: #dc2626;
-	transform: rotate(-2deg);
-}
-
-.stampOrange {
-	color: #ea580c;
-	border-color: #ea580c;
-	transform: rotate(2deg);
-}
-
-.stampBlue {
-	color: #2563eb;
-	border-color: #2563eb;
-	transform: rotate(-1deg);
-}
-
-.stampBlack {
-	color: #1f2937;
-	border-color: #1f2937;
-	transform: rotate(1deg);
-}
-
-/* Estado bloqueado */
-.stampDisabled {
-	opacity: 0.4 !important;
-	cursor: not-allowed;
-	filter: grayscale(100%);
-	transform: rotate(0deg);
-	background: rgba(200, 200, 200, 0.5);
+.button:active:not(:disabled) {
+	translate: calc(3 * var(--u)) calc(3 * var(--u));
 	box-shadow: none;
 }
 
-/* Media Query para Escritorio */
-@media (min-width: 1024px) and (min-height: 700px) {
-	.inkStamp {
-		font-size: 0.9rem;
-		padding: 6px 16px;
+.button:focus-visible {
+	outline: 4px solid var(--azul);
+	outline-offset: 2px;
+}
+
+.button:disabled {
+	background: #8f897d;
+	color: #2a2624;
+	cursor: not-allowed;
+}
+
+.main {
+	background: var(--amarillo);
+}
+
+.danger {
+	background: var(--rojo);
+	color: #fff;
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.actions {
+		gap: calc(6 * var(--u));
+		width: calc(126 * var(--u));
+	}
+
+	.button {
+		min-height: max(42px, calc(45 * var(--u)));
+		border-width: calc(3 * var(--u));
+		box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.4);
+		font-size: max(15px, calc(19 * var(--u)));
+	}
+}
+
+@media (max-width: 759px) {
+	.actions {
+		gap: calc(4 * var(--u));
+		width: calc(114 * var(--u));
+	}
+
+	.button {
+		min-height: max(38px, calc(42 * var(--u)));
+		padding: 0 2px;
+		font-size: max(14px, calc(17 * var(--u)));
 	}
 }

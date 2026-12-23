@@ -1,3 +1,71 @@
+/* Sobre la pared, encima del último rival: no tapan ni la mano ni los botones */
+.stack {
+	position: absolute;
+	top: calc(52 * var(--u));
+	right: calc(14 * var(--u));
+	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: calc(6 * var(--u));
+	width: calc(240 * var(--u));
+	pointer-events: none;
+}
+
+.note {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: calc(7 * var(--u)) calc(11 * var(--u));
+	border: 3px solid var(--negro);
+	background: var(--hueso);
+	box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+	font-weight: 700;
+	line-height: 1.15;
+}
+
+.note svg {
+	flex: none;
+}
+
+.attack {
+	background: var(--rojo);
+	color: #fff;
+}
+
+.heal {
+	background: #2f6f24;
+	color: #fff;
+}
+
+.perk {
+	background: var(--amarillo);
+}
+
+.achievement {
+	background: #6b2fa0;
+	color: #fff;
+}
+
+/* En móvil solo cabe el último sin tapar a nadie */
+@media (max-width: 1099px), (max-height: 619px) {
+	.stack {
+		top: calc(31 * var(--u));
+		right: calc(6 * var(--u));
+		width: calc(166 * var(--u));
+	}
+
+	.note {
+		padding: calc(3 * var(--u)) calc(7 * var(--u));
+		border-width: 2.5px;
+	}
+
+	.note:not(:last-child),
+	.note svg {
+		display: none;
+	}
+}
+
 .notificationEnter {
 	animation: slideInRight 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }

@@ -18,7 +18,6 @@ interface GameUIState {
 	perksToDiscard: string[];
 	luckResult: "success" | "fail" | null;
 
-	isFolderExpanded: boolean;
 	activeModal: ActiveModalType;
 	showActingBossModal: boolean;
 	matchAchievements: string[];
@@ -37,8 +36,6 @@ interface GameUIState {
 	clearDiscardSelection: () => void;
 
 	handleLuckResult: (success: boolean) => void;
-	toggleFolder: () => void;
-	setFolderExpanded: (expanded: boolean) => void;
 	setActiveModal: (modal: ActiveModalType) => void;
 
 	setShowActingBossModal: (show: boolean) => void;
@@ -57,7 +54,6 @@ export const useGameUIStore = create<GameUIState>((set) => ({
 	cardsToDiscard: [],
 	perksToDiscard: [],
 	luckResult: null,
-	isFolderExpanded: false,
 	activeModal: "none",
 
 	isSacrificeMode: false,
@@ -123,10 +119,6 @@ export const useGameUIStore = create<GameUIState>((set) => ({
 		set({ luckResult: success ? "success" : "fail" });
 		setTimeout(() => set({ luckResult: null }), 4000);
 	},
-
-	toggleFolder: () =>
-		set((state) => ({ isFolderExpanded: !state.isFolderExpanded })),
-	setFolderExpanded: (expanded) => set({ isFolderExpanded: expanded }),
 
 	setActiveModal: (modal) => set({ activeModal: modal }),
 	setShowActingBossModal: (show) => set({ showActingBossModal: show }),

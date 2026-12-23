@@ -1,0 +1,40 @@
+.rivals {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.seat {
+	position: absolute;
+	top: calc(var(--y0) + var(--y) * var(--u));
+	left: var(--x);
+	z-index: 20;
+	translate: -50% 0;
+}
+
+/* El de enfrente queda detrás de los que están más cerca */
+.seat2 {
+	z-index: 19;
+}
+
+/* De izquierda a derecha: así corre el turno alrededor de la mesa */
+.seat0 { --x: 9.96%; --y: 338; }
+.seat1 { --x: 28.55%; --y: 240; }
+.seat2 { --x: 50%; --y: 196; }
+.seat3 { --x: 71.45%; --y: 240; }
+.seat4 { --x: 90.04%; --y: 338; }
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.seat0 { --x: 10.1%; --y: 138; }
+	.seat1 { --x: 29.5%; --y: 86; }
+	.seat2 { --y: 62; }
+	.seat3 { --x: 70.5%; --y: 86; }
+	.seat4 { --x: 89.9%; --y: 138; }
+}
+
+@media (max-width: 759px) {
+	.seat0 { --x: 10%; }
+	.seat1 { --x: 30.5%; }
+	.seat3 { --x: 69.5%; }
+	.seat4 { --x: 90%; }
+}

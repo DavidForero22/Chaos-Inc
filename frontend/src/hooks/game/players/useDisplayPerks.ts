@@ -5,6 +5,8 @@ import type { PlayerPerks } from "../../../types/live-game";
 export interface PerkSlot {
 	id: string;
 	icon: string;
+	/** Dibujo de la carta de la que sale */
+	image?: string;
 	title: string;
 	isEmpty?: boolean;
 	cardType?: number;
@@ -31,6 +33,7 @@ export function useDisplayPerks(perks: PlayerPerks) {
 			slots.push({
 				id: "vision_bonus",
 				icon: vb === 1 ? "👓" : "🔭",
+				image: "/cards/vision.png",
 				title: `Alcance visual +${vb}`,
 				cardType: 10,
 				name: "Catalejo",

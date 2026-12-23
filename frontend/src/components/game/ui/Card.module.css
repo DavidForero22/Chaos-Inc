@@ -1,246 +1,224 @@
-/* src/components/game/ui/Card.module.css */
-
-.cardWrapper {
+/* Una carta de la mano. El tamaño lo pone la mano con --carta y --carta-alto. */
+.card {
 	position: relative;
-	width: 110px;
-	height: 165px; /* Reducido de 190px a 165px para ahorrar espacio vertical */
-	flex-shrink: 0;
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* --- EL CUERPO DE LA FICHA --- */
-.cardBody {
-	position: absolute;
-	inset: 0;
-	background-color: #fdfbf2; /* Color cartulina sólido */
-	border-radius: 8px;
-	z-index: 10;
 	display: flex;
 	flex-direction: column;
-	box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.3);
+	width: var(--carta);
+	height: var(--carta-alto);
 	overflow: hidden;
+	border: calc(4 * var(--u)) solid var(--negro);
+	border-radius: calc(5 * var(--u));
+	background: var(--hueso);
+	box-shadow: calc(-3 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
+	color: var(--negro);
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	transition: translate 0.15s ease;
 }
 
-/* --- ESTADOS DINÁMICOS --- */
+.name {
+	flex: none;
+	display: grid;
+	place-items: center;
+	height: calc(42 * var(--u));
+	padding: 0 calc(3 * var(--u)) calc(2 * var(--u));
+	border-bottom: calc(3 * var(--u)) solid var(--negro);
+	background: var(--tipo);
+	color: #fff;
+	font: 400 calc(20 * var(--u)) / 0.95 var(--rotulo);
+	text-align: center;
+}
+
+.name span {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.crowded .name {
+	justify-items: start;
+	text-align: left;
+}
+
+.art {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+	padding: calc(4 * var(--u));
+}
+
+.art img {
+	width: 100%;
+	height: 100%;
+	max-height: calc(100 * var(--u));
+	object-fit: contain;
+}
+
+.icons {
+	flex: none;
+	display: flex;
+	justify-content: center;
+	gap: calc(8 * var(--u));
+	padding-bottom: calc(9 * var(--u));
+	font-size: calc(20 * var(--u));
+}
+
+/* --- Tipos --- */
+.attack {
+	--tipo: var(--rojo);
+}
+
+.heal {
+	--tipo: #2f6f24;
+}
+
+.perk {
+	--tipo: #8a5a00;
+}
+
+.default {
+	--tipo: #41606f;
+}
+
+.chaotic {
+	--tipo: #9a1fae;
+	background: linear-gradient(115deg, #ffd9d6, #fff0c2 30%, #dff5d5 50%, #d3f0f5 72%, #ead9f8);
+}
+
+/* --- Estados --- */
 .interactable {
 	cursor: pointer;
 }
-.cardWrapper.interactable:hover {
-	transform: translateY(-10px);
-}
-.cardWrapper.interactable:focus-within {
-	transform: translateY(-3px);
-}
-.sacrificeSelected {
-	animation: card-shatter-tremor 0.12s infinite linear !important;
-	z-index: 50; /* Pasa por encima de las demás cartas al vibrar */
+
+.interactable:hover {
+	translate: 0 calc(-10 * var(--u));
 }
 
-.sacrificeSelected .cardBody {
-	position: relative;
-	overflow: hidden;
-	filter: saturate(1.4) contrast(1.2); /* Sobrecarga los colores del arte */
-	animation: volatile-glow 0.2s infinite ease-in-out;
+.card:focus {
+	outline: none;
 }
 
-/* Capa de grietas superpuesta mediante CSS puro */
-.sacrificeSelected .cardBody::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background:
-		linear-gradient(
-			135deg,
-			transparent 40%,
-			#dc2626 42%,
-			#ffffff 43%,
-			#dc2626 44%,
-			transparent 46%
-		),
-		linear-gradient(
-			45deg,
-			transparent 65%,
-			#f97316 67%,
-			#ffffff 67.5%,
-			#f97316 68%,
-			transparent 70%
-		),
-		linear-gradient(190deg, transparent 20%, #ef4444 22%, transparent 24%);
-	background-size: 100% 100%;
-	opacity: 0.85;
-	mix-blend-mode: color-burn; /* Mezcla el color de la grieta de forma realista con el arte de la carta */
-	pointer-events: none;
+.card:focus-visible {
+	outline: 4px solid var(--azul);
+	outline-offset: 3px;
 }
 
-.notInteractable {
-	opacity: 0.6;
+/* Sin transparencias: con las cartas solapadas se vería la de debajo */
+.off {
+	--tipo: #77716a;
+	background: #b9b2a2;
 	cursor: not-allowed;
 }
 
+.off .art,
+.off .icons {
+	opacity: 0.5;
+}
+
 .selected {
-	transform: translateY(-14px) !important;
-}
-.selected .cardBody {
-	border-color: #2563eb !important;
-	box-shadow: 0 0 15px rgba(37, 99, 235, 0.6) !important;
+	translate: 0 calc(-12 * var(--u));
+	box-shadow: 0 0 0 calc(4 * var(--u)) #fff, 0 0 0 calc(8 * var(--u)) var(--azul);
 }
 
-.highlighted .cardBody {
-	border-color: #eab308 !important;
-	box-shadow: 0 0 15px rgba(234, 179, 8, 0.6) !important;
-	animation: pulse-yellow 2s infinite;
+.highlighted {
+	translate: 0 calc(-12 * var(--u));
+	background: var(--amarillo);
+	box-shadow: 0 0 0 calc(4 * var(--u)) #fff;
+	animation: aviso 1.2s infinite ease-in-out;
 }
 
-.discardMode .cardBody {
-	border-color: #ef4444 !important;
-	box-shadow: 0 0 15px rgba(239, 68, 68, 0.4) !important;
-	animation: pulse-red 2s infinite;
+.discardMode {
+	box-shadow: 0 0 0 calc(3 * var(--u)) #ff9a90;
 }
 
-.infoMode .cardBody {
-	border-color: #3b82f6 !important;
-	box-shadow: 0 0 15px rgba(59, 130, 246, 0.4) !important;
-	animation: pulse-blue 2s infinite;
+.infoMode {
+	box-shadow: 0 0 0 calc(3 * var(--u)) #a9c8ff;
+	cursor: help;
 }
 
 .markedForDiscard {
-	transform: translateY(-6px) !important;
+	translate: 0 calc(-12 * var(--u));
+	background: #ffc9c4;
+	box-shadow: 0 0 0 calc(4 * var(--u)) var(--rojo);
 }
 
-.markedForDiscard .cardBody {
-	background-color: #fee2e2;
-	border-color: #dc2626 !important;
-	filter: grayscale(0.4);
+.sacrificeSelected {
+	translate: 0 calc(-12 * var(--u));
+	background: #ffc9c4;
+	box-shadow: 0 0 0 calc(4 * var(--u)) var(--rojo);
+	animation: temblor 0.14s infinite linear;
 }
 
-/* --- ELEMENTOS INTERNOS DE LA FICHA --- */
-.cardName {
-	font-family: "Courier New", Courier, monospace;
-	font-weight: 900;
-	font-size: 0.7rem; /* Ligeramente más pequeño para ajustar */
-	color: #1f2937;
-	text-transform: uppercase;
-	text-align: center;
-	line-height: 1;
-	width: 100%;
-
-	/* Permite hasta 2 líneas centradas antes de cortar, para ahorrar altura */
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
+.cross {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--rojo);
+	font: 900 calc(90 * var(--u)) / 1 var(--normal);
+	pointer-events: none;
 }
 
-/* Animaciones */
-@keyframes pulse-yellow {
-	0%,
-	100% {
-		box-shadow: 0 0 15px rgba(234, 179, 8, 0.6);
-	}
+@keyframes aviso {
 	50% {
-		box-shadow: 0 0 25px rgba(234, 179, 8, 0.9);
+		box-shadow: 0 0 0 calc(4 * var(--u)) #fff, 0 0 0 calc(9 * var(--u)) var(--rojo);
 	}
 }
 
-@keyframes pulse-red {
-	0%,
-	100% {
-		box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
-	}
-	50% {
-		box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
-	}
-}
-
-@keyframes pulse-blue {
-	0%,
-	100% {
-		box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-	}
-	50% {
-		box-shadow: 0 0 25px rgba(59, 130, 246, 0.8);
-	}
-}
-
-/* --- ANIMACIONES DE DESTRUCCIÓN --- */
-
-/* Temblor violento, caótico y con micro-deformaciones (skew) */
-@keyframes card-shatter-tremor {
-	0% {
-		transform: translateY(-14px) rotate(0deg) scale(1);
+@keyframes temblor {
+	0%, 100% {
+		transform: rotate(0);
 	}
 	40% {
-		transform: translateY(-13px) rotate(1.5deg) skewY(1deg);
+		transform: rotate(1.5deg) translateX(1px);
 	}
 	80% {
-		transform: translateY(-13px) rotate(1deg) skewX(2deg);
-	}
-	100% {
-		transform: translateY(-14px) rotate(0deg) scale(1);
+		transform: rotate(-1deg) translateX(-1px);
 	}
 }
 
-/* Brillo inestable que parpadea agresivamente como un cortocircuito */
-@keyframes volatile-glow {
-	0%,
-	100% {
-		box-shadow:
-			0 0 15px rgba(249, 115, 22, 0.6),
-			inset 0 0 10px rgba(220, 38, 38, 0.5);
-		border-color: #f97316 !important;
+@media (max-width: 1099px), (max-height: 619px) {
+	.card {
+		border-width: calc(3 * var(--u));
 	}
-	50% {
-		box-shadow:
-			0 0 30px rgba(239, 68, 68, 0.9),
-			inset 0 0 20px rgba(249, 115, 22, 0.8);
-		border-color: #ef4444 !important;
+
+	.name {
+		height: calc(33 * var(--u));
+		border-bottom-width: calc(2 * var(--u));
+		font-size: calc(16.5 * var(--u));
+	}
+
+	.icons {
+		gap: calc(6 * var(--u));
+		padding-bottom: calc(6 * var(--u));
+		font-size: calc(15 * var(--u));
+	}
+
+	.selected,
+	.highlighted,
+	.markedForDiscard,
+	.sacrificeSelected {
+		translate: 0 calc(-6 * var(--u));
+	}
+
+	.interactable:not(.selected, .highlighted, .markedForDiscard, .sacrificeSelected):hover {
+		translate: 0 calc(-4 * var(--u));
 	}
 }
 
-/* --- ESTILOS EXCLUSIVOS PARA CARTAS CAÓTICAS --- */
-
-.chaoticCard .cardBody {
-    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.1);
+@media (max-width: 759px) {
+	.name {
+		justify-items: start;
+		font-size: calc(15.5 * var(--u));
+		text-align: left;
+	}
 }
 
-/* Estado Base  */
-.chaoticCard .cardBody::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        115deg,
-        transparent 10%,
-        rgba(255, 0, 0, 0.2) 20%,
-        rgba(255, 165, 0, 0.2) 35%,
-        rgba(255, 255, 0, 0.2) 50%,
-        rgba(0, 255, 0, 0.2) 65%,
-        rgba(0, 255, 255, 0.2) 75%,
-        rgba(138, 43, 226, 0.2) 85%,
-        transparent 95%
-    );
-    background-size: 300% 300%;
-    
-    /* Posición original */
-    background-position: 0% 0%;
-    opacity: 0.6;
-    transition: background-position 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
-    mix-blend-mode: hard-light;
-    pointer-events: none;
-    z-index: 30;
-}
-
-/* Estado Deshabilitado*/
-.notInteractable.chaoticCard .cardBody::before {
-    opacity: 0.3;
-}
-
-.chaoticCard.interactable:hover .cardBody::before {
-    opacity: 0.85;
-    background-position: 100% 100%;
-}
-
-/* Seleccionada */
-.selected.chaoticCard .cardBody::before {
-    opacity: 0.95;
-    background-position: 50% 50%;
+@media (prefers-reduced-motion: reduce) {
+	.card {
+		animation: none !important;
+		transition: none;
+	}
 }
