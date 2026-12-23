@@ -15,6 +15,13 @@
 	box-shadow: calc(4 * var(--u)) calc(6 * var(--u)) 0 rgba(0, 0, 0, 0.35);
 	translate: -50% 0;
 	pointer-events: none;
+	transition: top 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* Con la mano desplegada se sube encima de las cartas para no quedar tapado */
+.raised {
+	top: calc(100dvh - 562 * var(--u));
+	z-index: 45;
 }
 
 .text {
@@ -75,6 +82,10 @@
 		box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.35);
 	}
 
+	.raised {
+		top: calc(100dvh - 334 * var(--u));
+	}
+
 	.title {
 		font-size: calc(21 * var(--u));
 	}
@@ -88,9 +99,19 @@
 	.sign {
 		width: calc(343 * var(--u));
 	}
+
+	.raised {
+		top: calc(100dvh - 364 * var(--u));
+		width: calc(318 * var(--u));
+		padding-inline: calc(9 * var(--u));
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.sign {
+		transition: none;
+	}
+
 	.urgent {
 		animation: none;
 	}

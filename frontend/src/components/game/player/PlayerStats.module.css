@@ -116,13 +116,15 @@
 	bottom: calc(100% - 6 * var(--u));
 	z-index: 4;
 	display: flex;
+	align-items: flex-end;
 	gap: calc(4 * var(--u));
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.states li {
+.state {
+	display: block;
 	padding: calc(3 * var(--u)) calc(9 * var(--u)) calc(4 * var(--u));
 	background: var(--rojo);
 	color: #fff;
@@ -131,7 +133,21 @@
 	rotate: -2deg;
 }
 
-.states .good {
+.icon {
+	padding: calc(2 * var(--u)) calc(4 * var(--u));
+	border: calc(2 * var(--u)) solid var(--negro);
+	background: var(--hueso);
+	color: var(--negro);
+	rotate: none;
+}
+
+.icon svg {
+	display: block;
+	width: max(17px, calc(21 * var(--u)));
+	height: max(17px, calc(21 * var(--u)));
+}
+
+.good {
 	border: calc(2 * var(--u)) solid var(--negro);
 	background: var(--amarillo);
 	color: var(--negro);
@@ -187,10 +203,14 @@
 		gap: calc(1 * var(--u));
 	}
 
-	.states li {
+	.state {
 		padding: calc(2 * var(--u)) calc(4 * var(--u));
 		font-size: max(13px, calc(15 * var(--u)));
 		rotate: none;
+	}
+
+	.icon {
+		padding: 0 calc(2 * var(--u));
 	}
 
 	/* En pequeño el hueco es solo para los dibujos */

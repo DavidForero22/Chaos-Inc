@@ -19,6 +19,12 @@
 	transition: translate 0.08s, box-shadow 0.08s;
 }
 
+.button small {
+	display: block;
+	margin-top: 1px;
+	font: 600 max(12.5px, calc(13.5 * var(--u))) / 1.1 var(--normal);
+}
+
 .button:hover:not(:disabled) {
 	filter: brightness(1.08);
 }

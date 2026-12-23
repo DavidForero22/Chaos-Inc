@@ -9,6 +9,7 @@ import styles from "./PlayerActions.module.css";
 export function PlayerActions() {
 	const actions = usePlayerActions();
 	const selectedCardId = useGameUIStore((state) => state.selectedCardId);
+	const marked = useGameUIStore((state) => state.cardsToDiscard.length + state.perksToDiscard.length);
 	const setSelectedCardId = useGameUIStore((state) => state.setSelectedCardId);
 	const clearSacrifice = useGameUIStore((state) => state.clearSacrifice);
 	const hasSelectedCard = selectedCardId !== null;
@@ -62,6 +63,7 @@ export function PlayerActions() {
 	} = actions;
 
 	const isDead = me.is_dead;
+	const spare = me.cards.length - me.max_hand_size;
 	const selectedCard = me.cards.find((c) => c.id === selectedCardId);
 
 	const renderButtons = () => {
@@ -98,7 +100,7 @@ export function PlayerActions() {
 						disabled={isConfirmDisabled}
 						aria-busy={isGlobalLoading}
 					>
-						{isGlobalLoading ? "Un momento…" : "Confirmar"}
+						{isGlobalLoading ? "Un momento…" : marked > 0 ? `Descartar ${marked}` : "Descartar"}
 					</button>
 				</>
 			);
@@ -132,11 +134,12 @@ export function PlayerActions() {
 				</button>
 				<button
 					type="button"
-					className={styles.button}
+					className={`${styles.button} ${spare > 0 ? styles.main : ""}`}
 					onClick={() => setIsDiscardMode(true)}
 					disabled={!canDiscard || isInfoMode || isDead}
 				>
 					Descartar
+					{spare > 0 && canDiscard && <small>{spare === 1 ? "Te sobra 1" : `Te sobran ${spare}`}</small>}
 				</button>
 				<button
 					type="button"

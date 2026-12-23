@@ -1,12 +1,14 @@
 // frontend/src/components/game/player/PlayerHand.tsx
 // Accesibilidad comprobada: SI
 
+import { useEffect, useRef } from "react";
 import { Card } from "../ui/Card.tsx";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useAuth } from "../../../hooks/auth/useAuth.ts";
 import { useCardPlayability } from "../../../hooks/game/players/useCardPlayability.ts";
+import { useHandCarousel } from "../../../hooks/game/players/useHandCarousel.ts";
 import type { CardInstance } from "../../../types/live-game.ts";
 import styles from "./PlayerHand.module.css";
 
@@ -32,6 +34,8 @@ export function PlayerHand() {
 		setSacrificeCard,
 		clearSacrifice,
 		sacrificeCardId,
+		isInfoMode,
+		setIsHandOpen,
 	} = useGameUIStore();
 
 	const { evaluateCard, globalConditions } = useCardPlayability(
@@ -40,8 +44,64 @@ export function PlayerHand() {
 		isDiscardMode,
 	);
 
+	const cards = gameData?.me.cards ?? [];
+	const {
+		zoneRef,
+		probeRef,
+		listRef,
+		isOpen,
+		isSpread,
+		overflows,
+		edges,
+		page,
+		reveal,
+		listEvents,
+	} = useHandCarousel(cards.length, `${styles.hand} ${styles.strip}`);
+	const openRef = useRef<HTMLButtonElement>(null);
+	const closeRef = useRef<HTMLButtonElement>(null);
+
+	// Para descartar hay que comparar: la mano se despliega sola y se recoge al terminar
+	useEffect(() => {
+		setIsHandOpen(isDiscardMode && overflows);
+	}, [isDiscardMode, overflows, setIsHandOpen]);
+	useEffect(() => () => setIsHandOpen(false), [setIsHandOpen]);
+
+	// Si te atacan, se recoge para que veas la mesa
+	const isDefending =
+		!!gameData?.me.combat_state.is_defending_single || !!gameData?.me.combat_state.is_defending_multi;
+	useEffect(() => {
+		if (isDefending) setIsHandOpen(false);
+	}, [isDefending, setIsHandOpen]);
+
+	// La carta elegida, o con la que puedes esquivar, no puede quedarse fuera de la vista
+	const keyCardId = gameData
+		? (selectedCardId ?? cards.find((card) => evaluateCard(card).canUseDodgeNow)?.id)
+		: undefined;
+	useEffect(() => {
+		if (keyCardId && overflows && !isSpread) reveal(keyCardId);
+	}, [keyCardId, overflows, isSpread, reveal]);
+
+	useEffect(() => {
+		if (!isOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key !== "Escape" || document.querySelector("[role=dialog]")) return;
+			setIsHandOpen(false);
+		};
+		document.addEventListener("keydown", onKey);
+		return () => document.removeEventListener("keydown", onKey);
+	}, [isOpen, setIsHandOpen]);
+
 	if (!gameData || !id) return null;
 	const { me } = gameData;
+
+	const openHand = () => {
+		setIsHandOpen(true);
+		requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
+	};
+	const closeHand = () => {
+		setIsHandOpen(false);
+		requestAnimationFrame(() => openRef.current?.focus({ preventScroll: true }));
+	};
 
 	// --- MANEJADOR DE CLIC CENTRALIZADO DE LA CARTA ---
 	const handleCardClick = (card: CardInstance) => {
@@ -115,41 +175,108 @@ export function PlayerHand() {
 		setSelectedCardId(selectedCardId === card.id ? null : card.id);
 	};
 
+	/** Elegida la carta, se recoge la mano para ver a los rivales; una caótica aún pide sacrificio */
+	const pickCard = (card: CardInstance) => {
+		handleCardClick(card);
+		if (isOpen && !isDiscardMode && !isInfoMode && card.category !== "chaotic") setIsHandOpen(false);
+	};
+
 	// Cuánto se aparta cada carta del centro del abanico; con la mano llena se abre menos
-	const middle = (me.cards.length - 1) / 2;
+	const middle = (cards.length - 1) / 2;
 	const spread = Math.min(1, 2.5 / Math.max(middle, 1));
 
+	const layout = isSpread ? styles.spread : overflows ? styles.strip : styles.fan;
+
 	return (
-		<ul className={styles.hand} aria-label="Tu mano de cartas">
-			{me.cards.length === 0 && <li className={styles.empty}>Sin cartas</li>}
-			{me.cards.map((card, i) => {
-				const { isSelectable: normalSelectable, canUseDodgeNow } = evaluateCard(card);
-				const isSelected = selectedCardId === card.id;
+		<div ref={zoneRef} className={styles.zone}>
+			<span ref={probeRef} className={styles.probe} aria-hidden="true" />
 
-				// En modo sacrificio se puede elegir cualquier carta que no sea caótica
-				const isSelectable = (isSacrificeMode && card.category !== "chaotic") || normalSelectable;
-
-				return (
-					<li
-						key={card.id}
-						className={`${styles.slot} ${isSelected || canUseDodgeNow ? styles.selected : ""}`}
-						style={{ "--lejos": (i - middle) * spread } as React.CSSProperties}
+			{isSpread && (
+				<>
+					<div className={`${styles.veil} ${isOpen ? "" : styles.leaving}`} onClick={() => setIsHandOpen(false)} />
+					<button
+						ref={closeRef}
+						type="button"
+						className={`${styles.close} ${isOpen ? "" : styles.leaving}`}
+						onClick={closeHand}
+						aria-label="Recoger las cartas"
 					>
-						<Card
-							card={card}
-							isSelectable={isSelectable}
-							isSelected={!isDiscardMode && isSelected}
-							isHighlighted={!isDiscardMode && canUseDodgeNow}
-							isMarkedForDiscard={isDiscardMode && cardsToDiscard.includes(card.id)}
-							isSacrificeSelected={sacrificeCardId === card.id}
-							isCrowded={me.cards.length > 6}
-							onClick={() => {
-								if (isSelectable) handleCardClick(card);
-							}}
-						/>
-					</li>
-				);
-			})}
-		</ul>
+						✕
+					</button>
+				</>
+			)}
+
+			<ul
+				ref={listRef}
+				className={`${styles.hand} ${layout}`}
+				data-left={edges.left || undefined}
+				data-right={edges.right || undefined}
+				aria-label="Tu mano de cartas"
+				{...listEvents}
+			>
+				{cards.length === 0 && <li className={styles.empty}>Sin cartas</li>}
+				{cards.map((card, i) => {
+					const { isSelectable: normalSelectable, canUseDodgeNow } = evaluateCard(card);
+					const isSelected = selectedCardId === card.id;
+
+					// En modo sacrificio se puede elegir cualquier carta que no sea caótica
+					const isSelectable = (isSacrificeMode && card.category !== "chaotic") || normalSelectable;
+
+					return (
+						<li
+							key={card.id}
+							data-slot={card.id}
+							className={`${styles.slot} ${isSelected || canUseDodgeNow ? styles.selected : ""}`}
+							style={{ "--lejos": (i - middle) * spread } as React.CSSProperties}
+						>
+							<Card
+								card={card}
+								isSelectable={isSelectable}
+								isSelected={!isDiscardMode && isSelected}
+								isHighlighted={!isDiscardMode && canUseDodgeNow}
+								isMarkedForDiscard={isDiscardMode && cardsToDiscard.includes(card.id)}
+								isSacrificeSelected={sacrificeCardId === card.id}
+								onClick={() => {
+									if (isSelectable) pickCard(card);
+								}}
+							/>
+						</li>
+					);
+				})}
+			</ul>
+
+			{overflows && (
+				<>
+					{([-1, 1] as const).map((direction) => {
+						const isShown = !isSpread && (direction < 0 ? edges.left : edges.right);
+						return (
+							<button
+								key={direction}
+								type="button"
+								className={`${styles.arrow} ${direction < 0 ? styles.before : styles.after} ${isShown ? styles.shown : ""}`}
+								onClick={() => page(direction)}
+								aria-label={direction < 0 ? "Cartas anteriores" : "Cartas siguientes"}
+								aria-hidden={!isShown}
+								tabIndex={isShown ? undefined : -1}
+							>
+								<svg viewBox="0 0 12 20" aria-hidden="true">
+									<path d={direction < 0 ? "M10 2 2 10l8 8" : "m2 2 8 8-8 8"} />
+								</svg>
+							</button>
+						);
+					})}
+					<button
+						ref={openRef}
+						type="button"
+						className={`${styles.open} ${isOpen ? styles.leaving : ""}`}
+						onClick={openHand}
+						aria-expanded={isOpen}
+						aria-label={`Ver las ${cards.length} cartas`}
+					>
+						Ver las <b>{cards.length}</b>
+					</button>
+				</>
+			)}
+		</div>
 	);
 }

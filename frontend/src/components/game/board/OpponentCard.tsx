@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
+import { IoIosLock } from "react-icons/io";
 import { TbCards } from "react-icons/tb";
 import type { CardInstance, Opponent } from "../../../types/live-game.ts";
 import type { PerkSlot } from "../../../hooks/game/players/useDisplayPerks.ts";
@@ -15,7 +16,8 @@ import { Character } from "../../character/Character.tsx";
 import type { Mood } from "../../character/pieces.ts";
 import { useGameLab } from "../lab/GameLabContext.ts";
 import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
-import { StressTeeth } from "../ui/StressTeeth.tsx";
+import { StateNote } from "../ui/StateNote.tsx";
+import { EnergyBar } from "../ui/EnergyBar.tsx";
 import styles from "./OpponentCard.module.css";
 
 interface OpponentCardProps {
@@ -66,7 +68,6 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 	else if (isAiming) tag = canBeTargeted ? verb : reason;
 	else if (hasTurn) tag = isDefending ? "Te ataca" : "Le toca";
 	else if (!player.is_online) tag = "Sin conexión";
-	else if (isCurrentlyBlocked && !player.is_dead) tag = "Bloqueado";
 
 	const status = player.is_dead
 		? "Despedido"
@@ -140,11 +141,7 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 				) : (
 					<>
 						<div className={styles.row}>
-							<StressTeeth stress={player.stress} max={max} />
-							<span>
-								<span className="sr-only">Estrés: </span>
-								{player.stress}/{max}
-							</span>
+							<EnergyBar stress={player.stress} max={max} />
 						</div>
 						<div className={styles.row}>
 							<span className={styles.fact} title="Cartas en la mano">
@@ -157,6 +154,15 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 								<span className="sr-only">Distancia: </span>
 								<span aria-hidden="true">a</span> {player.distance}
 							</span>
+							{isCurrentlyBlocked && (
+								<StateNote
+									title={`${player.name}, bloqueado`}
+									hint="Le han puesto laxante en el café. En su turno elegirá entre cuatro puertas: si no es el baño, lo pierde."
+									className={styles.lock}
+								>
+									<IoIosLock aria-hidden="true" />
+								</StateNote>
+							)}
 						</div>
 					</>
 				)}

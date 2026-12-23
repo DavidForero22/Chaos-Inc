@@ -42,7 +42,7 @@ export function TurnSign({
 	const singleAttack = useTimerStore((state) => state.singleAttackSecondsLeft);
 	const multiAttack = useTimerStore((state) => state.multiAttackSecondsLeft);
 	const sabotage = useTimerStore((state) => state.sabotageSecondsLeft);
-	const { selectedCardId, isDiscardMode, isInfoMode, isSacrificeMode, sacrificeCardId } = useGameUIStore();
+	const { selectedCardId, isDiscardMode, isInfoMode, isSacrificeMode, sacrificeCardId, isHandOpen } = useGameUIStore();
 
 	if (!gameData) return null;
 	const { me, game } = gameData;
@@ -142,7 +142,7 @@ export function TurnSign({
 	const clock = paused ? "Pausa" : seconds == null ? null : ownClock ? `${seconds} s` : formatClock(seconds);
 
 	return (
-		<section aria-label="Anuncios de la partida" className={`${styles.sign} ${message.tone ? styles[message.tone] : ""}`} key={message.tone === "urgent" ? message.title : "turno"}>
+		<section aria-label="Anuncios de la partida" className={`${styles.sign} ${message.tone ? styles[message.tone] : ""} ${isHandOpen ? styles.raised : ""}`} key={message.tone === "urgent" ? message.title : "turno"}>
 			<div className={styles.text} role={message.tone === "urgent" ? "alert" : "status"}>
 				<p className={styles.title}>{message.title}</p>
 				{message.detail && (

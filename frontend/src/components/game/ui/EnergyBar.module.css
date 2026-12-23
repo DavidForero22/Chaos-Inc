@@ -1,0 +1,70 @@
+.battery {
+	position: relative;
+	display: flex;
+	flex: 1;
+	gap: calc(2 * var(--u));
+	height: calc(20 * var(--u));
+	/* Sitio para el borne */
+	margin-right: calc(3 * var(--u));
+	padding: calc(2 * var(--u));
+	border: calc(2.5 * var(--u)) solid var(--negro);
+	border-radius: calc(5 * var(--u));
+	background: var(--hueso);
+}
+
+.battery::after {
+	content: "";
+	position: absolute;
+	top: 24%;
+	bottom: 24%;
+	left: calc(100% + 2 * var(--u));
+	width: calc(4 * var(--u));
+	border-radius: 0 calc(2 * var(--u)) calc(2 * var(--u)) 0;
+	background: var(--negro);
+}
+
+.battery i {
+	flex: 1;
+	border-radius: calc(2 * var(--u));
+	background: linear-gradient(var(--brillo) 34%, var(--carga) 34%);
+	transform-origin: left;
+	transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.battery .spent {
+	opacity: 0;
+	transform: scaleX(0);
+}
+
+.count {
+	font-weight: 700;
+}
+
+.high {
+	--carga: #58a83f;
+	--brillo: #83c763;
+}
+
+.half {
+	--carga: #f2a51e;
+	--brillo: #ffc94d;
+}
+
+.low {
+	--carga: #dc3a2c;
+	--brillo: #f56a57;
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	.battery {
+		height: calc(17 * var(--u));
+		gap: calc(1.5 * var(--u));
+		padding: calc(1.5 * var(--u));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.battery i {
+		transition: none;
+	}
+}

@@ -1,25 +1,50 @@
-/* Todas las cartas a la vista: si no caben, se solapan como en la mano */
-.hand {
+/* La mano. Si las cartas caben, se abren en abanico; si no, se deslizan.
+   Desplegada, se reparten todas sobre la mesa. */
+@property --niebla-izq {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --niebla-der {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
+.zone {
 	--carta: calc(138 * var(--u));
 	--carta-alto: calc(206 * var(--u));
+	--hueco: calc(5 * var(--u));
+	/* Lo que sube una carta elegida, para que el carrusel no la recorte */
+	--sube: calc(24 * var(--u));
+	--pestana: max(44px, calc(58 * var(--u)));
+	--reparto-alto: calc(448 * var(--u));
+	position: relative;
 	flex: 1;
 	min-width: 0;
+	height: var(--carta-alto);
+}
+
+/* Mide lo que ocupa una carta con su hueco */
+.probe {
+	position: absolute;
+	width: calc(var(--carta) + var(--hueco));
+	visibility: hidden;
+}
+
+.hand {
+	position: relative;
 	display: flex;
-	justify-content: center;
 	align-items: flex-end;
-	gap: calc(5 * var(--u));
+	gap: var(--hueco);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .slot {
-	flex: 0 1 var(--carta);
-	min-width: 0;
-}
-
-.slot:last-child {
-	flex-shrink: 0;
+	flex: none;
 }
 
 .slot:hover,
@@ -41,28 +66,279 @@
 	text-align: center;
 }
 
+/* --- Caben todas --- */
+.fan {
+	height: 100%;
+	justify-content: center;
+}
+
+/* --- Carrusel --- */
+.strip {
+	margin: calc(-1 * var(--sube)) calc(var(--pestana) + 4 * var(--u)) 0 calc(-8 * var(--u));
+	padding: var(--sube) calc(10 * var(--u)) calc(10 * var(--u));
+	overflow: auto hidden;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	touch-action: pan-x;
+	cursor: grab;
+	/* Las cartas se desvanecen por el lado en que quedan más */
+	mask-image: linear-gradient(90deg, transparent, #000 var(--niebla-izq) calc(100% - var(--niebla-der)), transparent);
+	transition: --niebla-izq 0.25s ease, --niebla-der 0.25s ease;
+}
+
+.strip::-webkit-scrollbar {
+	display: none;
+}
+
+.strip[data-left] {
+	--niebla-izq: calc(56 * var(--u));
+}
+
+.strip[data-right] {
+	--niebla-der: calc(56 * var(--u));
+}
+
+.strip[data-dragging],
+.strip[data-dragging] * {
+	cursor: grabbing !important;
+}
+
+.arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 5;
+	display: grid;
+	place-items: center;
+	width: max(24px, calc(26 * var(--u)));
+	height: max(38px, calc(46 * var(--u)));
+	padding: 0;
+	border: 0;
+	border-radius: calc(5 * var(--u));
+	background: var(--negro);
+	opacity: 0;
+	visibility: hidden;
+	translate: 0 -50%;
+	cursor: pointer;
+	transition: opacity 0.22s ease, translate 0.22s ease, visibility 0.22s;
+}
+
+.arrow::after {
+	content: "";
+	position: absolute;
+	inset: -10px -8px;
+}
+
+.arrow svg {
+	width: 38%;
+	fill: none;
+	stroke: #fff;
+	stroke-width: 3.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.before {
+	left: calc(-4 * var(--u));
+	translate: calc(10 * var(--u)) -50%;
+}
+
+.after {
+	right: calc(var(--pestana) + 6 * var(--u));
+	translate: calc(-10 * var(--u)) -50%;
+}
+
+.shown {
+	opacity: 1;
+	visibility: visible;
+	translate: 0 -50%;
+}
+
+.open {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: var(--pestana);
+	height: 100%;
+	padding: 0;
+	border: calc(3 * var(--u)) solid var(--negro);
+	border-radius: calc(5 * var(--u));
+	background: var(--ar-grano), var(--hueso);
+	box-shadow: calc(-3 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
+	color: var(--negro);
+	font: 400 max(13px, calc(17 * var(--u))) / 1.05 var(--rotulo);
+	cursor: pointer;
+	animation: asoma 0.25s ease;
+	transition: opacity 0.2s ease, translate 0.15s ease, visibility 0.2s;
+}
+
+.open b {
+	font: 900 calc(38 * var(--u)) / 1 var(--rotulo);
+}
+
+.open:hover {
+	background: var(--amarillo);
+	translate: 0 calc(-4 * var(--u));
+}
+
+/* --- Desplegada sobre la mesa --- */
+.spread {
+	--carta: calc(134 * var(--u));
+	--carta-alto: calc(200 * var(--u));
+	--hueco: calc(9 * var(--u));
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 2;
+	flex-wrap: wrap;
+	justify-content: center;
+	max-height: var(--reparto-alto);
+}
+
+/* Como dejadas a mano */
+.spread .slot:nth-child(3n + 1) {
+	rotate: -1.1deg;
+}
+
+.spread .slot:nth-child(3n) {
+	rotate: 0.9deg;
+}
+
+/* Con una mano descomunal se puede deslizar */
+.spread:has(.slot:nth-child(19)) {
+	overflow: hidden auto;
+}
+
+.veil {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: radial-gradient(ellipse 62% 78% at 50% 78%, rgba(48, 24, 12, 0.5), rgba(10, 8, 8, 0.8));
+	animation: aparece 0.3s ease;
+	transition: opacity 0.25s ease;
+}
+
+.close {
+	position: absolute;
+	right: 0;
+	bottom: calc(var(--reparto-alto) + 10 * var(--u));
+	z-index: 3;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 3px solid var(--negro);
+	background: var(--hueso);
+	color: var(--negro);
+	font: 900 20px / 1 var(--normal);
+	cursor: pointer;
+	animation: aparece 0.3s ease;
+	transition: opacity 0.2s ease;
+}
+
+.close:hover {
+	background: var(--amarillo);
+}
+
+.arrow:focus-visible,
+.open:focus-visible,
+.close:focus-visible {
+	outline: 4px solid var(--azul);
+	outline-offset: 2px;
+}
+
+.leaving {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.veil.leaving,
+.close.leaving {
+	visibility: visible;
+}
+
+@keyframes aparece {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes asoma {
+	from {
+		opacity: 0;
+		translate: calc(12 * var(--u)) 0;
+	}
+}
+
 /* Abanico, solo donde sobra sitio */
 @media (min-width: 1100px) and (min-height: 620px) {
-	.slot {
+	.fan .slot {
 		transform: translateY(calc(var(--lejos) * var(--lejos) * 1.4 * var(--u))) rotate(calc(var(--lejos) * 1.8deg));
 	}
 
-	.selected {
+	.fan .selected {
 		transform: none;
 	}
 }
 
 @media (max-width: 1099px), (max-height: 619px) {
-	.hand {
+	.zone {
 		--carta: calc(93 * var(--u));
 		--carta-alto: calc(144 * var(--u));
-		gap: calc(3 * var(--u));
+		--hueco: calc(3 * var(--u));
+		--sube: calc(15 * var(--u));
+		--pestana: max(40px, calc(42 * var(--u)));
+		--reparto-alto: calc(264 * var(--u));
+	}
+
+	.open {
+		font-size: max(13px, calc(15 * var(--u)));
+	}
+
+	.open b {
+		font-size: calc(28 * var(--u));
+	}
+
+	.spread {
+		--carta: calc(88 * var(--u));
+		--carta-alto: calc(128 * var(--u));
+		--carta-letra: max(12.5px, calc(14.5 * var(--u)));
+		--hueco: calc(4.5 * var(--u));
+	}
+
+	.spread:has(.slot:nth-child(13)) {
+		overflow: hidden auto;
 	}
 }
 
 @media (max-width: 759px) {
-	.hand {
-		--carta: calc(84 * var(--u));
+	.zone {
+		--carta: calc(92 * var(--u));
 		--carta-alto: calc(126 * var(--u));
+		--reparto-alto: calc(298 * var(--u));
+	}
+
+	.close {
+		width: 40px;
+		height: 40px;
+	}
+
+	.spread {
+		--carta: calc(98 * var(--u));
+		--carta-alto: calc(96 * var(--u));
+		--hueco: calc(5 * var(--u));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.strip,
+	.arrow,
+	.open,
+	.veil,
+	.close {
+		animation: none;
+		transition: none;
 	}
 }

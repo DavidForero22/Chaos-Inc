@@ -25,26 +25,19 @@
 	border-bottom: calc(3 * var(--u)) solid var(--negro);
 	background: var(--tipo);
 	color: #fff;
-	font: 400 calc(20 * var(--u)) / 0.95 var(--rotulo);
+	font: 400 var(--carta-letra, calc(20 * var(--u))) / 0.95 var(--rotulo);
 	text-align: center;
 }
 
 .name span {
-	display: -webkit-box;
-	overflow: hidden;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-}
-
-.crowded .name {
-	justify-items: start;
-	text-align: left;
+	display: block;
 }
 
 .art {
 	flex: 1;
 	min-height: 0;
 	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	place-items: center;
 	padding: calc(4 * var(--u));
 }
@@ -187,7 +180,8 @@
 	.name {
 		height: calc(33 * var(--u));
 		border-bottom-width: calc(2 * var(--u));
-		font-size: calc(16.5 * var(--u));
+		padding-inline: calc(1 * var(--u));
+		font-size: var(--carta-letra, calc(15.5 * var(--u)));
 	}
 
 	.icons {
@@ -205,14 +199,6 @@
 
 	.interactable:not(.selected, .highlighted, .markedForDiscard, .sacrificeSelected):hover {
 		translate: 0 calc(-4 * var(--u));
-	}
-}
-
-@media (max-width: 759px) {
-	.name {
-		justify-items: start;
-		font-size: calc(15.5 * var(--u));
-		text-align: left;
 	}
 }
 

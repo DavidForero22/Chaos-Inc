@@ -71,6 +71,22 @@
 	height: calc(15 * var(--u));
 }
 
+.lock {
+	flex: none;
+	display: grid;
+	place-items: center;
+	margin-left: auto;
+	padding: 0 calc(2 * var(--u));
+	border: calc(2 * var(--u)) solid var(--negro);
+	background: var(--hueso);
+	color: var(--negro);
+}
+
+.lock svg {
+	width: max(14px, calc(18 * var(--u)));
+	height: max(14px, calc(18 * var(--u)));
+}
+
 /* Sus pasivas, de pie sobre la mesa junto a él */
 .perks {
 	position: absolute;

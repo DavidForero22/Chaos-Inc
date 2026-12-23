@@ -42,8 +42,6 @@ interface CardProps {
 	isMarkedForDiscard?: boolean;
 	onClick?: () => void;
 	isSacrificeSelected?: boolean;
-	/** Mano muy llena: el nombre se pega a la izquierda, que es lo que queda a la vista */
-	isCrowded?: boolean;
 }
 
 /** Color de la cabecera según el tipo de carta */
@@ -57,7 +55,6 @@ export function Card({
 	isHighlighted = false,
 	isMarkedForDiscard = false,
 	isSacrificeSelected = false,
-	isCrowded = false,
 	onClick,
 }: CardProps) {
 	const [showInfo, setShowInfo] = useState(false);
@@ -92,7 +89,7 @@ export function Card({
 		<>
 			<div
 				data-card={card.id}
-				className={`${styles.card} ${toneOf(card)} ${isInteractive ? styles.interactable : styles.off} ${stateClass} ${isCrowded ? styles.crowded : ""}`}
+				className={`${styles.card} ${toneOf(card)} ${isInteractive ? styles.interactable : styles.off} ${stateClass}`}
 				onClick={isInteractive ? handleCardClick : undefined}
 				onKeyDown={handleKeyDown}
 				role={isInteractive ? "button" : "article"}

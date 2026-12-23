@@ -14,6 +14,8 @@ interface GameUIState {
 	isDiscardMode: boolean;
 
 	isInfoMode: boolean;
+	/** La mano desplegada entera sobre la mesa */
+	isHandOpen: boolean;
 	cardsToDiscard: string[];
 	perksToDiscard: string[];
 	luckResult: "success" | "fail" | null;
@@ -31,6 +33,7 @@ interface GameUIState {
 	setSelectedCardId: (id: string | null) => void;
 	setIsDiscardMode: (active: boolean) => void;
 	setIsInfoMode: (active: boolean) => void;
+	setIsHandOpen: (open: boolean) => void;
 	toggleDiscardCard: (id: string, maxCards?: number) => void;
 	toggleDiscardPerk: (id: string, maxCards?: number) => void;
 	clearDiscardSelection: () => void;
@@ -51,6 +54,7 @@ export const useGameUIStore = create<GameUIState>((set) => ({
 	selectedCardId: null,
 	isDiscardMode: false,
 	isInfoMode: false,
+	isHandOpen: false,
 	cardsToDiscard: [],
 	perksToDiscard: [],
 	luckResult: null,
@@ -76,6 +80,8 @@ export const useGameUIStore = create<GameUIState>((set) => ({
 			isDiscardMode: false,
 			selectedCardId: null,
 		}),
+
+	setIsHandOpen: (open) => set({ isHandOpen: open }),
 
 	toggleDiscardCard: (id, maxCards) =>
 		set((state) => {
@@ -136,6 +142,7 @@ export const useGameUIStore = create<GameUIState>((set) => ({
 			selectedCardId: null,
 			isDiscardMode: false,
 			isInfoMode: false,
+			isHandOpen: false,
 			cardsToDiscard: [],
 			perksToDiscard: [],
 			luckResult: null,

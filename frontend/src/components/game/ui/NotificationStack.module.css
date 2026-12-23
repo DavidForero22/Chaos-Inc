@@ -3,7 +3,7 @@
 	position: absolute;
 	top: calc(52 * var(--u));
 	right: calc(14 * var(--u));
-	z-index: 40;
+	z-index: 38;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;

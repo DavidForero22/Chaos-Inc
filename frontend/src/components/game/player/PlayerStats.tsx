@@ -3,6 +3,7 @@
 // Accesibilidad comprobada: SI
 
 import { useState } from "react";
+import { IoIosLock } from "react-icons/io";
 import type { CardInstance, MyData } from "../../../types/live-game";
 import { usePlayerStats } from "../../../hooks/game/players/usePlayerStats.ts";
 import type { PerkSlot as Perk } from "../../../hooks/game/players/useDisplayPerks.ts";
@@ -11,7 +12,8 @@ import { Character } from "../../character/Character.tsx";
 import type { Mood } from "../../character/pieces.ts";
 import { ROLE_INK } from "../lab/GameLabContext.ts";
 import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
-import { StressTeeth } from "../ui/StressTeeth.tsx";
+import { StateNote } from "../ui/StateNote.tsx";
+import { EnergyBar } from "../ui/EnergyBar.tsx";
 import { PerkSlot } from "./PerkSlot.tsx";
 import styles from "./PlayerStats.module.css";
 
@@ -31,9 +33,17 @@ export function PlayerStats({ me }: { me: MyData }) {
 
 	const states = [
 		me.is_dead && { label: "Despedido", hint: "Estás eliminado de la partida." },
-		me.conditions.is_blocked && { label: "Bloqueado", hint: "No puedes jugar tu próximo turno." },
+		me.conditions.is_blocked && {
+			label: "Bloqueado",
+			hint: "Te han puesto laxante en el café. Al empezar tu turno eliges entre cuatro puertas: si es el baño, juegas; si no, pierdes el turno.",
+			icon: <IoIosLock aria-hidden="true" />,
+		},
 		me.conditions.skip_next_turn && { label: "Penalizado", hint: "Perderás tu próximo turno por inactividad." },
-		me.conditions.acting_boss && { label: "Interino", hint: "Eres el Jefe interino hasta que vuelva el titular.", good: true },
+		me.conditions.acting_boss && {
+			label: "Interino",
+			hint: "El Jefe se ha desconectado y ocupas su puesto hasta que vuelva.",
+			good: true,
+		},
 	].filter((state) => !!state);
 
 	const showInfo = (perk: Perk) =>
@@ -59,9 +69,14 @@ export function PlayerStats({ me }: { me: MyData }) {
 			{states.length > 0 && (
 				<ul className={styles.states} aria-label="Tus estados">
 					{states.map((state) => (
-						<li key={state.label} className={state.good ? styles.good : ""} title={state.hint}>
-							{state.label}
-							<span className="sr-only">. {state.hint}</span>
+						<li key={state.label}>
+							<StateNote
+								title={state.label}
+								hint={state.hint}
+								className={`${styles.state} ${state.icon ? styles.icon : ""} ${state.good ? styles.good : ""}`}
+							>
+								{state.icon ?? state.label}
+							</StateNote>
 						</li>
 					))}
 				</ul>
@@ -79,11 +94,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 			</div>
 
 			<div className={styles.row}>
-				<StressTeeth stress={me.stress} max={me.max_stress} />
-				<b>
-					<span className="sr-only">Estrés: </span>
-					{me.stress}/{me.max_stress}
-				</b>
+				<EnergyBar stress={me.stress} max={me.max_stress} />
 			</div>
 
 			<div className={styles.row}>
