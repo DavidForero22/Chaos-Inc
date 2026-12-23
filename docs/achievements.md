@@ -63,7 +63,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 ## 2. Current catalogue
 
-29 achievements, **all active**. The 19 most recently published ones use a [placeholder icon](#placeholder-icons).
+30 achievements, **all active**. The 20 most recently published ones use a [placeholder icon](#placeholder-icons).
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
@@ -84,25 +84,26 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 ### Feat achievements
 
-“Win” here means **winning in combat**: a win because the opponents left does not grant them.
+All are evaluated at match end. “Win” here means **winning in combat**: a win because the opponents left does not grant them.
 
-| ID | Title | Condition |
-| --- | --- | --- |
-| `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. |
-| `ach_employee_manual` | Se Leyó el Manual | Play each of the 14 base deck cards at least once, across games. |
-| `ach_ghost_hours` | Venganza desde el Más Allá | Win while eliminated, having eliminated someone before. |
-| `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). |
-| `ach_bodyguard` | Lamebotas con Dientes | Remove 99 stress points from Bosses in total, as Secretary. |
-| `ach_own_stapler` | Con tu Propia Grapadora | Stress a player with an Ataque you took from them with Robo. |
-| `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. |
-| `ach_dodge_master` | Eso No es de mi Departamento | Dodge 3 attacks in a single turn. |
-| `ach_collective_agreement` | Convenio Colectivo | Win as Unionist at a table of 6 with all three alive and connected. |
-| `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminate someone who lost their turn to your Laxante, before they play again. |
-| `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. |
-| `ach_clean_hands` | Con las Manos Limpias | Win as Intern eliminating the Boss and nobody else. |
-| `ach_boss_instinct` | A los Pelotas no se les Toca | Win as Boss, at a table of 4 or more, without stressing the Secretary. |
-| `ach_middle_manager` | Mando Intermedio | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. |
-| `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. |
+| ID | Title | Condition | Based on |
+| --- | --- | --- | --- |
+| `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. | `open_bar` mark |
+| `ach_employee_manual` | Se Leyó el Manual | Play each of the 14 base deck cards at least once, across games. | `game_card_usage` + this match |
+| `ach_ghost_hours` | Venganza desde el Más Allá | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
+| `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). | `grudge_settled` mark |
+| `ach_bodyguard` | Lamebotas con Dientes | Remove 99 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
+| `ach_own_stapler` | Con tu Propia Grapadora | Stress a player with an Ataque you took from them with Robo. | `own_stapler` mark |
+| `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. | `empty_desk` mark |
+| `ach_dodge_master` | Eso No es de mi Departamento | Dodge 3 attacks in a single turn. | `triple_dodge` mark |
+| `ach_collective_agreement` | Convenio Colectivo | Win as Unionist at a table of 6 with all three alive and connected. | `role`, `is_dead`, `is_online` |
+| `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminate someone who lost their turn to your Laxante, before they play again. | `bathroom_layoff` mark |
+| `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. | `critical_reached` mark, `remaining_hp` |
+| `ach_clean_hands` | Con las Manos Limpias | Win as Intern eliminating the Boss and nobody else. | `killed_boss` mark, `eliminations` |
+| `ach_boss_instinct` | A los Pelotas no se les Toca | Win as Boss, at a table of 4 or more, without stressing the Secretary. | `hit_secretary` mark |
+| `ach_middle_manager` | Mando Intermedio | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
+| `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
+| `ach_advance_booking` | Reserva Anticipada | Make the same opponent lose two turns in one match with your Laxante cards (win or lose). | `advance_booking` mark |
 
 The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
@@ -158,6 +159,10 @@ Receives `$playersData` (one entry per player who did not leave) and the player 
 | `dodged_or_defended` | `1` if they ever dodged or shielded. |
 | `cards_stolen` | Cards stolen. |
 | `card_details` | Times each card was played. |
+| `is_online` | Connected when the match ended. |
+| `by_abandonment` | The match was won because the opponents left. |
+| `boss_healing_done` | Stress removed from Bosses while Secretary. Stored in `game_user`. |
+| `feats` | Every stat of the match, including the marks left by `AchievementTracker`. |
 
 The number of living Unionists (`$aliveUnionistsCount`) is computed once before the loop.
 

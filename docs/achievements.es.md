@@ -69,7 +69,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 ## 2. Catálogo actual
 
-29 logros, **todos activos**. Los 19 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
+30 logros, **todos activos**. Los 20 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_boss_instinct` | A los Pelotas no se les Toca | Ganar como Jefe, en mesa de 4 o más, sin estresar al Secretario. |
 | `ach_middle_manager` | Mando Intermedio | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
+| `ach_advance_booking` | Reserva Anticipada | Hacer que un mismo rival pierda dos turnos en una partida con tus Laxantes (se gane o no). |
 
 Las marcas que se anotan durante la partida las escribe [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 

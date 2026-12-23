@@ -27,3 +27,4 @@ Todos están publicados con un [icono provisional](achievements.es.md#iconos-pro
 | ☐ | `ach_failed_mass_attack` | Desgraciado Mal-pagado | Alguien lanzando papeles a toda la oficina mientras cinco compañeros los apartan sin mirar. |
 | ☐ | `ach_play_10` | Empleado en Prácticas | Una acreditación nueva, todavía torcida, con la palabra «Prácticas». |
 | ☐ | `ach_play_25` | Empleado Indefinido | Un empleado fundido con su silla, rodeado de tazas acumuladas. |
+| ☐ | `ach_advance_booking` | Reserva Anticipada | La puerta del baño con un cartel de «Reservado» escrito a mano y un compañero cruzando las piernas, esperando. |

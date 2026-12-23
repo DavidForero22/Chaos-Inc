@@ -270,4 +270,13 @@ export const ACHIEVEMENTS: Achievement[] = [
 		image: "/achievements/provisional/ach_group_raid.svg",
 		active: true,
 	},
+	{
+		id: "ach_advance_booking",
+		title: "Reserva Anticipada",
+		technicalDescription:
+			"Haz que un mismo rival pierda dos turnos en una partida con tus Laxantes.",
+		lore: "La primera fue casualidad. La segunda llevaba tu firma.",
+		image: "/achievements/provisional/ach_advance_booking.svg",
+		active: true,
+	},
 ];

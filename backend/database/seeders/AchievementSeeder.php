@@ -42,6 +42,7 @@ class AchievementSeeder extends Seeder
             ['id' => 'ach_boss_instinct'],
             ['id' => 'ach_middle_manager'],
             ['id' => 'ach_group_raid'],
+            ['id' => 'ach_advance_booking'],
         ];
 
         DB::table('achievements')->insertOrIgnore($achievements);

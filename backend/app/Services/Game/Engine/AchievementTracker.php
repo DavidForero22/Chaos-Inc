@@ -143,8 +143,17 @@ class AchievementTracker
     {
         $blockerId = Redis::hget("room:{$roomId}:player:{$playerId}:perks", 'blocked_by');
 
-        if ($blockerId) {
-            Redis::hset($this->statsKey($roomId, $playerId), 'lost_turn_to', $blockerId);
+        if (!$blockerId) {
+            return;
+        }
+
+        Redis::hset($this->statsKey($roomId, $playerId), 'lost_turn_to', $blockerId);
+
+        // Turnos que el mismo rival ha perdido por sus Laxantes (Reserva Anticipada)
+        $blockerStats = $this->statsKey($roomId, (int) $blockerId);
+
+        if (Redis::hincrby($blockerStats, "turns_taken_from:{$playerId}", 1) >= 2) {
+            Redis::hset($blockerStats, 'advance_booking', 1);
         }
     }
 

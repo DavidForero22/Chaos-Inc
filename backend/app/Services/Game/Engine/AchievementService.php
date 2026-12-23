@@ -143,6 +143,7 @@ class AchievementService
             'bathroom_layoff' => 'ach_bathroom_layoff',
             'group_raid'      => 'ach_group_raid',
             'failed_mass_attack' => 'ach_failed_mass_attack',
+            'advance_booking' => 'ach_advance_booking',
         ];
 
         $unlocked = array_values(array_filter(
