@@ -40,11 +40,23 @@
 	border-radius: 0 5px 5px 0;
 	box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
 	transform: translateX(-26px);
-	transition: transform 0.15s;
+	transition:
+		transform 0.15s,
+		box-shadow 0.15s;
 }
 
-.flags a:hover,
-.flags a:focus-visible {
+/* Capítulo actual: la pestaña sale del todo y lleva el canto en tinta */
+.flags a[aria-current] {
+	font-size: 0.95rem;
+	transform: translateX(0);
+	box-shadow:
+		inset -8px 0 0 var(--ar-tinta),
+		3px 3px 4px rgba(0, 0, 0, 0.4);
+	padding-right: 18px;
+}
+
+.flags a:not([aria-current]):hover,
+.flags a:not([aria-current]):focus-visible {
 	transform: translateX(-12px);
 }
 
@@ -81,33 +93,67 @@
 @media (max-width: 1360px) {
 	/* Sin hueco junto a la carpeta: el índice pasa a una tira horizontal */
 	.flags {
-		position: static;
-		z-index: auto;
+		position: sticky;
+		top: 0;
+		bottom: auto;
+		right: auto;
+		z-index: 5;
 		width: auto;
-		margin: -0.5rem 0 1.5rem;
+		margin: -0.5rem -8px 1.5rem;
+		background: var(--ar-papel) var(--ar-grano);
+		border-bottom: 2px solid var(--ar-tinta);
 	}
 
 	.flags ul {
-		position: static;
+		/* También es la referencia para centrar la pestaña actual */
+		position: relative;
+		top: 0;
 		flex-direction: row;
-		flex-wrap: wrap;
 		margin: 0;
+		padding: 8px 8px 10px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.flags li {
+		flex: none;
 	}
 
 	.flags a {
 		transform: none;
 		text-align: left;
 		border-radius: 3px;
-		padding: 12px 14px;
+		padding: 16px 14px;
 	}
 
-	.flags a:hover,
-	.flags a:focus-visible {
+	.flags a:not([aria-current]):hover,
+	.flags a:not([aria-current]):focus-visible {
 		transform: translateY(-2px);
+	}
+
+	.flags a[aria-current] {
+		font-size: 0.82rem;
+		transform: none;
+		padding: 16px 14px;
+		box-shadow:
+			inset 0 -7px 0 var(--ar-tinta),
+			inset 0 0 0 2px var(--ar-tinta);
+	}
+
+	/* Hueco para que la tira no tape el título al saltar */
+	.body :global(section),
+	.body :global(section > h3) {
+		scroll-margin-top: 5.5rem;
 	}
 
 	.body {
 		padding-right: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flags a {
+		transition: none;
 	}
 }
 

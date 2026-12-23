@@ -5,6 +5,7 @@ import CoreMechanics from "../../components/how-to-play/CoreMechanics";
 import GameTheme from "../../components/how-to-play/GameTheme";
 import RolesAndObjectives from "../../components/how-to-play/RolesAndObjectives";
 import TurnFlow from "../../components/how-to-play/TurnFlow";
+import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import PageTitle from "../../components/ui/PageTitle";
 import styles from "./HowToPlayPage.module.css";
@@ -45,7 +46,54 @@ async function goToChapter(event: React.MouseEvent<HTMLAnchorElement>, id: strin
 	target.focus({ preventScroll: true });
 }
 
+/** Capítulo que se está leyendo: el último cuyo título ha llegado arriba de la pantalla */
+function useCurrentChapter() {
+	const [current, setCurrent] = useState(CHAPTERS[0].id);
+
+	useEffect(() => {
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			// Un poco por debajo de donde queda el título al saltar a él desde el índice
+			const line = 160;
+			const reached = CHAPTERS.filter(({ id }) => {
+				const title = document.getElementById(id);
+				return title && title.getBoundingClientRect().top <= line;
+			});
+			setCurrent((reached.at(-1) ?? CHAPTERS[0]).id);
+		};
+		const schedule = () => {
+			frame ||= requestAnimationFrame(update);
+		};
+
+		update();
+		window.addEventListener("scroll", schedule, { passive: true });
+		window.addEventListener("resize", schedule);
+		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener("scroll", schedule);
+			window.removeEventListener("resize", schedule);
+		};
+	}, []);
+
+	return current;
+}
+
 export default function HowToPlayPage() {
+	const current = useCurrentChapter();
+	const listRef = useRef<HTMLUListElement>(null);
+
+	// En el móvil el índice es una tira que se desliza: la pestaña actual siempre queda a la vista
+	useEffect(() => {
+		const list = listRef.current;
+		const tab = list?.querySelector<HTMLElement>("[aria-current]");
+		if (!list || !tab) return;
+		list.scrollTo({
+			left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+			behavior: "smooth",
+		});
+	}, [current]);
+
 	return (
 		<main className={styles.manual}>
 			<PageTitle
@@ -54,12 +102,13 @@ export default function HowToPlayPage() {
 			/>
 
 			<nav className={styles.flags} aria-label="Capítulos del manual">
-				<ul>
+				<ul ref={listRef}>
 					{CHAPTERS.map((chapter) => (
 						<li key={chapter.id}>
 							<a
 								href={`#${chapter.id}`}
 								onClick={(event) => goToChapter(event, chapter.id)}
+								aria-current={chapter.id === current ? "location" : undefined}
 								style={{ backgroundColor: chapter.color }}
 							>
 								{chapter.label}

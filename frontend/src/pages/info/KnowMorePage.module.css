@@ -1,0 +1,117 @@
+.page {
+	padding-bottom: 1.5rem;
+}
+
+/* --- La ciudad, con el edificio delante --- */
+.city {
+	position: relative;
+	margin-top: 18px;
+	padding: 36px 32px 0;
+	overflow: hidden;
+	background: linear-gradient(#20303f, #48636f 70%, #c98f56);
+	border: 3px solid #16140f;
+	border-bottom-width: 14px;
+}
+
+.city > * {
+	position: relative;
+}
+
+.skyline {
+	position: absolute;
+	inset: auto 0 0;
+	width: 100%;
+	height: 420px;
+	fill: #1b2935;
+	fill-opacity: 0.6;
+}
+
+.lights {
+	stroke: #ffdf6b;
+	stroke-width: 9;
+	stroke-dasharray: 9 15;
+	stroke-opacity: 0.6;
+}
+
+.intro {
+	line-height: 1.6;
+}
+
+.intro p + p {
+	margin-top: 0.8em;
+}
+
+.section {
+	margin-top: 40px;
+}
+
+.section h2 {
+	margin-bottom: 8px;
+	font: 700 2rem / 1.1 var(--ar-titulo);
+}
+
+/* --- Agradecimientos --- */
+.artists {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 32px;
+	margin-top: 24px;
+}
+
+.artists article {
+	display: grid;
+	grid-template-columns: 104px minmax(0, 1fr);
+	gap: 18px;
+}
+
+.avatar {
+	width: 100%;
+	height: 200px;
+	object-fit: contain;
+	object-position: top;
+}
+
+.artists h3 {
+	font: 700 1.6rem / 1.1 var(--ar-titulo);
+}
+
+.works {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 12px 0 14px;
+}
+
+/* Mismo recorte para las dos colecciones: así quedan a la par */
+.works img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	background: #d9d3c4;
+	border: 3px solid #16140f;
+}
+
+.link {
+	min-height: 44px;
+}
+
+@media (max-width: 1050px) {
+	.artists {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 768px) {
+	.city {
+		padding: 24px 14px 0;
+	}
+
+	.artists article {
+		grid-template-columns: 72px minmax(0, 1fr);
+		gap: 12px;
+	}
+
+	.avatar {
+		height: 150px;
+	}
+}

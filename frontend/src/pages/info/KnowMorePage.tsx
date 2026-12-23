@@ -1,22 +1,42 @@
 // src/pages/KnowMorePage.tsx
 
-import Changelog from "../../components/know-more/Changelog";
+import PageTitle from "../../components/ui/PageTitle";
+import VersionTower from "../../components/know-more/VersionTower";
+import styles from "./KnowMorePage.module.css";
+
+const ARTISTS = [
+	{
+		name: "Danitron",
+		role: "Artista de los roles",
+		avatar: "/acknowledgments/dani.png",
+		link: { href: "https://discord.dog/1025390449550164000", label: "Discord de Danitron" },
+		works: [
+			{ src: "/gallery/role_reveal_boss-400.webp", alt: "El Jefe" },
+			{ src: "/gallery/role_reveal_secretary-400.webp", alt: "El Secretario" },
+			{ src: "/gallery/role_reveal_intern-400.webp", alt: "La Becaria" },
+			{ src: "/gallery/role_reveal_union-400.webp", alt: "El Sindicato" },
+		],
+	},
+	{
+		name: "Payasy",
+		role: "Artista de algunos logros",
+		avatar: "/acknowledgments/isa.png",
+		link: { href: "https://vgen.co/unapayasy", label: "Comisiones de Payasy" },
+		works: [
+			{ src: "/achievements/ach_6_big.png", alt: "Logro «Heredero del Poder»" },
+			{ src: "/achievements/ach_4.jpg", alt: "Logro «Abajo con el Trabajo»" },
+			{ src: "/achievements/ach_5.jpg", alt: "Logro «Solo ante el Peligro»" },
+			{ src: "/achievements/ach_7.jpg", alt: "Logro «Sin Bolsillos»" },
+		],
+	},
+];
 
 export default function KnowMorePage() {
 	return (
-		<div className="pl-6 space-y-6 pb-10">
-			<h1
-				className="text-4xl mb-6 font-black"
-				style={{ color: "var(--color-lomo)" }}
-			>
-				SABER MÁS
-			</h1>
+		<div className={styles.page}>
+			<PageTitle title="Saber más" kicker="Sobre Chaos Resources" />
 
-			<h2 className="text-xl mb-8 opacity-80 border-b border-gray-400 pb-2 font-bold">
-				Sobre Chaos Resources
-			</h2>
-
-			<div className="space-y-4">
+			<div className={styles.intro}>
 				<p>
 					Chaos Resources ha sido desarrollado por una única persona, naciendo como
 					un proyecto de fin de curso para un grado de formación profesional
@@ -31,65 +51,58 @@ export default function KnowMorePage() {
 				</p>
 			</div>
 
-			<h2 className="text-xl mb-8 opacity-80 border-b border-gray-400 pb-2 mt-10 font-bold">
-				Agradecimientos especiales
-			</h2>
-
-			<p>
-				Agradezco el esfuerzo de estas personas que contribuyeron en el desarrollo
-				del proyecto:
-			</p>
-
-			<div className="grid grid-cols-2 my-10 p-4">
-				<div className="flex flex-col items-center">
-					<img
-						src="acknowledgments/dani.png"
-						alt="Avatar de Danitron"
-						className="w-32 rounded-lg"
-					/>
-					<a
-						className="mt-2 text-xl font-bold underline transform transition-transform hover:scale-105 cursor-pointer"
-						href="https://discord.dog/1025390449550164000"
-						target="_blank"
-						rel="noopener noreferrer"
-						title="Perfil de Discord de Danitron"
+			<section className={styles.section}>
+				<h2>Historial de versiones</h2>
+				<p>Pulsa una versión para ver qué cambió.</p>
+				<div className={styles.city}>
+					<svg
+						className={styles.skyline}
+						viewBox="0 0 1120 420"
+						preserveAspectRatio="xMidYMax slice"
+						aria-hidden="true"
 					>
-						Danitron
-					</a>
-					<p className="mt-2 text-xs italic">(Artista de los roles)</p>
+						<path d="M0 420V190h70v-60h80v90h60V90h90v150h70v-90h110v120h80V120h90v110h70V60h100v170h80v-80h90v110h130v160z" />
+						<path
+							className={styles.lights}
+							d="M95 160v90M240 120v130M400 190v80M640 160v90M790 100v130M960 190v70"
+						/>
+					</svg>
+
+					<VersionTower />
 				</div>
+			</section>
 
-				<div className="flex flex-col justify-end items-center">
-					<img
-						src="acknowledgments/isa.png"
-						alt="Avatar de Payasy"
-						className="w-30 rounded-lg"
-					/>
-					<a
-						className="mt-2 text-xl font-bold underline transform transition-transform hover:scale-105 cursor-pointer"
-						href="https://vgen.co/unapayasy"
-						target="_blank"
-						rel="noopener noreferrer"
-						title="Página de comisiones de Payasy"
-					>
-						Payasy
-					</a>
-					<p className="mt-2 text-xs italic">(Artista de los logros)</p>
+			<section className={styles.section}>
+				<h2>Agradecimientos especiales</h2>
+				<p>
+					Agradezco el esfuerzo de estas personas que contribuyeron en el desarrollo
+					del proyecto:
+				</p>
+				<div className={styles.artists}>
+					{ARTISTS.map((artist) => (
+						<article key={artist.name}>
+							<img className={styles.avatar} src={artist.avatar} alt="" loading="lazy" />
+							<div>
+								<h3>{artist.name}</h3>
+								<p>{artist.role}</p>
+								<div className={styles.works}>
+									{artist.works.map((work) => (
+										<img key={work.src} src={work.src} alt={work.alt} loading="lazy" />
+									))}
+								</div>
+								<a
+									className={`ar-btn ar-btn--sm ${styles.link}`}
+									href={artist.link.href}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{artist.link.label}
+								</a>
+							</div>
+						</article>
+					))}
 				</div>
-			</div>
-
-			<h2 className="text-xl mb-8 opacity-80 border-b border-gray-400 pb-2 mt-10 font-bold">
-				Historial de versiones
-			</h2>
-
-			<p>
-				Se han registrado las diferentes versiones del proyecto con el paso del
-				tiempo.
-			</p>
-
-			<div className="mt-6">
-				<Changelog />
-			</div>
+			</section>
 		</div>
 	);
 }
