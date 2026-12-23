@@ -1,17 +1,17 @@
 🌐 **English** · [Español](README.es.md)
 
-# Chaos Inc.
+# Chaos Resources
 
 > A real-time multiplayer card game for the browser, where revolvers are staplers, bullets are "reply all" emails and the goal is to **survive the restructuring**.
 
-**Chaos Inc.** moves the tension of the board game [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) from the Wild West to a modern office on the verge of collapse. It is a complete web platform: user accounts, guests, real-time rooms, friendships, achievements, experience levels, leaderboard and admin panel.
+**Chaos Resources** moves the tension of the board game [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) from the Wild West to a modern office on the verge of collapse. It is a complete web platform: user accounts, guests, real-time rooms, friendships, achievements, experience levels, leaderboard and admin panel.
 
 This is my final project for the Spanish higher vocational degree in **Web Application Development**. The game interface is in Spanish.
 
 - Repository: <https://github.com/DavidForero22/Chaos-Inc>
 
 <p align="center">
-  <img src="docs/assets/gameplay.gif" alt="A Chaos Inc. match: the boss attacks and the rival reacts" width="820">
+  <img src="docs/assets/gameplay.gif" alt="A Chaos Resources match: the boss attacks and the rival reacts" width="820">
 </p>
 
 ---
@@ -122,7 +122,7 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 
 ## Architecture
 
-Chaos Inc. follows a **hybrid decoupled** model: a React SPA consumes a private Laravel REST API and receives real-time events over WebSockets.
+Chaos Resources follows a **hybrid decoupled** model: a React SPA consumes a private Laravel REST API and receives real-time events over WebSockets.
 
 ```mermaid
 flowchart LR

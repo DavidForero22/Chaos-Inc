@@ -26,7 +26,7 @@ export default function LeaderboardPage() {
 				kicker="Cuadro de méritos · Los invitados no constan"
 			/>
 			<p className={styles.intro}>
-				Los empleados más dedicados de Chaos Inc. Asciende acumulando
+				Los empleados más dedicados de Chaos Resources. Asciende acumulando
 				experiencia en las partidas y demuestra quién manda realmente en la
 				oficina.
 			</p>

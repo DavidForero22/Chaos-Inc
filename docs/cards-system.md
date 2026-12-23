@@ -4,7 +4,7 @@
 
 # Card system
 
-This document explains how Chaos Inc. cards work: where they are defined, how the deck is built and dealt, what happens when a card is played, how usage and discoveries are recorded, and how the frontend shows them.
+This document explains how Chaos Resources cards work: where they are defined, how the deck is built and dealt, what happens when a card is played, how usage and discoveries are recorded, and how the frontend shows them.
 
 > To **add a new card**, follow the step-by-step guide in [`new-cards.md`](new-cards.md). This document is the reference for what already exists. Card names and texts are in Spanish, as in the game.
 

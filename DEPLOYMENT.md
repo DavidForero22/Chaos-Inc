@@ -2,7 +2,7 @@
 
 [⬅️ Back to the README](README.md)
 
-# Production Deployment Guide – Chaos Inc.
+# Production Deployment Guide – Chaos Resources
 
 ## Table of contents
 

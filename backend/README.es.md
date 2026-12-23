@@ -2,9 +2,9 @@
 
 [⬅️ Volver al README](../README.es.md)
 
-# Chaos Inc. — Backend
+# Chaos Resources — Backend
 
-API REST, servidor de eventos en tiempo real y procesamiento en segundo plano de **Chaos Inc.**, construido con **Laravel 13**.
+API REST, servidor de eventos en tiempo real y procesamiento en segundo plano de **Chaos Resources**, construido con **Laravel 13**.
 
 Para una visión general del proyecto, consulta el [README principal](../README.es.md).
 

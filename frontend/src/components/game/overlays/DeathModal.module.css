@@ -35,18 +35,35 @@
 .head {
 	display: flex;
 	align-items: flex-start;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: 0.6rem 1rem;
 }
 
 .sender {
 	font: 700 0.9rem / 1.4 var(--ar-maquina);
+	white-space: nowrap;
 }
 
 .stamp {
 	flex: none;
 	transform: rotate(-4deg);
 	animation: sella 0.35s 0.2s ease-out backwards;
+}
+
+/* En el móvil, membrete y sello siguen en la misma fila */
+@media (max-width: 480px) {
+	.head {
+		gap: 0.6rem 0.5rem;
+	}
+
+	.sender {
+		font-size: 0.8rem;
+	}
+
+	.stamp {
+		font-size: 1.05rem;
+	}
 }
 
 .title {

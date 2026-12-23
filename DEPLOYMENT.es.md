@@ -2,7 +2,7 @@
 
 [⬅️ Volver al README](README.es.md)
 
-# Guía de Despliegue en Producción – Chaos Inc.
+# Guía de Despliegue en Producción – Chaos Resources
 
 ## Índice
 

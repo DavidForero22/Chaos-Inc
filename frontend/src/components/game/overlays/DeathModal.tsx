@@ -42,7 +42,7 @@ export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
 			>
 				<div className={styles.head}>
 					<p className={styles.sender}>
-						Chaos Inc.
+						Chaos Resources
 						<br />
 						Recursos Humanos
 					</p>

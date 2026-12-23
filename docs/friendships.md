@@ -4,7 +4,7 @@
 
 # Friend system
 
-This document describes how friendships work in Chaos Inc.: the data model, the lifecycle of a request, the endpoints, the business rules and how the frontend consumes them.
+This document describes how friendships work in Chaos Resources: the data model, the lifecycle of a request, the endpoints, the business rules and how the frontend consumes them.
 
 **Reference source code**
 

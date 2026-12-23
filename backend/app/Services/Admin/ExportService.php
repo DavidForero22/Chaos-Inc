@@ -94,7 +94,7 @@ class ExportService
 
     private function stream(string $name, array $header, callable $body): StreamedResponse
     {
-        $file = "chaos-inc-{$name}-" . now()->format('Y-m-d') . '.csv';
+        $file = "chaos-resources-{$name}-" . now()->format('Y-m-d') . '.csv';
 
         return response()->streamDownload(function () use ($header, $body) {
             $out = fopen('php://output', 'w');

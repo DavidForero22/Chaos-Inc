@@ -79,7 +79,7 @@ export function NavLinks({
 				to="/know-more"
 				className={getLinkClass(styles.tabKnow)}
 				onClick={onItemClick}
-				aria-label="Más información sobre Chaos Inc."
+				aria-label="Más información sobre Chaos Resources"
 			>
 				<span className={styles.label}><FaQuestion aria-hidden="true" /> Saber Más</span>
 			</NavLink>

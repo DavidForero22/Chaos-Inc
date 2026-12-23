@@ -48,7 +48,7 @@ services:
     volumes:
       - storage_data:/var/www/html/storage/app
     environment:
-      APP_NAME: "Chaos Inc."
+      APP_NAME: "Chaos Resources"
       APP_ENV: production
       APP_KEY: "${APP_KEY}"
       APP_DEBUG: "false"

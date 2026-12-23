@@ -4,7 +4,7 @@
 
 # Sistema de niveles y experiencia
 
-Este documento explica cómo ganan experiencia (XP) los jugadores de Chaos Inc., cómo se convierte esa experiencia en un nivel, dónde se muestra y cómo modificar las reglas.
+Este documento explica cómo ganan experiencia (XP) los jugadores de Chaos Resources, cómo se convierte esa experiencia en un nivel, dónde se muestra y cómo modificar las reglas.
 
 **Código fuente de referencia**
 

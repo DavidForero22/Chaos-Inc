@@ -4,7 +4,7 @@
 
 # Sistema de amistades
 
-Este documento describe cómo funciona el sistema de amistades de Chaos Inc.: el modelo de datos, el ciclo de vida de una solicitud, los endpoints, las reglas de negocio y cómo lo consume el frontend.
+Este documento describe cómo funciona el sistema de amistades de Chaos Resources: el modelo de datos, el ciclo de vida de una solicitud, los endpoints, las reglas de negocio y cómo lo consume el frontend.
 
 **Código fuente de referencia**
 

@@ -43,7 +43,7 @@ export default function TabsModalLayout({
 	loadingText = "Procesando...",
 	children,
 	disableBackdropClick = false,
-	tab = "Chaos Inc.",
+	tab = "Chaos Resources",
 }: TabsModalLayoutProps) {
 	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(onClose, disableBackdropClick);
 

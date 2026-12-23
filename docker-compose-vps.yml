@@ -20,7 +20,7 @@ x-backend: &backend
   restart: unless-stopped
   logging: *logging
   environment: &backend-env
-    APP_NAME: "Chaos Inc."
+    APP_NAME: "Chaos Resources"
     APP_ENV: production
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?Falta APP_KEY}

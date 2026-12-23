@@ -4,7 +4,7 @@
 
 # Levels and experience
 
-This document explains how Chaos Inc. players earn experience (XP), how it turns into a level, where it is shown and how to change the rules.
+This document explains how Chaos Resources players earn experience (XP), how it turns into a level, where it is shown and how to change the rules.
 
 **Reference source code**
 

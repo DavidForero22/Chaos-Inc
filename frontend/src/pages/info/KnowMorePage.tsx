@@ -13,12 +13,12 @@ export default function KnowMorePage() {
 			</h1>
 
 			<h2 className="text-xl mb-8 opacity-80 border-b border-gray-400 pb-2 font-bold">
-				Sobre Chaos Inc.
+				Sobre Chaos Resources
 			</h2>
 
 			<div className="space-y-4">
 				<p>
-					Chaos Inc. ha sido desarrollado por una única persona, naciendo como
+					Chaos Resources ha sido desarrollado por una única persona, naciendo como
 					un proyecto de fin de curso para un grado de formación profesional
 					superior en Desarrollo de Aplicaciones Web en el centro educativo
 					U-Tad.

@@ -158,7 +158,7 @@ export default function ProfileActions({
 						</p>
 						<p id="warning-description" className={styles.cardText}>
 							Esta acción es <strong>irreversible</strong>. Todos tus registros,
-							logros y estadísticas se eliminarán de los servidores de Chaos Inc.
+							logros y estadísticas se eliminarán de los servidores de Chaos Resources.
 						</p>
 						<div
 							className={styles.actionsRow}

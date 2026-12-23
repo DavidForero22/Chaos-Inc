@@ -8,7 +8,7 @@ export default function GameTheme() {
 			</h3>
 			<div className="space-y-3 text-gray-700 leading-relaxed">
 				<p>
-					<strong>Chaos Inc.</strong> es un juego de cartas de engaño, astucia y
+					<strong>Chaos Resources</strong> es un juego de cartas de engaño, astucia y
 					supervivencia en una empresa corrupta con el mismo nombre del juego.
 				</p>
 				<p>

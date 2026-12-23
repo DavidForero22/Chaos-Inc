@@ -18,7 +18,7 @@ export interface UnactiveAchievement {
 export const ACHIEVEMENTS: Achievement[] = [
 	{
 		id: "ach_win_intern",
-		title: "El Lobo de Chaos INC",
+		title: "El Lobo de Chaos Resources",
 		technicalDescription: "Gana una partida como Becaria.",
 		lore: "Ya no tendrás que revisar cada dia si te han puesto pegamento ultra fuerte en tu taza de café.",
 		image: "/achievements/ach_1.jpg",

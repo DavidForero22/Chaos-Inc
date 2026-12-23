@@ -4,7 +4,7 @@
 
 # Guía: crear una carta nueva
 
-Guía paso a paso para añadir una carta a Chaos Inc., de principio a fin: configuración, reglas, efecto, base de datos, frontend y pruebas.
+Guía paso a paso para añadir una carta a Chaos Resources, de principio a fin: configuración, reglas, efecto, base de datos, frontend y pruebas.
 
 > Antes de empezar, conviene leer [`cards-system.md`](cards-system.es.md) para entender cómo funcionan el catálogo, el mazo y el flujo de «jugar una carta». Esta guía asume ese contexto.
 

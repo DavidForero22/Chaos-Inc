@@ -2,9 +2,9 @@
 
 [⬅️ Back to the README](../README.md)
 
-# Chaos Inc. — Backend
+# Chaos Resources — Backend
 
-REST API, real-time event server and background processing for **Chaos Inc.**, built with **Laravel 13**.
+REST API, real-time event server and background processing for **Chaos Resources**, built with **Laravel 13**.
 
 ---
 

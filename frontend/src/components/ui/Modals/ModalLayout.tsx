@@ -20,7 +20,7 @@ interface ModalLayoutProps {
 	disableBackdropClick?: boolean;
 	hideSubmit?: boolean;
 	closeOnly?: boolean;
-	/** Texto de la pestaña de la carpeta (por defecto, «Chaos Inc.») */
+	/** Texto de la pestaña de la carpeta (por defecto, «Chaos Resources») */
 	tab?: string;
 	/** Acción delicada: cinta de precaución y botón rojo. Con texto, sustituye al de la cinta */
 	danger?: boolean | string;
@@ -75,7 +75,7 @@ export default function ModalLayout({
 	disableBackdropClick = false,
 	hideSubmit = false,
 	closeOnly = false,
-	tab = "Chaos Inc.",
+	tab = "Chaos Resources",
 	danger = false,
 }: ModalLayoutProps) {
 	// Animación de cierre, Escape y clic fuera

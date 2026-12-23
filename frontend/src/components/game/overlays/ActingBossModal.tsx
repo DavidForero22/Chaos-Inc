@@ -19,7 +19,7 @@ export function ActingBossModal({ onClose }: ActingBossModalProps) {
 		>
 			<div className={styles.content}>
 				<div className={styles.head}>
-					<p className={styles.sender}>Chaos Inc., Recursos Humanos</p>
+					<p className={styles.sender}>Chaos Resources, Recursos Humanos</p>
 					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
 						Interino
 					</span>

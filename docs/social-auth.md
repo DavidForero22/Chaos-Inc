@@ -4,7 +4,7 @@
 
 # Social sign-in
 
-This document explains how signing in with **Google** and **Discord** works in Chaos Inc.: required configuration, the full OAuth flow, linking and unlinking accounts, and error handling.
+This document explains how signing in with **Google** and **Discord** works in Chaos Resources: required configuration, the full OAuth flow, linking and unlinking accounts, and error handling.
 
 **Reference source code**
 
@@ -44,7 +44,7 @@ This document explains how signing in with **Google** and **Discord** works in C
 
 - Supported providers: **`google`** and **`discord`** (`ALLOWED_PROVIDERS` constant; anything else returns `404`). Google uses Laravel Socialite and Discord the community package `socialiteproviders/discord`.
 - It is **session (cookie) authentication**, like password sign-in: after the OAuth flow the user is authenticated on the `web` guard and gets the session cookie. **No tokens are issued** to the frontend.
-- One Chaos Inc. account can have **several sign-in methods** at once: password, Google and/or Discord. The identity is always the `users` record; social accounts are additional methods (`social_accounts`).
+- One Chaos Resources account can have **several sign-in methods** at once: password, Google and/or Discord. The identity is always the `users` record; social accounts are additional methods (`social_accounts`).
 - OAuth routes live in `routes/web.php` (not in the API) because Socialite stores in the **session** the `state` parameter that protects the flow against CSRF.
 
 ---
@@ -101,7 +101,7 @@ Constraints and indexes:
 | Constraint | Effect |
 | --- | --- |
 | `UNIQUE (user_id, provider_name)` | A user can link only **one** Google and **one** Discord account. |
-| `UNIQUE (provider_name, provider_id)` | A Google/Discord account can be linked to only **one** Chaos Inc. user. |
+| `UNIQUE (provider_name, provider_id)` | A Google/Discord account can be linked to only **one** Chaos Resources user. |
 | `INDEX (provider_name)` | Speeds up admin panel statistics. |
 
 ### Changes in `users` that make it possible

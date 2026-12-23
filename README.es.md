@@ -1,17 +1,17 @@
 🌐 **Español** · [English](README.md)
 
-# Chaos Inc.
+# Chaos Resources
 
 > Un juego de cartas multijugador en tiempo real para navegador, donde los revólveres son grapadoras, las balas son correos "con copia a todos" y el objetivo es **sobrevivir a la reestructuración**.
 
-**Chaos Inc.** traslada la tensión del juego de mesa [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) del Salvaje Oeste a una oficina moderna al borde del colapso. Es una plataforma web completa: cuentas de usuario, invitados, salas en tiempo real, amistades, logros, niveles de experiencia, clasificación y panel de administración.
+**Chaos Resources** traslada la tensión del juego de mesa [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) del Salvaje Oeste a una oficina moderna al borde del colapso. Es una plataforma web completa: cuentas de usuario, invitados, salas en tiempo real, amistades, logros, niveles de experiencia, clasificación y panel de administración.
 
 El proyecto es el trabajo de fin de curso del ciclo formativo de grado superior de **Desarrollo de Aplicaciones Web**.
 
 - Repositorio: <https://github.com/DavidForero22/Chaos-Inc>
 
 <p align="center">
-  <img src="docs/assets/gameplay.gif" alt="Una partida de Chaos Inc.: el jefe ataca y el rival reacciona" width="820">
+  <img src="docs/assets/gameplay.gif" alt="Una partida de Chaos Resources: el jefe ataca y el rival reacciona" width="820">
 </p>
 
 ---
@@ -122,7 +122,7 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 
 ## Arquitectura
 
-Chaos Inc. sigue un modelo de **desacoplamiento híbrido**: una SPA en React que consume una API REST privada en Laravel y recibe eventos en tiempo real mediante WebSockets.
+Chaos Resources sigue un modelo de **desacoplamiento híbrido**: una SPA en React que consume una API REST privada en Laravel y recibe eventos en tiempo real mediante WebSockets.
 
 ```mermaid
 flowchart LR

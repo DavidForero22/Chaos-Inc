@@ -4,7 +4,7 @@
 
 # Sistema de salas y partidas
 
-Este documento explica cómo funcionan las **salas** de Chaos Inc., desde que se crean hasta que la partida termina y se limpian sus datos. Cubre el ciclo de vida de la sala, la identidad del jugador, las desconexiones y reconexiones, y el motor de turnos y reacciones de la partida en curso.
+Este documento explica cómo funcionan las **salas** de Chaos Resources, desde que se crean hasta que la partida termina y se limpian sus datos. Cubre el ciclo de vida de la sala, la identidad del jugador, las desconexiones y reconexiones, y el motor de turnos y reacciones de la partida en curso.
 
 **Código fuente de referencia**
 

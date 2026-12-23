@@ -2,9 +2,9 @@
 
 [⬅️ Volver al README](../README.es.md)
 
-# Chaos Inc. — Frontend
+# Chaos Resources — Frontend
 
-Aplicación de una sola página (SPA) de **Chaos Inc.**, construida con **React 19 + TypeScript + Vite**. Consume la API REST de Laravel y recibe los eventos de la partida en tiempo real mediante WebSockets.
+Aplicación de una sola página (SPA) de **Chaos Resources**, construida con **React 19 + TypeScript + Vite**. Consume la API REST de Laravel y recibe los eventos de la partida en tiempo real mediante WebSockets.
 
 Para una visión general del proyecto, consulta el [README principal](../README.es.md).
 

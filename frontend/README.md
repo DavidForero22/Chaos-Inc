@@ -2,9 +2,9 @@
 
 [⬅️ Back to the README](../README.md)
 
-# Chaos Inc. — Frontend
+# Chaos Resources — Frontend
 
-Single-page application for **Chaos Inc.**, built with **React 19 + TypeScript + Vite**. It consumes the Laravel REST API and receives match events in real time over WebSockets.
+Single-page application for **Chaos Resources**, built with **React 19 + TypeScript + Vite**. It consumes the Laravel REST API and receives match events in real time over WebSockets.
 
 ---
 

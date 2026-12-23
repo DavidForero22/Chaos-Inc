@@ -4,7 +4,7 @@
 
 # Achievements: how they work and how to create one
 
-This document explains the Chaos Inc. achievement system — where each achievement is defined, when it is evaluated and how the player is notified — and includes a step-by-step guide to **create new ones**.
+This document explains the Chaos Resources achievement system — where each achievement is defined, when it is evaluated and how the player is notified — and includes a step-by-step guide to **create new ones**.
 
 **Reference source code**
 
@@ -67,7 +67,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
-| `ach_win_intern` | El Lobo de Chaos INC | Win as Intern (without being promoted to Boss). | Match end |
+| `ach_win_intern` | El Lobo de Chaos Resources | Win as Intern (without being promoted to Boss). | Match end |
 | `ach_win_secretary` | Lamebotas Profesional | Win as Secretary (without being promoted). | Match end |
 | `ach_win_boss` | Jefazo del Año | Win as the original Boss. | Match end |
 | `ach_win_unionist` | Abajo con el Trabajo | Win as Unionist. | Match end |

@@ -4,7 +4,7 @@
 
 # Autenticación social
 
-Este documento explica cómo funciona el inicio de sesión con **Google** y **Discord** en Chaos Inc.: la configuración necesaria, el flujo OAuth completo, cómo se vinculan y desvinculan las cuentas, y cómo se gestionan los errores.
+Este documento explica cómo funciona el inicio de sesión con **Google** y **Discord** en Chaos Resources: la configuración necesaria, el flujo OAuth completo, cómo se vinculan y desvinculan las cuentas, y cómo se gestionan los errores.
 
 **Código fuente de referencia**
 
@@ -44,7 +44,7 @@ Este documento explica cómo funciona el inicio de sesión con **Google** y **Di
 
 - Proveedores admitidos: **`google`** y **`discord`** (constante `ALLOWED_PROVIDERS` del controlador; cualquier otro devuelve `404`). Google usa Laravel Socialite y Discord el paquete comunitario `socialiteproviders/discord`.
 - Es una **autenticación con sesión (cookies)**, igual que el inicio de sesión con contraseña: al terminar el flujo OAuth, el usuario queda autenticado en el guard `web` y recibe la cookie de sesión. **No se emiten tokens** hacia el frontend.
-- Una cuenta de Chaos Inc. puede tener **varios métodos de acceso** a la vez: contraseña, Google y/o Discord. La identidad es siempre el registro de `users`; las cuentas sociales son métodos de acceso adicionales (`social_accounts`).
+- Una cuenta de Chaos Resources puede tener **varios métodos de acceso** a la vez: contraseña, Google y/o Discord. La identidad es siempre el registro de `users`; las cuentas sociales son métodos de acceso adicionales (`social_accounts`).
 - Las rutas OAuth viven en `routes/web.php` (no en la API) porque Socialite guarda en la **sesión** el parámetro `state` que protege del CSRF durante el flujo.
 
 ---
@@ -101,7 +101,7 @@ Restricciones e índices:
 | Restricción | Efecto |
 | --- | --- |
 | `UNIQUE (user_id, provider_name)` | Un usuario solo puede vincular **una** cuenta de Google y **una** de Discord. |
-| `UNIQUE (provider_name, provider_id)` | Una cuenta de Google/Discord solo puede estar vinculada a **un** usuario de Chaos Inc. |
+| `UNIQUE (provider_name, provider_id)` | Una cuenta de Google/Discord solo puede estar vinculada a **un** usuario de Chaos Resources. |
 | `INDEX (provider_name)` | Acelera las estadísticas del panel de administración. |
 
 ### Cambios en `users` que lo hacen posible

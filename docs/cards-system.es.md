@@ -4,7 +4,7 @@
 
 # Sistema de cartas
 
-Este documento explica cómo funcionan las cartas de Chaos Inc.: dónde se definen, cómo se construye y reparte el mazo, qué ocurre cuando se juega una carta, cómo se registran el uso y los descubrimientos, y cómo las muestra el frontend.
+Este documento explica cómo funcionan las cartas de Chaos Resources: dónde se definen, cómo se construye y reparte el mazo, qué ocurre cuando se juega una carta, cómo se registran el uso y los descubrimientos, y cómo las muestra el frontend.
 
 > Para **añadir una carta nueva**, consulta la guía paso a paso en [`new-cards.md`](new-cards.es.md). Este documento es la referencia de cómo funciona lo que ya existe.
 

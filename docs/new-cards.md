@@ -4,7 +4,7 @@
 
 # Guide: creating a new card
 
-Step-by-step guide to add a card to Chaos Inc. from start to finish: configuration, rules, effect, database, frontend and testing.
+Step-by-step guide to add a card to Chaos Resources from start to finish: configuration, rules, effect, database, frontend and testing.
 
 > Read [`cards-system.md`](cards-system.md) first to understand the catalogue, the deck and the "play a card" flow. This guide assumes that context.
 

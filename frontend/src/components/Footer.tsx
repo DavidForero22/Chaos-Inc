@@ -18,7 +18,7 @@ export default function Footer() {
 		<footer className={styles.wrap}>
 			<div className={styles.card}>
 				<div className={`${styles.col} ${styles.brand}`}>
-					<p className={styles.name}>Chaos Inc.</p>
+					<p className={styles.name}>Chaos Resources</p>
 					<p className={styles.tagline}>Un juego de roles ocultos de 15 a 30 minutos para 3 a 6 personas.</p>
 				</div>
 
@@ -56,7 +56,7 @@ export default function Footer() {
 					</ul>
 				</div>
 
-				<p className={styles.bar}>© {new Date().getFullYear()} Chaos Inc.</p>
+				<p className={styles.bar}>© {new Date().getFullYear()} Chaos Resources</p>
 			</div>
 		</footer>
 	);

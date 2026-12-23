@@ -4,7 +4,7 @@
 
 # Rooms and matches
 
-This document explains how Chaos Inc. **rooms** work, from creation until the match ends and its data is cleaned up: room lifecycle, player identity, disconnections and reconnections, and the turn and reaction engine.
+This document explains how Chaos Resources **rooms** work, from creation until the match ends and its data is cleaned up: room lifecycle, player identity, disconnections and reconnections, and the turn and reaction engine.
 
 **Reference source code**
 

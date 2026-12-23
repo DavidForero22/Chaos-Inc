@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/health', function () {
-    return response()->json(['status' => 'healthy', 'message' => 'Chaos Inc. API is running'], 200);
+    return response()->json(['status' => 'healthy', 'message' => 'Chaos Resources API is running'], 200);
 });
 
 /*

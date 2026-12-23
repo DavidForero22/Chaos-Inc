@@ -4,7 +4,7 @@
 
 # Logros: cómo funcionan y cómo crear uno nuevo
 
-Este documento explica el sistema de logros de Chaos Inc. —dónde se define cada logro, cuándo se evalúa y cómo se notifica al jugador— y, sobre esa base, incluye una guía paso a paso para **crear logros nuevos**.
+Este documento explica el sistema de logros de Chaos Resources —dónde se define cada logro, cuándo se evalúa y cómo se notifica al jugador— y, sobre esa base, incluye una guía paso a paso para **crear logros nuevos**.
 
 **Código fuente de referencia**
 
@@ -73,7 +73,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
-| `ach_win_intern` | El Lobo de Chaos INC | Ganar como Becaria (sin haber sido ascendida a Jefe). | Fin de partida |
+| `ach_win_intern` | El Lobo de Chaos Resources | Ganar como Becaria (sin haber sido ascendida a Jefe). | Fin de partida |
 | `ach_win_secretary` | Lamebotas Profesional | Ganar como Secretario (sin haber sido ascendido). | Fin de partida |
 | `ach_win_boss` | Jefazo del Año | Ganar como Jefe original. | Fin de partida |
 | `ach_win_unionist` | Abajo con el Trabajo | Ganar como Sindicalista. | Fin de partida |
