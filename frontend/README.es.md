@@ -97,7 +97,9 @@ Plantilla en [`.env.example`](.env.example). Vite solo expone las variables con 
 frontend/
 ├── public/                   # Imágenes estáticas: cartas, roles, logros, guía, extras…
 ├── src/
-│   ├── main.tsx              # Punto de entrada
+│   ├── main.tsx              # Punto de entrada: lanza la animación de inicio y pide boot.tsx
+│   ├── boot.tsx              # Monta la aplicación de React
+│   ├── intro/                # Animación de inicio (la pelea): escena, dibujos y control
 │   ├── App.tsx               # Router, rutas y componentes globales
 │   ├── bootstrap.ts          # Configura axios global e inicializa Echo
 │   ├── echo.ts               # Instancia de Laravel Echo (Reverb)
@@ -243,6 +245,8 @@ Los detalles de cómo responde el servidor a cada paso están en [`docs/rooms.md
 | `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Caché de la sesión (se valida siempre con `/me`). |
 
 > `localStorage` es solo una caché de conveniencia: la autenticación real es la cookie de sesión del servidor.
+
+En `sessionStorage`, `intro-vista` evita repetir la animación de inicio durante la sesión. Para volver a verla, borra esa clave y recarga.
 
 ---
 

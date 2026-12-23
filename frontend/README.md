@@ -95,7 +95,9 @@ Template in [`.env.example`](.env.example). `VITE_*` variables are **embedded at
 frontend/
 ├── public/                   # Static images: cards, roles, achievements, guide, extras…
 ├── src/
-│   ├── main.tsx              # Entry point
+│   ├── main.tsx              # Entry point: plays the intro and requests boot.tsx
+│   ├── boot.tsx              # Mounts the React app
+│   ├── intro/                # Start-up animation (the fight): scene, drawings and control
 │   ├── App.tsx               # Router and global components
 │   ├── bootstrap.ts          # Global axios setup and Echo
 │   ├── echo.ts               # Laravel Echo instance
@@ -223,6 +225,8 @@ Server behaviour is described in [`docs/rooms.md`](../docs/rooms.md).
 | `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Session cache (always validated with `/me`). |
 
 > `localStorage` is only a convenience cache: real authentication is the server session cookie.
+
+In `sessionStorage`, `intro-vista` stops the start-up animation from repeating during the session. To watch it again, delete that key and reload.
 
 ---
 

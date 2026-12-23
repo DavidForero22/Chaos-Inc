@@ -1,0 +1,56 @@
+/* Animación de inicio (src/intro). Por encima de todo mientras se carga la web */
+.intro {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483000;
+	overflow: hidden;
+	cursor: pointer;
+	user-select: none;
+}
+
+.intro-mundo {
+	position: absolute;
+	top: 0;
+	left: 0;
+	overflow: hidden;
+	transform-origin: 0 0;
+}
+
+.intro-mundo div {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.intro-mundo svg,
+.intro-mundo canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	overflow: visible;
+}
+
+.intro-saltar {
+	position: absolute;
+	right: max(16px, env(safe-area-inset-right));
+	bottom: max(16px, env(safe-area-inset-bottom));
+	min-height: 44px;
+	padding: 0 1.1rem;
+	border: 2px solid #14100f;
+	border-radius: 8px;
+	background: #fffdf6;
+	color: #14100f;
+	font: 700 1rem var(--ar-titulo, sans-serif);
+	cursor: pointer;
+}
+
+.intro-saltar:focus-visible {
+	outline: 3px solid #14100f;
+	outline-offset: 3px;
+}
+
+/* Sin barra de desplazamiento mientras tapa la página */
+.con-intro {
+	overflow: hidden;
+}

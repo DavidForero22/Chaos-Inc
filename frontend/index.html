@@ -30,6 +30,20 @@
   <meta name="twitter:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
 
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Londrina+Solid:wght@400;900&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+
+  <!-- Animación de inicio (src/intro): una vez por sesión, y nunca al entrar directamente en una sala, una partida,
+       la administración o al volver de un inicio de sesión. El fondo evita ver la página a medias hasta que empieza -->
+  <style>
+    html[data-intro]::before { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #a9c0c6; }
+  </style>
+  <script>
+    try {
+      if (!sessionStorage.getItem("intro-vista")
+        && !/^\/(rooms\/.|game|pruebas|admin)/.test(location.pathname)
+        && !/[?&]login=/.test(location.search)) document.documentElement.dataset.intro = "1";
+      sessionStorage.setItem("intro-vista", "1");
+    } catch (e) { /* sin almacenamiento no hay animación */ }
+  </script>
 </head>
 
 <body>

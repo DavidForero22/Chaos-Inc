@@ -19,6 +19,15 @@ function PageSkeleton() {
 	return <SkeletonPage />;
 }
 
+/** Avisa a la animación de inicio de que la primera página ya está pintada */
+function PageReady() {
+	useEffect(() => {
+		document.documentElement.dataset.pagina = "lista";
+		window.dispatchEvent(new Event("pagina-lista"));
+	}, []);
+	return null;
+}
+
 export default function NotebookLayout() {
 	const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -61,6 +70,7 @@ export default function NotebookLayout() {
 					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
 					<Suspense fallback={<PageSkeleton />}>
 						<Outlet />
+						<PageReady />
 					</Suspense>
 				</div>
 

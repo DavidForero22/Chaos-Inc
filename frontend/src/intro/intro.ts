@@ -1,0 +1,99 @@
+// src/intro/intro.ts
+// Controla la animación de inicio. index.html decide si toca verla y pone data-intro en <html>;
+// aquí se reproduce, se espera a que la página esté lista y se retira.
+
+import "./intro.css";
+import { COVERED, createFight, EXIT, LOOP, TITLE_END } from "./scene";
+import { TITLE_FONT } from "./stage";
+
+/** Lo lanza la maqueta cuando la primera página ya está pintada */
+export const PAGE_READY = "pagina-lista";
+/** Pase lo que pase, a los nueve segundos se entra en la web */
+const MAX_WAIT = 9000;
+/** Lo que se ve el título quieto con «reducir movimiento» */
+const STILL = 1200;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/** La página está pintada y las imágenes que se ven, descargadas */
+async function pageReady() {
+	if (!document.documentElement.dataset.pagina)
+		await new Promise<void>((done) => window.addEventListener(PAGE_READY, () => done(), { once: true }));
+	const images = [...document.querySelectorAll<HTMLImageElement>("#root img")].filter((img) => img.getBoundingClientRect().top < innerHeight);
+	await Promise.all(images.map((img) => img.decode().catch(() => {})));
+}
+
+export async function playIntro() {
+	const root = document.documentElement;
+	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	let ready = false;
+	void Promise.race([pageReady(), wait(MAX_WAIT)]).then(() => (ready = true));
+
+	const overlay = document.createElement("div");
+	overlay.className = "intro";
+	overlay.innerHTML = '<div class="intro-mundo" aria-hidden="true"></div><button type="button" class="intro-saltar">Saltar</button>';
+	const world = overlay.firstElementChild as HTMLElement;
+
+	// Medidas de la escena: como mínimo las del diseño, y el resto de la pantalla se llena con más pared
+	const wide = innerWidth > innerHeight;
+	const scale = Math.min(innerWidth / (wide ? 1180 : 760), innerHeight / (wide ? 680 : 1300));
+	const W = Math.round(innerWidth / scale), H = Math.round(innerHeight / scale);
+	const fit = () => {
+		const k = Math.max(innerWidth / W, innerHeight / H);
+		world.style.cssText = `width:${W}px;height:${H}px;transform:translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`;
+	};
+	fit();
+
+	const font = document.fonts.load(TITLE_FONT, "CHAOS").catch(() => []);
+	if (calm) await Promise.race([font, wait(800)]);
+	const render = createFight(world, W, H, Math.min(1.6, scale * Math.min(devicePixelRatio, 1.5)));
+	let t = calm ? TITLE_END : 0, extra = 0, out = -1, skipped = false;
+	render(t, extra, out);
+	document.body.append(overlay);
+	delete root.dataset.intro;
+	root.classList.add("con-intro");
+
+	const skip = () => (skipped = true);
+	overlay.addEventListener("click", skip);
+	window.addEventListener("keydown", skip);
+	window.addEventListener("resize", fit);
+
+	if (calm) {
+		const start = performance.now();
+		while (!skipped && (!ready || performance.now() - start < STILL)) await wait(60);
+	} else {
+		await new Promise<void>((done, fail) => {
+			let last = performance.now();
+			const frame = (now: number) => {
+				const dt = Math.min(0.1, (now - last) / 1000);
+				last = now;
+				t += dt;
+				if (t >= LOOP[1] && t - dt < LOOP[1] && !ready && !skipped) {
+					t -= LOOP[1] - LOOP[0];
+					extra += LOOP[1] - LOOP[0];
+				}
+				if (out >= 0) {
+					// Con la pantalla tapada de humo se espera, si hace falta, a que haya algo que enseñar
+					const next = out + dt;
+					out = !ready && next > COVERED ? COVERED : next;
+				} else if (skipped || t >= TITLE_END) out = 0;
+				if (out >= COVERED) root.classList.remove("con-intro");
+				try {
+					render(t, extra, out);
+				} catch (error) {
+					// Si algo falla, main.tsx retira la animación y deja la web a la vista
+					return fail(error);
+				}
+				if (out >= EXIT) done();
+				else requestAnimationFrame(frame);
+			};
+			requestAnimationFrame(frame);
+		});
+	}
+
+	root.classList.remove("con-intro");
+	overlay.removeEventListener("click", skip);
+	window.removeEventListener("keydown", skip);
+	window.removeEventListener("resize", fit);
+	overlay.remove();
+}

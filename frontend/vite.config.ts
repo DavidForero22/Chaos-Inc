@@ -1,9 +1,29 @@
-import { defineConfig } from "vite";
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+/**
+ * main.tsx pide la web (boot.tsx) con import() para que la animación de inicio no la espere.
+ * Esto la anuncia ya en el HTML: sin ello, cada carga tardaría un viaje de red más.
+ */
+const preloadBoot = (): Plugin => ({
+	name: "preload-boot",
+	transformIndexHtml: {
+		order: "post",
+		handler(html, { bundle }) {
+			const boot = Object.values(bundle ?? {}).find((file) => file.type === "chunk" && file.name === "boot");
+			if (boot?.type !== "chunk") return;
+			const tag = (attrs: HtmlTagDescriptor["attrs"]): HtmlTagDescriptor => ({ tag: "link", attrs: { ...attrs, crossorigin: true }, injectTo: "head" });
+			return [
+				...[boot.fileName, ...boot.imports].filter((file) => !html.includes(file)).map((file) => tag({ rel: "modulepreload", href: `/${file}` })),
+				...[...(boot.viteMetadata?.importedCss ?? [])].map((file) => tag({ rel: "preload", as: "style", href: `/${file}` })),
+			];
+		},
+	},
+});
+
 export default defineConfig({
-	plugins: [react(), tailwindcss()],
+	plugins: [react(), tailwindcss(), preloadBoot()],
 	server: {
 		watch: {
 			usePolling: true,

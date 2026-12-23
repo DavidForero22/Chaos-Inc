@@ -1,7 +1,14 @@
-import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.tsx";
 
-import "./bootstrap";
+// La animación de inicio va en su propio archivo, pequeño, para que empiece mientras se descarga la web
+if (document.documentElement.dataset.intro) {
+	import("./intro/intro.ts")
+		.then(({ playIntro }) => playIntro())
+		.catch(() => {
+			delete document.documentElement.dataset.intro;
+			document.documentElement.classList.remove("con-intro");
+			document.querySelector(".intro")?.remove();
+		});
+}
 
-createRoot(document.getElementById("root")!).render(<App />);
+import("./boot.tsx");
