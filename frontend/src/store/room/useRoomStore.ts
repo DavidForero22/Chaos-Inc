@@ -31,8 +31,6 @@ interface RoomState {
 	passwordError: string;
 	hasToken: boolean;
 	wasKicked: boolean;
-	/** Panel lateral de la sala de espera */
-	isPanelOpen: boolean;
 
 	// --- ACCIONES LOCALES ---
 	setRoom: (room: RoomData | null) => void;
@@ -41,7 +39,6 @@ interface RoomState {
 	setIsFirstLoad: (isFirstLoad: boolean) => void;
 	resetRoomStore: (keepRoom?: boolean) => void;
 	setWasKicked: (value: boolean) => void;
-	setPanelOpen: (open: boolean) => void;
 
 	// --- ACCIONES DE RED ---
 	fetchRoomData: () => Promise<void>;
@@ -64,7 +61,6 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 	passwordError: "",
 	hasToken: !!localStorage.getItem("game_token"),
 	wasKicked: false,
-	isPanelOpen: true,
 
 	// --- ACCIONES LOCALES ---
 	setRoom: (room) => {
@@ -261,7 +257,6 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 	},
 
 	setWasKicked: (value: boolean) => set({ wasKicked: value }),
-	setPanelOpen: (open) => set({ isPanelOpen: open }),
 }));
 
 /**

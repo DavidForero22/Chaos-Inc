@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useLobby } from "../../hooks/lobby/useLobby.ts";
 import RoomList from "../../components/rooms/RoomList";
 import CreateRoomModal from "../../components/rooms/CreateRoomModal";
+import WaitingRoom from "../../components/lobby/WaitingRoom";
 import GuestNameModal from "../../components/lobby/GuestNameModal";
 import RoomPasswordBoard from "../../components/lobby/RoomPasswordModal.tsx";
 import LoginModal from "../../components/ui/Modals/AuthModal/LoginModal";
@@ -36,7 +37,8 @@ export default function RoomsPage() {
 		isValidatingRoom,
 	} = useLobby();
 	const { user, isGuest } = useAuthStore();
-	const setPanelOpen = useRoomStore((state) => state.setPanelOpen);
+	const currentRoom = useRoomStore((state) => state.room);
+	const fetchRoomData = useRoomStore((state) => state.fetchRoomData);
 	const navigate = useNavigate();
 
 	const [showCreateModal, setShowCreateModal] = useState(false);
@@ -103,7 +105,11 @@ export default function RoomsPage() {
 	const onReturn = () => {
 		setNotice(null);
 		if (activeRoom?.status === "in_game") navigate(`/game/${activeRoom.room_id}`);
-		else setPanelOpen(true);
+		// En espera se entra solo en cuanto llegan los datos: si no han llegado, se piden otra vez
+		else
+			fetchRoomData().catch(() =>
+				setNotice({ text: "No hemos podido abrir tu sala. Vuelve a intentarlo." }),
+			);
 	};
 
 	const onCreate = () => {
@@ -178,6 +184,11 @@ export default function RoomsPage() {
 			/>
 		);
 	};
+
+	// Ya estás dentro de una sala que espera: se ve por dentro en lugar del pasillo
+	if (user && currentRoom?.status === "waiting" && currentRoom.room_id === activeRoomId) {
+		return <WaitingRoom key={currentRoom.room_id} room={currentRoom} />;
+	}
 
 	return (
 		<main className="pb-6">

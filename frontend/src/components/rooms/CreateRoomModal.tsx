@@ -52,7 +52,8 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 			useRoomStore.setState({
 				roomId: response.data.room_id,
 				hasToken: true,
-				room: rawRoomData,
+				// La respuesta trae los datos en bruto, sin personajes: la sesión pide la sala en cuanto cambia el id
+				room: null,
 				isJoining: false,
 			});
 
