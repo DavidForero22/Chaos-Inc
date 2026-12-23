@@ -1,6 +1,7 @@
 /* src/components/profile/gallery/GalleryViewerModal.module.css */
 
 .viewerWrapper {
+	outline: none;
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -23,8 +24,8 @@
 	background: rgba(255, 255, 255, 0.08);
 	color: #d4c4a8;
 	border: none;
-	width: 32px;
-	height: 32px;
+	width: 44px;
+	height: 44px;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
@@ -42,12 +43,12 @@
 }
 
 .viewerTitle {
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-titulo);
 	font-size: 1.5rem;
-	font-weight: 900;
-	text-transform: uppercase;
-	letter-spacing: 3px;
-	color: #be8054;
+	font-weight: 700;
+	color: #fdf3df;
+	padding-inline: 36px;
+	text-align: center;
 	margin: 0;
 }
 
@@ -61,7 +62,7 @@
 
 .viewerImage {
 	max-width: min(80vw, 900px);
-	max-height: 75vh;
+	max-height: calc(100vh - 230px);
 	object-fit: contain;
 	display: block;
 	border-radius: 2px;
@@ -80,8 +81,8 @@
 	border: 1px solid rgba(255, 255, 255, 0.15);
 	color: #d4c4a8;
 	font-size: 1.1rem;
-	width: 40px;
-	height: 40px;
+	width: 44px;
+	height: 44px;
 	border-radius: 4px;
 	cursor: pointer;
 	transition: all 0.15s ease;
@@ -90,30 +91,29 @@
 	justify-content: center;
 }
 
-.pageBtn:hover:not(:disabled) {
+.pageBtn:hover:not([aria-disabled="true"]) {
 	background: rgba(184, 92, 26, 0.3);
 	border-color: #b85c1a;
 	color: #fff;
 }
 
-.pageBtn:disabled {
+.pageBtn[aria-disabled="true"] {
 	opacity: 0.25;
 	cursor: default;
 }
 
 .pageCounter {
 	font-family: "Courier New", Courier, monospace;
-	font-size: 0.85rem;
-	color: #9a8a75;
+	font-size: 1rem;
+	color: #d4c4a8;
 	min-width: 60px;
 	text-align: center;
 }
 
-.noImage {
-	color: #9a8a75;
-	font-style: italic;
-	font-family: "Courier New", Courier, monospace;
-	padding: 40px;
+.closeBtn:focus-visible,
+.pageBtn:focus-visible {
+	outline: 3px solid #fff35c;
+	outline-offset: 2px;
 }
 
 @media (max-width: 768px) {
@@ -124,6 +124,6 @@
 
 	.viewerImage {
 		max-width: 90vw;
-		max-height: 65vh;
+		max-height: min(65vh, 100vh - 230px);
 	}
 }

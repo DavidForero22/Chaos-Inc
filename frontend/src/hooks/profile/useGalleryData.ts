@@ -1,97 +1,134 @@
-// src/hooks/useGalleryData.ts
+// src/hooks/profile/useGalleryData.ts
 
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import { useAuthStore } from "../../store/auth/useAuthStore";
 import { ROLE_CONFIG, type DisplayableRole } from "../../data/game/roles";
 import {
 	RESULT_CONFIG,
 	type ConfigKey as EndingKey,
 } from "../../data/game/gameResults";
 import type {
-	EnrichedCard,
-	EnrichedEnding,
-	EnrichedExtra,
-	EnrichedRole,
-	GalleryCard,
+	GalleryItem,
+	GalleryResponse,
+	GalleryTab,
 } from "../../types/gallery";
 
+type Album = Record<GalleryTab, GalleryItem[]>;
+
+const ROLES: DisplayableRole[] = ["boss", "secretary", "intern", "union"];
+const ENDINGS: EndingKey[] = ["boss", "union", "intern", "canceled"];
+
+const TYPE_LABELS: Record<string, string> = {
+	attack: "Ataque",
+	heal: "Curación",
+	perk: "Pasiva",
+	default: "Utilidad",
+};
+
+const TARGET_LABELS: Record<string, string> = {
+	self: "Uno mismo",
+	opponent: "Un rival",
+	opponents: "Varios rivales",
+	all: "Todos",
+};
+
+function buildAlbum(data: GalleryResponse): Album {
+	const logros = data.achievements_count ?? 0;
+
+	return {
+		cards: data.cards.map((c) => ({
+			id: String(c.id),
+			tab: "cards",
+			name: c.is_discovered ? c.display_name : "Sin descubrir",
+			unlocked: c.is_discovered,
+			hint: "Juega una partida y ten esta carta en tu mano para descubrirla.",
+			kind: TYPE_LABELS[c.type] ?? c.type,
+			target: c.target && TARGET_LABELS[c.target],
+			chaotic: c.category === "chaotic",
+			text: c.description ?? "",
+			lore: c.lore ?? undefined,
+			images: c.image_path ? [`/cards/${c.image_path}`] : [],
+			discoveredAt: c.discovered_at,
+			timesPlayed: c.times_played,
+		})),
+		roles: ROLES.map((role) => {
+			const config = ROLE_CONFIG[role];
+			return {
+				id: role,
+				tab: "roles",
+				name: config.label,
+				unlocked: data.roles?.includes(role) ?? false,
+				hint: config.unlockHint,
+				kind: "Rol",
+				chaotic: false,
+				text: config.objective,
+				images: [config.image],
+			};
+		}),
+		endings: ENDINGS.map((ending) => {
+			const config = RESULT_CONFIG[ending];
+			return {
+				id: ending,
+				tab: "endings",
+				name: config.name,
+				unlocked: data.endings?.includes(ending) ?? false,
+				hint: config.unlockHint,
+				kind: "Final",
+				chaotic: false,
+				text: config.description,
+				images: [config.image],
+			};
+		}),
+		extras: data.extras.map((e) => ({
+			id: String(e.id),
+			tab: "extras",
+			name: e.name,
+			unlocked: e.is_unlocked,
+			hint: `Consigue ${e.achievements_required} ${e.achievements_required === 1 ? "logro" : "logros"}. Llevas ${logros}.`,
+			kind: "Extra",
+			chaotic: false,
+			text: e.description ?? "",
+			images: e.images?.length ? e.images : e.image ? [e.image] : [],
+		})),
+	};
+}
+
+// Última galería vista: al reabrir se muestra al momento y se actualiza por detrás
+let cache: { userId: string | null; album: Album } | null = null;
+
 export function useGalleryData() {
-	const [cards, setCards] = useState<EnrichedCard[]>([]);
-	const [roles, setRoles] = useState<EnrichedRole[]>([]);
-	const [endings, setEndings] = useState<EnrichedEnding[]>([]);
-	const [extras, setExtras] = useState<EnrichedExtra[]>([]);
-	const [loading, setLoading] = useState(true);
+	const userId = useAuthStore((s) => s.id);
+	const [album, setAlbum] = useState<Album | null>(() =>
+		cache && cache.userId === userId ? cache.album : null,
+	);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		const fetchGallery = async () => {
-			try {
-				setLoading(true);
-				const res = await api.get("/gallery", { hideLoader: true } as any);
+		let active = true;
 
-				const responseData = res.data.data || res.data;
-				const {
-					cards: rawCards,
-					roles: rawRoles,
-					endings: rawEndings,
-				} = responseData;
-
-				const enrichedCards: EnrichedCard[] = rawCards.map(
-					(card: GalleryCard) => ({
-						...card,
-						unlockHint: card.is_discovered
-							? undefined
-							: "Juega una partida y ten esta carta en tu mano para descubrirla.",
-					}),
-				);
-
-				// Enriquecer roles
-				const allRoles: DisplayableRole[] = [
-					"boss",
-					"secretary",
-					"intern",
-					"union",
-				];
-				const enrichedRoles: EnrichedRole[] = allRoles.map((role) => {
-					const config = ROLE_CONFIG[role];
-					return {
-						role,
-						label: config.label,
-						image: config.image,
-						unlockHint: config.unlockHint,
-						isUnlocked: rawRoles?.includes(role) ?? false,
-						objective: config.objective,
-					};
-				});
-
-				// Enriquecer finales
-				const allEndings: EndingKey[] = ["boss", "union", "intern", "canceled"];
-				const enrichedEndings: EnrichedEnding[] = allEndings.map((ending) => {
-					const config = RESULT_CONFIG[ending];
-					return {
-						ending,
-						name: config.name,
-						image: config.image,
-						unlockHint: config.unlockHint,
-						isUnlocked: rawEndings?.includes(ending) ?? false,
-						description: config.description,
-					};
-				});
-
-				setCards(enrichedCards);
-				setRoles(enrichedRoles);
-				setEndings(enrichedEndings);
-				setExtras(responseData.extras);
-			} catch (err: any) {
-				setError(err.response?.data?.message || "Error al cargar la galería");
+		api
+			.get("/gallery", { hideLoader: true } as any)
+			.then((res) => {
+				const next = buildAlbum(res.data.data || res.data);
+				cache = { userId, album: next };
+				if (active) {
+					setAlbum(next);
+					setError(null);
+				}
+			})
+			.catch((err: any) => {
 				console.error("Gallery error:", err);
-			} finally {
-				setLoading(false);
-			}
+				if (active) {
+					setError(err.response?.data?.message || "Error al cargar la galería");
+				}
+			});
+
+		return () => {
+			active = false;
 		};
+	}, [userId]);
 
-		fetchGallery();
-	}, []);
-
-	return { cards, roles, endings, extras, loading, error };
+	// Si falla la actualización pero hay datos guardados, se sigue mostrando el álbum
+	return { album, loading: !album && !error, error: album ? null : error };
 }

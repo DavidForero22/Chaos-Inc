@@ -1,219 +1,128 @@
-// src/components/profile/gallery/GalleryDetail.tsx
+// src/components/profile/information/gallery/GalleryDetail.tsx
 
-import type {
-	EnrichedCard,
-	EnrichedEnding,
-	EnrichedExtra,
-	EnrichedRole,
-} from "../../../../types/gallery";
-import type { ViewerItem } from "../../../../hooks/profile/useGalleryViewer.ts";
+import type { GalleryItem } from "../../../../types/gallery";
 import { CardStamps } from "./CardStamps";
+import GalleryImage from "./GalleryImage";
+import LockIcon from "./LockIcon";
 import styles from "./GalleryDetail.module.css";
 
 interface GalleryDetailProps {
-	selectedItem:
-		| EnrichedCard
-		| EnrichedRole
-		| EnrichedEnding
-		| EnrichedExtra
-		| undefined;
-	isMobile: boolean;
-	onBack: () => void;
-	onOpenViewer: (item: ViewerItem) => void;
+	item: GalleryItem;
+	position: number;
+	total: number;
+	onStep: (delta: number) => void;
+	onOpenViewer: () => void;
+	/** Solo en móvil, donde la ficha ocupa toda la hoja */
+	onBack?: () => void;
 }
 
-function isEnrichedCard(item: any): item is EnrichedCard {
-	return item && item.is_discovered !== undefined;
-}
-
-function isEnrichedRole(item: any): item is EnrichedRole {
-	return item && item.role !== undefined;
-}
-
-function isEnrichedEnding(item: any): item is EnrichedEnding {
-	return item && item.ending !== undefined;
-}
-
-function isEnrichedExtra(item: any): item is EnrichedExtra {
-	return item && item.achievements_required !== undefined;
+function formatDate(iso: string) {
+	const date = new Date(iso);
+	const sameYear = date.getFullYear() === new Date().getFullYear();
+	return date.toLocaleDateString("es-ES", {
+		day: "numeric",
+		month: "long",
+		year: sameYear ? undefined : "numeric",
+	});
 }
 
 export default function GalleryDetail({
-	selectedItem,
-	isMobile,
-	onBack,
+	item,
+	position,
+	total,
+	onStep,
 	onOpenViewer,
+	onBack,
 }: GalleryDetailProps) {
-	if (!selectedItem) {
-		return (
-			<div className={styles.emptyDetail}>
-				<p>Selecciona un objeto para ver sus detalles</p>
-			</div>
-		);
-	}
+	const isCard = item.tab === "cards";
+	const canZoom = item.unlocked && !isCard && item.images.length > 0;
 
-	let isUnlocked: boolean;
-	let name: string;
-	let imageUrl: string | null | undefined;
-	let unlockHint: string | undefined;
+	const photoClass = [
+		styles.photo,
+		isCard ? "" : styles.wide,
+		item.unlocked ? "" : styles.locked,
+		item.unlocked && item.chaotic ? styles.chaotic : "",
+	]
+		.filter(Boolean)
+		.join(" ");
 
-	// Variables de Cartas
-	let description: string | null | undefined;
-	let lore: string | null | undefined;
-	let timesPlayed: number | undefined;
-
-	// Variables para Roles y Finales
-	let extraLoreText: string | undefined;
-
-	// Para extras
-	let images: string[] | null | undefined;
-	let hasDocumentPages: boolean = false;
-
-	const isCard = isEnrichedCard(selectedItem);
-	const isRole = isEnrichedRole(selectedItem);
-	const isEnding = isEnrichedEnding(selectedItem);
-	const isExtra = isEnrichedExtra(selectedItem);
-
-	if (isCard) {
-		isUnlocked = selectedItem.is_discovered;
-		name = selectedItem.display_name;
-		imageUrl = `/cards/${selectedItem.image_path}`;
-		unlockHint = selectedItem.unlockHint;
-		description = selectedItem.description;
-		lore = selectedItem.lore;
-		timesPlayed = selectedItem.times_played;
-	} else if (isRole) {
-		isUnlocked = selectedItem.isUnlocked;
-		name = selectedItem.label;
-		imageUrl = selectedItem.image;
-		unlockHint = selectedItem.unlockHint;
-		extraLoreText = selectedItem.objective;
-	} else if (isEnding) {
-		isUnlocked = selectedItem.isUnlocked;
-		name = selectedItem.name;
-		imageUrl = selectedItem.image;
-		unlockHint = selectedItem.unlockHint;
-		extraLoreText = selectedItem.description;
-	} else {
-		// EnrichedExtra
-		isUnlocked = selectedItem.is_unlocked;
-		name = selectedItem.name;
-		images = selectedItem.is_unlocked ? selectedItem.images : null;
-		hasDocumentPages = !!(images && images.length > 0);
-		imageUrl = selectedItem.is_unlocked
-			? hasDocumentPages
-				? images![0] // preview de la primera página
-				: selectedItem.image
-			: null;
-		unlockHint = `Consigue ${selectedItem.achievements_required} logros.`;
-	}
-
-	// Solo roles, finales y extras desbloqueados abren el visor
-	const isViewable = isUnlocked && (isRole || isEnding || isExtra);
-
-	const handleImageClick = () => {
-		if (!isViewable) return;
-		onOpenViewer(selectedItem as ViewerItem);
-	};
+	const image = (
+		<GalleryImage
+			item={item}
+			sizes="(max-width: 767px) 90vw, 390px"
+			alt={item.name}
+		/>
+	);
 
 	return (
-		<div className={styles.detailContainer}>
-			{isMobile && (
-				<button onClick={onBack} className={styles.mobileBackButton}>
-					← Volver al álbum
+		<div className={styles.detail}>
+			{onBack && (
+				<button type="button" className={styles.back} onClick={onBack}>
+					<span aria-hidden="true">←</span> Volver al álbum
 				</button>
 			)}
 
-			<div className={styles.detailHeader}>
-				<div
-					className={[
-						styles.detailImageWrapper,
-						!isUnlocked ? styles.lockedDetail : "",
-						!isCard ? styles.wideImage : "",
-						isViewable ? styles.viewableImage : "",
-					]
-						.filter(Boolean)
-						.join(" ")}
-					onClick={handleImageClick}
-					role={isViewable ? "button" : undefined}
-					tabIndex={isViewable ? 0 : undefined}
-					aria-label={isViewable ? `Ver ${name} en grande` : undefined}
-					onKeyDown={
-						isViewable
-							? (e) => e.key === "Enter" && handleImageClick()
-							: undefined
-					}
-				>
-					{isUnlocked ? (
-						imageUrl ? (
-							<>
-								<img src={imageUrl} alt={name} className={styles.detailImage} />
-								{/* Overlay de hover solo para viewables */}
-								{isViewable && (
-									<div className={styles.imageHoverOverlay} aria-hidden="true">
-										{hasDocumentPages ? "Ver documento" : "Ver imagen"}
-									</div>
-								)}
-							</>
-						) : (
-							<div className={styles.missingSilhouetteLarge}>?</div>
-						)
-					) : (
-						<div className={styles.missingSilhouetteLarge}>?</div>
-					)}
-				</div>
-				<h3 className={styles.detailTitle}>
-					{isUnlocked ? name : "Desconocido"}
-				</h3>
+			<div className={styles.scroll} key={`${item.tab}-${item.id}`}>
+				{canZoom ? (
+					<button
+						type="button"
+						className={`${photoClass} ${styles.zoom}`}
+						onClick={onOpenViewer}
+						aria-label={`Ver ${item.name} en grande`}
+					>
+						{image}
+						<span className={styles.zoomLabel} aria-hidden="true">
+							{item.images.length > 1
+								? `Ver las ${item.images.length} páginas`
+								: "Ampliar"}
+						</span>
+					</button>
+				) : (
+					<div className={photoClass}>
+						{item.unlocked ? image : <LockIcon size={52} />}
+					</div>
+				)}
+
+				<h3 className={styles.title}>{item.name}</h3>
+				<CardStamps item={item} />
+
+				{item.unlocked ? (
+					<>
+						<p className={styles.text}>{item.text}</p>
+						{item.lore && <p className={styles.lore}>{item.lore}</p>}
+					</>
+				) : (
+					<div>
+						<p className={styles.howTo}>Cómo se consigue</p>
+						<p className={styles.text}>{item.hint}</p>
+					</div>
+				)}
+
+				{item.unlocked && isCard && (
+					<p className={styles.meta}>
+						{item.discoveredAt &&
+							`Descubierta el ${formatDate(item.discoveredAt)} · `}
+						{item.timesPlayed
+							? `Jugada ${item.timesPlayed} ${item.timesPlayed === 1 ? "vez" : "veces"}`
+							: "Aún sin jugar"}
+					</p>
+				)}
+				{item.unlocked && item.tab === "roles" && (
+					<p className={styles.meta}>Agradecimientos a mi amigo Danitron</p>
+				)}
 			</div>
 
-			<div className={styles.detailBody}>
-				{!isUnlocked ? (
-					<div className={styles.hintBox}>
-						<strong>Pista de desbloqueo:</strong>
-						<p>{unlockHint || "Sigue jugando para descubrir este elemento."}</p>
-					</div>
-				) : (
-					<>
-						{isCard && (
-							<div className={styles.cardInfo}>
-								<CardStamps card={selectedItem} />
-								<p className={styles.description}>{description}</p>
-								<div className={styles.separator}></div>
-								<p className={styles.lore}>{lore}</p>
-								<div className={styles.stats}>
-									<span>
-										Veces jugada: <strong>{timesPlayed}</strong>
-									</span>
-								</div>
-							</div>
-						)}
-						{(isRole || isEnding) && (
-							<div className={styles.infoBlock}>
-								<p className={styles.infoBlockTitle}>
-									{isRole ? "Rol descubierto" : "Final descubierto"}
-								</p>
-								<div className={styles.separator}></div>
-								<p className={styles.extraLoreText}>{extraLoreText}</p>
-								{isRole && (
-									<>
-										<div className={styles.separator}></div>
-										<p className={styles.acknowledgments}>
-											Agradecimientos a mi amigo Danitron
-										</p>
-									</>
-								)}
-							</div>
-						)}
-						{isExtra && (
-							<div className={styles.infoBlock}>
-								<p className={styles.infoBlockTitle}>Contenido extra</p>
-								<div className={styles.separator}></div>
-								<p className={styles.extraLoreText}>{selectedItem.description}</p>
-							</div>
-						)}
-					</>
-				)}
+			<div className={styles.nav}>
+				<button type="button" onClick={() => onStep(-1)} disabled={total < 2}>
+					<span aria-hidden="true">‹</span> Anterior
+				</button>
+				<span aria-live="polite">
+					<span className="sr-only">{item.name}, </span>
+					{position} de {total}
+				</span>
+				<button type="button" onClick={() => onStep(1)} disabled={total < 2}>
+					Siguiente <span aria-hidden="true">›</span>
+				</button>
 			</div>
 		</div>
 	);

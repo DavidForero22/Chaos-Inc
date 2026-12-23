@@ -15,6 +15,7 @@ class GalleryResource extends JsonResource
             'roles'    => $this['roles'],
             'endings'  => $this['endings'],
             'extras'  => $this['extras'],
+            'achievements_count' => $this['achievements_count'],
         ];
     }
 }

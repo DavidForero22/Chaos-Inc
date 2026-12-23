@@ -16,9 +16,8 @@ class GalleryService
     {
         // 1. Cartas
         $cardsCatalog = config('game.cards.cards', []);
-        $discoveredCardIds = UserDiscoveredCard::where('user_id', $user->id)
-            ->pluck('card_id')
-            ->values();
+        $discoveredAt = UserDiscoveredCard::where('user_id', $user->id)
+            ->pluck('discovered_at', 'card_id');
 
         $timesPlayed = DB::table('game_card_usage')
             ->where('user_id', $user->id)
@@ -29,12 +28,13 @@ class GalleryService
         $cards = [];
         foreach ($cardsCatalog as $card) {
             $cardId = $card['id'];
-            $isDiscovered = $discoveredCardIds->contains($cardId);
+            $isDiscovered = $discoveredAt->has($cardId);
 
             $cards[] = CardHelper::formatCard(
                 $card,
                 $isDiscovered,
-                $timesPlayed->get($cardId, 0)
+                $timesPlayed->get($cardId, 0),
+                $discoveredAt->get($cardId)?->toIso8601String()
             );
         }
 
@@ -92,6 +92,7 @@ class GalleryService
             'roles'    => $rolesUnlocked,
             'endings'  => $endingsUnlocked,
             'extras'   => $extras,
+            'achievements_count' => $totalAchievements,
         ];
     }
 }

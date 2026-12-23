@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Redis;
 
 class CardHelper
 {
-    public static function formatCard(array $card, bool $isDiscovered, int $timesPlayed = 0): array
+    public static function formatCard(array $card, bool $isDiscovered, int $timesPlayed = 0, ?string $discoveredAt = null): array
     {
+        // De las no descubiertas solo se revela el tipo y la categoría, para poder filtrarlas
         if (!$isDiscovered) {
             return [
                 'id'            => $card['id'],
@@ -16,10 +17,11 @@ class CardHelper
                 'description'   => null,
                 'lore'          => null,
                 'image_path'    => null,
-                'type'          => null,
+                'type'          => $card['type'] ?? 'default',
                 'is_discovered' => false,
                 'times_played'  => 0,
-                'category'      => 'normal'
+                'category'      => $card['category'] ?? 'normal',
+                'discovered_at' => null,
             ];
         }
 
@@ -36,6 +38,7 @@ class CardHelper
             'is_discovered' => true,
             'times_played'  => $timesPlayed,
             'category'      => $card['category'] ?? 'normal',
+            'discovered_at' => $discoveredAt,
         ];
     }
 

@@ -1,91 +1,198 @@
-import { useState, useEffect } from "react";
+// src/components/profile/information/gallery/GalleryModal.tsx
+
+import { useEffect, useRef, useState } from "react";
 
 import GalleryGrid from "./GalleryGrid";
 import GalleryDetail from "./GalleryDetail";
-import {
-	SkeletonGrid,
-	SkeletonRegion,
-} from "../../../ui/Skeleton/Skeleton";
-import styles from "./GalleryModal.module.css";
-import { useModalOverlay } from "../../../../hooks/ui/useModalOverlay.ts";
-import AnimatedOverlay from "../../../../layouts/site-overlay/AnimatedOverlay.tsx";
-import { useGalleryData } from "../../../../hooks/profile/useGalleryData.ts";
-import type {
-	EnrichedCard,
-	EnrichedEnding,
-	EnrichedExtra,
-	EnrichedRole,
-} from "../../../../types/gallery.ts";
-import { useGalleryViewer } from "../../../../hooks/profile/useGalleryViewer.ts";
 import GalleryViewerModal from "./GalleryViewerModal.tsx";
+import { SkeletonGrid, SkeletonRegion } from "../../../ui/Skeleton/Skeleton";
+import AnimatedOverlay from "../../../../layouts/site-overlay/AnimatedOverlay.tsx";
+import { useModalOverlay } from "../../../../hooks/ui/useModalOverlay.ts";
+import { useDialogFocus } from "../../../../hooks/ui/useDialogFocus.ts";
+import { useGalleryData } from "../../../../hooks/profile/useGalleryData.ts";
+import { useSeenCards } from "../../../../hooks/profile/useSeenCards.ts";
+import { useAuthStore } from "../../../../store/auth/useAuthStore.ts";
+import type { GalleryItem, GalleryTab } from "../../../../types/gallery.ts";
+import styles from "./GalleryModal.module.css";
 
-type TabId = "cards" | "roles" | "endings" | "extras";
+const TABS: { id: GalleryTab; label: string }[] = [
+	{ id: "cards", label: "Cartas" },
+	{ id: "roles", label: "Roles" },
+	{ id: "endings", label: "Finales" },
+	{ id: "extras", label: "Extras" },
+];
+
+const ALL = "Todas";
+const CHAOTIC = "Caótica";
+const FILTERS = [ALL, "Ataque", "Curación", "Pasiva", "Utilidad", CHAOTIC];
+
+const MOBILE = "(max-width: 767px)";
+
+function matches(item: GalleryItem, filter: string) {
+	if (filter === ALL) return true;
+	return filter === CHAOTIC ? item.chaotic : item.kind === filter;
+}
 
 interface GalleryModalProps {
 	onClose: () => void;
 }
 
 export default function GalleryModal({ onClose }: GalleryModalProps) {
-	const { cards, roles, endings, extras, loading, error } = useGalleryData();
-	const [activeTab, setActiveTab] = useState<TabId>("cards");
-	const [selectedItemId, setSelectedItemId] = useState<string | number | null>(
-		null,
+	const { album, loading, error } = useGalleryData();
+	const { isNew, markSeen } = useSeenCards(useAuthStore((s) => s.id));
+
+	const [tab, setTab] = useState<GalleryTab>("cards");
+	const [filter, setFilter] = useState(ALL);
+	const [selectedId, setSelectedId] = useState<string | null>(null);
+	const [viewerOpen, setViewerOpen] = useState(false);
+	const [detailOpen, setDetailOpen] = useState(false); // Solo cuenta en móvil
+	const [isMobile, setIsMobile] = useState(() => matchMedia(MOBILE).matches);
+
+	const bookRef = useRef<HTMLDivElement>(null);
+	const gridRef = useRef<HTMLDivElement>(null);
+
+	// Con el visor abierto, Escape y Tab son cosa suya
+	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(
+		onClose,
+		viewerOpen,
 	);
-	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-	const [mobileView, setMobileView] = useState<"grid" | "detail">("grid");
-
-	const { viewerItem, isViewerOpen, openViewer, closeViewer } =
-		useGalleryViewer();
-
-	const { isClosing, closeAnimated, handleBackdropClick } =
-		useModalOverlay(onClose);
+	useDialogFocus(bookRef, !viewerOpen);
 
 	useEffect(() => {
-		const handleResize = () => setIsMobile(window.innerWidth < 768);
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
-		};
+		const query = matchMedia(MOBILE);
+		const update = () => setIsMobile(query.matches);
+		query.addEventListener("change", update);
+		return () => query.removeEventListener("change", update);
+	}, []);
 
-		window.addEventListener("resize", handleResize);
-		window.addEventListener("keydown", handleKeyDown);
-		document.body.style.overflow = "hidden";
+	const section = album?.[tab] ?? [];
+	const items =
+		tab === "cards" ? section.filter((i) => matches(i, filter)) : section;
+	// Siempre hay uno elegido: así la hoja derecha nunca está vacía
+	const index = Math.max(
+		0,
+		items.findIndex((i) => i.id === selectedId),
+	);
+	const selected: GalleryItem | undefined = items[index];
 
-		return () => {
-			window.removeEventListener("resize", handleResize);
-			window.removeEventListener("keydown", handleKeyDown);
-			document.body.style.overflow = "unset";
-		};
-	}, [onClose]);
-
-	const handleItemClick = (id: string | number) => {
-		setSelectedItemId(id);
-		if (isMobile) setMobileView("detail");
+	const select = (item: GalleryItem) => {
+		setSelectedId(item.id);
+		markSeen(item);
 	};
 
-	const handleBackToGrid = () => {
-		setMobileView("grid");
-		setSelectedItemId(null);
+	const step = (delta: number) => {
+		if (items.length < 2) return;
+		const next = items[(index + delta + items.length) % items.length];
+		select(next);
+		const button = gridRef.current?.querySelector<HTMLElement>(
+			`[data-item="${next.id}"]`,
+		);
+		// Si se estaba moviendo por la rejilla, el foco acompaña
+		if (gridRef.current?.contains(document.activeElement)) button?.focus();
+		else button?.scrollIntoView({ block: "nearest" });
 	};
 
-	const getItemById = (
-		tab: TabId,
-		id: string | number,
-	):
-		| EnrichedCard
-		| EnrichedRole
-		| EnrichedEnding
-		| EnrichedExtra
-		| undefined => {
-		if (tab === "cards") return cards.find((c) => c.id === id);
-		if (tab === "roles") return roles.find((r) => r.role === id);
-		if (tab === "endings") return endings.find((e) => e.ending === id);
-		if (tab === "extras") return extras.find((e) => e.id === id);
-		return undefined;
+	const openTab = (next: GalleryTab) => {
+		setTab(next);
+		setFilter(ALL);
+		setSelectedId(null);
+		setDetailOpen(false);
 	};
 
-	const selectedItem = selectedItemId
-		? getItemById(activeTab, selectedItemId)
-		: undefined;
+	const pickFilter = (next: string) => {
+		setFilter(next);
+		setSelectedId(null);
+	};
+
+	const backToGrid = () => {
+		setDetailOpen(false);
+		// Volver al cromo que se estaba mirando
+		requestAnimationFrame(() =>
+			gridRef.current
+				?.querySelector<HTMLElement>(`[data-item="${selected?.id}"]`)
+				?.focus(),
+		);
+	};
+
+	const handleTabKeys = (e: React.KeyboardEvent) => {
+		const at = TABS.findIndex((t) => t.id === tab);
+		const to = {
+			ArrowRight: (at + 1) % TABS.length,
+			ArrowLeft: (at + TABS.length - 1) % TABS.length,
+			Home: 0,
+			End: TABS.length - 1,
+		}[e.key];
+		if (to === undefined) return;
+		e.preventDefault();
+		openTab(TABS[to].id);
+		document.getElementById(`gallery-tab-${TABS[to].id}`)?.focus();
+	};
+
+	const handlePageKeys = (e: React.KeyboardEvent) => {
+		if (e.target instanceof HTMLSelectElement) return;
+		if (isMobile && !detailOpen) return;
+		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+		e.preventDefault();
+		step(e.key === "ArrowRight" ? 1 : -1);
+	};
+
+	const filters =
+		tab !== "cards" ? null : isMobile ? (
+			<label className={styles.selectFilter}>
+				Ver
+				<select value={filter} onChange={(e) => pickFilter(e.target.value)}>
+					{FILTERS.map((f) => (
+						<option key={f}>{f}</option>
+					))}
+				</select>
+			</label>
+		) : (
+			<div className={styles.filters} role="group" aria-label="Filtrar cartas">
+				{FILTERS.map((f) => (
+					<button
+						key={f}
+						type="button"
+						aria-pressed={f === filter}
+						className={f === filter ? styles.filterOn : ""}
+						onClick={() => pickFilter(f)}
+					>
+						{f}
+					</button>
+				))}
+			</div>
+		);
+
+	const grid = (
+		<section className={`${styles.page} ${styles.leftPage}`}>
+			{filters}
+			<GalleryGrid
+				// Al cambiar de sección o filtro, la lista empieza arriba
+				key={`${tab}-${filter}`}
+				gridRef={gridRef}
+				items={items}
+				numberOf={(item) => section.indexOf(item) + 1}
+				selectedId={selected?.id ?? null}
+				isNew={isNew}
+				onSelect={(item) => {
+					select(item);
+					setDetailOpen(true);
+				}}
+			/>
+		</section>
+	);
+
+	const detail = selected && (
+		<section className={`${styles.page} ${styles.rightPage}`}>
+			<GalleryDetail
+				item={selected}
+				position={index + 1}
+				total={items.length}
+				onStep={step}
+				onOpenViewer={() => setViewerOpen(true)}
+				onBack={isMobile ? backToGrid : undefined}
+			/>
+		</section>
+	);
 
 	return (
 		<>
@@ -94,46 +201,65 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 				onBackdropClick={handleBackdropClick}
 				ariaLabelledby="gallery-title"
 			>
-				<div className={styles.bookWrapper}>
-					{/* Pestañas superiores */}
-					<div className={styles.bookmarks}>
-						{(["cards", "roles", "endings", "extras"] as TabId[]).map((tab) => (
-							<button
-								key={tab}
-								className={`${styles.bookmark} ${activeTab === tab ? styles.activeBookmark : ""}`}
-								onClick={() => {
-									setActiveTab(tab);
-									setSelectedItemId(null);
-									if (isMobile) setMobileView("grid");
-								}}
-								disabled={loading}
-							>
-								{tab === "cards"
-									? "Cartas"
-									: tab === "roles"
-										? "Roles"
-										: tab === "endings"
-											? "Finales"
-											: "Extras"}
-							</button>
-						))}
-					</div>
-
-					<div className={styles.bookInner}>
+				<div ref={bookRef} tabIndex={-1} className={styles.book}>
+					<header className={styles.cover}>
+						<h2 id="gallery-title" className={styles.title}>
+							Galería
+						</h2>
+						<div
+							className={styles.tabs}
+							role="tablist"
+							aria-label="Secciones"
+							onKeyDown={handleTabKeys}
+						>
+							{TABS.map(({ id, label }) => {
+								const total = album?.[id].length ?? 0;
+								const done = album?.[id].filter((i) => i.unlocked).length ?? 0;
+								return (
+									<button
+										key={id}
+										id={`gallery-tab-${id}`}
+										type="button"
+										role="tab"
+										aria-selected={tab === id}
+										aria-controls="gallery-pages"
+										tabIndex={tab === id ? 0 : -1}
+										disabled={!album}
+										className={`${styles.tab} ${tab === id ? styles.tabOn : ""}`}
+										onClick={() => openTab(id)}
+									>
+										<span>{label}</span>
+										<span className={styles.count}>
+											{album ? `${done}/${total}` : "–"}
+										</span>
+										<span className={styles.bar} aria-hidden="true">
+											<span
+												style={{ width: `${total ? (100 * done) / total : 0}%` }}
+											/>
+										</span>
+									</button>
+								);
+							})}
+						</div>
 						<button
+							type="button"
 							onClick={closeAnimated}
-							className={styles.closeAlbumBtn}
-							aria-label="Cerrar Álbum"
+							className={styles.close}
+							aria-label="Cerrar la galería"
 						>
 							✕
 						</button>
+					</header>
 
-						<h2 id="gallery-title" className="sr-only">
-							Álbum de desbloqueables
-						</h2>
-
+					<div
+						id="gallery-pages"
+						className={styles.pages}
+						role="tabpanel"
+						aria-labelledby={`gallery-tab-${tab}`}
+						onKeyDown={handlePageKeys}
+					>
 						{loading && (
-							<div className={styles.skeletonOverlay}>
+							<div className={`${styles.page} ${styles.fullPage}`}>
 								<SkeletonRegion label="Desempolvando álbum">
 									<div className={styles.skeletonPages}>
 										<SkeletonGrid count={9} size={110} />
@@ -143,84 +269,45 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 							</div>
 						)}
 
-						{!loading && error && (
-							<div className={styles.loadingOverlay}>
-								{(
-									<div className={styles.statusBox}>
-										<p className={styles.errorText}>Error: {error}</p>
-										<button
-											onClick={closeAnimated}
-											className={styles.closeBtnTemp}
-										>
-											Cerrar Álbum
-										</button>
-									</div>
-								)}
+						{error && (
+							<div
+								className={`${styles.page} ${styles.fullPage} ${styles.error}`}
+								role="alert"
+							>
+								<p>{error}</p>
+								<button
+									type="button"
+									onClick={closeAnimated}
+									className="ar-btn ar-btn--sm"
+								>
+									Cerrar álbum
+								</button>
 							</div>
 						)}
 
-						<div
-							className={`${styles.contentWrapper} ${loading ? styles.invisible : error ? styles.dimmed : ""}`}
-						>
-							{!isMobile ? (
-								<div className={styles.desktopLayout}>
-									<div className={styles.leftPage}>
-										<div className={styles.pageContent}>
-											<GalleryGrid
-												activeTab={activeTab}
-												cards={cards}
-												roles={roles}
-												endings={endings}
-												extras={extras}
-												selectedItemId={selectedItemId}
-												onItemClick={handleItemClick}
-											/>
-										</div>
-									</div>
-									<div className={styles.spine}></div>
-									<div className={styles.rightPage}>
-										<div className={styles.pageContent}>
-											<GalleryDetail
-												selectedItem={selectedItem}
-												isMobile={isMobile}
-												onBack={handleBackToGrid}
-												onOpenViewer={openViewer}
-											/>
-										</div>
-									</div>
-								</div>
+						{album &&
+							(isMobile ? (
+								detailOpen ? (
+									detail
+								) : (
+									grid
+								)
 							) : (
-								<div className={styles.mobileLayout}>
-									<div className={styles.pageContent}>
-										{mobileView === "grid" ? (
-											<GalleryGrid
-												activeTab={activeTab}
-												cards={cards}
-												roles={roles}
-												endings={endings}
-												extras={extras}
-												selectedItemId={selectedItemId}
-												onItemClick={handleItemClick}
-											/>
-										) : (
-											<GalleryDetail
-												selectedItem={selectedItem}
-												isMobile={isMobile}
-												onBack={handleBackToGrid}
-												onOpenViewer={openViewer}
-											/>
-										)}
-									</div>
-								</div>
-							)}
-						</div>
+								<>
+									{grid}
+									{detail}
+								</>
+							))}
 					</div>
 				</div>
 			</AnimatedOverlay>
 
-			{/* ── VIEWER MODAL: fuera del bookWrapper, escapa el overflow:hidden ── */}
-			{isViewerOpen && viewerItem && (
-				<GalleryViewerModal item={viewerItem} onClose={closeViewer} />
+			{viewerOpen && selected && (
+				<GalleryViewerModal
+					title={selected.name}
+					images={selected.images}
+					onClose={() => setViewerOpen(false)}
+				/>
 			)}
 		</>
 	);
