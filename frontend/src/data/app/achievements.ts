@@ -107,8 +107,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Cazador Fiscal",
 		technicalDescription: "Elimina a 3 jugadores en una misma partida.",
 		lore: "Los abogados y empleados de Hacienda te miran con temor.",
-		image: "/achievements/ach_placeholder.jpg",
-		active: false,
+		image: "/achievements/provisional/ach_triple_kill.svg",
+		active: true,
 	},
 	{
 		id: "ach_failed_mass_attack",
@@ -116,23 +116,158 @@ export const ACHIEVEMENTS: Achievement[] = [
 		technicalDescription:
 			"Lanza un ataque masivo en una partida de 6 personas y que todos lo esquiven o bloqueen.",
 		lore: "La verdad... No se qué decirte, tienes una suerte horrible.",
-		image: "/achievements/ach_placeholder.jpg",
-		active: false,
+		image: "/achievements/provisional/ach_failed_mass_attack.svg",
+		active: true,
 	},
 	{
 		id: "ach_play_10",
 		title: "Empleado en Prácticas",
 		technicalDescription: "Juega 10 partidas.",
 		lore: "Parece que le estás cogiendo el gusto a esta empresa.",
-		image: "/achievements/ach_placeholder.jpg",
-		active: false,
+		image: "/achievements/provisional/ach_play_10.svg",
+		active: true,
 	},
 	{
 		id: "ach_play_25",
 		title: "Empleado Indefinido",
 		technicalDescription: "Juega 25 partidas.",
 		lore: "Ya te has aprendido de memoria las plantas en las que el baño está averiado.",
-		image: "/achievements/ach_placeholder.jpg",
-		active: false,
+		image: "/achievements/provisional/ach_play_25.svg",
+		active: true,
+	},
+	{
+		id: "ach_open_bar",
+		title: "Barra Libre",
+		technicalDescription:
+			"Cura a 4 o más jugadores heridos con un solo Viernes de Cañas.",
+		lore: "Invita la empresa. Se descontará de tu nómina.",
+		image: "/achievements/provisional/ach_open_bar.svg",
+		active: true,
+	},
+	{
+		id: "ach_employee_manual",
+		title: "Se Leyó el Manual",
+		technicalDescription:
+			"Juega al menos una vez todas las cartas, sumando tus partidas.",
+		lore: "Un poco de esto, un poquito de aquello...",
+		image: "/achievements/provisional/ach_employee_manual.svg",
+		active: true,
+	},
+	{
+		id: "ach_ghost_hours",
+		title: "Venganza desde el Más Allá",
+		technicalDescription:
+			"Gana estando eliminado, habiendo eliminado antes a alguien.",
+		lore: "Ni muerto te libras de cerrar el trimestre.",
+		image: "/achievements/provisional/ach_ghost_hours.svg",
+		active: true,
+	},
+	{
+		id: "ach_grudge",
+		title: "Rencor Laboral",
+		technicalDescription:
+			"Elimina al primer jugador que te causó estrés.",
+		lore: "Han pasado siete rondas. No lo has olvidado.",
+		image: "/achievements/provisional/ach_grudge.svg",
+		active: true,
+	},
+	{
+		id: "ach_bodyguard",
+		title: "Lamebotas con Dientes",
+		technicalDescription:
+			"Cura 99 puntos de vida en total a Jefes siendo Secretario.",
+		lore: "Nadie toca a tu jefe. Ese privilegio te lo reservas.",
+		image: "/achievements/provisional/ach_bodyguard.svg",
+		active: true,
+	},
+	{
+		id: "ach_own_stapler",
+		title: "Con tu Propia Grapadora",
+		technicalDescription:
+			"Roba un Ataque con Robo y causa estrés con él a su antiguo dueño.",
+		lore: "Tenía su nombre escrito con rotulador.",
+		image: "/achievements/provisional/ach_own_stapler.svg",
+		active: true,
+	},
+	{
+		id: "ach_empty_desk",
+		title: "Política de Mesas Limpias",
+		technicalDescription:
+			"En un mismo turno, deja sin cartas a 2 rivales con Robo, Monos Locos o Sabotaje.",
+		lore: "Auditoría superada: no les queda ni un clip.",
+		image: "/achievements/provisional/ach_empty_desk.svg",
+		active: true,
+	},
+	{
+		id: "ach_dodge_master",
+		title: "Eso No es de mi Departamento",
+		technicalDescription:
+			"Esquiva 3 ataques en un mismo turno.",
+		lore: "Has perfeccionado el arte de levantarte justo cuando llega el marrón.",
+		image: "/achievements/provisional/ach_dodge_master.svg",
+		active: true,
+	},
+	{
+		id: "ach_collective_agreement",
+		title: "Convenio Colectivo",
+		technicalDescription:
+			"Gana como Sindicalista en una mesa de 6 con los tres Sindicalistas vivos y conectados.",
+		lore: "Entraron juntos, salieron juntos y pidieron juntos el día libre.",
+		image: "/achievements/provisional/ach_collective_agreement.svg",
+		active: true,
+	},
+	{
+		id: "ach_bathroom_layoff",
+		title: "Finiquito en el Retrete",
+		technicalDescription:
+			"Haz que un rival pierda el turno por tu Laxante y elimínalo antes de que vuelva a jugar.",
+		lore: "La carta de despido se la pasaste por debajo de la puerta.",
+		image: "/achievements/provisional/ach_bathroom_layoff.svg",
+		active: true,
+	},
+	{
+		id: "ach_burnout_back",
+		title: "Alta Voluntaria",
+		technicalDescription:
+			"Quédate con 1 punto de vida y gana la partida terminando con 3 o más.",
+		lore: "El médico dijo reposo. Tú dijiste té.",
+		image: "/achievements/provisional/ach_burnout_back.svg",
+		active: true,
+	},
+	{
+		id: "ach_clean_hands",
+		title: "Con las Manos Limpias",
+		technicalDescription:
+			"Gana como Becaria dando el golpe final al Jefe y sin haber eliminado a nadie más.",
+		lore: "Tú solo traías los cafés. Hasta que dejaste de traerlos.",
+		image: "/achievements/provisional/ach_clean_hands.svg",
+		active: true,
+	},
+	{
+		id: "ach_boss_instinct",
+		title: "A los Pelotas no se les Toca",
+		technicalDescription:
+			"Gana como Jefe, en una mesa de 4 o más, sin haber causado estrés al Secretario.",
+		lore: "Reconoces a tu pelota por el olor.",
+		image: "/achievements/provisional/ach_boss_instinct.svg",
+		active: true,
+	},
+	{
+		id: "ach_middle_manager",
+		title: "Mando Intermedio",
+		technicalDescription:
+			"Gana sin causar estrés a nadie, habiendo jugado al menos 4 cartas de Robo, Laxante, Sabotaje o Recorte.",
+		lore: "No has hecho nada y aun así te han felicitado.",
+		image: "/achievements/provisional/ach_middle_manager.svg",
+		active: true,
+	},
+	{
+		id: "ach_group_raid",
+		title: "Dos Expedientes, un Sello",
+		technicalDescription:
+			"Elimina a 2 jugadores con una sola Inspección Sorpresa.",
+		lore: "Eficiencia administrativa en estado puro.",
+		image: "/achievements/provisional/ach_group_raid.svg",
+		active: true,
 	},
 ];

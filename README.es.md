@@ -99,7 +99,7 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 - **Salas en tiempo real:** crear salas públicas o privadas (con contraseña), lista de salas actualizada en vivo, sala de espera, expulsión de jugadores, enlace para compartir.
 - **Partidas en tiempo real** con WebSockets, reconexión tolerante a caídas y herencia automática del cargo de Jefe si este se desconecta.
 - **Sistema de amistades:** solicitudes, aceptación, rechazo y eliminación de amigos.
-- **Progresión:** experiencia, niveles (hasta el 50), **14 logros**, galería de coleccionables y cartas descubiertas.
+- **Progresión:** experiencia, niveles (hasta el 50), **29 logros**, galería de coleccionables y cartas descubiertas.
 - **Perfil y estadísticas:** historial de partidas, gráficas de rendimiento, personaje personalizable.
 - **Clasificación global** de jugadores.
 - **Panel de administración:** gestión de usuarios, partidas y salas, y dashboard de analíticas.

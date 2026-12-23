@@ -63,7 +63,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 ## 2. Current catalogue
 
-14 registered achievements, **10 active** and 4 planned.
+29 achievements, **all active**. The 19 most recently published ones use a [placeholder icon](#placeholder-icons).
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
@@ -77,19 +77,47 @@ The backend **does not know the texts or images**; the frontend **does not know 
 | `ach_no_defense` | Pecho de Hierro | Win without dodging or shielding any attack. | Match end |
 | `ach_one_hp` | Invencible | Win with 1 health left. | Match end |
 | `ach_luck` | Suerte del Principiante | Draw an extra card with *Luck* 3 turns in a row. | **Mid-match** |
-| `ach_triple_kill` | Cazador Fiscal | Eliminate 3 players in one match. | *Planned* |
-| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Mass attack in a 6-player match that everyone dodges or blocks. | *Planned* |
-| `ach_play_10` | Empleado en Prácticas | Play 10 matches. | *Planned* |
-| `ach_play_25` | Empleado Indefinido | Play 25 matches. | *Planned* |
+| `ach_triple_kill` | Cazador Fiscal | Eliminate 3 players in one match (win or lose). | End of match |
+| `ach_failed_mass_attack` | Desgraciado Mal-pagado | An Inspección Sorpresa that all 5 opponents at a table of 6 dodge or block. | End of match |
+| `ach_play_10` | Empleado en Prácticas | Play 10 matches (cancelled ones do not count). | End of match |
+| `ach_play_25` | Empleado Indefinido | Play 25 matches (cancelled ones do not count). | End of match |
 
-The planned ones are in the seeder and described in the frontend with `active: false`: a good starting point to practise the guide ([recipes](#8-recipes-by-achievement-type)).
+### Feat achievements
 
-<p align="center">
-  <img src="../frontend/public/achievements/ach_1.jpg" alt="Achievement 1" width="110">
-  <img src="../frontend/public/achievements/ach_2.jpg" alt="Achievement 2" width="110">
-  <img src="../frontend/public/achievements/ach_3.jpg" alt="Achievement 3" width="110">
-  <img src="../frontend/public/achievements/ach_4.jpg" alt="Achievement 4" width="110">
-</p>
+“Win” here means **winning in combat**: a win because the opponents left does not grant them.
+
+| ID | Title | Condition |
+| --- | --- | --- |
+| `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. |
+| `ach_employee_manual` | Se Leyó el Manual | Play each of the 14 base deck cards at least once, across games. |
+| `ach_ghost_hours` | Venganza desde el Más Allá | Win while eliminated, having eliminated someone before. |
+| `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). |
+| `ach_bodyguard` | Lamebotas con Dientes | Remove 99 stress points from Bosses in total, as Secretary. |
+| `ach_own_stapler` | Con tu Propia Grapadora | Stress a player with an Ataque you took from them with Robo. |
+| `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. |
+| `ach_dodge_master` | Eso No es de mi Departamento | Dodge 3 attacks in a single turn. |
+| `ach_collective_agreement` | Convenio Colectivo | Win as Unionist at a table of 6 with all three alive and connected. |
+| `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminate someone who lost their turn to your Laxante, before they play again. |
+| `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. |
+| `ach_clean_hands` | Con las Manos Limpias | Win as Intern eliminating the Boss and nobody else. |
+| `ach_boss_instinct` | A los Pelotas no se les Toca | Win as Boss, at a table of 4 or more, without stressing the Secretary. |
+| `ach_middle_manager` | Mando Intermedio | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. |
+| `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. |
+
+The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
+
+Two of them depend on things that do not happen today (see [known-issues.md](known-issues.md)):
+
+- **Eso No es de mi Departamento** needs the Lanzapatatas 3000: without it only 2 attacks per turn are possible, and chaotic cards never enter the deck.
+- **A los Pelotas no se les Toca** can only happen if others eliminate the Secretary, because the Boss cannot win while they are alive.
+
+### Placeholder icons
+
+Achievements without final art use a simple SVG with a dashed border in [`frontend/public/achievements/provisional/`](../frontend/public/achievements/provisional/). To replace one, save the drawing in `frontend/public/achievements/` and change its `image` in [`achievements.ts`](../frontend/src/data/app/achievements.ts).
+
+### Keeping an achievement unpublished
+
+Add its ID to the `pending` list in [`config/game/achievements.php`](../backend/config/game/achievements.php) and set `active: false` in the frontend. Its statistics are still recorded, but it is not granted.
 
 ---
 

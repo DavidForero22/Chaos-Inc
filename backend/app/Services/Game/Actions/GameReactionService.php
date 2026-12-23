@@ -5,6 +5,7 @@ namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
 use App\Exceptions\GameException;
+use App\Services\Game\Engine\AchievementTracker;
 use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Engine\PlayerHandService;
 use App\Services\Game\Engine\TurnService;
@@ -76,17 +77,13 @@ class GameReactionService
 
             Redis::del($pendingKey);
 
-            Redis::hincrby(
-                "room:{$roomId}:player:{$playerId}:stats",
-                'dodged_attacks',
-                1
-            );
-            Redis::hset("room:{$roomId}:player:{$playerId}:stats", 'dodged_or_defended', 1);
+            $this->recordDodge($roomId, $playerId);
         } elseif ($reaction === 'accept') {
             app(CombatService::class)->applyDamageAndCheck(
                 $roomId,
                 $attackerId,
-                $playerId
+                $playerId,
+                ownStapler: ($pending['own_stapler'] ?? '0') === '1'
             );
 
             Redis::del($pendingKey);
@@ -150,6 +147,7 @@ class GameReactionService
         }
 
         // Falló
+        app(AchievementTracker::class)->turnLost($roomId, $playerId);
         app(TurnService::class)->advanceTurn($roomId);
 
         $msg = __('game.challenge_fail', [
@@ -222,17 +220,13 @@ class GameReactionService
 
             $pending['dodgers'][] = $playerId;
 
-            Redis::hincrby(
-                "room:{$roomId}:player:{$playerId}:stats",
-                'dodged_attacks',
-                1
-            );
-            Redis::hset("room:{$roomId}:player:{$playerId}:stats", 'dodged_or_defended', 1);
+            $this->recordDodge($roomId, $playerId);
         } elseif ($reaction === 'accept') {
             $this->combatService->applyDamageAndCheck(
                 $roomId,
                 $attackerId,
-                $playerId
+                $playerId,
+                massAttack: true
             );
         } else {
             throw new GameException(
@@ -249,6 +243,12 @@ class GameReactionService
 
         if (empty($pending['targets'])) {
             Redis::del($pendingKey);
+
+            app(AchievementTracker::class)->massAttackResolved(
+                $roomId,
+                $attackerId,
+                count($pending['dodgers'] ?? []) + count($pending['shielders'] ?? [])
+            );
 
             $allTargets = Redis::smembers("room:{$roomId}:players");
 
@@ -314,6 +314,19 @@ class GameReactionService
         }
     }
 
+    private function recordDodge(string $roomId, int $playerId): void
+    {
+        $statsKey = "room:{$roomId}:player:{$playerId}:stats";
+
+        Redis::hincrby($statsKey, 'dodged_attacks', 1);
+        Redis::hset($statsKey, 'dodged_or_defended', 1);
+
+        // La Evasión también cuenta como carta jugada en el historial
+        Redis::hincrby("room:{$roomId}:player:{$playerId}:card_usage", 'card_3', 1);
+
+        app(AchievementTracker::class)->attackDodged($roomId, $playerId);
+    }
+
     public function resolveSabotage(string $roomId, int $playerId, string $cardId): void
     {
         $pendingSabotageTarget = Redis::get(
@@ -342,6 +355,13 @@ class GameReactionService
         Redis::hset($playerTurnStateKey, 'must_discard', 0);
 
         Redis::del("room:{$roomId}:pending_sabotage");
+
+        // El descarte solo cuenta para quien saboteó si todavía es su turno
+        $saboteurId = (int) Redis::hget($playerTurnStateKey, 'sabotaged_by');
+
+        if ($saboteurId && (int) Redis::hget("room:{$roomId}:state", 'current_turn_player_id') === $saboteurId) {
+            app(AchievementTracker::class)->cardsTaken($roomId, $saboteurId, $playerId);
+        }
 
         app(TurnService::class)->resumeTurnTimer($roomId);
 

@@ -14,8 +14,34 @@ class CombatService
         protected GameFinalizationService $finalizationService
     ) {}
 
-    public function applyDamageAndCheck(string $roomId, int $attackerId, int $targetId): void
-    {
+    public function applyDamageAndCheck(
+        string $roomId,
+        int $attackerId,
+        int $targetId,
+        bool $massAttack = false,
+        bool $ownStapler = false,
+    ): void {
+        if ($this->applyDamage($roomId, $attackerId, $targetId, $massAttack, $ownStapler)) {
+            $this->finalizationService->checkAndFinalizeVictory($roomId);
+        }
+    }
+
+    /**
+     * Suma el estrés sin comprobar la victoria. Devuelve true si el objetivo ha quedado eliminado.
+     * Los ataques masivos la usan para resolver todos los golpes antes de cerrar la partida.
+     */
+    public function applyDamage(
+        string $roomId,
+        int $attackerId,
+        int $targetId,
+        bool $massAttack = false,
+        bool $ownStapler = false,
+    ): bool {
+        // Una reacción que llega con la partida ya cerrada no hace nada
+        if (Redis::hget("room:{$roomId}:state", 'game_over') == 1) {
+            return false;
+        }
+
         $targetInfoKey    = "room:{$roomId}:player:{$targetId}:info";
         $targetStatsKey   = "room:{$roomId}:player:{$targetId}:stats";
         $attackerStatsKey = "room:{$roomId}:player:{$attackerId}:stats";
@@ -30,6 +56,16 @@ class CombatService
 
         $newStress = (int) Redis::hget($targetInfoKey, 'stress');
 
+        app(AchievementTracker::class)->damageDealt(
+            $roomId,
+            $attackerId,
+            $targetId,
+            $newStress,
+            $maxStress,
+            $massAttack,
+            $ownStapler,
+        );
+
         if ($newStress >= $maxStress) {
             Redis::hset($targetInfoKey, 'is_dead', 1);
             Redis::hincrby($attackerStatsKey, 'eliminations', 1);
@@ -42,8 +78,10 @@ class CombatService
             $targetName = Redis::hget("room:{$roomId}:player:{$targetId}:info", 'username');
             event(new RoomStateUpdated($roomId, "{$targetName} ha sido eliminado por {$killerName}."));
 
-            $this->finalizationService->checkAndFinalizeVictory($roomId);
+            return true;
         }
+
+        return false;
     }
 
     /**

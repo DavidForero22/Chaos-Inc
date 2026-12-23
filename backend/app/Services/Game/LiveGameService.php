@@ -148,6 +148,7 @@ class LiveGameService
         Redis::hset($roomStateKey, 'game_over', 0);
         Redis::hset($roomStateKey, 'winner_role', '');
         Redis::hset($roomStateKey, 'round_number', 1);
+        Redis::hdel($roomStateKey, 'finalized', 'won_by_abandonment');
 
         shuffle($playerIds);
     }

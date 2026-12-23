@@ -178,6 +178,7 @@ class DisconnectionService
             // Partida válida — victoria para el sindicato
             Redis::hset($roomStateKey, 'game_over', 1);
             Redis::hset($roomStateKey, 'winner_role', 'union');
+            Redis::hset($roomStateKey, 'won_by_abandonment', 1);
 
             event(new RoomStateUpdated($roomId));
 

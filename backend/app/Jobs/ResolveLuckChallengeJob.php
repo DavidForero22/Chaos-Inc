@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
 use App\Events\RoomStateUpdated;
+use App\Services\Game\Engine\AchievementTracker;
 use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Log;
@@ -60,6 +61,7 @@ class ResolveLuckChallengeJob implements ShouldQueue
         $msg = __('game.challenge_timeoit', ['player' => $playerName]);
         event(new RoomStateUpdated($this->roomId, $msg));
 
+        app(AchievementTracker::class)->turnLost($this->roomId, (int) $this->playerId);
         $turnService->advanceTurn($this->roomId);
     }
 }

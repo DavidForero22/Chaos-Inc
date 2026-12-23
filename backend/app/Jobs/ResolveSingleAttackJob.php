@@ -56,7 +56,8 @@ class ResolveSingleAttackJob implements ShouldQueue
         $combatService->applyDamageAndCheck(
             $this->roomId,
             $this->attackerId,
-            $this->targetId
+            $this->targetId,
+            ownStapler: ($pendingAttack['own_stapler'] ?? '0') === '1'
         );
 
         // Limpiamos el estado

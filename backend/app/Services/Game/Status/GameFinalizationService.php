@@ -29,6 +29,11 @@ class GameFinalizationService
     {
         $roomStateKey = "room:{$roomId}:state";
 
+        // Una partida se cierra una sola vez: ni registro ni experiencia duplicados
+        if (!Redis::hsetnx($roomStateKey, 'finalized', 1)) {
+            return;
+        }
+
         // Comprobar que realmente queden jugadores en el canal
         $pusher = Broadcast::driver()->getPusher();
         $channelName = "presence-room.{$roomId}";
@@ -56,6 +61,7 @@ class GameFinalizationService
         $playerIds    = Redis::smembers("room:{$roomId}:players");
 
         $winnerRole        = $roomState['winner_role'] ?? null;
+        $byAbandonment     = ($roomState['won_by_abandonment'] ?? '0') === '1';
         $totalRounds       = (int) ($roomState['round_number'] ?? 0);
         $totalEliminations = 0;
 
@@ -120,6 +126,11 @@ class GameFinalizationService
                 'card_details'    => $cardUsage,
                 'dodged_or_defended'     => (int) ($pStats['dodged_or_defended'] ?? 0),
                 'remaining_hp'    => $remainingHp,
+                'is_online'       => $isOnline,
+                'by_abandonment'  => $byAbandonment,
+                'boss_healing_done' => (int) ($pStats['boss_healing'] ?? 0),
+                // Marcas de AchievementTracker
+                'feats'           => $pStats,
             ];
         }
 
@@ -342,12 +353,18 @@ class GameFinalizationService
     public function finalizeVictory(string $roomId, string $winnerRole, bool $isDisconnection = false): void
     {
         $roomStateKey = "room:{$roomId}:state";
+
+        // Con la partida ya cerrada, el ganador no se cambia
+        if (Redis::hget($roomStateKey, 'game_over') == 1) {
+            return;
+        }
         $roundNumber  = (int) Redis::hget($roomStateKey, 'round_number');
 
         // Gana SI NO fue por desconexión, O SI fue por desconexión pero ya pasó la ronda 3
         if (!$isDisconnection || $roundNumber >= 3) {
             Redis::hset($roomStateKey, 'game_over', 1);
             Redis::hset($roomStateKey, 'winner_role', $winnerRole);
+            Redis::hset($roomStateKey, 'won_by_abandonment', $isDisconnection ? 1 : 0);
 
             event(new RoomStateUpdated($roomId));
 
@@ -402,6 +419,21 @@ class GameFinalizationService
      */
     public function checkAndFinalizeVictory(string $roomId): bool
     {
+        $winnerRole = $this->resolveCombatWinner($roomId);
+
+        if ($winnerRole) {
+            $this->finalizeVictory($roomId, $winnerRole, false);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Bando ganador tras las eliminaciones en combate, o null si la partida continúa.
+     */
+    public function resolveCombatWinner(string $roomId): ?string
+    {
         $rolesAlive = ['boss' => false, 'secretary' => false, 'intern' => false, 'union' => false];
 
         foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
@@ -432,11 +464,6 @@ class GameFinalizationService
             $winnerRole = 'intern';
         }
 
-        if ($winnerRole) {
-            $this->finalizeVictory($roomId, $winnerRole, false);
-            return true;
-        }
-
-        return false;
+        return $winnerRole;
     }
 }

@@ -7,13 +7,15 @@ use App\Events\RoomStateUpdated;
 use App\Jobs\ResolveMultiAttackJob;
 use App\Jobs\ResolveSabotageJob;
 use App\Jobs\ResolveSingleAttackJob;
+use App\Services\Game\Engine\AchievementTracker;
 use App\Services\Game\Engine\CombatService;
+use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CastHelper;
 use Illuminate\Support\Facades\Redis;
 
 class CardEffectService
 {
-    public function applyAttack(string $roomId, int $playerId, int $targetId): void
+    public function applyAttack(string $roomId, int $playerId, int $targetId, bool $ownStapler = false): void
     {
         $playerTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
         $targetHandKey      = "room:{$roomId}:player:{$targetId}:hand";
@@ -43,6 +45,7 @@ class CardEffectService
                 'attack_token' => $attackToken,
                 'attacker'     => $playerId,
                 'target'       => $targetId,
+                'own_stapler'  => $ownStapler ? 1 : 0,
             ]);
 
             ResolveSingleAttackJob::dispatch(
@@ -56,7 +59,8 @@ class CardEffectService
             app(CombatService::class)->applyDamageAndCheck(
                 $roomId,
                 $playerId,
-                $targetId
+                $targetId,
+                ownStapler: $ownStapler
             );
         }
     }
@@ -103,6 +107,10 @@ class CardEffectService
 
         Redis::set($targetHandKey, json_encode($targetCards));
 
+        // Recordar a quién se le quitó (logro «Con tu Propia Grapadora»)
+        $stolenCard['stolen_by']   = $playerId;
+        $stolenCard['stolen_from'] = $targetId;
+
         $myCards = json_decode(
             Redis::get($playerHandKey) ?: '[]',
             true
@@ -121,6 +129,8 @@ class CardEffectService
             'cards_stolen',
             1
         );
+
+        app(AchievementTracker::class)->cardsTaken($roomId, $playerId, $targetId);
 
         // Registrar el descubrimiento de la carta robada
         $knownKey = "room:{$roomId}:player:{$playerId}:known_cards";
@@ -141,13 +151,12 @@ class CardEffectService
         );
     }
 
-    public function applyBlock(string $roomId, int $targetId): void
+    public function applyBlock(string $roomId, int $playerId, int $targetId): void
     {
-        Redis::hset(
-            "room:{$roomId}:player:{$targetId}:perks",
-            'is_blocked',
-            1
-        );
+        Redis::hmset("room:{$roomId}:player:{$targetId}:perks", [
+            'is_blocked' => 1,
+            'blocked_by' => $playerId,
+        ]);
     }
 
     public function applyAttackAll(string $roomId, int $playerId): void
@@ -164,6 +173,11 @@ class CardEffectService
 
         $pendingTargets = [];
         $shieldUsers    = [];
+
+        // El ganador se fija con la primera eliminación decisiva, pero la partida
+        // se cierra al terminar, para que cuenten todos los golpes de la carta
+        $winnerRole   = null;
+        $finalization = app(GameFinalizationService::class);
 
         foreach ($players as $targetId) {
             if ((string) $targetId === (string) $playerId) {
@@ -209,12 +223,17 @@ class CardEffectService
                 $pendingTargets[] = (int) $targetId;
             } else {
                 // Daño directo
-                app(CombatService::class)->applyDamageAndCheck(
-                    $roomId,
-                    $playerId,
-                    (int) $targetId
-                );
+                if (app(CombatService::class)->applyDamage($roomId, $playerId, (int) $targetId, massAttack: true)) {
+                    $winnerRole ??= $finalization->resolveCombatWinner($roomId);
+                }
             }
+        }
+
+        if ($winnerRole) {
+            $finalization->finalizeVictory($roomId, $winnerRole);
+
+            // Partida cerrada: ya no hay nada que esquivar
+            $pendingTargets = [];
         }
 
         if (!empty($pendingTargets)) {
@@ -275,6 +294,8 @@ class CardEffectService
                 ]);
             }
 
+            app(AchievementTracker::class)->massAttackResolved($roomId, $playerId, count($shieldUsers));
+
             event(new RoomStateUpdated($roomId, $logMessage));
         }
     }
@@ -284,6 +305,8 @@ class CardEffectService
         $players = Redis::smembers("room:{$roomId}:players");
 
         $casterStatsKey = "room:{$roomId}:player:{$playerId}:stats";
+
+        $healedIds = [];
 
         foreach ($players as $targetId) {
             $targetInfoKey = "room:{$roomId}:player:{$targetId}:info";
@@ -301,11 +324,15 @@ class CardEffectService
                     'healing_done',
                     1
                 );
+
+                $healedIds[] = (int) $targetId;
             }
         }
+
+        app(AchievementTracker::class)->groupHealed($roomId, $playerId, $healedIds);
     }
 
-    public function applySabotage(string $roomId, int $targetId): void
+    public function applySabotage(string $roomId, int $playerId, int $targetId): void
     {
         $turnStateKey = "room:{$roomId}:player:{$targetId}:turn_state";
 
@@ -314,6 +341,7 @@ class CardEffectService
 
         Redis::hset($turnStateKey, 'must_discard', 1);
         Redis::hset($turnStateKey, 'sabotage_id', $sabotageId);
+        Redis::hset($turnStateKey, 'sabotaged_by', $playerId);
 
         Redis::set(
             "room:{$roomId}:pending_sabotage",
@@ -430,6 +458,9 @@ class CardEffectService
                 // Eliminar del objetivo
                 array_splice($hand, $randomIndex, 1);
 
+                // Este robo no es un «Robo»: la carta deja de recordar un robo anterior
+                unset($stolenCard['stolen_by'], $stolenCard['stolen_from']);
+
                 // Añadir al botín general
                 $stolenCards[] = $stolenCard;
                 $stolenFrom[] = $targetId;
@@ -443,6 +474,8 @@ class CardEffectService
 
                 // Actualizar las estadísticas de robo del jugador actual
                 Redis::hincrby("room:{$roomId}:player:{$playerId}:stats", 'cards_stolen', $stolenThisTurn);
+
+                app(AchievementTracker::class)->cardsTaken($roomId, $playerId, (int) $targetId);
             }
         }
 

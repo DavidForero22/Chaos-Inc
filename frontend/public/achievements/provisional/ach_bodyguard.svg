@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Icono provisional: sustituir por el dibujo definitivo -->
+  <rect width="128" height="128" fill="#f4f0e4"/>
+  <rect x="6" y="6" width="116" height="116" fill="none" stroke="#a89c7c" stroke-width="3" stroke-dasharray="9 7"/>
+  <g fill="none" stroke="#2f2a24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#3d8b85"><ellipse cx="64" cy="82" rx="23" ry="20"/><ellipse cx="32" cy="62" rx="9" ry="12"/><ellipse cx="50" cy="42" rx="9" ry="12"/><ellipse cx="78" cy="42" rx="9" ry="12"/><ellipse cx="96" cy="62" rx="9" ry="12"/></g><path d="M64 74v18M55 83h18" stroke="#fff"/>
+  </g>
+</svg>

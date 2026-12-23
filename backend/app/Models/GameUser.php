@@ -20,6 +20,7 @@ class GameUser extends Model
         'damage_dealt',
         'damage_received',
         'healing_done',
+        'boss_healing_done',
         'cards_played',
         'passives_played',
         'eliminations',

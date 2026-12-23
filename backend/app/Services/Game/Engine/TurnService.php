@@ -80,6 +80,8 @@ class TurnService
                     Redis::hset($roomStateKey, 'current_turn_id', $turnId);
                     Redis::hset($roomStateKey, 'turn_expires_at', $expiresAt->timestamp);
 
+                    app(AchievementTracker::class)->turnStarted($roomId, (int) $nextPlayerId);
+
                     // Recolecta datos para eventos antes de hacer cambios
                     $logMessage = null;
                     $achievementsToNotify = [];

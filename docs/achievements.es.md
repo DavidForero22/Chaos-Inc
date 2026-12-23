@@ -69,7 +69,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 ## 2. Catálogo actual
 
-14 logros registrados, **10 activos** y 4 sin implementar.
+29 logros, **todos activos**. Los 19 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
@@ -83,12 +83,49 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_no_defense` | Pecho de Hierro | Ganar sin haber esquivado ni bloqueado con escudo ningún ataque. | Fin de partida |
 | `ach_one_hp` | Invencible | Ganar con 1 punto de vida restante. | Fin de partida |
 | `ach_luck` | Suerte del Principiante | Robar carta extra con *Suerte* 3 turnos seguidos. | **Mitad de partida** |
-| `ach_triple_kill` | Cazador Fiscal | Eliminar a 3 jugadores en una partida. | *Sin implementar* |
-| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Ataque masivo en partida de 6 que todos esquiven o bloqueen. | *Sin implementar* |
-| `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas. | *Sin implementar* |
-| `ach_play_25` | Empleado Indefinido | Jugar 25 partidas. | *Sin implementar* |
+| `ach_triple_kill` | Cazador Fiscal | Eliminar a 3 jugadores en una partida (se gane o no). | Fin de partida |
+| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Inspección Sorpresa que los 5 rivales de una mesa de 6 esquiven o bloqueen. | Fin de partida |
+| `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas (las canceladas no cuentan). | Fin de partida |
+| `ach_play_25` | Empleado Indefinido | Jugar 25 partidas (las canceladas no cuentan). | Fin de partida |
 
-Los cuatro últimos están registrados en el *seeder* y descritos en el frontend con `active: false`, pero **ninguna condición los concede todavía**. Son un buen punto de partida para practicar la guía ([ver recetas](#8-recetas-según-el-tipo-de-logro)).
+### Logros de hazañas
+
+«Gana» significa aquí **ganar en combate**: una victoria por abandono del rival no los concede.
+
+| ID | Título | Condición |
+| --- | --- | --- |
+| `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con un solo Viernes de Cañas. |
+| `ach_employee_manual` | Se Leyó el Manual | Jugar al menos una vez las 14 cartas del mazo base, sumando partidas. |
+| `ach_ghost_hours` | Venganza desde el Más Allá | Ganar estando eliminado, habiendo eliminado antes a alguien. |
+| `ach_grudge` | Rencor Laboral | Eliminar al primer jugador que te causó estrés (se gane o no). |
+| `ach_bodyguard` | Lamebotas con Dientes | Quitar 99 puntos de estrés en total a Jefes siendo Secretario. |
+| `ach_own_stapler` | Con tu Propia Grapadora | Causar estrés a un rival con un Ataque que le robaste con Robo. |
+| `ach_empty_desk` | Política de Mesas Limpias | En un mismo turno, dejar sin cartas a 2 jugadores con Robo, Monos Locos o Sabotaje. |
+| `ach_dodge_master` | Eso No es de mi Departamento | Esquivar 3 ataques en un mismo turno. |
+| `ach_collective_agreement` | Convenio Colectivo | Ganar como Sindicalista en mesa de 6 con los tres vivos y conectados. |
+| `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminar a quien ha perdido el turno por tu Laxante, antes de que vuelva a jugar. |
+| `ach_burnout_back` | Alta Voluntaria | Quedarse con 1 punto de vida y ganar terminando con 3 o más. |
+| `ach_clean_hands` | Con las Manos Limpias | Ganar como Becaria eliminando al Jefe y a nadie más. |
+| `ach_boss_instinct` | A los Pelotas no se les Toca | Ganar como Jefe, en mesa de 4 o más, sin estresar al Secretario. |
+| `ach_middle_manager` | Mando Intermedio | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
+| `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
+
+Las marcas que se anotan durante la partida las escribe [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
+
+Dos de ellos dependen de cosas que hoy no ocurren (ver [known-issues.md](known-issues.md)):
+
+- **Eso No es de mi Departamento** necesita el Lanzapatatas 3000: sin él solo se pueden lanzar 2 ataques por turno, y las cartas caóticas no entran al mazo.
+- **A los Pelotas no se les Toca** solo puede salir si otros eliminan al Secretario, porque el Jefe no gana mientras siga vivo.
+
+### Iconos provisionales
+
+Los logros sin dibujo definitivo usan un SVG sencillo con borde discontinuo en [`frontend/public/achievements/provisional/`](../frontend/public/achievements/provisional/). Para sustituir uno, guarda el dibujo en `frontend/public/achievements/` y cambia su `image` en [`achievements.ts`](../frontend/src/data/app/achievements.ts).
+
+Las plantillas para dibujarlos están en [ilustraciones-logros.es.md](ilustraciones-logros.es.md).
+
+### Dejar un logro sin publicar
+
+Apunta su ID en la lista `pending` de [`config/game/achievements.php`](../backend/config/game/achievements.php) y ponle `active: false` en el frontend. Sus estadísticas se seguirán registrando, pero no se concederá.
 
 ---
 
@@ -204,7 +241,7 @@ Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. 
 
 | Lugar | Comportamiento |
 | --- | --- |
-| **Perfil** (`ProfileAchievements`) | Cuadrícula de pegatinas. Desbloqueados: imagen, fecha y descripción. Bloqueados: silueta y descripción. Los `active: false` aparecen como «Próximamente…». El **porcentaje** de completado y el color del marco (bronce → platino) se calculan solo sobre los logros **activos**. |
+| **Perfil** (`ProfileAchievements`) | Cuadrícula de pegatinas. Desbloqueados: imagen, fecha y descripción. Bloqueados: silueta y descripción. Los `active: false` (hoy ninguno) aparecen como «Próximamente…». El **porcentaje** de completado y el color del marco (bronce → platino) se calculan solo sobre los logros **activos**. |
 | **Aviso en partida** | Toast al desbloquear (ver arriba). |
 | **Pantalla de fin de partida** | Lista de los logros obtenidos en esa partida. |
 | **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 1, 2, 3, 4, 6, 8 y 10). Se cuentan todas las filas de `achievement_user`. |

@@ -65,6 +65,7 @@ class GameService
                     'damage_dealt'    => $player['damage_dealt'],
                     'damage_received' => $player['damage_received'],
                     'healing_done'    => $player['healing_done'] ?? 0,
+                    'boss_healing_done' => $player['boss_healing_done'] ?? 0,
                     'cards_played'    => $player['cards_played'],
                     'passives_played' => $player['passives_played'] ?? 0,
                     'eliminations'    => $player['eliminations'],

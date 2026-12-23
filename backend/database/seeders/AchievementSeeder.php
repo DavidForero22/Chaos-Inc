@@ -27,6 +27,21 @@ class AchievementSeeder extends Seeder
             ['id' => 'ach_luck'],
             ['id' => 'ach_no_defense'],
             ['id' => 'ach_one_hp'],
+            ['id' => 'ach_open_bar'],
+            ['id' => 'ach_employee_manual'],
+            ['id' => 'ach_ghost_hours'],
+            ['id' => 'ach_grudge'],
+            ['id' => 'ach_bodyguard'],
+            ['id' => 'ach_own_stapler'],
+            ['id' => 'ach_empty_desk'],
+            ['id' => 'ach_dodge_master'],
+            ['id' => 'ach_collective_agreement'],
+            ['id' => 'ach_bathroom_layoff'],
+            ['id' => 'ach_burnout_back'],
+            ['id' => 'ach_clean_hands'],
+            ['id' => 'ach_boss_instinct'],
+            ['id' => 'ach_middle_manager'],
+            ['id' => 'ach_group_raid'],
         ];
 
         DB::table('achievements')->insertOrIgnore($achievements);

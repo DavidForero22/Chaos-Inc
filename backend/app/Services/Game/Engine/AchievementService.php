@@ -3,10 +3,15 @@
 
 namespace App\Services\Game\Engine;
 
+use App\Models\GameUser;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class AchievementService
 {
+    /** Estrés que hay que quitar a Jefes, sumando partidas, para «Lamebotas con Dientes» */
+    private const BODYGUARD_HEALING = 99;
+
     /**
      * Evalúa los logros de final de partida para todos los jugadores.
      */
@@ -84,6 +89,19 @@ class AchievementService
                 }
             }
 
+            $achievementsToUnlock = [
+                ...$achievementsToUnlock,
+                ...$this->featAchievements($player),
+                ...$this->combatWinAchievements($player, $playersData, $totalPlayers),
+                ...$this->careerAchievements($user, $player),
+            ];
+
+            // Los logros sin publicar no se conceden todavía
+            $achievementsToUnlock = array_values(array_diff(
+                $achievementsToUnlock,
+                config('game.achievements.pending', [])
+            ));
+
             // Desbloquear los logros en SQL (solo los nuevos)
             if (!empty($achievementsToUnlock)) {
                 $alreadyUnlocked = $user->achievements()
@@ -109,6 +127,163 @@ class AchievementService
         }
 
         return $achievementsUnlocked;
+    }
+
+    /**
+     * Hazañas de la partida, se gane o se pierda (las anota AchievementTracker).
+     */
+    private function featAchievements(array $player): array
+    {
+        $marks = [
+            'open_bar'        => 'ach_open_bar',
+            'grudge_settled'  => 'ach_grudge',
+            'own_stapler'     => 'ach_own_stapler',
+            'empty_desk'      => 'ach_empty_desk',
+            'triple_dodge'    => 'ach_dodge_master',
+            'bathroom_layoff' => 'ach_bathroom_layoff',
+            'group_raid'      => 'ach_group_raid',
+            'failed_mass_attack' => 'ach_failed_mass_attack',
+        ];
+
+        $unlocked = array_values(array_filter(
+            $marks,
+            fn($mark) => $this->hasMark($player, $mark),
+            ARRAY_FILTER_USE_KEY
+        ));
+
+        // Cazador Fiscal
+        if ((int) ($player['eliminations'] ?? 0) >= 3) {
+            $unlocked[] = 'ach_triple_kill';
+        }
+
+        return $unlocked;
+    }
+
+    /**
+     * Logros que exigen ganar en combate: una victoria por abandono del rival no vale.
+     */
+    private function combatWinAchievements(array $player, array $playersData, int $totalPlayers): array
+    {
+        if (!$player['has_won'] || ($player['by_abandonment'] ?? false)) {
+            return [];
+        }
+
+        $role         = $player['role'];
+        $eliminations = (int) ($player['eliminations'] ?? 0);
+        $unlocked     = [];
+
+        // Venganza desde el Más Allá
+        if ($player['is_dead'] && $eliminations >= 1) {
+            $unlocked[] = 'ach_ghost_hours';
+        }
+
+        // Convenio Colectivo: mesa de 6 con los tres Sindicalistas en pie y conectados
+        if ($role === 'union' && $totalPlayers === 6) {
+            $standing = array_filter(
+                $playersData,
+                fn($p) => $p['role'] === 'union' && !$p['is_dead'] && ($p['is_online'] ?? true)
+            );
+
+            if (count($standing) === 3) {
+                $unlocked[] = 'ach_collective_agreement';
+            }
+        }
+
+        // Alta Voluntaria
+        if ($this->hasMark($player, 'critical_reached') && (int) ($player['remaining_hp'] ?? 0) >= 3) {
+            $unlocked[] = 'ach_burnout_back';
+        }
+
+        // Con las Manos Limpias: la única eliminación es la del Jefe
+        if ($role === 'intern' && !($player['acting_boss'] ?? false)
+            && $this->hasMark($player, 'killed_boss') && $eliminations === 1) {
+            $unlocked[] = 'ach_clean_hands';
+        }
+
+        // A los Pelotas no se les Toca: tiene que haber un Secretario en la mesa
+        $hasSecretary = in_array('secretary', array_column($playersData, 'role'), true);
+
+        if ($role === 'boss' && $totalPlayers >= 4 && $hasSecretary && !$this->hasMark($player, 'hit_secretary')) {
+            $unlocked[] = 'ach_boss_instinct';
+        }
+
+        // Mando Intermedio: ganar sin estresar a nadie, a base de cartas de control
+        $usage   = $player['card_details'] ?? [];
+        $control = array_sum(array_map(
+            fn($cardId) => (int) ($usage["card_{$cardId}"] ?? 0),
+            [4, 6, 9, 12] // Robo, Laxante, Sabotaje, Recorte
+        ));
+
+        if ((int) ($player['damage_dealt'] ?? 0) === 0 && $control >= 4) {
+            $unlocked[] = 'ach_middle_manager';
+        }
+
+        return $unlocked;
+    }
+
+    /**
+     * Logros que suman varias partidas. La actual todavía no está guardada en la base de datos.
+     */
+    private function careerAchievements(User $user, array $player): array
+    {
+        $unlocked = [];
+        $pending  = config('game.achievements.pending', []);
+
+        if (!in_array('ach_employee_manual', $pending, true) && $this->hasPlayedEveryCard($user, $player)) {
+            $unlocked[] = 'ach_employee_manual';
+        }
+
+        // Partidas terminadas (las canceladas no cuentan), más la actual
+        $gamesPlayed = 1 + DB::table('game_user')
+            ->join('games', 'games.id', '=', 'game_user.game_id')
+            ->where('game_user.user_id', $user->id)
+            ->where('games.winner_role', '!=', 'canceled')
+            ->count();
+
+        if ($gamesPlayed >= 10) {
+            $unlocked[] = 'ach_play_10';
+        }
+
+        if ($gamesPlayed >= 25) {
+            $unlocked[] = 'ach_play_25';
+        }
+
+        if (!in_array('ach_bodyguard', $pending, true)) {
+            $healed = (int) GameUser::where('user_id', $user->id)->sum('boss_healing_done')
+                + (int) ($player['boss_healing_done'] ?? 0);
+
+            if ($healed >= self::BODYGUARD_HEALING) {
+                $unlocked[] = 'ach_bodyguard';
+            }
+        }
+
+        return $unlocked;
+    }
+
+    private function hasPlayedEveryCard(User $user, array $player): bool
+    {
+        // Las caóticas quedan fuera: no forman parte del mazo base
+        $required = array_column(array_filter(
+            config('game.cards.cards', []),
+            fn($card) => ($card['category'] ?? 'normal') !== 'chaotic'
+        ), 'id');
+
+        $played = DB::table('game_card_usage')
+            ->where('user_id', $user->id)
+            ->distinct()
+            ->pluck('card_id')
+            ->all();
+
+        foreach (array_keys($player['card_details'] ?? []) as $key) {
+            $played[] = (int) str_replace('card_', '', $key);
+        }
+
+        return empty(array_diff($required, $played));
+    }
+
+    private function hasMark(array $player, string $mark): bool
+    {
+        return (int) ($player['feats'][$mark] ?? 0) === 1;
     }
 
     /**

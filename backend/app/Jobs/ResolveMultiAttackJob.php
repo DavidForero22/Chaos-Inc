@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Events\RoomStateUpdated;
 use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Engine\TurnService;
+use App\Services\Game\Status\GameFinalizationService;
 use App\Support\RoomLogger;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -39,8 +40,17 @@ class ResolveMultiAttackJob implements ShouldQueue
         $attackerId = $pending['attacker'];
 
         // Aplicar daño a los que no respondieron (usando IDs)
+        $winnerRole   = null;
+        $finalization = app(GameFinalizationService::class);
+
         foreach ($pending['targets'] as $targetId) {
-            $combatService->applyDamageAndCheck($this->roomId, $attackerId, $targetId);
+            if ($combatService->applyDamage($this->roomId, $attackerId, $targetId, massAttack: true)) {
+                $winnerRole ??= $finalization->resolveCombatWinner($this->roomId);
+            }
+        }
+
+        if ($winnerRole) {
+            $finalization->finalizeVictory($this->roomId, $winnerRole);
         }
 
         // --- TRADUCCIÓN DE IDs A NOMBRES PARA EL LOG ---
