@@ -15,7 +15,7 @@
 		inset 0 0 15px rgba(0, 0, 0, 0.05);
 	position: relative;
 	/* Añadimos una ligera textura granulada al plástico */
-	background-image: var(--lab-tex-papel, url("https://www.transparenttextures.com/patterns/dust.png"));
+	background-image: var(--ar-grano);
 }
 
 /* El piloto LED verde de encendido en la esquina inferior derecha */

@@ -87,7 +87,7 @@
 	justify-content: flex-end;
 	padding: 0 16px;
 	z-index: 10;
-	background-image: var(--lab-tex-papel, url("https://www.transparenttextures.com/patterns/leather.png"));
+	background-image: var(--ar-grano);
 }
 
 /* El papel amarillo con sus líneas */

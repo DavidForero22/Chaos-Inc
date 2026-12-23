@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import echo from "../../../echo";
 import { logWithTime } from "../../../utils/logger";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
+import { cancelSync, onStateChanged, requestSync } from "../../../store/game/liveSync.ts";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore.ts";
 import { useGameEventParser } from "../core/useGameEventParser.ts";
 
@@ -31,7 +32,6 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 		if (!roomId) return;
 
 		const roomChannel = echo.join(`room.${roomId}`);
-		let syncTimeout: ReturnType<typeof setTimeout> | null = null;
 
 		roomChannel
 			.here((users: any[]) => {
@@ -46,7 +46,7 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 				// Sincronizar si vuelve alguien (reconexión rápida)
 				const state = useGameStore.getState();
 				if (!state.isConnecting && !state.gameOver) {
-					state.syncGame().catch(() => {});
+					requestSync();
 				}
 			})
 			.leaving((user: any) => {
@@ -169,19 +169,12 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 
 				// 3. Sincronización general
 				if (!state.isConnecting) {
-					if (syncTimeout) clearTimeout(syncTimeout);
-
-					syncTimeout = setTimeout(() => {
-						useGameStore
-							.getState()
-							.syncGame()
-							.catch(() => {});
-						syncTimeout = null;
-					}, 100);
+					onStateChanged(data.action_id);
 				}
 			});
 
 		return () => {
+			cancelSync();
 			roomChannel.stopListening(".RoomStateUpdated");
 			echo.leave(`room.${roomId}`);
 		};

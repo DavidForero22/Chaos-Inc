@@ -80,19 +80,6 @@ export default function GameLabPage() {
 		};
 	}, []);
 
-	// Con los arreglos, las texturas de la mesa son las del archivo y no imágenes externas
-	useEffect(() => {
-		const root = document.documentElement.style;
-		if (fixes) {
-			root.setProperty("--lab-tex-carton", "var(--ar-fibra)");
-			root.setProperty("--lab-tex-papel", "var(--ar-grano)");
-		}
-		return () => {
-			root.removeProperty("--lab-tex-carton");
-			root.removeProperty("--lab-tex-papel");
-		};
-	}, [fixes]);
-
 	// Arrancar (y reiniciar) la partida simulada
 	useEffect(() => {
 		setBooting(true);
@@ -130,7 +117,7 @@ export default function GameLabPage() {
 	const isTargetingMode = selectedCard?.target === "opponent";
 
 	const toggles: { key: "fixes" | "notesOn" | "effectsOn" | "fast"; label: string; hint: string; value: boolean }[] = [
-		{ key: "fixes", label: "Arreglos rápidos", hint: "Reloj 1:54, «Correo interno», rol legible, carga y cartón propios", value: fixes },
+		{ key: "fixes", label: "Arreglos rápidos", hint: "Reloj 1:54, «Correo interno», rol legible y carga propia", value: fixes },
 		{ key: "notesOn", label: "7 · Pósits de sospecha", hint: "Pulsa «+ nota» en la ficha de un rival", value: notesOn },
 		{ key: "effectsOn", label: "3 · Efecto donde ocurre", hint: "Carta en vuelo y sello sobre el objetivo", value: effectsOn },
 		{ key: "fast", label: "Bots rápidos", hint: "Los rivales juegan más deprisa", value: fast },
@@ -156,12 +143,11 @@ export default function GameLabPage() {
 						<span className="sr-only">Mazo: {board.game.deck_count} cartas restantes</span>
 					</div>
 					<div className="bg-[#c19a6b] border-x-2 border-b-2 border-[#a68256] px-4 py-1 pb-2 rounded-b-md shadow-md flex flex-col items-center justify-center relative">
-						{/* Con los arreglos, la textura es la fibra del archivo y no una imagen externa */}
 						<div
 							className="absolute inset-0 opacity-20 pointer-events-none rounded-b-md"
 							aria-hidden="true"
 							style={{
-								backgroundImage: fixes ? "var(--ar-fibra)" : "url('https://www.transparenttextures.com/patterns/cardboard.png')",
+								backgroundImage: "var(--ar-fibra)",
 							}}
 						></div>
 						<span className="text-[9px] font-bold text-[#5c4a3d] uppercase tracking-wider mb-0.5 relative z-10" aria-hidden="true">Sala de pruebas</span>

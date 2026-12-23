@@ -49,7 +49,20 @@ class RoomStateUpdated implements ShouldBroadcastNow
             'player_drew_extra_card'    => $this->playerDrewExtraCard,
             'kicked_player_id'          => $this->kickedPlayerId,
             'room_closed'               => $this->roomClosed,
+            'action_id'                 => self::currentActionId(),
         ];
+    }
+
+    /**
+     * Identificador de la jugada que ha provocado el aviso. Quien la hizo ya recibe la mesa
+     * en su respuesta, así que con esto sabe que no tiene que pedirla otra vez.
+     * Es null cuando el aviso sale de una tarea en cola.
+     */
+    private static function currentActionId(): ?string
+    {
+        $id = request()->header('X-Action-Id');
+
+        return is_string($id) && preg_match('/^[A-Za-z0-9-]{8,64}$/', $id) ? $id : null;
     }
 
     public function broadcastOn(): array

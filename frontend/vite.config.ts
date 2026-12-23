@@ -17,7 +17,8 @@ export default defineConfig({
 				// Dividir el código en archivos separados
 				manualChunks: (id) => {
 					if (id.includes("node_modules")) {
-						if (id.includes("echarts")) {
+						// zrender es el motor de dibujo de echarts: solo hace falta con las gráficas
+						if (id.includes("echarts") || id.includes("zrender")) {
 							return "vendor-echarts"; 
 						}
 						if (id.includes("react-icons")) {

@@ -25,7 +25,8 @@ return [
     ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
-    'exposed_headers' => [],
+    // El navegador lo necesita para saber cuándo reintentar tras un 429
+    'exposed_headers' => ['Retry-After'],
     'max_age' => 0,
     'supports_credentials' => true,
 

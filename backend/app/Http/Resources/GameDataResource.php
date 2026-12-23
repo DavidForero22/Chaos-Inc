@@ -7,8 +7,8 @@ use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Status\GameFinalizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Redis;
 use App\Support\CastHelper;
+use App\Support\RoomSnapshot;
 
 class GameDataResource extends JsonResource
 {
@@ -17,8 +17,9 @@ class GameDataResource extends JsonResource
         $roomId       = $this['roomId'];
         $myPlayerId   = (string) $this['myPlayerId'];
 
-        $roomInfo  = Redis::hgetall("room:{$roomId}:info");
-        $roomState = Redis::hgetall("room:{$roomId}:state");
+        $snapshot  = $this['snapshot'] ?? RoomSnapshot::load($roomId);
+        $roomInfo  = $snapshot->info;
+        $roomState = $snapshot->state;
 
         $opponents = [];
         $hasActingBoss = false;
@@ -27,40 +28,37 @@ class GameDataResource extends JsonResource
         $finalizationService = app(GameFinalizationService::class);
         $combatService       = app(CombatService::class);
 
-        $isEffectivelyOver = $finalizationService->isGameEffectivelyOver($roomId);
-        $myRange = $combatService->getPlayerRange($roomId, $myPlayerId);
+        $isEffectivelyOver = $finalizationService->onlyOneSideOnline($snapshot->playersInRoom());
+        $activePlayers = $combatService->activeSeats($snapshot->seats());
+        $myRange = 1 + (int) ($snapshot->player($myPlayerId)['perks']['vision_bonus'] ?? 0);
 
         $isDebugRoom = ($roomInfo['is_debug'] ?? '0') === '1';
 
-        foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
-
-            $playerId = (string) $playerId;
+        foreach ($snapshot->playerIds as $playerId) {
 
             // Saltar si es el mismo jugador
             if ($playerId === $myPlayerId) continue;
 
-            $pInfoKey  = "room:{$roomId}:player:{$playerId}:info";
-            $pPerksKey = "room:{$roomId}:player:{$playerId}:perks";
-            $pHandKey  = "room:{$roomId}:player:{$playerId}:hand";
-
-            $pInfo  = Redis::hgetall($pInfoKey);
-            $pPerks = Redis::hgetall($pPerksKey);
-
-            $pHandJson = Redis::get($pHandKey);
-            $pHand = $pHandJson ? json_decode($pHandJson, true) : [];
+            $player = $snapshot->player($playerId);
+            $pInfo  = $player['info'];
+            $pPerks = $player['perks'];
+            $pHand  = $player['cards'];
 
             if (CastHelper::toBool($pInfo['acting_boss'] ?? 0)) {
                 $hasActingBoss = true;
             }
 
             // Reto de suerte
-            if (Redis::exists("room:{$roomId}:luck_challenge:{$playerId}")) {
+            if ($player['in_luck_challenge']) {
                 $playerInLuckChallenge = $playerId;
             }
 
-            if ($playerId === $myPlayerId) continue;
-
-            $distance = $combatService->getDistance($roomId, $myPlayerId, $playerId);
+            $distance = $combatService->distanceBetween(
+                $activePlayers,
+                (int) $myPlayerId,
+                (int) $playerId,
+                CastHelper::toBool($pPerks['has_distance'] ?? 0)
+            );
 
             $opponents[] = [
                 'id'          => $playerId,
@@ -92,7 +90,7 @@ class GameDataResource extends JsonResource
                 // :perks
                 'perks'       => [
                     'has_shield'   => CastHelper::toBool($pPerks['has_shield'] ?? 0),
-                    'vision_range' => $combatService->getPlayerRange($roomId, $playerId),
+                    'vision_range' => 1 + (int) ($pPerks['vision_bonus'] ?? 0),
                     'vision_bonus' => (int) ($pPerks['vision_bonus'] ?? 0),
                     'has_distance' => CastHelper::toBool($pPerks['has_distance'] ?? 0) ? 1 : 0,
                     'has_storage'  => CastHelper::toBool($pPerks['has_storage'] ?? 0),
@@ -103,16 +101,8 @@ class GameDataResource extends JsonResource
         }
 
         // Ataques pendientes
-        $pendingAttackTarget = null;
-        if (Redis::exists("room:{$roomId}:pending_attack")) {
-            $pendingAttackTarget = Redis::hget("room:{$roomId}:pending_attack", 'target');
-        }
-
-        $pendingMultiAttackTargets = [];
-        if (Redis::exists("room:{$roomId}:pending_multi_attack")) {
-            $pendingMultiData = json_decode(Redis::get("room:{$roomId}:pending_multi_attack"), true);
-            $pendingMultiAttackTargets = $pendingMultiData['targets'] ?? [];
-        }
+        $pendingAttackTarget = $snapshot->pendingAttack['target'] ?? null;
+        $pendingMultiAttackTargets = $snapshot->pendingMultiAttack['targets'] ?? [];
 
         $turnTimeout = (int) ($roomInfo['turn_timeout'] ?? 30);
         $turnExpiresAt = (int) ($roomState['turn_expires_at'] ?? 0);
@@ -124,18 +114,18 @@ class GameDataResource extends JsonResource
             'winner_role'              => $roomState['winner_role'] ?? null,
             'round_number'             => (int) ($roomState['round_number'] ?? 0),
 
-            'deck_count'               => count(json_decode(Redis::get("room:{$roomId}:deck") ?? '[]', true)),
+            'deck_count'               => $snapshot->deckCount,
 
-            'boss_disconnected'        => Redis::exists("room:{$roomId}:boss_grace_period"),
-            'acting_boss_disconnected' => Redis::exists("room:{$roomId}:acting_boss_grace_period"),
-            'ending_soon'              => Redis::exists("room:{$roomId}:ending_grace_period"),
+            'boss_disconnected'        => $snapshot->bossGrace,
+            'acting_boss_disconnected' => $snapshot->actingBossGrace,
+            'ending_soon'              => $snapshot->endingGrace,
             'has_acting_boss'          => $hasActingBoss,
             'effectively_over'         => $isEffectivelyOver,
 
             'pending_single_attack_target' => $pendingAttackTarget,
             'pending_multi_attack_targets'  => $pendingMultiAttackTargets,
             'player_in_luck_challenge'      => $playerInLuckChallenge,
-            'player_pending_sabotage'       => $this->getPlayerPendingSabotage($roomId),
+            'player_pending_sabotage'       => $snapshot->pendingSabotage,
 
             'turn_timeout'             => $turnTimeout,
             'turn_expires_at'          => $turnExpiresAt,
@@ -147,10 +137,5 @@ class GameDataResource extends JsonResource
     {
         // Se guarda en Redis al empezar la partida; vacío significa que no tiene foto
         return ($pInfo['avatar'] ?? '') ?: null;
-    }
-
-    private static function getPlayerPendingSabotage(string $roomId): ?string
-    {
-        return Redis::get("room:{$roomId}:pending_sabotage") ?: null;
     }
 }

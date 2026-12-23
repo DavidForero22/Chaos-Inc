@@ -91,7 +91,9 @@ api.interceptors.response.use(
 				error.response,
 				"warn",
 			);
-			alert("¡Vas muy rápido! Por favor, espera un momento.");
+			if (!(error.config as any)?.quietRateLimit) {
+				alert("¡Vas muy rápido! Por favor, espera un momento.");
+			}
 			return Promise.reject(error);
 		}
 

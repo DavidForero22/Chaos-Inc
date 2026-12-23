@@ -92,6 +92,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 				{},
 				{
 					hideLoader: true,
+					// Se pide sola: si hay demasiadas peticiones se reintenta, sin avisar
+					quietRateLimit: true,
 				} as any,
 			);
 

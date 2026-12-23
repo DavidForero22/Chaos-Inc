@@ -20,6 +20,7 @@ use App\Services\Game\Status\DisconnectionService;
 use Illuminate\Support\Facades\Redis;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLogger;
+use App\Support\RoomSnapshot;
 
 class LiveGameService
 {
@@ -82,59 +83,55 @@ class LiveGameService
 
     public function getPlayerData(string $roomId, string $playerId): array
     {
-        $roomStateKey = "room:{$roomId}:state";
+        // Toda la sala en dos viajes a Redis, en lugar de una consulta por dato
+        $snapshot = RoomSnapshot::load($roomId, $playerId);
 
-        if (!Redis::exists($roomStateKey)) {
+        if (empty($snapshot->state)) {
             throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
         }
 
-        $status = Redis::hget($roomStateKey, 'status');
-
-        if (($status ?? 'waiting') === 'waiting') {
+        if (($snapshot->state['status'] ?? null) === 'waiting') {
             throw new GameException(GameException::GAME_NOT_STARTED, "La partida no ha empezado todavia.", 400);
         }
 
-        $playerInfoKey = "room:{$roomId}:player:{$playerId}:info";
-
-        if (!Redis::exists($playerInfoKey)) {
+        if (empty($snapshot->player($playerId)['info'])) {
             throw new RoomException(RoomException::PLAYER_NOT_FOUND, "Datos del jugador no encontrados.", 404);
         }
 
-        $playerName = Redis::hget($playerInfoKey, 'username') ?? "ID_{$playerId}";
+        // Esta comprobación puede nombrar un jefe interino: si actúa, hay que releer la sala
+        if ($snapshot->bossIsOffline()) {
+            $this->disconnectionService->checkBossGracePeriod($roomId);
+            $snapshot = RoomSnapshot::load($roomId, $playerId);
+        }
 
-        $this->disconnectionService->checkBossGracePeriod($roomId);
+        [$myStats, $myTurn] = Redis::pipeline(function ($pipe) use ($roomId, $playerId) {
+            $pipe->hgetall("room:{$roomId}:player:{$playerId}:stats");
+            $pipe->hgetall("room:{$roomId}:player:{$playerId}:turn_state");
+        });
 
-        $myDataInfo  = Redis::hgetall($playerInfoKey);
-        $myDataStats = Redis::hgetall("room:{$roomId}:player:{$playerId}:stats");
-        $myDataTurn  = Redis::hgetall("room:{$roomId}:player:{$playerId}:turn_state");
-        $myDataPerks = Redis::hgetall("room:{$roomId}:player:{$playerId}:perks");
-        $myDataHand  = Redis::get("room:{$roomId}:player:{$playerId}:hand") ?: '[]';
+        $me = $snapshot->player($playerId);
+        $playerName = $me['info']['username'] ?? "ID_{$playerId}";
 
-        $myData = array_merge($myDataInfo, $myDataStats, $myDataTurn, $myDataPerks);
+        $myData = array_merge($me['info'], $myStats ?: [], $myTurn ?: [], $me['perks']);
 
         $myData['username'] = $playerName;
         $myData['user_id'] = $playerId;
-        $myData['cards'] = $myDataHand;
-
-        $pendingAttack = Redis::hgetall("room:{$roomId}:pending_attack");
-        $pendingMultiAttack = json_decode(
-            Redis::get("room:{$roomId}:pending_multi_attack") ?? 'null',
-            true
-        );
+        $myData['cards'] = $me['cards'];
 
         return [
             'me'   => new MyDataResource([
                 'playerId'           => $playerId,
                 'playerName'         => $playerName,
                 'myData'             => $myData,
-                'pendingAttack'      => $pendingAttack,
-                'pendingMultiAttack' => $pendingMultiAttack,
-                'roomId'             => $roomId,
+                'pendingAttack'      => $snapshot->pendingAttack,
+                'pendingMultiAttack' => $snapshot->pendingMultiAttack,
+                'inLuckChallenge'    => $me['in_luck_challenge'],
             ]),
             'game' => new GameDataResource([
                 'roomId'       => $roomId,
                 'myPlayerId'   => (int) $playerId,
                 'myPlayerName' => $playerName,
+                'snapshot'     => $snapshot,
             ])
         ];
     }

@@ -123,8 +123,7 @@ export default function GameBoardPage() {
 						className="absolute inset-0 opacity-20 pointer-events-none rounded-b-md"
 						aria-hidden="true"
 						style={{
-							backgroundImage:
-								"url('https://www.transparenttextures.com/patterns/cardboard.png')",
+							backgroundImage: "var(--ar-fibra)",
 						}}
 					></div>
 					<span

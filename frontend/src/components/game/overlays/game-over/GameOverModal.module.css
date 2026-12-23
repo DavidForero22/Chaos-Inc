@@ -34,7 +34,7 @@
 		0 25px 50px -12px rgba(0, 0, 0, 0.8),
 		inset 0 0 40px rgba(0, 0, 0, 0.05);
 	/* Textura de papel reciclado/prensa */
-	background-image: var(--lab-tex-papel, url("https://www.transparenttextures.com/patterns/cream-paper.png"));
+	background-image: var(--ar-grano);
 	overflow-y: auto;
 	position: relative;
 	/* Tirado de forma caótica en la mesa */

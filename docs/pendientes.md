@@ -22,7 +22,7 @@ El banco de pruebas está en `/pruebas/partida`: una partida contra bots, sin se
 - [ ] Temporizador en formato `1:54` en lugar de `0:114`
 - [ ] «Correo interno» en lugar de «Slack Empresarial»
 - [ ] Color del rol legible en tu hoja
-- [ ] Texturas propias en lugar de las de `transparenttextures.com`
+- [x] Texturas propias en lugar de las de `transparenttextures.com`
 - [ ] Ascensor en lugar de la ruleta «Conectando a la mesa…»
 - [ ] Pósits de sospecha
 - [ ] Efecto donde ocurre
@@ -91,6 +91,6 @@ El detalle y cómo comprobarlos están en [known-issues.md](known-issues.md). Es
 
 ## 6. Git
 
-- [ ] Subir a GitHub el último commit de `rediseno`
+- [x] Subir a GitHub el último commit de `rediseno`
 - [ ] Decidir cuándo unir `rediseno` a `master`
 - [ ] Decidir qué hacer con `tmp/`: tiene las propuestas y la auditoría de diseño, y no está en Git ni en `.gitignore`

@@ -43,7 +43,7 @@
     position: absolute;
     inset: 0;
     opacity: 0.15;
-    background-image: var(--lab-tex-carton, url("https://www.transparenttextures.com/patterns/cardboard.png"));
+    background-image: var(--ar-fibra);
     pointer-events: none;
     border-radius: inherit;
 }
@@ -105,7 +105,7 @@
     position: absolute;
     inset: 0;
     opacity: 0.15;
-    background-image: var(--lab-tex-carton, url("https://www.transparenttextures.com/patterns/cardboard.png"));
+    background-image: var(--ar-fibra);
     border-radius: inherit;
     pointer-events: none;
 }

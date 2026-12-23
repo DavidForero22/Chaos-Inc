@@ -363,12 +363,20 @@ class GameFinalizationService
 
     public function isGameEffectivelyOver(string $roomId): bool
     {
-        $playerIds = Redis::smembers("room:{$roomId}:players");
+        return $this->onlyOneSideOnline(array_map(
+            fn($playerId) => Redis::hgetall("room:{$roomId}:player:{$playerId}:info"),
+            Redis::smembers("room:{$roomId}:players")
+        ));
+    }
+
+    /**
+     * Lo mismo que isGameEffectivelyOver, con los datos de los jugadores ya leídos.
+     */
+    public function onlyOneSideOnline(array $playersInfo): bool
+    {
         $onlineRoles = [];
 
-        foreach ($playerIds as $playerId) {
-            $pInfo = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
-
+        foreach ($playersInfo as $pInfo) {
             $isOnline = ($pInfo['is_online'] ?? '1') !== '0';
             $isDead = filter_var($pInfo['is_dead'] ?? false, FILTER_VALIDATE_BOOLEAN);
 

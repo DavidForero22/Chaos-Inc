@@ -59,13 +59,24 @@ class CombatService
             $turnOrder = Redis::smembers("room:{$roomId}:players");
         }
 
-        $activePlayers = [];
+        $seats = [];
 
         foreach ($turnOrder as $playerId) {
             // Consultar la conectividad y vitalidad
-            $pInfoKey = "room:{$roomId}:player:{$playerId}:info";
-            $pData    = Redis::hgetall($pInfoKey);
+            $seats[(int) $playerId] = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
+        }
 
+        return $this->activeSeats($seats);
+    }
+
+    /**
+     * De los asientos (id => datos del jugador, en orden), los que ocupan espacio en la mesa.
+     */
+    public function activeSeats(array $seats): array
+    {
+        $activePlayers = [];
+
+        foreach ($seats as $playerId => $pData) {
             $isOnline = CastHelper::toBool($pData['is_online'] ?? 1);
             $isDead   = CastHelper::toBool($pData['is_dead'] ?? 0);
 
@@ -87,7 +98,27 @@ class CombatService
             return 0;
         }
 
-        $activePlayers = $this->getActivePlayersInOrder($roomId);
+        // Sumar el bonus de "lejanía" que tenga el objetivo
+        $hasDistance = CastHelper::toBool(
+            Redis::hget("room:{$roomId}:player:{$playerBId}:perks", 'has_distance') ?? 0
+        );
+
+        return $this->distanceBetween(
+            $this->getActivePlayersInOrder($roomId),
+            $playerAId,
+            $playerBId,
+            $hasDistance
+        );
+    }
+
+    /**
+     * Distancia entre dos jugadores con los asientos activos ya leídos.
+     */
+    public function distanceBetween(array $activePlayers, int $playerAId, int $playerBId, bool $targetHasDistance): int
+    {
+        if ($playerAId === $playerBId) {
+            return 0;
+        }
 
         $indexA = array_search($playerAId, $activePlayers);
         $indexB = array_search($playerBId, $activePlayers);
@@ -102,16 +133,7 @@ class CombatService
         // Calcular la distancia física base
         $baseDistance = min($diff, $n - $diff);
 
-        // Sumar el bonus de "lejanía" que tenga el objetivo
-        $targetPerksKey = "room:{$roomId}:player:{$playerBId}:perks";
-
-        $hasDistance = CastHelper::toBool(
-            Redis::hget($targetPerksKey, 'has_distance') ?? 0
-        );
-
-        $targetBonus = $hasDistance ? 1 : 0;
-
-        return $baseDistance + $targetBonus;
+        return $baseDistance + ($targetHasDistance ? 1 : 0);
     }
 
     public function getPlayerRange(string $roomId, int $playerId): int

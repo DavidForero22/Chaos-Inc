@@ -1,9 +1,9 @@
 // src/store/game/useGameActions.ts
 
 import { create } from "zustand";
-import api from "../../api/axios";
 import { logWithTime } from "../../utils/logger";
 import { useGameStore } from "./useGameStore";
+import { postAction } from "./liveSync";
 import { useRoomStore } from "../room/useRoomStore";
 
 interface GameActionsState {
@@ -46,7 +46,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/action`,
 				{
 					card_id: cardId,
@@ -80,7 +80,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(`/rooms/${encodeURIComponent(roomId)}/react`, {
+			const res = await postAction(`/rooms/${encodeURIComponent(roomId)}/react`, {
 				reaction,
 				card_id: cardId,
 			});
@@ -108,7 +108,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/react-multi`,
 				{
 					reaction,
@@ -142,7 +142,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/end-turn`,
 				{},
 			);
@@ -162,7 +162,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/discard`,
 				{
 					card_ids: cardIds,
@@ -185,7 +185,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/discard-perks`,
 				{
 					perk_ids: perkIds,
@@ -210,7 +210,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 
 		set({ isActionLocked: true });
 		try {
-			const res = await api.post(
+			const res = await postAction(
 				`/rooms/${encodeURIComponent(roomId)}/react-discard`,
 				{
 					card_id: cardId,

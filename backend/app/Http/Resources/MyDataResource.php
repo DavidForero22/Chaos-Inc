@@ -3,10 +3,8 @@
 
 namespace App\Http\Resources;
 
-use App\Services\Game\Engine\CombatService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Redis;
 use App\Support\CastHelper;
 
 class MyDataResource extends JsonResource
@@ -17,7 +15,6 @@ class MyDataResource extends JsonResource
         $playerName    = $this['playerName'];
         $myData        = $this['myData'];
         $pendingAttack = $this['pendingAttack'];
-        $roomId        = $this['roomId'];
 
         $hasIncomingAttack = !empty($pendingAttack) && ($pendingAttack['target'] ?? null) === $playerId;
         $hasPendingAttack  = !empty($pendingAttack) && ($pendingAttack['attacker'] ?? null) === $playerId;
@@ -31,8 +28,7 @@ class MyDataResource extends JsonResource
             && !empty($pendingMultiAttack['targets'] ?? []);
 
         // Luck challenge ahora por ID
-        $challengeKey = "room:{$roomId}:luck_challenge:{$playerId}";
-        $hasChallenge = Redis::exists($challengeKey);
+        $hasChallenge = $this['inLuckChallenge'];
 
         $challengeColors = null;
         if ($hasChallenge) {
@@ -62,7 +58,7 @@ class MyDataResource extends JsonResource
             'is_online'                => CastHelper::toBool($myData['is_online'] ?? 1),
 
             // Recursos
-            'cards'                    => json_decode($myData['cards'] ?? '[]'),
+            'cards'                    => $myData['cards'] ?? [],
             'max_hand_size'            => $maxHandSize,
 
             // Condiciones
@@ -76,7 +72,7 @@ class MyDataResource extends JsonResource
             // Perks
             'perks' => [
                 'has_shield'        => CastHelper::toBool($myData['has_shield'] ?? 0),
-                'vision_range'      => app(CombatService::class)->getPlayerRange($roomId, $playerId),
+                'vision_range'      => 1 + (int) ($myData['vision_bonus'] ?? 0),
                 'vision_bonus'      => (int) ($myData['vision_bonus'] ?? 0),
                 'has_distance'      => (int) ($myData['has_distance'] ?? 0),
                 'has_storage'       => CastHelper::toBool($myData['has_storage'] ?? 0),
