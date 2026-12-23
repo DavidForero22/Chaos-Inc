@@ -40,15 +40,12 @@ export function GameOverlayManager({
 	const luckResult = useGameUIStore((state) => state.luckResult);
 	const handleLuckResult = useGameUIStore((state) => state.handleLuckResult);
 
-	const handleCloseGameOver = () => {
+	const handleCloseGameOver = (destination: string) => {
 		localStorage.removeItem("game_token");
 		// Limpiar el roomId y resetear la sala
 		useRoomStore.getState().resetRoomStore(false);
-		navigate("/");
+		navigate(destination);
 	};
-
-	const effectiveRole = me.conditions?.acting_boss ? "boss" : me.role;
-	const isActingBoss = me.conditions?.acting_boss === true;
 
 	const [showDeathModal, setShowDeathModal] = useState(false);
 	useEffect(() => {
@@ -73,19 +70,19 @@ export function GameOverlayManager({
 				<ActingBossModal onClose={() => setShowActingBossModal(false)} />
 			)}
 
-			{showDeathModal && (
+			{showDeathModal && !gameOver && (
 				<DeathModal
 					onClose={() => setShowDeathModal(false)}
 					killerName={me.killer_name ?? undefined}
+					round={game.round_number}
 				/>
 			)}
 
 			{gameOver && (
 				<GameOverModal
-					winnerRole={game.winner_role}
-					myRole={effectiveRole}
-					isActingBoss={isActingBoss}
-					onClose={handleCloseGameOver}
+					me={me}
+					game={game}
+					onLeave={handleCloseGameOver}
 				/>
 			)}
 

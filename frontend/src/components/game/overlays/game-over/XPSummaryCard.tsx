@@ -1,116 +1,100 @@
+// Recuento de experiencia de la partida (parte de la portada final).
+
+import { useEffect, useState } from "react";
 import type { XpSummary } from "../../../../types/xp";
-import { useAuthStore } from "../../../../store/auth/useAuthStore"; 
+import { useAuthStore } from "../../../../store/auth/useAuthStore";
+import { getRankLabel } from "../../../../utils/experience";
+import styles from "./GameOverModal.module.css";
 
-const RANK_LABEL: Record<string, string> = {
-	beginner: "Becario",
-	intermediate: "Empleado del Mes",
-	legendary: "CEO Legendario",
-};
-
-function getRank(level: number): string {
-	if (level <= 10) return RANK_LABEL.beginner;
-	if (level <= 25) return RANK_LABEL.intermediate;
-	return RANK_LABEL.legendary;
-}
+const WAIT_MS = 8000;
 
 interface XpSummaryCardProps {
-	summary?: XpSummary | null; 
+	summary?: XpSummary | null;
 	hasWon: boolean;
 }
 
 export function XpSummaryCard({ summary, hasWon }: XpSummaryCardProps) {
 	const isGuest = useAuthStore((s) => s.isGuest);
+	const missing = !isGuest && !summary?.breakdown;
+	const [late, setLate] = useState(false);
 
-	// Si es invitado, mostramos solo el mensaje
+	// El recuento llega por su propio aviso, un poco después que el resultado
+	useEffect(() => {
+		if (!missing) return;
+		const timer = setTimeout(() => setLate(true), WAIT_MS);
+		return () => clearTimeout(timer);
+	}, [missing]);
+
 	if (isGuest) {
 		return (
-			<div className="mt-4 border-t-2 border-black pt-4 font-serif text-black">
-				<p className="mt-3 text-sm text-center font-bold text-gray-800 bg-gray-200 p-3 rounded">
-					Crea una cuenta para ganar XP y guardar tus resultados.
-				</p>
-			</div>
+			<p className={styles.xpNote}>
+				Crea una cuenta para ganar experiencia y guardar tus resultados.
+			</p>
 		);
 	}
 
-	// Si no es invitado, pero por algún motivo no hay summary, no renderizar nada
-	if (!summary || !summary.breakdown) {
-		return null;
+	if (!summary?.breakdown) {
+		return (
+			<p className={styles.xpNote} role="status">
+				{late
+					? "El recuento de experiencia no ha llegado. Míralo en tu perfil."
+					: "Contando tu experiencia…"}
+			</p>
+		);
 	}
 
 	const { breakdown, total_earned, account } = summary;
-	const progressPercent = account
+	const progress = account
 		? Math.min(100, Math.round((account.xp_current / account.xp_needed) * 100))
 		: 0;
 
 	return (
-		<div className="mt-4 border-t-2 border-black pt-4 font-serif text-black">
-			{/* Desglose de XP */}
-			<ul className="flex flex-col gap-1 text-sm">
-				<li className="flex justify-between">
-					<span>{hasWon ? "Victoria" : "Derrota"}</span>
-					<span className="font-bold">+{breakdown.base} XP</span>
-				</li>
-
+		<div>
+			<dl className={styles.xpList}>
+				<div>
+					<dt>{hasWon ? "Victoria" : "Derrota"}</dt>
+					<dd>+{breakdown.base}</dd>
+				</div>
 				{breakdown.eliminations.xp > 0 && (
-					<li className="flex justify-between">
-						<span>
-							Eliminaciones{" "}
-							<span className="text-xs text-gray-600">
-								(x{breakdown.eliminations.count})
-							</span>
-						</span>
-						<span className="font-bold">+{breakdown.eliminations.xp} XP</span>
-					</li>
-				)}
-
-				{breakdown.mvp > 0 && (
-					<li className="flex justify-between">
-						<span>MVP ⭐</span>
-						<span className="font-bold">+{breakdown.mvp} XP</span>
-					</li>
-				)}
-			</ul>
-
-			{/* Total */}
-			<div className="flex justify-between items-center mt-3 pt-2 border-t border-gray-400 font-bold text-base">
-				<span>EXP TOTAL OBTENIDA</span>
-				<span>+{total_earned} XP</span>
-			</div>
-
-			{/* Nivel y barra */}
-			{account && (
-				<div className="mt-4">
-					<div className="flex justify-between items-baseline mb-1 text-sm">
-						<span className="font-bold">
-							Nivel {account.level}{" "}
-							<span className="font-normal text-gray-600 text-xs">
-								— {getRank(account.level)}
-							</span>
-						</span>
-						<span className="text-xs text-gray-600">
-							{account.xp_current} / {account.xp_needed} XP
-						</span>
+					<div>
+						<dt>Eliminaciones ({breakdown.eliminations.count})</dt>
+						<dd>+{breakdown.eliminations.xp}</dd>
 					</div>
+				)}
+				{breakdown.mvp > 0 && (
+					<div>
+						<dt>Más daño de la partida</dt>
+						<dd>+{breakdown.mvp}</dd>
+					</div>
+				)}
+				<div className={styles.xpTotal}>
+					<dt>Experiencia</dt>
+					<dd>+{total_earned}</dd>
+				</div>
+			</dl>
 
+			{account && (
+				<>
+					<p className={styles.level}>
+						<strong>
+							Nivel {account.level} · {getRankLabel(account.level)}
+						</strong>
+						<span>
+							Faltan {account.xp_needed - account.xp_current} para el nivel{" "}
+							{account.level + 1}
+						</span>
+					</p>
 					<div
-						className="w-full h-3 bg-gray-300 border border-black rounded-sm overflow-hidden"
+						className={styles.bar}
 						role="progressbar"
 						aria-valuenow={account.xp_current}
 						aria-valuemin={0}
 						aria-valuemax={account.xp_needed}
 						aria-label={`Progreso al nivel ${account.level + 1}`}
 					>
-						<div
-							className="h-full bg-black transition-all duration-700"
-							style={{ width: `${progressPercent}%` }}
-						/>
+						<div style={{ width: `${progress}%` }} />
 					</div>
-
-					<p className="text-xs text-gray-600 mt-1 text-right">
-						{account.xp_needed - account.xp_current} XP para nivel{" "}
-						{account.level + 1}
-					</p>
-				</div>
+				</>
 			)}
 		</div>
 	);

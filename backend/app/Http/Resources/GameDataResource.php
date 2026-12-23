@@ -8,6 +8,7 @@ use App\Services\Game\Status\GameFinalizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Support\CastHelper;
+use App\Support\LiveGameHelper;
 use App\Support\RoomSnapshot;
 
 class GameDataResource extends JsonResource
@@ -32,7 +33,9 @@ class GameDataResource extends JsonResource
         $activePlayers = $combatService->activeSeats($snapshot->seats());
         $myRange = 1 + (int) ($snapshot->player($myPlayerId)['perks']['vision_bonus'] ?? 0);
 
-        $isDebugRoom = ($roomInfo['is_debug'] ?? '0') === '1';
+        // Los roles son secretos mientras se juega: solo se destapan al terminar
+        $isGameOver  = CastHelper::toBool($roomState['game_over'] ?? 0);
+        $revealRoles = $isGameOver || ($roomInfo['is_debug'] ?? '0') === '1';
 
         foreach ($snapshot->playerIds as $playerId) {
 
@@ -73,7 +76,7 @@ class GameDataResource extends JsonResource
                 'killer_name' => $pInfo['killer_name'] ?? null,
                 'role'        => (($pInfo['role'] ?? '') === 'boss')
                     ? 'boss'
-                    : ($isDebugRoom ? ($pInfo['role'] ?? 'hidden') : 'hidden'),
+                    : ($revealRoles ? ($pInfo['role'] ?? 'hidden') : 'hidden'),
                 'is_online'   => CastHelper::toBool($pInfo['is_online'] ?? 1),
 
                 // :hand
@@ -110,9 +113,12 @@ class GameDataResource extends JsonResource
         return [
             'current_turn'              => $roomState['current_turn_player_id'] ?? null,
             'opponents'                => $opponents,
-            'game_over'                => CastHelper::toBool($roomState['game_over'] ?? 0),
+            'game_over'                => $isGameOver,
             'winner_role'              => $roomState['winner_role'] ?? null,
             'round_number'             => (int) ($roomState['round_number'] ?? 0),
+            'duration_seconds'         => $isGameOver
+                ? LiveGameHelper::durationSeconds($roomState['started_at'] ?? null)
+                : null,
 
             'deck_count'               => $snapshot->deckCount,
 

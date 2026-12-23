@@ -1,330 +1,510 @@
-/* src/components/game/GameOverModal.module.css */
+/* Portada de cierre. En pantallas pequeñas es una sola columna con los botones
+   fijos abajo; en ordenador, la noticia a la izquierda y tu resultado a la derecha. */
 
 .overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 100;
-	background-color: rgba(0, 0, 0, 0.75);
-	backdrop-filter: blur(5px);
 	display: flex;
-	justify-content: center;
 	align-items: center;
-	padding: 24px;
-	animation: fadeIn 0.5s ease-out forwards;
+	justify-content: center;
+	background: rgba(20, 16, 12, 0.72);
+	animation: aparece 0.3s ease-out;
 }
 
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-/* --- EL PERIÓDICO --- */
-.newspaper {
-	background-color: #f4f0e6; /* Color de papel envejecido */
-	color: #1a1a1a;
-	width: 100%;
-	max-width: 800px;
-	max-height: 95vh;
-	padding: 32px 40px;
-	box-shadow:
-		0 25px 50px -12px rgba(0, 0, 0, 0.8),
-		inset 0 0 40px rgba(0, 0, 0, 0.05);
-	/* Textura de papel reciclado/prensa */
-	background-image: var(--ar-grano);
-	overflow-y: auto;
-	position: relative;
-	/* Tirado de forma caótica en la mesa */
-	transform: rotate(1deg);
-	animation: dropPaper 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-/* Ocultar barra de scroll para que no rompa la ilusión del papel */
-.newspaper::-webkit-scrollbar {
-	width: 0px;
-}
-
-@keyframes dropPaper {
-	from {
-		opacity: 0;
-		transform: scale(1.5) rotate(-5deg) translateY(-50px);
-	}
-	to {
-		opacity: 1;
-		transform: scale(1) rotate(1deg) translateY(0);
-	}
-}
-
-/* --- CABECERA (Masthead) --- */
-.masthead {
-	text-align: center;
-	border-bottom: 4px solid #1a1a1a;
-	margin-bottom: 8px;
-	padding-bottom: 8px;
-}
-
-.newspaperName {
-	font-family: "Times New Roman", Times, serif;
-	font-size: 3.5rem;
-	font-weight: 900;
-	text-transform: uppercase;
-	letter-spacing: -2px;
-	line-height: 1;
-	margin: 0;
-}
-
-.subhead {
+.paper {
 	display: flex;
-	justify-content: space-between;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.8rem;
-	font-weight: bold;
-	text-transform: uppercase;
-	border-bottom: 2px solid #1a1a1a;
-	padding-bottom: 4px;
-	margin-bottom: 24px;
-}
-
-/* --- TITULAR Y FOTO --- */
-.headline {
-	font-family: "Impact", "Arial Black", sans-serif;
-	font-size: 3.5rem;
-	line-height: 1.1;
-	text-transform: uppercase;
-	text-align: center;
-	margin-bottom: 24px;
-	color: #000;
-}
-
-.photoWrapper {
+	flex-direction: column;
 	width: 100%;
-	border: 2px solid #1a1a1a;
-	padding: 4px;
-	background-color: #fff;
-	margin-bottom: 24px;
-	/* Efecto de foto impresa de periódico viejo */
-	filter: grayscale(100%) contrast(120%) brightness(90%);
+	height: 100%;
+	background: var(--ar-grano), var(--ar-papel);
+	color: var(--ar-tinta);
+	font-family: var(--ar-texto);
+	font-size: 0.95rem;
+	line-height: 1.4;
+	animation: cae 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.photoImage {
+.paper:focus {
+	outline: none;
+}
+
+.paper button:focus-visible {
+	outline: 3px solid var(--ar-boli-azul);
+	outline-offset: 2px;
+}
+
+/* --- Cabecera --- */
+.masthead {
+	flex: none;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 1rem;
+	padding: 0.8rem 0 0.4rem;
+	border-bottom: 3px solid var(--ar-tinta);
+}
+
+.name {
+	font: 700 1.5rem / 1 var(--ar-titulo);
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.edition {
+	display: none;
+	font: 700 0.85rem / 1 var(--ar-maquina);
+}
+
+/* --- Cuerpo: en móvil las dos columnas se funden y mandan los `order` --- */
+.page {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 0.9rem 1rem 1.2rem;
+}
+
+.page > *,
+.page > * > * {
+	flex-shrink: 0;
+}
+
+.news,
+.mine {
+	display: contents;
+}
+
+.headline {
+	order: 1;
+	font: 700 clamp(1.7rem, 7.4vw, 2.7rem) / 1.03 var(--ar-titulo);
+	text-wrap: balance;
+}
+
+.photo {
+	order: 2;
 	width: 100%;
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
-	display: block;
-	background-color: #ccc; /* Por si falla la imagen */
+	object-position: 50% 30%;
+	border: 2px solid var(--ar-tinta);
 }
 
-/* --- CUERPO DE LA NOTICIA (Columnas) --- */
-.articleBody {
-	font-family: "Times New Roman", Times, serif;
-	font-size: 1.1rem;
-	line-height: 1.5;
-	text-align: justify;
-	margin-bottom: 32px;
+.verdict {
+	order: 3;
+	position: relative;
+	margin-top: -3.4rem;
 }
 
-/* En pantallas grandes lo partimos en 2 columnas estilo periódico */
-@media (min-width: 640px) {
-	.articleBody {
-		column-count: 2;
-		column-gap: 32px;
-	}
-}
-
-/* --- RESULTADO FINAL --- */
-.finalResult {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 2rem;
-	font-weight: 900;
-	text-align: center;
-	text-transform: uppercase;
-	letter-spacing: 2px;
-	margin-top: 16px;
-	margin-bottom: 24px;
-	padding-top: 24px;
-	border-top: 2px dashed #1a1a1a;
-}
-
-.textWon {
-	color: #166534;
-}
-
-.textLost {
-	color: #991b1b;
-}
-
-/* --- BOTÓN DE SALIDA --- */
-.exitButton {
-	display: block;
-	width: 100%;
-	background-color: #1a1a1a;
-	color: #f4f0e6;
-	font-family: "Courier New", Courier, monospace;
-	font-weight: 900;
-	font-size: 1.2rem;
-	text-transform: uppercase;
-	letter-spacing: 2px;
-	padding: 16px;
-	border: none;
-	cursor: pointer;
-	transition: background-color 0.2s;
-}
-
-.exitButton:hover {
-	background-color: #333;
-}
-
-.achievementsSection {
-	margin-top: 16px;
-	border-top: 2px dashed #1a1a1a;
-	padding-top: 16px;
-}
-
-.achievementsTitle {
-	font-family: "Courier New", Courier, monospace;
-	font-size: 1.1rem;
-	font-weight: 900;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	margin-bottom: 12px;
-}
-
-.achievementsGrid {
-	display: flex;
-	gap: 12px;
-	flex-direction: column;
-}
-
-.medalCard {
-	display: flex;
-	gap: 12px;
-	align-items: center;
-	background: #fff6dd;
-	border: 2px solid #1a1a1a;
-	padding: 10px;
-	box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
-}
-
-.medalRing {
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	background: radial-gradient(circle, #ffe58f 0%, #f59e0b 55%, #b45309 100%);
-	display: grid;
-	place-items: center;
+.stamp {
+	display: inline-block;
+	margin: 0 0 0.7rem 0.75rem;
+	padding: 0.45rem 0.9rem 0.3rem;
+	border: 4px solid;
+	border-radius: 5px;
+	outline: 9px solid var(--ar-papel);
+	background: var(--ar-papel);
 	box-shadow:
-		0 2px 6px rgba(0, 0, 0, 0.25),
-		inset 0 0 6px rgba(255, 255, 255, 0.5);
+		inset 0 0 0 2px var(--ar-papel),
+		inset 0 0 0 3.5px currentColor;
+	font: 700 1.75rem / 1 var(--ar-titulo);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: rotate(-4deg);
+	animation: sella 0.35s 0.35s ease-out backwards;
 }
 
-.medalImage {
-	width: 42px;
-	height: 42px;
-	object-fit: contain;
-	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+.won {
+	color: var(--ar-teal);
 }
 
-.medalText {
-	min-width: 0;
+.lost {
+	color: var(--ar-sello);
 }
 
-.medalTitle {
-	font-weight: 900;
-	font-size: 0.95rem;
+.void {
+	color: var(--ar-tinta-2);
 }
 
-.medalDesc {
-	font-size: 0.8rem;
-	color: #333;
+/* --- Noticia --- */
+.story {
+	order: 4;
 }
 
-/* Flecha */
-.arrow {
-	position: absolute;
-	bottom: 25px;
-	right: 25px;
-	z-index: 30;
-	pointer-events: none;
-	transition:
-		opacity 0.4s ease-out,
-		transform 0.4s ease-out;
-	animation: arrowBounce 1.5s infinite;
-	display: block;
-	color: white;
-	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-}
-
-.arrowHidden {
-	opacity: 0;
-	transform: translateY(20px);
-}
-
-.arrowVisible {
-	opacity: 1;
-	transform: translateY(0);
-}
-
-@keyframes arrowBounce {
-	0%,
-	100% {
-		transform: translateY(0);
-	}
-	50% {
-		transform: translateY(10px);
-	}
-}
-
-/* Denunciar a un jugador al terminar */
-.reportRow {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	margin: 0 0 14px;
-	padding-top: 12px;
-	border-top: 1px dashed #1a1a1a;
-	font-family: "Courier New", Courier, monospace;
-	font-size: 0.85rem;
-}
-
-.reportRow label {
+.caption {
 	font-weight: 700;
 }
 
-.reportRow select {
-	flex: 1 1 140px;
-	min-height: 36px;
-	padding: 4px 8px;
-	border: 2px solid #1a1a1a;
-	background: #fff;
-	font: inherit;
+.article {
+	margin-top: 0.5rem;
+	font-size: 1.05rem;
+	line-height: 1.55;
+	white-space: normal;
 }
 
-.reportRow button {
-	min-height: 36px;
-	padding: 4px 12px;
-	border: 2px solid #1a1a1a;
-	background: transparent;
-	font: 700 0.8rem "Courier New", Courier, monospace;
-	text-transform: uppercase;
+/* Las primeras líneas asoman y se desvanecen: se ve que la noticia sigue */
+.teaser {
+	max-height: 4.65em;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(#000 35%, transparent);
+	mask-image: linear-gradient(#000 35%, transparent);
+}
+
+.readBtn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.7rem;
+	width: 100%;
+	min-height: 48px;
+	margin-top: 0.6rem;
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--ar-tinta);
+	background: var(--ar-marca);
+	color: var(--ar-tinta);
+	font: 700 1.15rem / 1 var(--ar-titulo);
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+
+.readBtn:hover {
+	background: var(--ar-tinta);
+	color: #fff;
+}
+
+.facts {
+	order: 8;
+	display: flex;
+	gap: 1.7rem;
+	padding-top: 0.7rem;
+	border-top: 1px solid rgba(31, 35, 38, 0.35);
+}
+
+.facts dt {
+	font-size: 0.85rem;
+	color: var(--ar-tinta-2);
+}
+
+.facts dd {
+	font: 700 1.35rem / 1.1 var(--ar-titulo);
+}
+
+/* --- Experiencia --- */
+.xp {
+	order: 5;
+}
+
+.xpList > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.12rem 0;
+}
+
+.xpList dd {
+	font-weight: 700;
+}
+
+.xpList .xpTotal {
+	margin-top: 0.25rem;
+	padding-top: 0.4rem;
+	border-top: 2px solid var(--ar-tinta);
+	font: 700 1.3rem / 1.1 var(--ar-titulo);
+}
+
+.level {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 1rem;
+	margin: 0.45rem 0 0.25rem;
+	font-size: 0.875rem;
+}
+
+.bar {
+	height: 12px;
+	border: 2px solid var(--ar-tinta);
+	border-radius: 3px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.bar > div {
+	height: 100%;
+	background: var(--ar-teal);
+}
+
+.xpNote {
+	padding: 0.7rem 0.9rem;
+	background: var(--ar-copia);
+	font-weight: 700;
+}
+
+/* --- Quién era quién --- */
+.staff {
+	order: 6;
+}
+
+.subtitle {
+	padding-bottom: 0.35rem;
+	font: 700 1.25rem / 1.1 var(--ar-titulo);
+}
+
+.staff ul {
+	border-bottom: 1px solid rgba(31, 35, 38, 0.2);
+}
+
+.staff li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 5.6rem minmax(0, 7.6rem) 44px;
+	align-items: center;
+	column-gap: 0.5rem;
+	min-height: 40px;
+	border-top: 1px solid rgba(31, 35, 38, 0.2);
+}
+
+.staff .me {
+	background: rgba(255, 243, 92, 0.6);
+}
+
+.player {
+	padding-left: 0.5rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.role {
+	padding: 0.15rem 0 0.2rem;
+	border-radius: 3px;
+	background: var(--ar-tinta-2);
+	color: #fff;
+	font-size: 0.82rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.boss {
+	background: var(--ar-jefe);
+}
+
+.secretary {
+	background: var(--ar-secre);
+}
+
+.intern {
+	background: var(--ar-beca);
+}
+
+.union {
+	background: var(--ar-sind);
+}
+
+.fate {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	font-size: 0.82rem;
+	line-height: 1.2;
+	overflow-wrap: break-word;
+}
+
+.report {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 40px;
+	color: var(--ar-tinta-2);
 	cursor: pointer;
 }
 
-.reportRow button:hover:not(:disabled) {
-	background: #1a1a1a;
-	color: #f4f0e6;
+.report:hover {
+	color: var(--ar-sello);
 }
 
-.reportRow button:disabled {
-	opacity: 0.4;
-	cursor: default;
+/* --- Logros --- */
+.achievements {
+	order: 7;
+	display: grid;
+	gap: 0.5rem;
 }
 
-.reportRow select:focus-visible,
-.reportRow button:focus-visible {
-	outline: 3px solid #1a1a1a;
-	outline-offset: 2px;
+.achievements li {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.45rem 0.65rem;
+	border: 1px solid #b79b3a;
+	background: var(--ar-copia);
+	line-height: 1.25;
+}
+
+.achievements img {
+	flex: none;
+	width: 42px;
+	height: 42px;
+	object-fit: cover;
+}
+
+.achievements p {
+	font-size: 0.85rem;
+}
+
+/* --- Salidas --- */
+.actions {
+	flex: none;
+	display: flex;
+	gap: 0.7rem;
+	padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+	border-top: 2px solid var(--ar-tinta);
+}
+
+.actions button {
+	flex: 1 1 auto;
+	min-height: 48px;
+	justify-content: center;
+	padding-inline: 0.8rem;
+	font-size: 1rem;
+	white-space: nowrap;
+}
+
+@media (max-width: 379px) {
+	.actions button {
+		padding-inline: 0.5rem;
+		letter-spacing: 0;
+		font-size: 0.95rem;
+	}
+}
+
+/* Móvil tumbado: foto baja para que el resultado se vea al abrir */
+@media (max-height: 559px) {
+	.name {
+		font-size: 1.2rem;
+	}
+
+	.headline {
+		font-size: 1.6rem;
+	}
+
+	.page {
+		gap: 0.6rem;
+	}
+
+	.photo {
+		aspect-ratio: auto;
+		height: 38vh;
+	}
+}
+
+/* --- Periódico abierto sobre la mesa --- */
+@media (min-width: 1000px) and (min-height: 560px) {
+	.paper {
+		display: grid;
+		grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 470px;
+		width: min(1240px, 100vw - 3rem);
+		height: min(760px, 100dvh - 2rem);
+		padding: 1.25rem 1.8rem 1.4rem;
+		box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.6);
+	}
+
+	.masthead {
+		grid-column: 1 / -1;
+		margin: 0;
+		padding-top: 0;
+	}
+
+	.name {
+		font-size: 2.1rem;
+	}
+
+	.edition {
+		display: block;
+	}
+
+	.page {
+		display: contents;
+	}
+
+	.news {
+		grid-row: 2 / -1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-height: 0;
+		padding: 1rem 1.8rem 0 0;
+		overflow-y: auto;
+	}
+
+	.headline {
+		font-size: clamp(1.8rem, 5.6vh, 2.7rem);
+	}
+
+	.achievements {
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	}
+
+	/* La foto se queda con el sitio que deje la noticia */
+	.photo {
+		flex: 1 1 0;
+		min-height: 130px;
+		aspect-ratio: auto;
+	}
+
+	.mine {
+		display: flex;
+		flex-direction: column;
+		gap: 0.85rem;
+		min-height: 0;
+		padding: 1rem 0 0.9rem 1.7rem;
+		border-left: 1px solid rgba(31, 35, 38, 0.35);
+		overflow-y: auto;
+	}
+
+	.verdict {
+		display: flex;
+		align-items: center;
+		gap: 1.3rem;
+		margin: 0;
+		padding: 0.6rem 0 0.3rem 0.4rem;
+	}
+
+	.stamp {
+		flex: none;
+		margin: 0;
+		outline: none;
+		font-size: 2rem;
+	}
+
+	.actions {
+		grid-column: 2;
+		padding: 0.6rem 0 0.3rem 1.7rem;
+		border-top: 0;
+		border-left: 1px solid rgba(31, 35, 38, 0.35);
+	}
+}
+
+@keyframes aparece {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes cae {
+	from {
+		opacity: 0;
+		transform: translateY(-30px) scale(1.04);
+	}
+}
+
+@keyframes sella {
+	from {
+		opacity: 0;
+		transform: rotate(-14deg) scale(2);
+	}
 }

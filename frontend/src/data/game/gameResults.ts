@@ -48,7 +48,7 @@ export const RESULT_CONFIG: Record<
 	intern: {
 		name: "Victoria de la Becaria",
 		unlockHint: "Termina una partida en la que gane la Becaria",
-		headline: "¡BECARIA CUALQUIERA SE ADUEÑA UNA EMPRESA!",
+		headline: "¡BECARIA CUALQUIERA SE ADUEÑA DE UNA EMPRESA!",
 		image: "/game-result/game_result_intern.jpg",
 		subtitle:
 			'"¡Pues ahora pienso montar mi propia empresa, con casinos y f*rcias! Es más, paso de la empresa."',

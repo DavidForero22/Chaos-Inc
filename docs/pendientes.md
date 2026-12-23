@@ -74,7 +74,7 @@ El detalle y cómo comprobarlos están en [known-issues.md](known-issues.md). Es
 - [ ] `cards_played` suma 2 por cada carta jugada
 - [ ] El Lanzapatatas muestra la información de otra carta
 - [ ] La Evasión se puede gastar sin efecto llamando directamente a la API
-- [ ] Los rangos se llaman distinto en el perfil y al final de la partida
+- [x] Los rangos se llaman distinto en el perfil y al final de la partida
 - [ ] Cuatro logros no se pueden conseguir: implementarlos o quitarlos
 - [ ] Repasar la tabla «Otros puntos menores» de ese documento
 

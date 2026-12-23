@@ -4,7 +4,7 @@
  * Roles disponibles en el juego
  */
 export type PlayerRole = "boss" | "secretary" | "intern" | "union" | "hidden";
-export type WinnerRole = "boss" | "union" | "intern" | null;
+export type WinnerRole = "boss" | "union" | "intern" | "canceled" | null;
 
 /**
  * Estados mecánicos / temporales
@@ -124,6 +124,8 @@ export interface GameData {
 		game_over: boolean;
 		winner_role: WinnerRole;
 		round_number: number;
+		/** Solo llega con la partida terminada */
+		duration_seconds?: number | null;
 		deck_count: number;
 		boss_disconnected: boolean;
 		acting_boss_disconnected: boolean;

@@ -14,7 +14,6 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 | 6 | 🟡 | `cards_played` se cuenta de más | Estadísticas |
 | 7 | 🟡 | `has_potato_launcher` inconsistente entre cliente y servidor | Cartas |
 | 8 | 🟡 | La Evasión se puede jugar por `/action` y se consume sin efecto | Cartas |
-| 9 | 🟡 | Etiquetas de rango distintas en perfil y fin de partida | UI |
 | 10 | 🟡 | 4 logros registrados sin lógica | Logros |
 
 ---
@@ -28,7 +27,6 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 - [6. `cards_played`](#6-cards_played-se-cuenta-de-más-)
 - [7. `has_potato_launcher`](#7-has_potato_launcher-inconsistente-)
 - [8. Evasión por `/action`](#8-la-evasión-se-puede-jugar-por-action-)
-- [9. Etiquetas de rango](#9-etiquetas-de-rango-distintas-)
 - [10. Logros sin lógica](#10-logros-registrados-sin-lógica-)
 - [Otros puntos menores](#otros-puntos-menores-detectados)
 
@@ -75,12 +73,6 @@ Lista de comportamientos del código que **parecen incorrectos** y conviene revi
 - **Problema:** los `match` no tienen rama para el `card_id` 3, así que `default => null` no valida ni aplica nada, pero la carta se retira de la mano. Solo el frontend impide jugarla fuera de una reacción. Lo mismo ocurre con cualquier `card_id` sin rama.
 - **Cómo verificar:** `POST /rooms/{id}/action` con una Evasión en mano.
 - **Solución sugerida:** rama de validación que lance `INVALID_ACTION` para el id 3, y un `default` que lance excepción en lugar de ignorar.
-
-## 9. Etiquetas de rango distintas 🟡
-
-- **Dónde:** `frontend/src/utils/experience.ts` (`getRankLabel`) y `components/game/overlays/game-over/XPSummaryCard.tsx`.
-- **Problema:** mismos umbrales (10 y 25), pero nombres distintos: *Principiante / Veterano / Prejubilado* frente a *Becario / Empleado del Mes / CEO Legendario*.
-- **Solución sugerida:** que `XPSummaryCard` use `getRankLabel`.
 
 ## 10. Logros registrados sin lógica 🟡
 
