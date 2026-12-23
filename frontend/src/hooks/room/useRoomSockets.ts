@@ -7,13 +7,22 @@ import { useRoomStore } from "../../store/room/useRoomStore.ts";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import api from "../../api/axios.ts";
 
+/**
+ * Este hook vive en un componente global y sigue activo durante la partida. Allí los datos
+ * de la sala de espera no se usan (la mesa llega por /sync), así que no hay que pedirlos.
+ */
+const refreshRoom = () => {
+	if (window.location.pathname.startsWith("/game/")) return;
+	useRoomStore.getState().fetchRoomData();
+};
+
 interface UseRoomSocketsProps {
 	roomId: string | undefined;
 }
 
 export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 	const navigate = useNavigate();
-	const { isJoining, needsPassword, hasToken, fetchRoomData } = useRoomStore();
+	const { isJoining, needsPassword, hasToken } = useRoomStore();
 
 	useEffect(() => {
 		if (isJoining || needsPassword || !hasToken || !roomId) return;
@@ -22,7 +31,7 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 
 		channel
 			.leaving((user: any) => {
-				fetchRoomData();
+				refreshRoom();
 				
 				if (user && user.id) {
 					api
@@ -51,7 +60,7 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 				) {
 					useRoomStore.getState().setWasKicked(true);
 				} else {
-					fetchRoomData();
+					refreshRoom();
 				}
 			})
 			.listen(".GameStarted", () => {
@@ -61,5 +70,5 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 		return () => {
 			echo.leave(`room.${roomId}`);
 		};
-	}, [roomId, isJoining, needsPassword, hasToken, fetchRoomData, navigate]);
+	}, [roomId, isJoining, needsPassword, hasToken, navigate]);
 }

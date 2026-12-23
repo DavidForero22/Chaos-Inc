@@ -6,6 +6,10 @@ import { useGameStore } from "./useGameStore";
 import { postAction } from "./liveSync";
 import { useRoomStore } from "../room/useRoomStore";
 
+/** Motivo que da el servidor: las reglas del juego lo envían en `error` y las validaciones en `message` */
+const errorText = (error: any, fallback: string): string =>
+	error.response?.data?.error || error.response?.data?.message || fallback;
+
 interface GameActionsState {
 	// --- Estado ---
 	isActionLocked: boolean;
@@ -66,7 +70,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				error.response,
 				"error",
 			);
-			alert(error.response?.data?.message || "Error al jugar la carta.");
+			alert(errorText(error, "Error al jugar la carta."));
 			return false;
 		}
 	},
@@ -94,7 +98,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				error.response,
 				"error",
 			);
-			alert(error.response?.data?.message || "Error al reaccionar al ataque.");
+			alert(errorText(error, "Error al reaccionar al ataque."));
 			return false;
 		}
 	},
@@ -125,10 +129,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				"useGameActions.ts::reactToMultiAttack() - Error al reaccionar al ataque masivo. ",
 				error.response,
 			);
-			alert(
-				error.response?.data?.message ||
-					"Error al reaccionar al ataque masivo.",
-			);
+			alert(errorText(error, "Error al reaccionar al ataque masivo."));
 			return false;
 		}
 	},
@@ -172,7 +173,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error: any) {
 			set({ isActionLocked: false });
-			alert(error.response?.data?.message || "Error al descartar cartas.");
+			alert(errorText(error, "Error al descartar cartas."));
 		}
 	},
 
@@ -195,9 +196,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error: any) {
 			set({ isActionLocked: false });
-			alert(
-				error.response?.data?.message || "Error al descartar el equipamiento.",
-			);
+			alert(errorText(error, "Error al descartar el equipamiento."));
 		}
 	},
 
