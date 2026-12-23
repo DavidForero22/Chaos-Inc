@@ -11,6 +11,8 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
 	gap: 28px 20px;
+	/* La misma altura cargando, sin salas y con una fila: nada salta al llegar los datos */
+	min-height: var(--alto-salas);
 	margin: 0;
 	padding: 20px 20px 40px;
 	list-style: none;
@@ -164,6 +166,70 @@
 	}
 }
 
+/* --- Cargando: el mismo pasillo en tonos suaves, con las luces encendiéndose por turnos --- */
+.loading {
+	--negro: #a1977f;
+	--madera: #c39a72;
+	background: linear-gradient(#ddd7c6 0 calc(100% - 74px), var(--negro) 0 calc(100% - 71px), #b98f68 0);
+}
+
+.loading .window {
+	background: #b9bdb4;
+}
+
+/* La luz va en una capa aparte: solo cambia su opacidad */
+.loading .window::before {
+	background: linear-gradient(#fff0b0, #f9d86c);
+	z-index: 0;
+	transform: none;
+	opacity: 0;
+	animation: lights 2.7s ease-in-out infinite;
+}
+
+.loading .room:nth-of-type(2) .window::before {
+	animation-delay: 0.45s;
+}
+
+.loading .room:nth-of-type(3) .window::before {
+	animation-delay: 0.9s;
+}
+
+.silhouette {
+	position: relative;
+	flex: 0 1 92px;
+	min-width: 0;
+	margin: 0 -4px;
+	fill: #8b8672;
+}
+
+.skelButton {
+	margin-top: 6px;
+}
+
+/* Una sola fila mientras carga: la tercera no se queda suelta debajo */
+@media (max-width: 1100px) {
+	.loading .room:nth-of-type(3) {
+		display: none;
+	}
+}
+
+@media (max-width: 600px) {
+	.loading .room:nth-of-type(2) {
+		display: none;
+	}
+}
+
+@keyframes lights {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	35%,
+	65% {
+		opacity: 1;
+	}
+}
+
 @media (max-width: 768px) {
 	.corridor {
 		gap: 20px;
@@ -181,6 +247,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.loading .window::before {
+		animation: none;
+		opacity: 0.6;
+	}
+
 	.room,
 	.person,
 	.window::before {

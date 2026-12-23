@@ -67,12 +67,6 @@ export default function LeaderboardPage() {
 								<span className="ar-maquina">
 									Nivel {users[0].level} · {formatXp(users[0].total_xp)} XP
 								</span>
-								<span className={`ar-boli ${styles.polaroidNote}`}>
-									Imprescindible hasta nuevo aviso
-								</span>
-							</span>
-							<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-								Nº 1
 							</span>
 						</Link>
 

@@ -65,7 +65,6 @@
 		0 4px 0 #cfc8b6,
 		0 8px 14px rgba(0, 0, 0, 0.22);
 	z-index: 1;
-	animation: sheetOut 0.42s 0.08s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
 /* Hoja de debajo, algo torcida, para que se vea que hay más papeles */
@@ -77,12 +76,6 @@
 	background: var(--ar-papel-2);
 	transform: rotate(-1.2deg) translate(-3px, 3px);
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-}
-
-@keyframes sheetOut {
-	from {
-		transform: translateY(26px);
-	}
 }
 
 /* --- Cerrar (X) --- */
@@ -459,11 +452,5 @@
 
 	.actions > * {
 		flex: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sheet {
-		animation: none;
 	}
 }

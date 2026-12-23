@@ -86,21 +86,6 @@
 	overflow-wrap: anywhere;
 }
 
-.polaroidNote {
-	color: var(--ar-boli-azul);
-	font-size: 1.3rem;
-	margin-top: 2px;
-}
-
-.stamp {
-	position: absolute;
-	right: -26px;
-	top: 38%;
-	transform: rotate(12deg);
-	font-size: 2rem;
-	background: rgba(255, 255, 255, 0.35);
-}
-
 /* --- Personajes --- */
 .photo {
 	display: block;
@@ -216,18 +201,6 @@
 
 	.polaroidText {
 		margin-top: 0;
-	}
-
-
-	.polaroidNote {
-		font-size: 1.1rem;
-	}
-
-	.stamp {
-		top: auto;
-		bottom: -14px;
-		right: -10px;
-		font-size: 1rem;
 	}
 
 	.polaroidName {

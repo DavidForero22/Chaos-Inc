@@ -67,6 +67,8 @@
 
 /* --- Cuerpo: titulares de capítulo en la voz del archivo --- */
 .body {
+	/* Las capas de dentro (las cabezas de los roles) no pasan por encima del índice */
+	isolation: isolate;
 	display: flex;
 	flex-direction: column;
 	gap: 2rem;
@@ -154,6 +156,26 @@
 @media (prefers-reduced-motion: reduce) {
 	.flags a {
 		transition: none;
+	}
+}
+
+@media (max-width: 600px) {
+	/* Móvil: las cinco pestañas se reparten el ancho y caben sin deslizar */
+	.flags ul {
+		gap: 3px;
+		padding-inline: 0;
+	}
+
+	.flags li {
+		flex: 1 0 auto;
+	}
+
+	.flags a,
+	.flags a[aria-current] {
+		padding-inline: 4px;
+		font-size: clamp(0.6rem, 3.1vw, 0.82rem);
+		letter-spacing: 0;
+		text-align: center;
 	}
 }
 

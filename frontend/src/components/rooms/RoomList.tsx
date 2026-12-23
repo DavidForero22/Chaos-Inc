@@ -4,7 +4,7 @@
 import type { RoomData } from "../../types/api";
 import { isRoomFull, isRoomJoinable } from "../../hooks/lobby/useLobby";
 import { Character } from "../character/Character";
-import { Skel, SkeletonRegion } from "../ui/Skeleton/Skeleton";
+import { RoomsSkeleton } from "./RoomsSkeleton";
 import styles from "./RoomList.module.css";
 
 interface RoomListProps {
@@ -43,21 +43,7 @@ export default function RoomList({
 	onEnter,
 	onReturn,
 }: RoomListProps) {
-	if (isLoading) {
-		return (
-			<SkeletonRegion label="Consultando salas" className={styles.corridor}>
-				{[0, 1, 2].map((i) => (
-					<div key={i} className={styles.room} aria-hidden="true">
-						<div className={`${styles.window} ${styles.closed}`} />
-						<div className={styles.info}>
-							<Skel w="70%" h={20} />
-							<Skel w="45%" h={14} />
-						</div>
-					</div>
-				))}
-			</SkeletonRegion>
-		);
-	}
+	if (isLoading) return <RoomsSkeleton />;
 
 	return (
 		<ul className={styles.corridor}>

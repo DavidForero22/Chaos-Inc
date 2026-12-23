@@ -53,14 +53,14 @@ export function toLook(value: unknown): CharacterLook {
 	) as CharacterLook;
 }
 
-/** Un personaje al azar con la misma cara; los complementos salen menos para no recargarlo */
-export function randomLook(mood: CharacterLook["mood"]): CharacterLook {
+/** Un personaje al azar, gesto incluido salvo que se pida uno fijo; los complementos salen menos para no recargarlo */
+export function randomLook(mood?: CharacterLook["mood"]): CharacterLook {
 	const pick = (piece: Piece) => {
 		const options = optionsOf(piece);
 		const optional = piece === "facial" || piece === "glasses" || piece === "hat";
 		return optional && Math.random() < 0.4 ? "nada" : options[Math.floor(Math.random() * options.length)];
 	};
-	return toLook({ ...Object.fromEntries(PIECE_KEYS.map((piece) => [piece, pick(piece)])), mood });
+	return toLook({ ...Object.fromEntries(PIECE_KEYS.map((piece) => [piece, pick(piece)])), ...(mood && { mood }) });
 }
 
 export const sameLook = (a: CharacterLook, b: CharacterLook) => PIECE_KEYS.every((piece) => a[piece] === b[piece]);

@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FaArrowLeft, FaTimes } from "react-icons/fa";
 import api from "../../api/axios";
 import { useDialogFocus } from "../../hooks/ui/useDialogFocus";
 import { useAuthStore } from "../../store/auth/useAuthStore";
@@ -38,19 +39,44 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 	};
 }
 
+/** Lo que tarda la ventana en salir; coincide con la animación del CSS */
+const EXIT_MS = 260;
+
+const Dice = ({ rolls }: { rolls: number }) => (
+	// Con otra clave se dibuja de nuevo y vuelve a rodar en cada tirada
+	<svg key={rolls} className={rolls ? styles.rolling : undefined} viewBox="0 0 24 24" aria-hidden="true">
+		<rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+		{[[7.5, 7.5], [16.5, 7.5], [12, 12], [7.5, 16.5], [16.5, 16.5]].map(([x, y]) => (
+			<circle key={`${x}-${y}`} cx={x} cy={y} r="1.9" fill="currentColor" />
+		))}
+	</svg>
+);
+
 export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	const myId = useAuthStore((s) => s.id);
 	const [saved] = useState(() => toLook(useAuthStore.getState().look));
 	const [look, setLook] = useState(saved);
 	const [past, setPast] = useState<CharacterLook[]>([]);
 	const [tab, setTab] = useState(0);
-	const [status, setStatus] = useState<"editing" | "leaving" | "saving" | "saved">("editing");
+	const [status, setStatus] = useState<"editing" | "leaving" | "saving">("editing");
+	const [rolls, setRolls] = useState(0);
+	const [closing, setClosing] = useState(false);
 	const boxRef = useRef<HTMLDivElement>(null);
 	const askRef = useRef<HTMLDivElement>(null);
 	const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
 	const isAsking = status === "leaving";
 	useDialogFocus(boxRef, !isAsking);
+
+	/** Sale con su animación y después se desmonta */
+	const close = () => setClosing(true);
+	const closeRef = useRef(onClose);
+	closeRef.current = onClose;
+	useEffect(() => {
+		if (!closing) return;
+		const timer = setTimeout(() => closeRef.current(), EXIT_MS);
+		return () => clearTimeout(timer);
+	}, [closing]);
 
 	const change = (next: CharacterLook) => {
 		setPast((list) => [...list.slice(-49), look]);
@@ -65,14 +91,14 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	};
 
 	const leave = () => {
-		if (status === "saving" || status === "saved") return;
-		if (sameLook(look, saved)) onClose();
+		if (closing || status === "saving") return;
+		if (sameLook(look, saved)) close();
 		else setStatus("leaving");
 	};
 
 	const save = async () => {
-		if (status === "saving" || status === "saved") return;
-		if (sameLook(look, saved)) return onClose();
+		if (closing || status === "saving") return;
+		if (sameLook(look, saved)) return close();
 		setStatus("saving");
 		try {
 			const res = await api.put(`/users/${myId}/look`, { look }, { hideLoader: true } as any);
@@ -87,7 +113,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 					players: room.players?.map((p) => (String(p.id) === String(myId) ? { ...p, look: res.data.look } : p)),
 				},
 			}));
-			setStatus("saved");
+			close();
 		} catch (err: any) {
 			const data = err.response?.data;
 			useToastStore
@@ -96,15 +122,6 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 			setStatus("editing");
 		}
 	};
-
-	// El sello se ve un momento y la ventana se cierra sola
-	const closeRef = useRef(onClose);
-	closeRef.current = onClose;
-	useEffect(() => {
-		if (status !== "saved") return;
-		const timer = setTimeout(() => closeRef.current(), 900);
-		return () => clearTimeout(timer);
-	}, [status]);
 
 	// Escape: primero cierra la pregunta y, si no la hay, intenta salir
 	const escapeRef = useRef(leave);
@@ -135,15 +152,22 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	};
 
 	return createPortal(
-		<div className={styles.overlay} data-archivo onMouseDown={(e) => e.target === e.currentTarget && leave()}>
+		<div className={`${styles.overlay} ${closing ? styles.closing : ""}`} data-archivo onMouseDown={(e) => e.target === e.currentTarget && leave()}>
 			<div ref={boxRef} className={styles.box} role="dialog" aria-modal="true" aria-labelledby="editor-title" tabIndex={-1}>
 				<header className={styles.top} inert={isAsking}>
-					<button type="button" onClick={leave}>
-						Volver
+					<button type="button" className={styles.back} onClick={leave}>
+						<FaArrowLeft aria-hidden="true" /> Volver
 					</button>
 					<h2 id="editor-title">Tu personaje</h2>
-					<button type="button" onClick={() => change(randomLook(look.mood))}>
-						Al azar
+					<button
+						type="button"
+						className={styles.random}
+						onClick={() => {
+							change(randomLook());
+							setRolls(rolls + 1);
+						}}
+					>
+						<Dice rolls={rolls} /> Al azar
 					</button>
 				</header>
 
@@ -210,12 +234,15 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 					</footer>
 				</div>
 
-				<p className={styles.stamp} role="status">
-					{status === "saved" && <strong>Archivado</strong>}
-				</p>
-
 				{isAsking && (
-					<LeaveQuestion boxRef={askRef} onSave={save} onDiscard={onClose} onStay={() => setStatus("editing")} />
+					<LeaveQuestion
+						boxRef={askRef}
+						before={saved}
+						after={look}
+						onSave={save}
+						onDiscard={close}
+						onStay={() => setStatus("editing")}
+					/>
 				)}
 			</div>
 		</div>,
@@ -225,11 +252,15 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 
 function LeaveQuestion({
 	boxRef,
+	before,
+	after,
 	onSave,
 	onDiscard,
 	onStay,
 }: {
 	boxRef: React.RefObject<HTMLDivElement | null>;
+	before: CharacterLook;
+	after: CharacterLook;
 	onSave: () => void;
 	onDiscard: () => void;
 	onStay: () => void;
@@ -239,17 +270,32 @@ function LeaveQuestion({
 	return (
 		<div className={styles.ask}>
 			<div ref={boxRef} role="alertdialog" aria-modal="true" aria-labelledby="editor-ask" aria-describedby="editor-ask-text" tabIndex={-1}>
-				<h3 id="editor-ask">Tienes cambios sin guardar</h3>
-				<p id="editor-ask-text">¿Los guardas antes de salir?</p>
-				<button type="button" className="ar-btn ar-btn--sm" onClick={onSave}>
-					Guardar
-				</button>
-				<button type="button" className="ar-btn ar-btn--sm ar-btn--peligro" onClick={onDiscard}>
-					Descartar cambios
-				</button>
-				<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={onStay}>
-					Seguir editando
-				</button>
+				<header>
+					<h3 id="editor-ask">¿Guardar los cambios?</h3>
+					<button type="button" className={styles.stay} onClick={onStay} aria-label="Seguir editando" title="Seguir editando">
+						<FaTimes aria-hidden="true" />
+					</button>
+				</header>
+				<div className={styles.compare} aria-hidden="true">
+					<figure>
+						<Character look={before} />
+						<figcaption>Antes</figcaption>
+					</figure>
+					<FaArrowLeft />
+					<figure>
+						<Character look={after} />
+						<figcaption>Ahora</figcaption>
+					</figure>
+				</div>
+				<p id="editor-ask-text">Si sales sin guardar, tu personaje se queda como estaba.</p>
+				<footer>
+					<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={onDiscard}>
+						No guardar
+					</button>
+					<button type="button" className="ar-btn ar-btn--sm" onClick={onSave}>
+						Guardar
+					</button>
+				</footer>
 			</div>
 		</div>
 	);

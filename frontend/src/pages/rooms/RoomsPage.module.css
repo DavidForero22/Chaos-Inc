@@ -2,6 +2,11 @@
    SALAS — cabecera, avisos y estados vacíos
    ===================================================== */
 
+/* Altura común del pasillo: con salas, vacío o cargando */
+:root {
+	--alto-salas: 412px;
+}
+
 .top {
 	display: flex;
 	flex-wrap: wrap;
@@ -72,6 +77,11 @@
 
 /* --- Sin salas, sin resultados o sin conexión --- */
 .empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--alto-salas);
 	padding: 48px 20px 56px;
 	text-align: center;
 	border: 3px solid var(--ar-tinta);
@@ -89,6 +99,10 @@
 }
 
 @media (max-width: 768px) {
+	:root {
+		--alto-salas: 390px;
+	}
+
 	/* Título y crear en una línea; el buscador, entero debajo */
 	.title {
 		flex: 1 1 0;

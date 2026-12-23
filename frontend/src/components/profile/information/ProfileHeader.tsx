@@ -74,9 +74,6 @@ export default function ProfileHeader() {
 				) : (
 					<EditCharacterButton className={styles.photoButton} label="Editar personaje">
 						{photo}
-						<span className={styles.photoHint} aria-hidden="true">
-							editar personaje
-						</span>
 					</EditCharacterButton>
 				)}
 			</div>

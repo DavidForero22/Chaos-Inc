@@ -2,13 +2,22 @@
 // Accesibilidad comprobada: SI
 
 import { useState, useEffect, Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/ui/Navbar/Navbar";
 import AnnouncementBanner from "../components/ui/Announcement/AnnouncementBanner";
 import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
 import { FaArrowUp } from "react-icons/fa";
-import { SkeletonPage } from "../components/ui/Skeleton/Skeleton";
+import { SkeletonPage, SkeletonProfile } from "../components/ui/Skeleton/Skeleton";
+import { RoomsPageSkeleton } from "../components/rooms/RoomsSkeleton";
+
+/** El mismo esqueleto que usa la página al pedir sus datos, para que no se vean dos seguidos */
+function PageSkeleton() {
+	const { pathname } = useLocation();
+	if (pathname.startsWith("/profile")) return <SkeletonProfile />;
+	if (pathname === "/rooms") return <RoomsPageSkeleton />;
+	return <SkeletonPage />;
+}
 
 export default function NotebookLayout() {
 	const [showScrollTop, setShowScrollTop] = useState(false);
@@ -50,7 +59,7 @@ export default function NotebookLayout() {
 					{/* Aviso de la administración o mantenimiento */}
 					<AnnouncementBanner />
 					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
-					<Suspense fallback={<SkeletonPage />}>
+					<Suspense fallback={<PageSkeleton />}>
 						<Outlet />
 					</Suspense>
 				</div>
