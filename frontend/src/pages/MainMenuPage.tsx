@@ -1,11 +1,11 @@
 // src/pages/MainMenuPage.tsx
 // Accesibilidad comprobada: SI
 
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./MainMenuPage.module.css";
 
-type HiddenRole = {
+type Person = {
 	name: string;
 	desk: string;
 	icon: string;
@@ -14,7 +14,15 @@ type HiddenRole = {
 	tilt: string;
 };
 
-const HIDDEN_ROLES: HiddenRole[] = [
+const STAFF: Person[] = [
+	{
+		name: "Oswaldo Calzas",
+		desk: "Despacho principal",
+		icon: "/roles/boss_icon.png",
+		role: "Jefe",
+		ink: "var(--ar-jefe)",
+		tilt: "-1.5deg",
+	},
 	{
 		name: "Gusi Baboncia",
 		desk: "Mesa junto al fax",
@@ -41,55 +49,17 @@ const HIDDEN_ROLES: HiddenRole[] = [
 	},
 ];
 
-function RoleBadge({ person }: { person: HiddenRole }) {
-	const [open, setOpen] = useState(false);
-
-	return (
-		<li className={styles.badge} style={{ "--tilt": person.tilt } as CSSProperties}>
-			<img src={person.icon} alt="" className={styles.badgeImg} />
-			<div>
-				<p className={styles.badgeName}>{person.name}</p>
-				<p className={styles.badgeDesk}>{person.desk}</p>
-				<button
-					type="button"
-					className={`${styles.role} ${open ? styles.roleOpen : styles.roleHidden}`}
-					style={{ "--ink": person.ink } as CSSProperties}
-					aria-expanded={open}
-					aria-label={
-						open
-							? `${person.name}: ${person.role}`
-							: `Destapar el rol de ${person.name}`
-					}
-					onClick={() => setOpen(!open)}
-				>
-					{open ? person.role : "Destapar"}
-				</button>
-			</div>
-		</li>
-	);
-}
-
 export default function MainMenuPage() {
 	return (
 		<main className={styles.page}>
-			{/* Cabecera de circular interna */}
-			<dl className={styles.memo}>
-				<dt>De:</dt>
-				<dd>Dirección general</dd>
-				<dt>Para:</dt>
-				<dd>Toda la plantilla (de 3 a 6 personas)</dd>
-				<dt>Asunto:</dt>
-				<dd>Su continuidad en la empresa</dd>
-			</dl>
+			<p className={styles.intro}>
+				De los creadores de... Uhmm... La verdad es que soy programador
+				backend, no game designer (?)
+			</p>
 
-			<div className={styles.headline}>
-				<h1 className={styles.title}>
-					Sobrevive a la <em>reestructuración</em>
-				</h1>
-				<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-					Urgente
-				</span>
-			</div>
+			<h1 className={styles.title}>
+				Sobrevive a la <em>reestructuración</em>
+			</h1>
 
 			<div className={styles.cover}>
 				<div>
@@ -102,7 +72,7 @@ export default function MainMenuPage() {
 
 					<div className={styles.actions}>
 						<NavLink to="/rooms" className="ar-btn">
-							Ver salas abiertas{" "}
+							Ver salas{" "}
 							<span className="ar-flecha" aria-hidden="true">
 								→
 							</span>
@@ -116,36 +86,50 @@ export default function MainMenuPage() {
 				<figure className={styles.photo}>
 					<span className={`ar-cinta ${styles.tape1}`} aria-hidden="true" />
 					<span className={`ar-cinta ${styles.tape2}`} aria-hidden="true" />
-					<img
-						src="/roles/role_reveal_boss.jpeg"
-						alt="Oswaldo Calzas, el Jefe, con un puro y un fajo de billetes"
-					/>
+					<div className={styles.print}>
+						<img
+							src="/home/oswaldo.webp"
+							width={1134}
+							height={850}
+							alt="Oswaldo Calzas, el Jefe, con un puro y un fajo de billetes"
+						/>
+						<img src="/home/beso.svg" alt="" className={styles.kiss} />
+					</div>
 					<figcaption className={styles.caption}>
-						Oswaldo, el día que bajó los sueldos
+						<span className={styles.dedication}>
+							A mis empleados: os quiero más que a vuestros sueldos.
+						</span>
+						<span className={styles.signature}>
+							Oswaldo Calzas
+							<svg viewBox="0 0 300 30" aria-hidden="true">
+								<path d="M292 4C214 9 96 10 22 20c-20 3-19 9 3 7 62-6 128-13 196-11" />
+							</svg>
+						</span>
 					</figcaption>
 				</figure>
 			</div>
 
-			{/* Organigrama: el Jefe es público, el resto se destapa */}
-			<section className={styles.staff} aria-labelledby="organigrama">
-				<p className={`ar-boli ${styles.note}`} aria-hidden="true">
-					Uno de estos miente. O tres.
+			{/* Personajes, cada uno con su rol */}
+			<section className={styles.staff} aria-label="Personajes">
+				<p className={`ar-boli ${styles.note}`}>
+					Uno de estos miente... ¿O los tres?
 				</p>
-				<h2 id="organigrama" className={styles.staffTitle}>
-					<span>Organigrama vigente</span>
-					<span aria-hidden="true">Actualizado: nunca</span>
-				</h2>
 				<ul className={styles.badges}>
-					<li className={styles.badge} style={{ "--tilt": "-1.5deg" } as CSSProperties}>
-						<img src="/roles/boss_icon.png" alt="" className={styles.badgeImg} />
-						<div>
-							<p className={styles.badgeName}>Oswaldo Calzas</p>
-							<p className={styles.badgeDesk}>Despacho principal</p>
-							<span className={`${styles.role} ${styles.rolePublic}`}>Jefe</span>
-						</div>
-					</li>
-					{HIDDEN_ROLES.map((person) => (
-						<RoleBadge key={person.role} person={person} />
+					{STAFF.map((person) => (
+						<li
+							key={person.role}
+							className={styles.badge}
+							style={
+								{ "--tilt": person.tilt, "--ink": person.ink } as CSSProperties
+							}
+						>
+							<img src={person.icon} alt="" className={styles.badgeImg} />
+							<div>
+								<p className={styles.badgeName}>{person.name}</p>
+								<p className={styles.badgeDesk}>{person.desk}</p>
+								<span className={styles.role}>{person.role}</span>
+							</div>
+						</li>
 					))}
 				</ul>
 			</section>

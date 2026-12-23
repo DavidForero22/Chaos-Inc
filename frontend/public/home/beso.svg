@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170">
+  <defs>
+    <!-- Bordes irregulares y carmín mal repartido -->
+    <filter id="carmin" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4" result="onda"/>
+      <feDisplacementMap in="SourceGraphic" in2="onda" scale="4" result="labios"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".09 .03" numOctaves="4" seed="11"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 4.5" result="calvas"/>
+      <feComposite in="labios" in2="calvas" operator="in"/>
+    </filter>
+    <mask id="pliegues">
+      <rect width="240" height="170" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5">
+        <path d="M38 62c4 6 6 10 7 16M55 47c4 10 6 20 6 31M71 36c4 13 5 28 4 43M87 27c4 16 4 34 2 50M103 25c2 16 2 34 0 52M137 25c-2 16-2 34 0 52M153 27c-4 16-4 34-2 50M169 36c-4 13-5 28-4 43M185 47c-4 10-6 20-6 31M202 62c-4 6-6 10-7 16"/>
+        <path d="M52 98c2 8 6 15 12 21M69 97c1 13 5 25 11 34M86 97c0 15 3 31 7 43M103 98c0 16 1 32 3 46M137 98c0 16-1 32-3 46M154 97c0 15-3 31-7 43M171 97c-1 13-5 25-11 34M188 98c-2 8-6 15-12 21"/>
+      </g>
+    </mask>
+  </defs>
+  <g filter="url(#carmin)" fill="#c0142f">
+    <g mask="url(#pliegues)">
+      <path d="M12 82C34 56 66 24 93 18c12-3 20 4 27 12 7-8 15-15 27-12 27 6 59 38 81 64-28-7-50-4-68-5-15-1-25 5-40 5s-25-6-40-5c-18 1-40-2-68 5z"/>
+      <path d="M28 92c22-1 42-1 57 0 13 1 22 5 35 5s22-4 35-5c15-1 35-1 57 0-16 34-52 60-92 60s-76-26-92-60z"/>
+    </g>
+  </g>
+</svg>
