@@ -1,0 +1,70 @@
+.sheet {
+	width: min(620px, 100vw - 2rem);
+	max-height: calc(100dvh - 1rem);
+	border-top: 10px solid var(--ar-jefe);
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	min-height: 0;
+	padding: 1.8rem 2.2rem 2rem;
+	overflow-y: auto;
+	font-size: 1.1rem;
+}
+
+.head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+}
+
+.sender {
+	font: 700 0.9rem / 1.4 var(--ar-maquina);
+}
+
+.stamp {
+	transform: rotate(-5deg);
+}
+
+.title {
+	color: var(--ar-jefe);
+	font: 700 2.6rem / 1.05 var(--ar-titulo);
+}
+
+.changes {
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.85rem 0;
+	border-block: 2px solid var(--ar-tinta);
+}
+
+@media (max-height: 560px) {
+	.sheet {
+		width: min(780px, 100vw - 1rem);
+	}
+
+	.content {
+		gap: 0.45rem;
+		padding: 0.8rem 1.4rem 1rem;
+		font-size: 1rem;
+	}
+
+	.stamp {
+		font-size: 1.15rem;
+	}
+
+	.title {
+		font-size: 2rem;
+	}
+
+	.changes {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		padding: 0.5rem 0;
+	}
+
+	.content button {
+		align-self: flex-end;
+	}
+}

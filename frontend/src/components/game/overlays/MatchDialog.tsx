@@ -1,0 +1,118 @@
+// src/components/game/overlays/MatchDialog.tsx
+// Base de las ventanas que se abren durante la partida: foco, Escape, clic fuera
+// y el aviso de que te toca responder, que nunca debe quedar tapado.
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
+import { useGameStore } from "../../../store/game/useGameStore.ts";
+import { useTimerStore } from "../../../store/game/useTimerStore.ts";
+import styles from "./MatchDialog.module.css";
+
+interface MatchDialogProps {
+	children: ReactNode;
+	/** Sin esto no se puede cerrar: hay que decidir */
+	onClose?: () => void;
+	labelledBy: string;
+	describedBy?: string;
+	className?: string;
+	/** Cuánto se oscurece la mesa */
+	dim?: "dark" | "light" | "none";
+	/** En false se puede seguir jugando con la ventana abierta */
+	modal?: boolean;
+}
+
+export function MatchDialog({
+	children,
+	onClose,
+	labelledBy,
+	describedBy,
+	className = "",
+	dim = "dark",
+	modal = true,
+}: MatchDialogProps) {
+	const sheetRef = useRef<HTMLDivElement>(null);
+	useDialogFocus(sheetRef, modal);
+
+	useEffect(() => {
+		if (!onClose) return;
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [onClose]);
+
+	return createPortal(
+		<div
+			className={`${styles.overlay} ${styles[dim]} ${modal ? "" : styles.free}`}
+			data-archivo
+			onClick={(e) => {
+				// Los clics de un portal suben por React hasta la carta que lo abrió
+				e.stopPropagation();
+				if (modal && e.target === e.currentTarget) onClose?.();
+			}}
+		>
+			<div
+				ref={sheetRef}
+				className={`${styles.sheet} ${className}`}
+				role="dialog"
+				aria-modal={modal || undefined}
+				aria-labelledby={labelledBy}
+				aria-describedby={describedBy}
+				tabIndex={-1}
+			>
+				{children}
+				{onClose && <PendingStrip onRespond={onClose} />}
+			</div>
+		</div>,
+		document.body,
+	);
+}
+
+/** Aviso con la cuenta atrás cuando la partida espera tu respuesta */
+function PendingStrip({ onRespond }: { onRespond: () => void }) {
+	const me = useGameStore((state) => state.gameData?.me);
+	const { singleAttackSecondsLeft, multiAttackSecondsLeft, sabotageSecondsLeft } =
+		useTimerStore();
+
+	if (!me) return null;
+
+	const pending = me.combat_state.is_defending_single
+		? { text: "¡Te están atacando!", seconds: singleAttackSecondsLeft }
+		: me.combat_state.is_defending_multi
+			? { text: "¡Ataque masivo!", seconds: multiAttackSecondsLeft }
+			: me.conditions.must_discard
+				? { text: "¡Descarta una carta!", seconds: sabotageSecondsLeft }
+				: null;
+
+	if (!pending) return null;
+
+	return (
+		<div className={styles.strip}>
+			<p role="alert">{pending.text}</p>
+			{pending.seconds !== null && (
+				<span className={styles.seconds} role="timer">
+					{pending.seconds} s
+				</span>
+			)}
+			<button type="button" onClick={onRespond}>
+				Responder
+			</button>
+		</div>
+	);
+}
+
+export function CloseButton({ onClick }: { onClick: () => void }) {
+	return (
+		<button
+			type="button"
+			className={styles.close}
+			onClick={onClick}
+			aria-label="Cerrar"
+			title="Cerrar"
+		>
+			<span aria-hidden="true">×</span>
+		</button>
+	);
+}

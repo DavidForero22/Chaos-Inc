@@ -39,7 +39,6 @@ export function GameOverlayManager({
 	const setShowActingBossModal = useGameUIStore(
 		(state) => state.setShowActingBossModal,
 	);
-	const luckResult = useGameUIStore((state) => state.luckResult);
 	const handleLuckResult = useGameUIStore((state) => state.handleLuckResult);
 
 	const handleCloseGameOver = (destination: string) => {
@@ -94,10 +93,11 @@ export function GameOverlayManager({
 				/>
 			)}
 
-			{isMyTurn && me.luck_challenge && luckResult === null && (
+			{!gameOver && (
 				<LuckChallengeModal
 					roomId={roomId}
-					colors={me.luck_challenge}
+					colors={isMyTurn && me.luck_challenge ? me.luck_challenge : null}
+					isMyTurn={isMyTurn}
 					onResult={handleLuckResult}
 				/>
 			)}

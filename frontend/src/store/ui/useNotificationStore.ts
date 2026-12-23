@@ -1,6 +1,7 @@
 // src/store/useNotificationStore.ts
 
 import { create } from "zustand";
+import { useGameStore } from "../game/useGameStore";
 
 export type NotificationType =
 	| "attack"
@@ -21,7 +22,22 @@ export interface GameNotification {
 export interface LogEntry {
 	id: string;
 	timestamp: string;
+	/** Ronda y turno en los que pasó, para agrupar el registro */
+	turn: string;
 	message: string;
+}
+
+/** Ronda y jugador del turno en curso */
+function currentTurnLabel(): string {
+	const data = useGameStore.getState().gameData;
+	if (!data?.game) return "";
+	const { game, me } = data;
+	const isMine = String(game.current_turn) === String(me.id);
+	const player = game.opponents.find(
+		(o) => String(o.id) === String(game.current_turn),
+	);
+	const owner = isMine ? "tu turno" : player ? `turno de ${player.name}` : "";
+	return [`Ronda ${game.round_number}`, owner].filter(Boolean).join(", ");
 }
 
 interface NotificationState {
@@ -77,6 +93,7 @@ export const useNotificationStore = create<NotificationState>((set) => ({
 						? crypto.randomUUID()
 						: Math.random().toString(36).substring(2, 15),
 				timestamp,
+				turn: currentTurnLabel(),
 				message,
 			};
 			return { logs: [...state.logs, newEntry] };

@@ -1,49 +1,31 @@
 // src/components/game/board/GameLog.tsx
+// Registro de la partida: lo que ha pasado, separado por turnos.
 // Accesibilidad comprobada: SI
 
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCompactScreen } from "../../../hooks/ui/useCompactScreen";
+import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
-import { createPortal } from "react-dom";
-import styles from "./GameLog.module.css";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
-import { useFocusTrap } from "../../../hooks/ui/useFocusTrap";
-import { useGameLab } from "../lab/GameLabContext";
+import type { LogEntry } from "../../../store/ui/useNotificationStore";
+import { CloseButton, MatchDialog } from "../overlays/MatchDialog";
+import styles from "./GameLog.module.css";
+
+/** ¿El mensaje habla de mí? Unos dicen «te ha atacado» y otros llevan mi nombre */
+function isAboutMe(message: string, myName: string) {
+	if (/(^|[\s¡])(te|ti|has|usaste)(?=[\s!.,]|$)/i.test(message)) return true;
+	const name = myName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	return !!name && new RegExp(`(^|[^\\p{L}\\p{N}_])${name}($|[^\\p{L}\\p{N}_])`, "u").test(message);
+}
 
 export function GameLog() {
 	const logs = useNotificationStore((state) => state.logs);
-	const { fixes } = useGameLab();
-
-	const activeModal = useGameUIStore((state) => state.activeModal);
+	const isOpen = useGameUIStore((state) => state.activeModal === "log");
 	const setActiveModal = useGameUIStore((state) => state.setActiveModal);
-	const isOpen = activeModal === "log";
 
-	// Estados para la animación diferida (Solo versión móvil)
-	const [isMobileRendered, setIsMobileRendered] = useState(false);
-	const [isMobileExiting, setIsMobileExiting] = useState(false);
 	const [hasNew, setHasNew] = useState(false);
-
 	const prevLengthRef = useRef(logs.length);
-	const mobileScrollRef = useRef<HTMLDivElement>(null);
-	const desktopScrollRef = useRef<HTMLDivElement>(null);
 
-	// --- ACCESIBILIDAD: Referencia para guardar el elemento que abrió el modal ---
-	const previousFocusRef = useRef<HTMLElement | null>(null);
-	const closeButtonMobileRef = useRef<HTMLButtonElement>(null);
-	const closeButtonDesktopRef = useRef<HTMLButtonElement>(null);
-	const mobileContainerRef = useRef<HTMLDivElement>(null);
-	useFocusTrap([mobileContainerRef], isMobileRendered && !isMobileExiting);
-
-	const scrollToBottom = () => {
-		if (mobileScrollRef.current) {
-			mobileScrollRef.current.scrollTop = mobileScrollRef.current.scrollHeight;
-		}
-		if (desktopScrollRef.current) {
-			desktopScrollRef.current.scrollTop =
-				desktopScrollRef.current.scrollHeight;
-		}
-	};
-
-	// Efecto para la notificación
 	useEffect(() => {
 		if (isOpen) {
 			prevLengthRef.current = logs.length;
@@ -53,106 +35,15 @@ export function GameLog() {
 		}
 	}, [logs.length, isOpen]);
 
-	// Efecto para hacer scroll hacia abajo al abrir el modal
-	useEffect(() => {
-		if (isOpen || isMobileRendered) {
-			setTimeout(scrollToBottom, 100);
-		}
-		// Foco en escritorio al abrir
-		if (isOpen) {
-			setTimeout(() => closeButtonDesktopRef.current?.focus(), 50);
-		}
-	}, [isOpen, isMobileRendered]);
-
-	useEffect(() => {
-		if (!isOpen && previousFocusRef.current) {
-			previousFocusRef.current.focus();
-			previousFocusRef.current = null;
-		}
-	}, [isOpen]);
-
-	// --- ACCESIBILIDAD: Cerrar con la tecla Escape ---
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape" && isOpen) {
-				setActiveModal("none");
-			}
-		};
-
-		if (isOpen) {
-			window.addEventListener("keydown", handleKeyDown);
-		}
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [isOpen, setActiveModal]);
-
-	// Efecto para la animación diferida de salida en móvil
-	useEffect(() => {
-		if (activeModal === "log") {
-			setIsMobileRendered(true);
-			setIsMobileExiting(false);
-			setTimeout(() => closeButtonMobileRef.current?.focus(), 50);
-		} else if (isMobileRendered) {
-			setIsMobileExiting(true);
-			const timer = setTimeout(() => {
-				setIsMobileRendered(false);
-				setIsMobileExiting(false);
-			}, 250);
-			return () => clearTimeout(timer);
-		}
-	}, [activeModal, isMobileRendered]);
-
-	const toggleLog = () => {
-		if (!isOpen) {
-			previousFocusRef.current = document.activeElement as HTMLElement;
-		}
-		setActiveModal(isOpen ? "none" : "log");
-	};
-
-	const handleClose = () => {
-		setActiveModal("none");
-	};
-
-	const renderLogMessages = (
-		scrollRef: React.RefObject<HTMLDivElement | null>,
-	) => (
-		<div
-			ref={scrollRef}
-			className="flex-1 overflow-y-auto flex flex-col gap-3 p-4 no-scrollbar bg-[#0f1115]"
-			role="log"
-			aria-live="polite"
-			aria-atomic="false"
-		>
-			{logs.length === 0 ? (
-				<p className="text-gray-600 text-xs text-center py-4 italic mt-auto mb-auto">
-					No hay mensajes nuevos.
-				</p>
-			) : (
-				logs.map((entry) => (
-					<div key={entry.id} className="w-full">
-						<div className="flex flex-col bg-gray-800/50 px-3 py-2 rounded-lg rounded-tl-none border border-gray-700/50">
-							<p className="text-gray-300 text-xs leading-relaxed font-sans">
-								{entry.message}
-							</p>
-							<span
-								className="text-blue-500/50 text-[10px] font-mono self-end mt-1"
-								aria-hidden="true"
-							>
-								{entry.timestamp}
-							</span>
-						</div>
-					</div>
-				))
-			)}
-		</div>
-	);
+	const handleClose = useCallback(() => setActiveModal("none"), [setActiveModal]);
 
 	return (
 		<>
-			{/* BOTÓN MÓVIL */}
 			<button
-				onClick={toggleLog}
-				className={`lg:hidden ${styles.mobileLogButton}`}
-				title="Mostrar eventos"
+				type="button"
+				onClick={() => setActiveModal(isOpen ? "none" : "log")}
+				className={styles.logButton}
+				title="Qué ha pasado"
 				aria-label={
 					hasNew
 						? "Mostrar eventos de partida (Hay mensajes nuevos)"
@@ -180,101 +71,82 @@ export function GameLog() {
 				)}
 			</button>
 
-			{/* ==========================================
-                VERSIÓN MÓVIL (< lg) -> LA TABLET
-            ========================================== */}
-			{isMobileRendered &&
-				createPortal(
-					<div
-						ref={mobileContainerRef}
-						className={`lg:hidden fixed inset-0 z-200 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 ${
-							isMobileExiting
-								? "opacity-0 transition-opacity duration-250 ease-in"
-								: "animate-in fade-in duration-250 ease-out"
-						}`}
-						onClick={handleClose}
-					>
-						<div
-							className={styles.tabletChassis}
-							onClick={(e) => e.stopPropagation()}
-							role="dialog"
-							aria-modal="true"
-							aria-label="Registro de eventos de la partida"
-						>
-							<div
-								className="absolute top-5 left-1/2 transform -translate-x-1/2 w-20 h-1.5 bg-black rounded-full z-10"
-								aria-hidden="true"
-							></div>
-
-							<div className="w-full h-full bg-black rounded-2xl overflow-hidden relative flex flex-col border-2 border-black">
-								<div
-									className="bg-gray-800 text-center py-3 px-4 border-b border-gray-700 shrink-0"
-									aria-hidden="true"
-								>
-									<p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">
-										{fixes ? "Correo interno" : "Slack Empresarial"}
-									</p>
-									<p className="text-xs text-white font-bold">
-										# general-partida
-									</p>
-								</div>
-								{renderLogMessages(mobileScrollRef)}
-							</div>
-
-							<button
-								ref={closeButtonMobileRef}
-								className={styles.homeButton}
-								onClick={handleClose}
-								title="Cerrar eventos de la partida"
-								aria-label="Cerrar registro de eventos"
-								disabled={isMobileExiting}
-							></button>
-						</div>
-					</div>,
-					document.body,
-				)}
-
-			{/* ==========================================
-                VERSIÓN ESCRITORIO (>= lg) -> EL TELÉFONO
-            ========================================== */}
-			<div
-				className={`hidden lg:block ${styles.phoneWrapper} ${isOpen ? styles.phoneWrapperOpen : ""}`}
-				aria-hidden={!isOpen}
-			>
-				<div
-					className={styles.phoneChassis}
-					role="complementary"
-					aria-label="Registro de eventos de la partida"
-				>
-					<div
-						className="absolute top-6 left-1/2 transform -translate-x-1/2 w-16 h-1.5 bg-black rounded-full z-10"
-						aria-hidden="true"
-					></div>
-
-					<div className="w-full h-full bg-black rounded-2xl overflow-hidden relative flex flex-col border-2 border-black">
-						<div
-							className="bg-gray-800 text-center py-3 border-b border-gray-700 shrink-0"
-							aria-hidden="true"
-						>
-							<p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">
-								{fixes ? "Correo interno" : "Slack Empresarial"}
-							</p>
-							<p className="text-xs text-white font-bold"># general-partida</p>
-						</div>
-						{renderLogMessages(desktopScrollRef)}
-					</div>
-
-					<button
-						ref={closeButtonDesktopRef}
-						className={styles.homeButton}
-						onClick={handleClose}
-						title="Cerrar eventos de la partida"
-						aria-label="Cerrar registro de eventos"
-						tabIndex={isOpen ? 0 : -1}
-						disabled={!isOpen}
-					></button>
-				</div>
-			</div>
+			{isOpen && <LogSheet logs={logs} onClose={handleClose} />}
 		</>
+	);
+}
+
+function LogSheet({ logs, onClose }: { logs: LogEntry[]; onClose: () => void }) {
+	const compact = useCompactScreen();
+	const myName = useGameStore((state) => state.gameData?.me.name ?? "");
+	const [onlyMine, setOnlyMine] = useState(false);
+	const listRef = useRef<HTMLDivElement>(null);
+	const followRef = useRef(true);
+
+	const entries = useMemo(
+		() =>
+			logs
+				.map((entry) => ({ ...entry, mine: isAboutMe(entry.message, myName) }))
+				.filter((entry) => !onlyMine || entry.mine),
+		[logs, myName, onlyMine],
+	);
+
+	// Lo último queda a la vista, salvo que estés leyendo más arriba
+	useEffect(() => {
+		const list = listRef.current;
+		if (list && followRef.current) list.scrollTop = list.scrollHeight;
+	}, [entries]);
+
+	return (
+		<MatchDialog
+			onClose={onClose}
+			labelledBy="game-log-title"
+			dim={compact ? "light" : "none"}
+			modal={compact}
+			className={styles.sheet}
+		>
+			<div className={styles.head}>
+				<h2 id="game-log-title">Qué ha pasado</h2>
+				<button
+					type="button"
+					className={styles.filter}
+					aria-pressed={onlyMine}
+					onClick={() => setOnlyMine((v) => !v)}
+				>
+					Solo lo mío
+				</button>
+				<CloseButton onClick={onClose} />
+			</div>
+			<div
+				ref={listRef}
+				className={styles.list}
+				role="log"
+				tabIndex={0}
+				aria-labelledby="game-log-title"
+				onScroll={(e) => {
+					const el = e.currentTarget;
+					followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+				}}
+			>
+				{entries.length === 0 && (
+					<p className={styles.empty}>
+						{onlyMine ? "Todavía no te ha pasado nada." : "Todavía no ha pasado nada."}
+					</p>
+				)}
+				{entries.map((entry, i) => (
+					<div key={entry.id}>
+						{entry.turn && entry.turn !== entries[i - 1]?.turn && (
+							<h3 className={styles.turn}>{entry.turn}</h3>
+						)}
+						<p className={styles.entry}>
+							<time>{entry.timestamp}</time>
+							<span className={entry.mine ? styles.mine : ""}>
+								<span className={entry.mine ? "ar-marca" : ""}>{entry.message}</span>
+							</span>
+						</p>
+					</div>
+				))}
+			</div>
+		</MatchDialog>
 	);
 }

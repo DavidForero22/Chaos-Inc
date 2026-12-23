@@ -1,55 +1,52 @@
-// src/components/game/modals/ActingBossModal.tsx
+// src/components/game/overlays/ActingBossModal.tsx
+// Heredas el cargo de Jefe: un nombramiento interino que cuenta qué cambia.
 // Accesibilidad comprobada: SI
 
-import { useEffect, useRef } from "react";
-import { Modal } from "../ui/GameModal.tsx";
+import { MatchDialog } from "./MatchDialog.tsx";
+import styles from "./ActingBossModal.module.css";
 
 interface ActingBossModalProps {
 	onClose: () => void;
 }
 
 export function ActingBossModal({ onClose }: ActingBossModalProps) {
-	// --- ACCESIBILIDAD: Referencia para el foco inicial ---
-	const confirmBtnRef = useRef<HTMLButtonElement>(null);
-
-	// --- ACCESIBILIDAD: Inyectar el foco al montarse ---
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			confirmBtnRef.current?.focus();
-		}, 50); // Micro-retraso para que el Modal esté renderizado en el DOM
-		return () => clearTimeout(timer);
-	}, []);
-
 	return (
-		<Modal
-			maxWidth="max-w-md"
-			ariaLabelledBy="acting-boss-title"
-			ariaDescribedBy="acting-boss-desc"
+		<MatchDialog
+			onClose={onClose}
+			labelledBy="acting-boss-title"
+			describedBy="acting-boss-desc"
+			className={styles.sheet}
 		>
-			<div className="flex flex-col gap-4 text-center">
-				<h2
-					id="acting-boss-title"
-					className="text-2xl font-black text-amber-400"
-				>
-					¡Jefe heredado!
-				</h2>
-
-				<p id="acting-boss-desc" className="text-sm text-gray-200">
-					El jefe anterior se ha desconectado. Has heredado el cargo de jefe de
-					forma temporal hasta que vuelva a conectarse.
-				</p>
-
-				<div className="mt-2 flex justify-center">
-					<button
-						ref={confirmBtnRef}
-						type="button"
-						onClick={onClose}
-						className="px-6 py-2 rounded-md bg-amber-400 text-black font-black transition-colors hover:bg-amber-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1a1a]"
-					>
-						ENTENDIDO
-					</button>
+			<div className={styles.content}>
+				<div className={styles.head}>
+					<p className={styles.sender}>Chaos Inc., Recursos Humanos</p>
+					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
+						Interino
+					</span>
 				</div>
+				<h2 id="acting-boss-title" className={styles.title}>
+					Ahora eres el Jefe
+				</h2>
+				<p id="acting-boss-desc">
+					El Jefe se ha desconectado y ocupas su puesto{" "}
+					<span className="ar-marca">hasta que vuelva</span>. Los demás saben que
+					alguien ha heredado, pero no quién.
+				</p>
+				<ul className={styles.changes}>
+					<li>
+						<strong>Cuentas como Jefe:</strong> mientras dure, ganas con su bando.
+					</li>
+					<li>
+						<strong>Aguantas más:</strong> tu límite de estrés pasa de 4 a 5.
+					</li>
+					<li>
+						<strong>Una carta más</strong> en la mano al terminar el turno.
+					</li>
+				</ul>
+				<button type="button" className="ar-btn" onClick={onClose}>
+					Aceptar el puesto
+				</button>
 			</div>
-		</Modal>
+		</MatchDialog>
 	);
 }

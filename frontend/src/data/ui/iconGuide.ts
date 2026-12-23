@@ -14,6 +14,8 @@ export interface GuideItem {
 	icon: IconType;
 	name: string;
 	desc: string;
+	/** Lo que hace la carta o a quién va dirigida */
+	group: "effect" | "target";
 }
 
 export const GUIDE_ITEMS: GuideItem[] = [
@@ -21,55 +23,66 @@ export const GUIDE_ITEMS: GuideItem[] = [
 		icon: RiSwordFill,
 		name: "Atacar",
 		desc: "Aumenta el estrés del objetivo.",
+		group: "effect",
 	},
 	{
 		icon: GiHealthNormal,
 		name: "Curar",
 		desc: "Reduce tu propio estrés.",
+		group: "effect",
 	},
 	{
 		icon: FaRunning,
 		name: "Esquivar",
 		desc: "Evade el próximo ataque entrante.",
+		group: "effect",
 	},
 	{
 		icon: IoIosLock,
 		name: "Bloquear",
 		desc: "Bloquea el siguiente turno del objetivo.",
+		group: "effect",
 	},
 	{
 		icon: IoHandLeftSharp,
 		name: "Robar",
 		desc: "Roba una carta de la mano del objetivo.",
+		group: "effect",
 	},
 	{
 		icon: FaTrash,
 		name: "Descartar",
 		desc: "Obliga a descartar cartas.",
+		group: "effect",
 	},
 	{
 		icon: BsBackpack2Fill,
 		name: "Pasiva",
 		desc: "Habilidad pasiva.",
+		group: "effect",
 	},
 	{
 		icon: FaUser,
-		name: "Objetivo: Tú",
+		name: "Tú",
 		desc: "La carta solo te afecta a ti.",
+		group: "target",
 	},
 	{
 		icon: ImTarget,
-		name: "Objetivo: Rival",
+		name: "Rival",
 		desc: "Requiere seleccionar a un objetivo.",
+		group: "target",
 	},
-		{
+	{
 		icon: HiUsers,
-		name: "Objetivo: Rivales",
+		name: "Rivales",
 		desc: "Afecta al resto de jugadores.",
+		group: "target",
 	},
 	{
 		icon: FaUsers,
-		name: "Objetivo: Todos",
+		name: "Todos",
 		desc: "Afecta a todos en la partida.",
+		group: "target",
 	},
 ];

@@ -1,0 +1,71 @@
+/* Ventana de los noventa */
+.window {
+	--luz: #fff #1a1a1a #1a1a1a #fff;
+	width: min(540px, 100vw - 2rem);
+	border: 3px solid;
+	border-color: var(--luz);
+	background: #c0c0c0;
+	box-shadow: 6px 6px 0 #000;
+	color: #000;
+	font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.bar {
+	display: flex;
+	align-items: center;
+	padding: 2px 2px 2px 0.85rem;
+	background: #000080;
+	color: #fff;
+}
+
+.bar h2 {
+	flex: 1;
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+
+.close,
+.button {
+	border: 3px solid;
+	border-color: var(--luz);
+	background: #c0c0c0;
+	color: #000;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.close {
+	width: 44px;
+	height: 44px;
+	font-size: 1.6rem;
+	line-height: 1;
+}
+
+.close:active,
+.button:active {
+	border-color: #1a1a1a #fff #fff #1a1a1a;
+}
+
+.body {
+	padding: 1.4rem;
+	font-size: 1.1rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.85rem;
+	margin-top: 1.4rem;
+}
+
+.button {
+	min-height: 48px;
+	padding: 0 1.25rem;
+	font-size: 1rem;
+}
+
+.button:disabled {
+	color: #555;
+	cursor: wait;
+}

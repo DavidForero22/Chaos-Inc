@@ -1,159 +1,151 @@
-// src/components/game/ui/LuckChallengeModal.tsx
+// src/components/game/overlays/LuckChallengeModal.tsx
+// Prueba del baño: un pasillo con cuatro puertas. Detrás de una está el baño.
+// Accesibilidad comprobada: SI
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../../api/axios.ts";
-import { Modal } from "../ui/GameModal.tsx";
 import { useTimerStore } from "../../../store/game/useTimerStore.ts";
+import { MatchDialog } from "./MatchDialog.tsx";
+import styles from "./LuckChallengeModal.module.css";
 
-
-// Estilos de las puertas (más oscuros para dar sensación de pasillo cerrado)
-const COLOR_STYLES: Record<string, string> = {
-	red: "bg-red-700 hover:bg-red-600 border-red-900",
-	blue: "bg-blue-700 hover:bg-blue-600 border-blue-900",
-	green: "bg-green-700 hover:bg-green-600 border-green-900",
-	yellow: "bg-yellow-600 hover:bg-yellow-500 border-yellow-800",
+const DOORS: Record<string, { name: string; paint: string }> = {
+	red: { name: "Roja", paint: "#b0221b" },
+	blue: { name: "Azul", paint: "#1d4f9e" },
+	green: { name: "Verde", paint: "#2f6b2a" },
+	yellow: { name: "Amarilla", paint: "#d9a514" },
 };
 
-// --- ACCESIBILIDAD: Mapa de traducciones para lectores de pantalla ---
-const COLOR_NAMES: Record<string, string> = {
-	red: "roja",
-	blue: "azul",
-	green: "verde",
-	yellow: "amarilla",
+type Result = "success" | "fail" | "timeout" | "saved";
+
+const TITLES: Record<Result, string> = {
+	success: "¡Era el baño! Sigues con tu turno",
+	fail: "Era el cuarto de las escobas. Pierdes el turno",
+	timeout: "Demasiado tarde. Pierdes el turno",
+	saved: "¡Te has librado! Sigues con tu turno",
 };
 
 interface LuckChallengeModalProps {
 	roomId: string;
-	colors: string[];
+	/** Las puertas mientras la prueba está en marcha; null si no hay prueba */
+	colors: string[] | null;
+	isMyTurn: boolean;
 	onResult: (success: boolean) => void;
 }
 
 export function LuckChallengeModal({
 	roomId,
 	colors,
+	isMyTurn,
 	onResult,
 }: LuckChallengeModalProps) {
+	const isActive = colors !== null;
+	// El servidor baraja las puertas en cada actualización: se guarda el primer
+	// orden para que no cambien de sitio cuando vas a pulsar
+	const [doors, setDoors] = useState<string[] | null>(null);
 	const [chosen, setChosen] = useState<string | null>(null);
-	const [loading, setLoading] = useState(false);
+	const [result, setResult] = useState<Result | null>(null);
+	const [connectionLost, setConnectionLost] = useState(false);
+	const secondsLeft = useTimerStore((state) => state.luckChallengeSecondsLeft);
 
-	// Timers
-	const luckChallengeSecondsLeft = useTimerStore(
-		(state) => state.luckChallengeSecondsLeft,
-	);
+	// Empieza la prueba
+	const [wasActive, setWasActive] = useState(false);
+	if (isActive !== wasActive) {
+		setWasActive(isActive);
+		if (isActive) {
+			setDoors(colors);
+			setChosen(null);
+			setResult(null);
+			setConnectionLost(false);
+		}
+	}
+
+	// El resultado se queda un momento a la vista
+	useEffect(() => {
+		if (!result) return;
+		const timer = setTimeout(() => setDoors(null), 2800);
+		return () => clearTimeout(timer);
+	}, [result]);
 
 	const handleChoose = async (color: string) => {
-		if (loading || chosen) return;
-		setLoading(true);
+		if (chosen || result) return;
 		setChosen(color);
+		setConnectionLost(false);
 
 		try {
 			const res = await api.post(`/rooms/${roomId}/luck-challenge`, { color });
-			onResult(res.data._luck_result === "success");
+			const success = res.data._luck_result === "success";
+			setResult(success ? "success" : "fail");
+			onResult(success);
 		} catch {
-			onResult(false);
-		} finally {
-			setLoading(false);
+			// Sin respuesta no se sabe si era el baño: se puede volver a intentar,
+			// y si la prueba ya terminó lo dirá el estado de la partida
+			setChosen(null);
+			setConnectionLost(true);
 		}
 	};
 
+	// La prueba terminó sin que llegara tu respuesta: manda de quién es el turno
+	useEffect(() => {
+		if (!isActive && doors && !chosen && !result) {
+			setResult(isMyTurn ? "saved" : "timeout");
+		}
+	}, [isActive, isMyTurn, doors, chosen, result]);
+
+	if (!doors) return null;
+
+	const isWaiting = chosen !== null && !result;
+	const text = connectionLost
+		? "No hay conexión con la oficina. Elige puerta otra vez."
+		: isWaiting
+			? "Preguntando al conserje…"
+			: "Te han puesto laxante en el café. Una de las cuatro puertas es el baño: si fallas, pierdes el turno.";
+
 	return (
-		<Modal
-			maxWidth="max-w-md"
-			ariaLabelledBy="luck-challenge-title"
-			ariaDescribedBy="luck-challenge-desc"
+		<MatchDialog
+			labelledBy="luck-challenge-title"
+			describedBy="luck-challenge-desc"
+			className={styles.hall}
 		>
-			<p
-				className="text-gray-400 text-xs uppercase font-bold tracking-widest mb-2 text-center"
-				aria-hidden="true"
-			>
-				Codigo marrón
-			</p>
-			<h2
-				id="luck-challenge-title"
-				className="text-2xl font-black text-white mb-2 text-center"
-			>
-				¡¿Y el baño?!
-			</h2>
-
-			<p
-				id="luck-challenge-desc"
-				className="text-gray-400 text-sm mb-6 text-center"
-			>
-				¡Alguien te ha puesto laxante en el café! Encuentra la puerta del baño para no perder tu turno.
-			</p>
-
-			{/* Temporizador visual */}
-			{luckChallengeSecondsLeft !== null && (
-				<div
-					className="bg-red-900/40 border border-red-700/50 text-red-300 px-3 py-3 rounded-lg mb-8 text-center flex flex-col items-center justify-center"
-					role="timer"
-					aria-atomic="true"
-				>
-					{/* Texto exclusivo para lectores de pantalla */}
-					<span className="sr-only">
-						Tiempo restante: {luckChallengeSecondsLeft} segundos
-					</span>
-
-					<span
-						className="text-xs uppercase font-bold tracking-wider mb-1"
-						aria-hidden="true"
-					>
-						Tiempo
-					</span>
-					<span
-						className="font-mono text-3xl font-black text-white animate-pulse"
-						aria-hidden="true"
-					>
-						{luckChallengeSecondsLeft}s
-					</span>
+			<div className={styles.sign}>
+				<div className={styles.words} aria-live="polite">
+					<h2 id="luck-challenge-title">{result ? TITLES[result] : "¡¿Y el baño?!"}</h2>
+					{!result && <p id="luck-challenge-desc">{text}</p>}
 				</div>
-			)}
-
-			<div
-				className="flex flex-row justify-between gap-3 h-36"
-				role="group"
-				aria-label="Opciones de puertas"
-			>
-				{colors.map((color) => (
-					<button
-						key={color}
-						type="button"
-						onClick={() => handleChoose(color)}
-						disabled={!!chosen || loading || luckChallengeSecondsLeft === null}
-						aria-label={`Seleccionar puerta ${COLOR_NAMES[color] || color}`}
-						className={`flex-1 rounded-t-md rounded-b-sm border-b-8 border-x-4 border-t-4 transition-all duration-200 relative overflow-hidden shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 ${COLOR_STYLES[color]} ${
-							chosen === color
-								? "translate-y-4 border-b-0 brightness-125 shadow-none"
-								: "hover:-translate-y-1"
-						} ${chosen && chosen !== color ? "opacity-30 grayscale" : ""} ${
-							chosen || loading || luckChallengeSecondsLeft === null
-								? "cursor-not-allowed"
-								: "cursor-pointer"
-						}`}
-					>
-						{/* Pequeño detalle visual (simula el pomo de una puerta) */}
-						<div
-							className="absolute top-1/2 right-2 w-2 h-5 bg-black/40 rounded-sm"
-							aria-hidden="true"
-						></div>
-						{/* Marco interior de la puerta */}
-						<div
-							className="absolute inset-1 border border-black/20 pointer-events-none"
-							aria-hidden="true"
-						></div>
-					</button>
-				))}
+				{!result && secondsLeft !== null && (
+					<span className={styles.clock} role="timer">
+						{secondsLeft} s
+					</span>
+				)}
 			</div>
 
-			{chosen && (
-				<p
-					className="text-gray-400 font-mono text-xs mt-8 text-center animate-pulse uppercase tracking-widest"
-					role="status"
-					aria-live="polite"
-				>
-					Preguntando al conserje...
-				</p>
-			)}
-		</Modal>
+			<div className={styles.wall} role="group" aria-label="Puertas">
+				{doors.map((color) => {
+					const door = DOORS[color] ?? { name: color, paint: "#6b6b6b" };
+					const isOpen = chosen === color && (result === "success" || result === "fail");
+					return (
+						<button
+							key={color}
+							type="button"
+							onClick={() => handleChoose(color)}
+							disabled={chosen !== null || result !== null || secondsLeft === null}
+							aria-label={`Abrir la puerta ${door.name.toLowerCase()}`}
+							className={`${styles.door} ${chosen === color ? styles.chosen : ""} ${isOpen ? styles.open : ""}`}
+						>
+							<span className={styles.frame}>
+								{isOpen && (
+									<span
+										className={`${styles.inside} ${result === "success" ? styles.toilet : ""}`}
+									>
+										{result === "success" ? "Baño" : "Escobas"}
+									</span>
+								)}
+								<span className={styles.leaf} style={{ background: door.paint }} />
+							</span>
+							{door.name}
+						</button>
+					);
+				})}
+			</div>
+		</MatchDialog>
 	);
 }

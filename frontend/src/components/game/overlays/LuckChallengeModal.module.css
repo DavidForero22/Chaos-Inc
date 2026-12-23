@@ -1,0 +1,164 @@
+.hall {
+	width: min(940px, 100vw - 2rem);
+	background: #dfe3d3;
+}
+
+.sign {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	min-height: 6.6rem;
+	padding: 1rem 1.75rem;
+	background: var(--ar-grano), var(--ar-papel);
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.words {
+	flex: 1;
+}
+
+.words h2 {
+	font: 700 2.2rem / 1.1 var(--ar-titulo);
+	text-wrap: balance;
+}
+
+.words p {
+	font-size: 1.05rem;
+}
+
+.clock {
+	color: var(--ar-sello);
+	font: 700 3.2rem / 1 var(--ar-titulo);
+	white-space: nowrap;
+}
+
+/* Pared, rodapié y suelo */
+.wall {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-evenly;
+	gap: 1rem;
+	padding: 4rem 1.5rem 1.75rem;
+	background: linear-gradient(
+		transparent calc(100% - 92px),
+		#5a4634 0 calc(100% - 84px),
+		#a89a84 0
+	);
+}
+
+.door {
+	--alto: clamp(120px, 100dvh - 330px, 290px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--ar-tinta);
+	font: 700 1.1rem / 1.1 var(--ar-titulo);
+	cursor: pointer;
+}
+
+.door:disabled {
+	cursor: default;
+}
+
+.door:disabled:not(.chosen) .leaf {
+	filter: grayscale(0.7) brightness(0.8);
+}
+
+.frame {
+	position: relative;
+	display: block;
+	width: calc(var(--alto) * 0.54);
+	height: var(--alto);
+	overflow: hidden;
+	border: 7px solid #5a4634;
+	border-bottom: 0;
+	background: var(--ar-tinta);
+}
+
+.leaf {
+	position: absolute;
+	inset: 0;
+	border: 3px solid rgba(0, 0, 0, 0.2);
+	transform-origin: left;
+	transition: transform 0.35s;
+}
+
+.leaf::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	width: 10px;
+	height: 10px;
+	border: 2px solid rgba(0, 0, 0, 0.5);
+	border-radius: 50%;
+	background: var(--ar-papel-2);
+}
+
+.door:hover:not(:disabled) .leaf,
+.chosen .leaf {
+	transform: perspective(600px) rotateY(-14deg);
+}
+
+.open .leaf {
+	transform: perspective(600px) rotateY(-78deg);
+}
+
+.inside {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-left: 18%;
+	background: #4a3b2c;
+	color: #fff;
+}
+
+.toilet {
+	background: #d8ecf2;
+	color: var(--ar-teal-osc);
+}
+
+/* Móvil tumbado: el pasillo ocupa toda la pantalla */
+@media (max-width: 1023px), (max-height: 700px) {
+	.hall {
+		width: 100vw;
+		height: 100dvh;
+	}
+
+	.sign {
+		min-height: 5rem;
+		padding: 0.5rem 1.25rem;
+	}
+
+	.words h2 {
+		font-size: 1.6rem;
+	}
+
+	.words p {
+		font-size: 0.95rem;
+		line-height: 1.35;
+	}
+
+	.clock {
+		font-size: 2.5rem;
+	}
+
+	.wall {
+		flex: 1;
+		min-height: 0;
+		padding: 0.5rem 1.25rem 0.75rem;
+		background: linear-gradient(
+			transparent calc(100% - 62px),
+			#5a4634 0 calc(100% - 55px),
+			#a89a84 0
+		);
+	}
+
+	.door {
+		--alto: clamp(120px, 100dvh - 180px, 290px);
+	}
+}

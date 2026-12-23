@@ -117,7 +117,7 @@ export default function GameLabPage() {
 	const isTargetingMode = selectedCard?.target === "opponent";
 
 	const toggles: { key: "fixes" | "notesOn" | "effectsOn" | "fast"; label: string; hint: string; value: boolean }[] = [
-		{ key: "fixes", label: "Arreglos rápidos", hint: "Reloj 1:54, «Correo interno», rol legible y carga propia", value: fixes },
+		{ key: "fixes", label: "Arreglos rápidos", hint: "Reloj 1:54, rol legible y carga propia", value: fixes },
 		{ key: "notesOn", label: "7 · Pósits de sospecha", hint: "Pulsa «+ nota» en la ficha de un rival", value: notesOn },
 		{ key: "effectsOn", label: "3 · Efecto donde ocurre", hint: "Carta en vuelo y sello sobre el objetivo", value: effectsOn },
 		{ key: "fast", label: "Bots rápidos", hint: "Los rivales juegan más deprisa", value: fast },

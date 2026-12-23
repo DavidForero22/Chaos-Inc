@@ -1,10 +1,8 @@
 // src/components/game/ui/GameBanners.tsx
 // Accesibilidad comprobada: SI
 
-import { useState, useEffect } from "react";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useAuth } from "../../../hooks/auth/useAuth.ts";
-import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import styles from "./GameBanners.module.css";
 
 interface GameBannersProps {
@@ -15,50 +13,12 @@ interface GameBannersProps {
 	playerPendingSabotage?: string | null;
 }
 
-// Componente auxiliar para que el banner espere a la animación antes de desaparecer
-function AnimatedBanner({
-	show,
-	message,
-	colorClass = "",
-	isAlert = false, // Permite distinguir entre alertas críticas y notificaciones
-}: {
+type Tone = "notice" | "alert" | "critical";
+
+interface Notice {
 	show: boolean;
-	message: string;
-	colorClass?: string;
-	isAlert?: boolean;
-}) {
-	const [shouldRender, setShouldRender] = useState(show);
-	const [isExiting, setIsExiting] = useState(false);
-
-	useEffect(() => {
-		if (show) {
-			setShouldRender(true);
-			setIsExiting(false);
-		} else if (shouldRender) {
-			setIsExiting(true);
-			const timer = setTimeout(() => {
-				setShouldRender(false);
-			}, 300);
-			return () => clearTimeout(timer);
-		}
-	}, [show, shouldRender]);
-
-	if (!shouldRender) return null;
-
-	return (
-		<div
-			// --- ACCESIBILIDAD: Live Region dinámica ---
-			role={isAlert ? "alert" : "status"}
-			aria-live={isAlert ? "assertive" : "polite"}
-			className={`${styles.shoutRow} ${isExiting ? styles.slideOutTop : styles.slideInTop}`}
-		>
-			{/* Ocultar el emoji al lector de pantalla */}
-			<div className={styles.megaphone} aria-hidden="true">
-				📢
-			</div>
-			<div className={`${styles.shoutBubble} ${colorClass}`}>{message}</div>
-		</div>
-	);
+	text: string;
+	tone: Tone;
 }
 
 export function GameBanners({
@@ -70,7 +30,6 @@ export function GameBanners({
 }: GameBannersProps) {
 	const gameData = useGameStore((state) => state.gameData);
 	const { id: myId } = useAuth();
-	const luckResult = useGameUIStore((state) => state.luckResult);
 
 	if (!gameData) return null;
 	const { game, me } = gameData;
@@ -102,73 +61,77 @@ export function GameBanners({
 		playerPendingSabotage && String(playerPendingSabotage) !== String(myId)
 	);
 
+	// De más a menos urgente: se enseña el primero y se cuentan los demás
+	const notices: Notice[] = [
+		{
+			show: showEndingWaiting,
+			text: "La partida se cancelará por abandono en 10 segundos",
+			tone: "critical",
+		},
+		{
+			show: showBossWaiting,
+			text: "El Jefe se ha desconectado. Esperando sucesión",
+			tone: "critical",
+		},
+		{
+			show: showActingBossWaiting,
+			text: "El Jefe en funciones no responde. Esperando reconexión",
+			tone: "critical",
+		},
+		{
+			show: showInheritanceBanner,
+			text: "Alguien ha heredado el cargo de Jefe en secreto",
+			tone: "critical",
+		},
+		{
+			show: isSomeoneElseDefendingMulti,
+			text: "Ataque masivo en curso en la oficina",
+			tone: "alert",
+		},
+		{
+			show: isSomeoneElseDefendingSingle,
+			text: `${getName(game.pending_single_attack_target)} está decidiendo si asumir el ataque`,
+			tone: "notice",
+		},
+		{
+			show: isSomeoneElsePendingSabotage,
+			text: `${getName(playerPendingSabotage)} tiene que descartar una carta`,
+			tone: "notice",
+		},
+		{
+			show: isSomeoneElseInLuckChallenge,
+			text: `${getName(game.player_in_luck_challenge)} intenta encontrar el baño`,
+			tone: "notice",
+		},
+	];
+	const active = notices.filter((notice) => notice.show);
+	const [first] = active;
+	const others = active.length - 1;
+
 	return (
 		<section
 			aria-label="Anuncios de la partida"
 			className={styles.bannersContainer}
+			data-archivo
 		>
-			<AnimatedBanner
-				show={isSomeoneElseDefendingSingle}
-				message={`¡${getName(game.pending_single_attack_target)} ESTÁ DECIDIENDO SI ASUMIR EL ATAQUE!`}
-				colorClass={styles.bgNotice}
-			/>
-
-			<AnimatedBanner
-				show={isSomeoneElseDefendingMulti}
-				message={`¡ALERTA! ¡ATAQUE MASIVO EN CURSO EN LA OFICINA!`}
-				colorClass={styles.bgAlert}
-				isAlert={true} // Urgente
-			/>
-
-			<AnimatedBanner
-				show={isSomeoneElseInLuckChallenge}
-				message={`¡${getName(game.player_in_luck_challenge)} INTENTA ENCONTRAR EL BAÑO!`}
-				colorClass={styles.bgNotice}
-			/>
-
-			<AnimatedBanner
-				show={showActingBossWaiting}
-				message={`¡EL JEFE EN FUNCIONES NO RESPONDE! ESPERANDO RECONEXIÓN...`}
-				isAlert={true} // Urgente
-			/>
-
-			<AnimatedBanner
-				show={showBossWaiting}
-				message={`¡EL JEFE SE HA DESCONECTADO! ESPERANDO SUCESIÓN...`}
-				isAlert={true} // Urgente
-			/>
-
-			<AnimatedBanner
-				show={showInheritanceBanner}
-				message={`¡EL TIEMPO EXPIRÓ! ALGUIEN HA HEREDADO EL CARGO EN SECRETO.`}
-				isAlert={true} // Urgente
-			/>
-
-			<AnimatedBanner
-				show={showEndingWaiting}
-				message={`¡LA PARTIDA SE CANCELARÁ POR ABANDONO EN 10 SEGUNDOS!`}
-				colorClass={styles.bgCritical}
-				isAlert={true} // Súper urgente
-			/>
-
-			<AnimatedBanner
-				show={isSomeoneElsePendingSabotage}
-				message={`¡${getName(playerPendingSabotage)} ESTÁ SIENDO OBLIGADO A DESCARTAR!`}
-				colorClass={styles.bgNotice}
-			/>
-
-			<AnimatedBanner
-				show={!!luckResult}
-				message={
-					luckResult === "success"
-						? "¡ENCONTRASTE EL BAÑO! ¡VUELVES AL TRABAJO!"
-						: "¡NO ENCONTRASTE EL BAÑO! ¡TURNO PERDIDO!"
-				}
-				colorClass={
-					luckResult === "success" ? styles.bgSuccess : styles.bgCritical
-				}
-				isAlert={true} // Resultado crítico de tu acción
-			/>
+			{first && (
+				<div
+					key={first.text}
+					role={first.tone === "notice" ? "status" : "alert"}
+					className={`${styles.notice} ${styles[first.tone]}`}
+				>
+					<p>{first.text}</p>
+					{others > 0 && (
+						<span className={styles.more}>
+							+{others}
+							<span className={styles.word}>
+								{" "}
+								{others === 1 ? "aviso" : "avisos"}
+							</span>
+						</span>
+					)}
+				</div>
+			)}
 		</section>
 	);
 }
