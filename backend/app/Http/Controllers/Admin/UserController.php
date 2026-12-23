@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreUserRequest;
-use App\Http\Requests\User\UpdateAvatarRequest;
+use App\Http\Requests\User\UpdateLookRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\LeaderBoardResource;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use App\Services\Admin\AuditService;
 use App\Services\Admin\UserService;
 use Illuminate\Http\JsonResponse;
@@ -127,20 +128,12 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function updateAvatar(UpdateAvatarRequest $request, $id)
+    public function updateLook(UpdateLookRequest $request, User $user): JsonResponse
     {
-        $targetUser = $this->userService->getUserById($id);
+        Gate::authorize('update', $user);
+        $this->userService->updateLook($user, $request->validated('look'));
 
-        Gate::authorize('update', $targetUser);
-        $user = $this->userService->updateAvatar($id, $request->validated());
-
-        // Cargar las cuentas sociales para que el Resource devuelva toda la info
-        $user->load('socialAccounts');
-
-        return response()->json([
-            'message' => 'Avatar actualizado con éxito.',
-            'user' => new UserResource($user)
-        ], 200);
+        return response()->json(['message' => 'Personaje guardado.', 'look' => $user->look]);
     }
 
     public function destroy($id)

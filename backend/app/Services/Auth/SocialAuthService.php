@@ -30,11 +30,6 @@ class SocialAuthService
                 $this->linkSocialAccount($currentUser, $socialUser, $provider);
             }
 
-            // Actualizar avatar si el admin no tiene uno principal
-            if (is_null($currentUser->avatar) && $socialUser->getAvatar()) {
-                $currentUser->update(['avatar' => $socialUser->getAvatar()]);
-            }
-
             return $currentUser;
         }
 
@@ -45,17 +40,7 @@ class SocialAuthService
             ->first();
 
         if ($socialAccount) {
-            // Actualizar avatar de la red social por si lo cambiaron en Google/Discord
-            $socialAccount->update(['provider_avatar' => $socialUser->getAvatar()]);
-
-            $user = $socialAccount->user;
-
-            // Si el usuario no tiene foto principal, poner la foto de este proveedor
-            if (is_null($user->avatar) && $socialUser->getAvatar()) {
-                $user->update(['avatar' => $socialUser->getAvatar()]);
-            }
-
-            return $user;
+            return $socialAccount->user;
         }
 
         // Cuenta social nueva sin sesión iniciada: solo se puede crear un usuario nuevo.
@@ -106,7 +91,6 @@ class SocialAuthService
                 'password' => null,
                 'role'     => 'user',
                 'is_guest' => false,
-                'avatar'   => $socialUser->getAvatar(),
             ]);
 
             // Vincular su primer método de acceso
@@ -121,7 +105,6 @@ class SocialAuthService
         $user->socialAccounts()->create([
             'provider_name'   => $provider,
             'provider_id'     => $socialUser->getId(),
-            'provider_avatar' => $socialUser->getAvatar(),
         ]);
     }
 

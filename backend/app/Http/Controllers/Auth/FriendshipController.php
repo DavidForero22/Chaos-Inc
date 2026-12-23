@@ -24,7 +24,7 @@ class FriendshipController extends Controller
             'data' => $friends->map(fn($f) => [
                 'id'       => $f->id,
                 'username' => $f->username,
-                'avatar'   => $f->avatar,
+                'look'     => $f->look,
                 'totalXp'  => $f->total_xp,
             ])
         ]);

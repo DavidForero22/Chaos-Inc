@@ -8,7 +8,6 @@ import type {
 } from "../../types/user";
 import type { ProfileStore } from "./profileStoreTypes";
 import { createProfileActions } from "./profileStoreActions";
-import { getFullAvatarUrl } from "../../utils/avatar";
 
 // ---------- Contexto ----------
 const ProfileStoreContext = createContext<StoreApi<ProfileStore> | null>(null);
@@ -57,15 +56,12 @@ export function ProfileProvider({
 			userId,
 			notMyProfile,
 			games,
-			userRecord: userRecord
-				? { ...userRecord, avatar: getFullAvatarUrl(userRecord.avatar) }
-				: null,
+			userRecord,
 			pendingReceived,
 			pendingSent,
 			friendsLoading,
 			isFriend,
 			activeTab: "achievements",
-			showAvatarModal: false,
 			showUnlinkModal: false,
 			showFriendRequestsModal: false,
 			showRemoveFriendModal: false,
@@ -74,7 +70,6 @@ export function ProfileProvider({
 			unlinkPassword: "",
 			unlinkPasswordError: "",
 			isSendingRequest: false,
-			isUploading: false,
 			showGalleryModal: false,
 			onLogout,
 			onDeleteAccount,
@@ -86,15 +81,11 @@ export function ProfileProvider({
 
 	useEffect(() => {
 		if (storeRef.current) {
-			const normalized = userRecord
-				? { ...userRecord, avatar: getFullAvatarUrl(userRecord.avatar) }
-				: null;
-
 			storeRef.current.setState({
 				userId,
 				notMyProfile,
 				games,
-				userRecord: normalized,
+				userRecord,
 				pendingReceived,
 				pendingSent,
 				friendsLoading,

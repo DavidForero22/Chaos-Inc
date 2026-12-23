@@ -30,7 +30,7 @@ class RoomResource extends JsonResource
                 return [
                     'id'     => (string) $player['id'],
                     'name'   => $player['name'],
-                    'avatar' => $player['avatar'] ?? null,
+                    'look'   => $player['look'] ?? null,
                     'level'  => (int) ($player['level'] ?? 1),
                 ];
             }, $room['players'] ?? []),

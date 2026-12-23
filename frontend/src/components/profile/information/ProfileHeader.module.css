@@ -34,18 +34,12 @@
 	place-items: center;
 	aspect-ratio: 1;
 	overflow: hidden;
-	background: linear-gradient(135deg, #e5d3a6, #c8ad73);
+	background: #a9c0c6;
 }
 
-.photo img {
+.photo svg {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
-}
-
-.initials {
-	font: 700 2.6rem var(--ar-titulo);
-	color: rgba(60, 45, 20, 0.55);
 }
 
 .photoButton {
@@ -179,17 +173,13 @@
 
 @media (max-width: 640px) {
 	.header {
-		grid-template-columns: 86px 1fr;
+		grid-template-columns: 112px 1fr;
 		gap: 16px;
 		align-items: start;
 	}
 
 	.polaroid {
 		padding: 5px 5px 14px;
-	}
-
-	.initials {
-		font-size: 1.5rem;
 	}
 
 	.photoHint {

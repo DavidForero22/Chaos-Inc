@@ -11,8 +11,8 @@ import { useOpponentPerks } from "../../../hooks/game/players/useOpponentPerks.t
 import { useOpponentTargeting } from "../../../hooks/game/players/useOpponentTargeting.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { ROLE_LABELS } from "../../../data/game/roles.ts";
-import { Character, type Mood } from "../character/Character.tsx";
-import type { CharacterLook } from "../character/look.ts";
+import { Character } from "../../character/Character.tsx";
+import type { Mood } from "../../character/pieces.ts";
 import { useGameLab } from "../lab/GameLabContext.ts";
 import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
 import { StressTeeth } from "../ui/StressTeeth.tsx";
@@ -20,7 +20,6 @@ import styles from "./OpponentCard.module.css";
 
 interface OpponentCardProps {
 	player: Opponent;
-	look: CharacterLook;
 	isMyTurn: boolean;
 	selectedCard: CardInstance | null;
 	onAction: (targetId: string, isOnline: boolean, perkKey?: string) => void;
@@ -29,7 +28,7 @@ interface OpponentCardProps {
 /** El servidor no manda el máximo de los rivales; solo el Jefe, que es público, aguanta 5 */
 const maxStressOf = (player: Opponent) => player.max_stress ?? (player.role === "boss" ? 5 : 4);
 
-export function OpponentCard({ player, look, isMyTurn, selectedCard, onAction }: OpponentCardProps) {
+export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: OpponentCardProps) {
 	const perks = useOpponentPerks(player).filter((slot) => !slot.isEmpty);
 	const lab = useGameLab();
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
@@ -56,10 +55,10 @@ export function OpponentCard({ player, look, isMyTurn, selectedCard, onAction }:
 	const max = maxStressOf(player);
 	const isCleaning = selectedCard?.card_id === 12;
 
-	let mood: Mood = "calm";
-	if (player.is_dead) mood = "fired";
-	else if (!player.is_online) mood = "away";
-	else if (player.stress >= max - 1) mood = "tense";
+	// Si no le pasa nada, pone el gesto que haya elegido
+	let mood: Mood | undefined;
+	if (player.is_dead) mood = "despedido";
+	else if (player.stress >= max - 1) mood = "agobiado";
 
 	const isAiming = isTargetingCard && isMyTurn && !isWaitingForSacrifice;
 	let tag = "";
@@ -125,7 +124,7 @@ export function OpponentCard({ player, look, isMyTurn, selectedCard, onAction }:
 				/>
 			)}
 
-			<Character look={look} mood={mood} className={styles.figure} />
+			<Character look={player.look} mood={mood} view="table" className={styles.figure} />
 
 			<div className={styles.plate}>
 				<div className={styles.row}>

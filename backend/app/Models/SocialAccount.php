@@ -12,7 +12,6 @@ class SocialAccount extends Model
         'user_id',
         'provider_name',
         'provider_id',
-        'provider_avatar',
     ];
 
     public function user()

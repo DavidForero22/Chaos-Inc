@@ -3,12 +3,11 @@
 // izquierda a derecha y la distancia se cuenta por asientos.
 // Accesibilidad comprobada: SI
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "../../../hooks/auth/useAuth.ts";
 import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
-import { assignLooks } from "../character/look.ts";
 import { OpponentCard } from "./OpponentCard.tsx";
 import styles from "./OpponentsBoard.module.css";
 
@@ -33,9 +32,6 @@ export function OpponentsBoard() {
 	const isMyTurn = !!gameData && String(gameData.game.current_turn) === String(myId);
 	const selectedCard = me?.cards.find((c) => c.id === selectedCardId) ?? null;
 	const isAiming = isMyTurn && selectedCard?.target === "opponent";
-
-	const ids = [me?.id, ...opponents.map((o) => o.id)].filter(Boolean).join(",");
-	const looks = useMemo(() => assignLooks(ids.split(",")), [ids]);
 
 	// Al apuntar, el foco salta al primer rival al que se llega
 	useEffect(() => {
@@ -66,7 +62,6 @@ export function OpponentsBoard() {
 				<li key={player.id} className={`${styles.seat} ${styles[`seat${seats[i] ?? 2}`]}`}>
 					<OpponentCard
 						player={player}
-						look={looks[String(player.id)]}
 						isMyTurn={isMyTurn}
 						selectedCard={selectedCard}
 						onAction={handleAction}

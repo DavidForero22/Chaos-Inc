@@ -76,7 +76,6 @@ class LiveRoomService
             $playerInfoToSave = [
                 'username' => $playerName,
                 'user_id'  => $isGuest ? '' : $playerId,
-                'avatar'   => ''
             ];
 
             Redis::hmset("room:{$roomId}:player:{$playerId}:info", $playerInfoToSave);

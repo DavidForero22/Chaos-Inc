@@ -184,7 +184,7 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
 
 - `GET /friends` devuelve la unión de `friendsOfMine` y `friendOf`.
 - `GET /friends/pending` filtra por `receiver = yo` y `pending`; `GET /friends/sent`, por `sender = yo` y `pending`.
-- La lista de amigos de **cualquier usuario es pública** para el resto de usuarios autenticados: `GET /users/{user}` carga las dos relaciones y `UserResource` incluye el campo `friends` (id, nombre, avatar y XP).
+- La lista de amigos de **cualquier usuario es pública** para el resto de usuarios autenticados: `GET /users/{user}` carga las dos relaciones y `UserResource` incluye el campo `friends` (id, nombre, personaje y XP).
 
 ---
 
@@ -195,7 +195,7 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
 ```json
 {
   "data": [
-    { "id": 7, "username": "Ana", "avatar": "avatars/7.png", "totalXp": 1240 }
+    { "id": 7, "username": "Ana", "look": { "gender": "mujer", "head": "pera", … }, "totalXp": 1240 }
   ]
 }
 ```
@@ -212,7 +212,7 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
       "status": "pending",
       "createdAt": "2026-06-01T10:15:00+00:00",
       "direction": "received",
-      "user": { "id": 7, "username": "Ana", "avatar": "avatars/7.png", "totalXp": 1240 }
+      "user": { "id": 7, "username": "Ana", "look": { "gender": "mujer", "head": "pera", … }, "totalXp": 1240 }
     }
   ]
 }

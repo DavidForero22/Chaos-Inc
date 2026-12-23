@@ -2,7 +2,8 @@
 // Piezas visuales compartidas de la Sala de control
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { getFullAvatarUrl } from "../../../utils/avatar";
+import { Character } from "../../character/Character";
+import type { CharacterLook } from "../../character/pieces";
 import { initials, trend } from "./format";
 import s from "./ControlRoom.module.css";
 
@@ -68,12 +69,11 @@ export function Empty({ children }: { children: ReactNode }) {
 	return <p className={s.empty}>{children}</p>;
 }
 
-// ── Avatar con iniciales de respaldo ──
-export function Avatar({ name, src, size = 32 }: { name: string; src?: string | null; size?: number }) {
-	const url = src ? getFullAvatarUrl(src) : null;
+// ── Cara de un jugador; sin personaje (cuenta borrada), sus iniciales ──
+export function Avatar({ name, look, size = 36 }: { name: string; look?: CharacterLook | null; size?: number }) {
 	return (
 		<span className={s.avatar} style={{ width: size, height: size }} aria-hidden="true">
-			{url ? <img src={url} alt="" loading="lazy" /> : initials(name)}
+			{look ? <Character look={look} /> : initials(name)}
 		</span>
 	);
 }

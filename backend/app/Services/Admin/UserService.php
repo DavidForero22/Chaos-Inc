@@ -3,15 +3,14 @@
 
 namespace App\Services\Admin;
 
+use App\Events\RoomStateUpdated;
+use App\Exceptions\UserException;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\Encoders\WebpEncoder;
-use Intervention\Image\ImageManager;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
 class UserService
@@ -80,7 +79,6 @@ class UserService
         // EXTRAER CAMPOS DE ACCIÓN
         $unlinkGoogle       = Arr::pull($data, 'unlinkGoogle', false);
         $unlinkDiscord      = Arr::pull($data, 'unlinkDiscord', false);
-        $resetAvatar        = Arr::pull($data, 'resetAvatar', false);
         $resetXp            = Arr::pull($data, 'resetXp', false);
         $activeAchievements = Arr::pull($data, 'activeAchievements');
 
@@ -112,10 +110,6 @@ class UserService
             $user->socialAccounts()->where('provider_name', 'discord')->delete();
         }
 
-        if ($resetAvatar) {
-            $data['avatar'] = null;
-        }
-
         if ($resetXp) {
             $data['total_xp'] = 0;
         }
@@ -143,41 +137,24 @@ class UserService
         return $rawPassword;
     }
 
-    public function updateAvatar($id, array $data)
+    /**
+     * Guarda el personaje. En la partida se juega con el que tenías al empezar, así que
+     * mientras dura no se puede cambiar.
+     */
+    public function updateLook(User $user, array $look): User
     {
-        $user = User::findOrFail($id);
+        $roomId = Redis::get("player:{$user->id}:room");
+        $status = $roomId ? Redis::hget("room:{$roomId}:state", 'status') : null;
 
-        // Helper para borrar la foto local anterior y no llenar el servidor de basura
-        $deleteOldLocalAvatar = function () use ($user) {
-            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-        };
-
-        // OPCIÓN A: El usuario ha elegido usar el avatar de Google/Discord
-        if (!empty($data['provider'])) {
-            $socialAccount = $user->socialAccounts()->where('provider_name', $data['provider'])->first();
-
-            if ($socialAccount && $socialAccount->provider_avatar) {
-                $deleteOldLocalAvatar();
-                // Poner la URL directa de Discord/Google como su avatar oficial
-                $user->update(['avatar' => $socialAccount->provider_avatar]);
-            }
-            return $user;
+        if ($status === 'in_game') {
+            throw new UserException(UserException::LOOK_LOCKED, 'No puedes cambiar de personaje durante la partida.', 409);
         }
 
-        // OPCIÓN B: El usuario ha subido un archivo manualmente
-        if (isset($data['avatar']) && $data['avatar'] instanceof \Illuminate\Http\UploadedFile) {
-            $deleteOldLocalAvatar();
+        $user->update(['look' => $look]);
 
-            $manager = ImageManager::usingDriver(Driver::class);
-            $image = $manager->decodeSplFileInfo($data['avatar']);
-            $encodedImage = $image->cover(200, 200)->encode(new WebpEncoder(quality: 80));
-
-            $filename = 'avatars/' . $user->id . '_' . time() . '.webp';
-            Storage::disk('public')->put($filename, (string) $encodedImage);
-
-            $user->update(['avatar' => $filename]);
+        // Los demás ven el cambio en la sala de espera
+        if ($status === 'waiting') {
+            event(new RoomStateUpdated($roomId));
         }
 
         return $user;
@@ -194,8 +171,9 @@ class UserService
                 'username' => 'DeletedPlayer_' . $user->id,
                 'email'    => 'deleted_' . $user->id . '@example.com',
                 'password' => 'anonimized',
-                'avatar'   => null,
+                'look'     => null,
             ]);
+            $user->forceFill(['avatar' => null])->save();
 
             // Eliminar todas las vinculaciones sociales 
             $user->socialAccounts()->delete();
@@ -210,7 +188,7 @@ class UserService
      */
     public function getTopTenUsers()
     {
-        return User::select(['id', 'username', 'avatar', 'total_xp'])
+        return User::select(['id', 'username', 'look', 'total_xp'])
             ->where('is_guest', false)
             ->orderBy('total_xp', 'desc')
             ->take(10)

@@ -57,7 +57,7 @@ Hazlo en escritorio y en móvil.
 
 - [ ] Suspender una cuenta y comprobar que no puede entrar, tampoco con Google o Discord
 - [ ] Levantar la suspensión
-- [ ] Renombrar, quitar foto y generar contraseña temporal
+- [ ] Renombrar y generar contraseña temporal
 - [ ] Denunciar a un jugador desde el perfil y al terminar una partida, y resolver la denuncia
 - [ ] Publicar y retirar un aviso
 - [ ] Modo mantenimiento: no deja crear salas ni unirse

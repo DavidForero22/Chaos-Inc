@@ -35,7 +35,6 @@ class UpdateUserRequest extends FormRequest
             // Campos de administraciñin
             $rules['unlinkGoogle']  = 'nullable|boolean';
             $rules['unlinkDiscord'] = 'nullable|boolean';
-            $rules['resetAvatar']   = 'nullable|boolean';
             $rules['resetXp']       = 'nullable|boolean';
 
             // Validar que sea un array y que sus elementos sean strings

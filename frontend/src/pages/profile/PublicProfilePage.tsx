@@ -13,7 +13,6 @@ import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
 import { ProfileProvider } from "../../store/profile/useProfileStore";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
-import { getFullAvatarUrl } from "../../utils/avatar";
 import { useFriends } from "../../hooks/auth/useFriends";
 
 export default function PublicProfilePage() {
@@ -52,7 +51,7 @@ export default function PublicProfilePage() {
 				setAuth(
 					updatedUser.id,
 					updatedUser.username,
-					getFullAvatarUrl(updatedUser.avatar),
+					updatedUser.look,
 					updatedUser.isGuest,
 					updatedUser.role,
 					updatedUser.socialAccounts,

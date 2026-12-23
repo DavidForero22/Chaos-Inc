@@ -107,7 +107,7 @@ frontend/
 │   ├── store/                # Zustand stores by domain
 │   ├── types/                # Types shared with the API
 │   ├── data/                 # Static data: roles, perks, achievements, versions
-│   └── utils/                # Avatar, experience, logger, leaving a room
+│   └── utils/                # Experience, logger, leaving a room
 ├── vite.config.ts
 ├── eslint.config.js
 └── tsconfig.json
@@ -220,7 +220,7 @@ Server behaviour is described in [`docs/rooms.md`](../docs/rooms.md).
 | `active_room_id` | Current room, to recover after reload. |
 | `role_reveal_shown:{roomId}` | Avoids repeating the role reveal. |
 | `death_modal_shown:{roomId}` | Avoids repeating the elimination modal. |
-| `userId`, `user`, `avatar`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Session cache (always validated with `/me`). |
+| `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Session cache (always validated with `/me`). |
 
 > `localStorage` is only a convenience cache: real authentication is the server session cookie.
 

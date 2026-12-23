@@ -107,7 +107,7 @@ Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests
 | Method and route | Access | Description |
 | --- | --- | --- |
 | `GET /rooms` | Public | Lists active rooms (without password). |
-| `GET /rooms/{id}` | Public | Room detail with players (name, avatar, level). |
+| `GET /rooms/{id}` | Public | Room detail with players (name, character, level). |
 | `POST /rooms` | Registered user | Creates a room. `201` with data and the leader's `game_token`. |
 | `PUT /rooms/{id}` | Leader or admin | Edits a waiting room. |
 | `DELETE /rooms/{id}` | Admin | Deletes the room and all its keys. |
@@ -171,7 +171,7 @@ Match routes (except `debug`) answer with the same format as `/sync`:
 
 ### 4.2 Listing and reading
 
-`GET /rooms` walks `active_rooms` using Redis pipelines (a fixed number of round trips) and strips passwords. `GET /rooms/{id}` adds avatar and **level** per player. Unknown `roomId` → `404 ROOM_NOT_FOUND`.
+`GET /rooms` walks `active_rooms` using Redis pipelines (a fixed number of round trips) and strips passwords. `GET /rooms/{id}` adds the character (`look`) and **level** per player. Unknown `roomId` → `404 ROOM_NOT_FOUND`.
 
 ### 4.3 Editing a room
 
@@ -538,7 +538,7 @@ Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Turn order. |
 | `room:{id}:deck` | string (JSON) | Remaining deck. |
-| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `avatar`, `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
+| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `look` (the character, as JSON), `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
 | `room:{id}:player:{pid}:stats` | hash | Damage, healing, cards, eliminations, dodges, steals, luck streak. |
 | `room:{id}:player:{pid}:turn_state` | hash | `skip_next_turn`, attack flags, `must_discard`, `sabotage_id`. |
 | `room:{id}:player:{pid}:perks` | hash | Equipped passives and `is_blocked`. |

@@ -12,7 +12,6 @@ const REASONS = [
 	{ v: "cheating", label: "Trampas" },
 	{ v: "abandon", label: "Abandona las partidas" },
 	{ v: "name", label: "Nombre ofensivo" },
-	{ v: "avatar", label: "Foto ofensiva" },
 	{ v: "other", label: "Otro motivo" },
 ];
 

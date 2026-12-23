@@ -1,5 +1,7 @@
 // types/user.ts
 
+import type { CharacterLook } from "../components/character/pieces";
+
 /**
  * Tipado de un logro desbloqueado por el usuario
  */
@@ -10,13 +12,12 @@ export interface UserAchievement {
 
 export interface SocialAccountInfo {
 	provider: string;
-	avatar: string | null;
 }
 
 export interface FriendSummary {
 	id: number;
 	username: string;
-	avatar: string | null;
+	look: CharacterLook;
 	totalXp: number;
 }
 
@@ -34,7 +35,7 @@ export interface UserRecord {
 	hasPassword?: boolean;
 	email?: string;
 	role: string;
-	avatar: string | null;
+	look: CharacterLook;
 	socialAccounts?: SocialAccountInfo[];
 	isGuest: boolean;
 	joinedAt: string;

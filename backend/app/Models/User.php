@@ -3,6 +3,8 @@
 
 namespace App\Models;
 
+use App\Support\CharacterLook;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,7 +21,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_guest',
-        'avatar',
+        'look',
         'total_xp',
     ];
 
@@ -59,6 +61,18 @@ class User extends Authenticatable
         return $this->socialAccounts()->exists();
     }
 
+    /**
+     * Personaje del jugador. Quien no lo ha editado tiene el que le toca por su id,
+     * así que nunca es nulo (si se eligen columnas, hay que pedir 'id' y 'look').
+     */
+    protected function look(): Attribute
+    {
+        return Attribute::make(
+            get: fn(?string $value) => CharacterLook::decode($value) ?? CharacterLook::forId((int) $this->id),
+            set: fn(?array $value) => $value === null ? null : json_encode($value),
+        );
+    }
+
     protected function casts(): array
     {
         return [
@@ -68,22 +82,17 @@ class User extends Authenticatable
             'suspended_at'       => 'datetime',
             'suspended_until'    => 'datetime',
             'last_seen_at'       => 'datetime',
-            'avatar_changed_at'  => 'datetime',
-            'avatar_reviewed_at' => 'datetime',
             'name_reviewed_at'   => 'datetime',
         ];
     }
 
     /**
-     * Marca los cambios de nombre y foto para la revisión de la administración.
+     * Marca los cambios de nombre para la revisión de la administración.
      * Los campos de moderación no están en $fillable: solo se tocan desde el servidor.
      */
     protected static function booted(): void
     {
         static::updating(function (User $user) {
-            if ($user->isDirty('avatar') && !$user->isDirty('avatar_reviewed_at')) {
-                $user->avatar_changed_at = $user->avatar ? now() : null;
-            }
             if ($user->isDirty('username') && !$user->isDirty('name_reviewed_at')) {
                 $user->name_reviewed_at = null;
             }

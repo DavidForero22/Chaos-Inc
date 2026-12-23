@@ -177,7 +177,7 @@ class LiveGameService
             Redis::hmset("{$baseKey}:info", [
                 'user_id'     => $playerId,
                 'username'    => $user?->username ?? '',
-                'avatar'      => $user?->avatar ?? '',
+                'look'        => $user ? json_encode($user->look) : '',
                 'role'        => $playerRole,
                 'stress'      => 0,
                 'acting_boss' => 0,

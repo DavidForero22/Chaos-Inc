@@ -11,12 +11,11 @@ use App\Services\Lobby\LiveRoomService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Revisión de nombres y fotos, suspensiones y expediente de usuario.
+ * Revisión de nombres, suspensiones y expediente de usuario.
  */
 class ModerationService
 {
@@ -45,23 +44,14 @@ class ModerationService
     {
         return User::where('is_guest', false)
             ->whereNull('name_reviewed_at')
-            ->get(['id', 'username', 'avatar', 'created_at', 'updated_at'])
+            ->get(['id', 'username', 'look', 'created_at', 'updated_at'])
             ->map(fn($u) => [$u, $this->flaggedWord($u->username)])
             ->filter(fn($pair) => $pair[1] !== null);
     }
 
-    /** Fotos cambiadas y no revisadas desde el último cambio */
-    private function pendingAvatarQuery()
-    {
-        return User::whereNotNull('avatar')
-            ->whereNotNull('avatar_changed_at')
-            ->where(fn($q) => $q->whereNull('avatar_reviewed_at')
-                ->orWhereColumn('avatar_reviewed_at', '<', 'avatar_changed_at'));
-    }
-
     public function pendingCount(): int
     {
-        return $this->flaggedNameUsers()->count() + $this->pendingAvatarQuery()->count();
+        return $this->flaggedNameUsers()->count();
     }
 
     public function getQueue(): array
@@ -72,33 +62,17 @@ class ModerationService
             ->map(fn($pair) => [
                 'userId'   => $pair[0]->id,
                 'username' => $pair[0]->username,
-                'avatar'   => $pair[0]->avatar,
+                'look'     => $pair[0]->look,
                 'word'     => $pair[1],
                 'since'    => $pair[0]->updated_at?->toIso8601String(),
             ])->values();
 
-        $avatars = $this->pendingAvatarQuery()
-            ->orderByDesc('avatar_changed_at')
-            ->limit(100)
-            ->get(['id', 'username', 'avatar', 'avatar_changed_at'])
-            ->map(fn($u) => [
-                'userId'    => $u->id,
-                'username'  => $u->username,
-                'avatar'    => $u->avatar,
-                'changedAt' => $u->avatar_changed_at?->toIso8601String(),
-            ]);
-
-        return ['names' => $names, 'avatars' => $avatars];
+        return ['names' => $names];
     }
 
     public function approveName(User $user): void
     {
         $user->forceFill(['name_reviewed_at' => now()])->saveQuietly();
-    }
-
-    public function approveAvatar(User $user): void
-    {
-        $user->forceFill(['avatar_reviewed_at' => now()])->saveQuietly();
     }
 
     /**
@@ -118,20 +92,6 @@ class ModerationService
         ])->save();
 
         return $newName;
-    }
-
-    /** Quita la foto de perfil (y borra el archivo si estaba en el servidor) */
-    public function removeAvatar(User $user): void
-    {
-        if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-            Storage::disk('public')->delete($user->avatar);
-        }
-
-        $user->forceFill([
-            'avatar'             => null,
-            'avatar_reviewed_at' => now(),
-            'avatar_changed_at'  => null,
-        ])->save();
     }
 
     // ─────────────────────────── Suspensiones ───────────────────────────
@@ -218,7 +178,7 @@ class ModerationService
             'id'          => $user->id,
             'username'    => $user->username,
             'email'       => $user->email,
-            'avatar'      => $user->avatar,
+            'look'        => $user->look,
             'role'        => $user->role,
             'isGuest'     => $user->is_guest,
             'joinedAt'    => $user->created_at->toIso8601String(),

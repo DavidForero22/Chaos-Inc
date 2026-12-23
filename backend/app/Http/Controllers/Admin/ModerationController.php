@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Revisión de nombres y fotos, suspensiones y expediente.
+ * Revisión de nombres, suspensiones y expediente.
  */
 class ModerationController extends Controller
 {
@@ -32,15 +32,12 @@ class ModerationController extends Controller
 
     public function approve(Request $request, User $user): JsonResponse
     {
-        $kind = $request->validate(['kind' => 'required|in:name,avatar'])['kind'];
+        $request->validate(['kind' => 'required|in:name']);
+        $this->moderation->approveName($user);
 
-        $kind === 'name'
-            ? $this->moderation->approveName($user)
-            : $this->moderation->approveAvatar($user);
+        $this->audit->log($request->user(), 'moderation.approve_name', 'user', $user->id, $user->username);
 
-        $this->audit->log($request->user(), "moderation.approve_{$kind}", 'user', $user->id, $user->username);
-
-        return response()->json(['message' => $kind === 'name' ? 'Nombre aprobado.' : 'Foto aprobada.']);
+        return response()->json(['message' => 'Nombre aprobado.']);
     }
 
     public function rename(Request $request, User $user): JsonResponse
@@ -55,14 +52,6 @@ class ModerationController extends Controller
         $this->audit->log($request->user(), 'user.rename', 'user', $user->id, $new, ['from' => $old, 'to' => $new]);
 
         return response()->json(['message' => "Nombre cambiado a {$new}.", 'username' => $new]);
-    }
-
-    public function removeAvatar(Request $request, User $user): JsonResponse
-    {
-        $this->moderation->removeAvatar($user);
-        $this->audit->log($request->user(), 'user.remove_avatar', 'user', $user->id, $user->username);
-
-        return response()->json(['message' => 'Foto de perfil quitada.']);
     }
 
     public function suspend(Request $request, User $user): JsonResponse

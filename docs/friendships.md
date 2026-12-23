@@ -184,7 +184,7 @@ Every business error answers with `{ "message": "…" }` (messages are in Spanis
 
 - `GET /friends` returns the union of `friendsOfMine` and `friendOf`.
 - `GET /friends/pending` filters by `receiver = me` and `pending`; `GET /friends/sent` by `sender = me` and `pending`.
-- **Any user's friend list is public** to other authenticated users: `GET /users/{user}` loads both relations and `UserResource` includes `friends` (id, name, avatar and XP).
+- **Any user's friend list is public** to other authenticated users: `GET /users/{user}` loads both relations and `UserResource` includes `friends` (id, name, character and XP).
 
 ---
 
@@ -195,7 +195,7 @@ Every business error answers with `{ "message": "…" }` (messages are in Spanis
 ```json
 {
   "data": [
-    { "id": 7, "username": "Ana", "avatar": "avatars/7.png", "totalXp": 1240 }
+    { "id": 7, "username": "Ana", "look": { "gender": "mujer", "head": "pera", … }, "totalXp": 1240 }
   ]
 }
 ```
@@ -212,7 +212,7 @@ Every business error answers with `{ "message": "…" }` (messages are in Spanis
       "status": "pending",
       "createdAt": "2026-06-01T10:15:00+00:00",
       "direction": "received",
-      "user": { "id": 7, "username": "Ana", "avatar": "avatars/7.png", "totalXp": 1240 }
+      "user": { "id": 7, "username": "Ana", "look": { "gender": "mujer", "head": "pera", … }, "totalXp": 1240 }
     }
   ]
 }

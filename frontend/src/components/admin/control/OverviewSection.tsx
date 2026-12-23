@@ -179,7 +179,7 @@ export default function OverviewSection() {
 						<Bars
 							items={[
 								{ key: "r", label: "Denuncias", value: data.pending.reports, color: "var(--ar-sello)" },
-								{ key: "m", label: "Nombres y fotos", value: data.pending.moderation, color: "var(--ar-jefe)" },
+								{ key: "m", label: "Nombres", value: data.pending.moderation, color: "var(--ar-jefe)" },
 							]}
 						/>
 						<button type="button" className="ar-btn ar-btn--sm" onClick={() => goTo("moderation")}>

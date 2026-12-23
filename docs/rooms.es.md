@@ -107,7 +107,7 @@ Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-action
 | Método y ruta | Acceso | Descripción |
 | --- | --- | --- |
 | `GET /rooms` | Público | Lista las salas activas (sin contraseña). |
-| `GET /rooms/{id}` | Público | Detalle de una sala con sus jugadores (nombre, avatar, nivel). |
+| `GET /rooms/{id}` | Público | Detalle de una sala con sus jugadores (nombre, personaje, nivel). |
 | `POST /rooms` | Usuario registrado | Crea una sala. Devuelve `201` con los datos y el `game_token` del líder. |
 | `PUT /rooms/{id}` | Líder o administrador | Edita una sala en espera. |
 | `DELETE /rooms/{id}` | Administrador | Elimina la sala y todas sus claves. |
@@ -173,7 +173,7 @@ Reglas y efectos:
 
 ### 4.2 Listar y consultar
 
-`GET /rooms` recorre `active_rooms` y obtiene toda la información con *pipelines* de Redis (un número fijo de viajes, sin importar cuántas salas haya). Elimina la contraseña de la respuesta. `GET /rooms/{id}` añade avatar y **nivel** de cada jugador, consultando MySQL para los usuarios registrados. Un `roomId` inexistente devuelve `404 ROOM_NOT_FOUND`.
+`GET /rooms` recorre `active_rooms` y obtiene toda la información con *pipelines* de Redis (un número fijo de viajes, sin importar cuántas salas haya). Elimina la contraseña de la respuesta. `GET /rooms/{id}` añade el personaje (`look`) y el **nivel** de cada jugador, consultando MySQL para los usuarios registrados. Un `roomId` inexistente devuelve `404 ROOM_NOT_FOUND`.
 
 ### 4.3 Editar una sala
 
@@ -577,7 +577,7 @@ Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Orden de turnos. |
 | `room:{id}:deck` | string (JSON) | Mazo restante (se repone solo si se agota). |
-| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `avatar` (se guarda al empezar la partida), `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
+| `room:{id}:player:{pid}:info` | hash | `username`, `user_id`, `look` (el personaje en JSON; se guarda al empezar la partida), `role`, `stress`, `acting_boss`, `is_online`, `is_dead`, `killer_name`, `is_guest`, `disconnected_at`. |
 | `room:{id}:player:{pid}:stats` | hash | `damage_dealt`, `damage_received`, `healing_done`, `cards_played`, `passives_played`, `eliminations`, `dodged_attacks`, `cards_stolen`, `luck_streak`. |
 | `room:{id}:player:{pid}:turn_state` | hash | `skip_next_turn`, `single_attack_used_this_turn`, `multi_attack_used_this_turn`, `must_discard`, `sabotage_id`. |
 | `room:{id}:player:{pid}:perks` | hash | `has_shield`, `has_storage`, `has_luck`, `has_distance`, `is_blocked`, `vision_bonus`, `has_potato_launcher`. |

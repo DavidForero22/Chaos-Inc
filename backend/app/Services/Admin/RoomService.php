@@ -8,6 +8,7 @@ use App\Events\RoomStateUpdated;
 use App\Exceptions\RoomException;
 use App\Http\Resources\RoomResource;
 use App\Services\Game\Engine\ExperienceService;
+use App\Support\CharacterLook;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
@@ -121,34 +122,34 @@ class RoomService
             throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
         }
 
-        // Transformar los IDs en objetos [{id, name, avatar, level}]
+        // Transformar los IDs en objetos [{id, name, look, level}]
         $formattedPlayers = [];
         if (!empty($playerIds)) {
             $namesResponse = Redis::pipeline(function ($pipe) use ($roomId, $playerIds) {
                 foreach ($playerIds as $pid) {
-                    $pipe->hmget("room:{$roomId}:player:{$pid}:info", ['username', 'avatar', 'user_id']);
+                    $pipe->hmget("room:{$roomId}:player:{$pid}:info", ['username', 'look', 'user_id']);
                 }
             });
 
             foreach ($playerIds as $index => $pid) {
                 $playerInfo = $namesResponse[$index];
                 $name   = $playerInfo['username'] ?? $playerInfo[0] ?? null;
-                $avatar = $playerInfo['avatar']   ?? $playerInfo[1] ?? null;
+                $look   = CharacterLook::decode($playerInfo['look'] ?? $playerInfo[1] ?? null);
                 $userId = $playerInfo['user_id']  ?? $playerInfo[2] ?? null;
 
                 $level = 1;
 
-                // Si es un usuario registrado (no invitado), intenta sacar su nivel/avatar de BD si no estaba en la info de la sala.
+                // Si es un usuario registrado (no invitado), saca su nivel de la BD, y su personaje si aún no ha empezado la partida.
                 if ($userId) {
                     static $cache = [];
                     if (!array_key_exists($userId, $cache)) {
-                        $user = \App\Models\User::select('avatar', 'total_xp')->find($userId);
+                        $user = \App\Models\User::select('id', 'look', 'total_xp')->find($userId);
                         $cache[$userId] = $user;
                     }
 
                     $userModel = $cache[$userId];
                     if ($userModel) {
-                        if (!$avatar) $avatar = $userModel->avatar;
+                        $look ??= $userModel->look;
                         $level = ExperienceService::levelFromXp((int) $userModel->total_xp);
                     }
                 }
@@ -156,7 +157,7 @@ class RoomService
                 $formattedPlayers[] = [
                     'id'     => $pid,
                     'name'   => $name ?: "ID_{$pid}",
-                    'avatar' => $avatar,
+                    'look'   => $look,
                     'level'  => $level
                 ];
             }
@@ -205,7 +206,6 @@ class RoomService
         $playerInfoToSave = [
             'username' => $ownerName,
             'user_id'  => $ownerId,
-            'avatar'   => '' // Se rellenará desde la BD en getRoom
         ];
 
         Redis::hmset("room:{$roomId}:player:{$ownerId}:info", $playerInfoToSave);

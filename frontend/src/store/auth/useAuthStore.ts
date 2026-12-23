@@ -1,12 +1,13 @@
 // src/store/auth/useAuthStore.ts
 
 import { create } from "zustand";
+import type { CharacterLook } from "../../components/character/pieces.ts";
 import type { UserAchievement, SocialAccountInfo } from "../../types/user.ts";
 
 interface AuthState {
 	id: string | null;
 	user: string | null;
-	avatar: string | null;
+	look: CharacterLook | null;
 	isGuest: boolean;
 	role: string | null;
 	socialAccounts: SocialAccountInfo[] | null;
@@ -15,14 +16,14 @@ interface AuthState {
 	setAuth: (
 		id: string | null,
 		user: string,
-		avatar?: string | null,
+		look?: CharacterLook | null,
 		isGuest?: boolean,
 		role?: string,
 		socialAccounts?: SocialAccountInfo[] | null,
 		joinedAt?: string | null,
 		achievements?: UserAchievement[] | null,
 	) => void;
-	setAvatar: (avatar: string | null) => void;
+	setLook: (look: CharacterLook) => void;
 	logout: () => void;
 }
 
@@ -46,7 +47,7 @@ const getSafeJSON = <T>(key: string): T | null => {
 export const useAuthStore = create<AuthState>((set) => ({
 	id: (getSafeStorage("userId")) || null,
 	user: getSafeStorage("user"),
-	avatar: getSafeStorage("avatar"),
+	look: getSafeJSON<CharacterLook>("look"),
 	isGuest: getSafeStorage("isGuest") === "true",
 	role: getSafeStorage("role"),
 	socialAccounts: getSafeJSON<SocialAccountInfo[]>("socialAccounts"),
@@ -56,7 +57,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 	setAuth: (
 		id,
 		user,
-		avatar = null,
+		look = null,
 		isGuest = false,
 		role = "user",
 		socialAccounts = null,
@@ -67,8 +68,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 			localStorage.setItem("userId", String(id));
 			localStorage.setItem("user", user);
 
-			if (avatar) localStorage.setItem("avatar", avatar);
-			else localStorage.removeItem("avatar");
+			if (look) localStorage.setItem("look", JSON.stringify(look));
+			else localStorage.removeItem("look");
 
 			localStorage.setItem("isGuest", String(isGuest));
 			localStorage.setItem("role", role ?? "user");
@@ -87,7 +88,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 		set({
 			id,
 			user,
-			avatar,
+			look,
 			isGuest,
 			role,
 			socialAccounts,
@@ -96,19 +97,18 @@ export const useAuthStore = create<AuthState>((set) => ({
 		});
 	},
 
-	setAvatar: (avatar) => {
+	setLook: (look) => {
 		if (typeof window !== "undefined") {
-			if (avatar) localStorage.setItem("avatar", avatar);
-			else localStorage.removeItem("avatar");
+			localStorage.setItem("look", JSON.stringify(look));
 		}
-		set({ avatar });
+		set({ look });
 	},
 
 	logout: () => {
 		if (typeof window !== "undefined") {
 			localStorage.removeItem("userId");
 			localStorage.removeItem("user");
-			localStorage.removeItem("avatar");
+			localStorage.removeItem("look");
 			localStorage.removeItem("isGuest");
 			localStorage.removeItem("role");
 			localStorage.removeItem("socialAccounts");
@@ -118,7 +118,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 		set({
 			id: null,
 			user: null,
-			avatar: null,
+			look: null,
 			isGuest: false,
 			role: null,
 			socialAccounts: null,
@@ -134,7 +134,7 @@ if (typeof window !== "undefined") {
 		// Si el evento afecta a variables de autenticación, sincronizar el estado de Zustand
 		if (
 			event.key === "user" ||
-			event.key === "avatar" ||
+			event.key === "look" ||
 			event.key === "isGuest" ||
 			event.key === "role" ||
 			event.key === "socialAccounts" ||
@@ -143,7 +143,7 @@ if (typeof window !== "undefined") {
 		) {
 			useAuthStore.setState({
 				user: getSafeStorage("user"),
-				avatar: getSafeStorage("avatar"),
+				look: getSafeJSON<CharacterLook>("look"),
 				isGuest: getSafeStorage("isGuest") === "true",
 				role: getSafeStorage("role"),
 				socialAccounts: getSafeJSON<SocialAccountInfo[]>("socialAccounts"),

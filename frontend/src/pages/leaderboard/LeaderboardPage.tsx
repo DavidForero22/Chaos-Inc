@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLeaderboard } from "../../hooks/leaderboard/useLeaderboard";
-import { LeaderboardAvatar } from "./LeaderboardAvatar";
+import { Character } from "../../components/character/Character";
 import PageTitle from "../../components/ui/PageTitle";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import {
@@ -55,11 +55,7 @@ export default function LeaderboardPage() {
 						>
 							<span className={styles.pin} aria-hidden="true" />
 							<span aria-hidden="true" className={styles.frame}>
-								<LeaderboardAvatar
-									avatarUrl={users[0].avatar}
-									username={users[0].username}
-									large
-								/>
+								<Character look={users[0].look} className={styles.photo} />
 							</span>
 							<span aria-hidden="true" className={styles.polaroidText}>
 								<span className={styles.polaroidKicker}>
@@ -104,10 +100,7 @@ export default function LeaderboardPage() {
 												{rank}
 											</span>
 											<span aria-hidden="true" className={styles.who}>
-												<LeaderboardAvatar
-													avatarUrl={user.avatar}
-													username={user.username}
-												/>
+												<Character look={user.look} className={styles.face} />
 												<span className={styles.name}>
 													{user.username}
 													{isMe && " (tú)"}

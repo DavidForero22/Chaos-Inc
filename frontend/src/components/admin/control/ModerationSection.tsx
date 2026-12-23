@@ -1,5 +1,5 @@
 // src/components/admin/control/ModerationSection.tsx
-// Moderación: denuncias de jugadores y revisión de nombres y fotos.
+// Moderación: denuncias de jugadores y revisión de nombres.
 
 import { useEffect, useState } from "react";
 import { FaSync } from "react-icons/fa";
@@ -7,7 +7,6 @@ import api from "../../../api/axios";
 import { apiError, useAdminResource } from "../../../hooks/admin/useAdminResource";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import type { ModerationQueue, Paginated, PlayerReport } from "../../../types/admin";
-import { getFullAvatarUrl } from "../../../utils/avatar";
 import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
 import ModalLayout from "../../ui/Modals/ModalLayout";
 import { useControlRoom } from "./context";
@@ -16,7 +15,7 @@ import { REASON_LABELS, formatDateTime, timeAgo } from "./format";
 import { Avatar, Card, Empty, ErrorBox, Pager, SectionHead } from "./ui";
 import s from "./ControlRoom.module.css";
 
-type Tab = "reports" | "names" | "avatars";
+type Tab = "reports" | "names";
 type ReportStatus = "pending" | "resolved" | "dismissed" | "all";
 
 const STATUS_LABELS: Record<Exclude<ReportStatus, "all">, string> = {
@@ -99,7 +98,7 @@ function ReportsPanel() {
 					{reports.map((r) => (
 						<article key={r.id} className={s.card} style={{ borderLeft: `5px solid ${r.status === "pending" ? "var(--ar-sello)" : "#b9bec2"}` }}>
 							<div style={{ display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
-								<Avatar name={r.reportedName} src={r.reportedAvatar} size={42} />
+								<Avatar name={r.reportedName} look={r.reportedLook} size={42} />
 								<div style={{ flex: 1, minWidth: 200 }}>
 									<div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
 										{r.reportedId ? (
@@ -194,8 +193,8 @@ function ReportsPanel() {
 	);
 }
 
-// ── Nombres y fotos ──
-function QueuePanel({ tab, data, reload }: { tab: "names" | "avatars"; data: ModerationQueue; reload: () => void }) {
+// ── Nombres ──
+function NamesPanel({ data, reload }: { data: ModerationQueue; reload: () => void }) {
 	const { openDossier, refreshBadges } = useControlRoom();
 	const showToast = useToastStore((st) => st.showToast);
 	const [renaming, setRenaming] = useState<{ id: number; username: string } | null>(null);
@@ -215,122 +214,72 @@ function QueuePanel({ tab, data, reload }: { tab: "names" | "avatars"; data: Mod
 		}
 	};
 
-	if (tab === "names") {
-		return (
-			<>
-				<p className={s.summary}>Nombres que contienen palabras de la lista negra</p>
-				{data.names.length === 0 ? (
-					<Empty>Ningún nombre pendiente de revisar.</Empty>
-				) : (
-					<div className={s.card}>
-						<table className={s.table}>
-							<thead>
-								<tr>
-									<th>Nombre</th>
-									<th>Contiene</th>
-									<th className={s.hideSm}>Desde</th>
-									<th>
-										<span className="sr-only">Acciones</span>
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								{data.names.map((n) => (
-									<tr key={n.userId}>
-										<td>
-											<span className={s.who}>
-												<Avatar name={n.username} src={n.avatar} />
-												<button type="button" className={s.linkBtn} onClick={() => openDossier(n.userId)}>
-													{n.username}
-												</button>
-											</span>
-										</td>
-										<td>
-											<span className={`${s.chip} ${s.bad}`}>{n.word}</span>
-										</td>
-										<td className={`${s.num} ${s.hideSm}`} style={{ textAlign: "left" }}>
-											{timeAgo(n.since)}
-										</td>
-										<td>
-											<div className={s.actions} style={{ justifyContent: "flex-end" }}>
-												<button
-													type="button"
-													className="ar-btn ar-btn--sm ar-btn--sec"
-													disabled={busyId === n.userId}
-													onClick={() => act(n.userId, `/admin/users/${n.userId}/approve`, { kind: "name" }, "Nombre aprobado.")}
-												>
-													Es correcto
-												</button>
-												<button type="button" className="ar-btn ar-btn--sm ar-btn--peligro" onClick={() => setRenaming({ id: n.userId, username: n.username })}>
-													Cambiar nombre
-												</button>
-											</div>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				)}
-				{renaming && (
-					<RenameDialog
-						user={renaming}
-						onClose={() => setRenaming(null)}
-						onDone={() => {
-							setRenaming(null);
-							refreshBadges();
-							reload();
-						}}
-					/>
-				)}
-			</>
-		);
-	}
-
 	return (
 		<>
-			<p className={s.summary}>Fotos de perfil nuevas o cambiadas sin revisar</p>
-			{data.avatars.length === 0 ? (
-				<Empty>Ninguna foto pendiente de revisar.</Empty>
+			<p className={s.summary}>Nombres que contienen palabras de la lista negra</p>
+			{data.names.length === 0 ? (
+				<Empty>Ningún nombre pendiente de revisar.</Empty>
 			) : (
-				<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 12 }}>
-					{data.avatars.map((a) => (
-						<figure key={a.userId} className={s.card} style={{ margin: 0, padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
-							<img
-								src={getFullAvatarUrl(a.avatar) ?? ""}
-								alt={`Foto de ${a.username}`}
-								style={{ width: "100%", aspectRatio: "1", objectFit: "cover", background: "#e5d3a6" }}
-								loading="lazy"
-							/>
-							<figcaption style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-								<button type="button" className={s.linkBtn} onClick={() => openDossier(a.userId)}>
-									{a.username}
-								</button>
-								<span className={s.roomMeta}>{timeAgo(a.changedAt)}</span>
-							</figcaption>
-							<div style={{ display: "flex", gap: 6 }}>
-								<button
-									type="button"
-									className="ar-btn ar-btn--sm"
-									style={{ flex: 1 }}
-									disabled={busyId === a.userId}
-									onClick={() => act(a.userId, `/admin/users/${a.userId}/approve`, { kind: "avatar" }, "Foto aprobada.")}
-								>
-									Aprobar
-								</button>
-								<button
-									type="button"
-									className="ar-btn ar-btn--sm ar-btn--peligro"
-									style={{ flex: 1 }}
-									disabled={busyId === a.userId}
-									onClick={() => act(a.userId, `/admin/users/${a.userId}/remove-avatar`, {}, "Foto quitada.")}
-								>
-									Quitar
-								</button>
-							</div>
-						</figure>
-					))}
+				<div className={s.card}>
+					<table className={s.table}>
+						<thead>
+							<tr>
+								<th>Nombre</th>
+								<th>Contiene</th>
+								<th className={s.hideSm}>Desde</th>
+								<th>
+									<span className="sr-only">Acciones</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{data.names.map((n) => (
+								<tr key={n.userId}>
+									<td>
+										<span className={s.who}>
+											<Avatar name={n.username} look={n.look} />
+											<button type="button" className={s.linkBtn} onClick={() => openDossier(n.userId)}>
+												{n.username}
+											</button>
+										</span>
+									</td>
+									<td>
+										<span className={`${s.chip} ${s.bad}`}>{n.word}</span>
+									</td>
+									<td className={`${s.num} ${s.hideSm}`} style={{ textAlign: "left" }}>
+										{timeAgo(n.since)}
+									</td>
+									<td>
+										<div className={s.actions} style={{ justifyContent: "flex-end" }}>
+											<button
+												type="button"
+												className="ar-btn ar-btn--sm ar-btn--sec"
+												disabled={busyId === n.userId}
+												onClick={() => act(n.userId, `/admin/users/${n.userId}/approve`, { kind: "name" }, "Nombre aprobado.")}
+											>
+												Es correcto
+											</button>
+											<button type="button" className="ar-btn ar-btn--sm ar-btn--peligro" onClick={() => setRenaming({ id: n.userId, username: n.username })}>
+												Cambiar nombre
+											</button>
+										</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
 				</div>
+			)}
+			{renaming && (
+				<RenameDialog
+					user={renaming}
+					onClose={() => setRenaming(null)}
+					onDone={() => {
+						setRenaming(null);
+						refreshBadges();
+						reload();
+					}}
+				/>
 			)}
 		</>
 	);
@@ -353,18 +302,16 @@ export default function ModerationSection() {
 	const counts: Record<Tab, number | null> = {
 		reports: reports.data?.meta.total ?? null,
 		names: queue.data?.names.length ?? null,
-		avatars: queue.data?.avatars.length ?? null,
 	};
 
 	const TABS: { id: Tab; label: string }[] = [
 		{ id: "reports", label: "Denuncias" },
 		{ id: "names", label: "Nombres" },
-		{ id: "avatars", label: "Fotos" },
 	];
 
 	return (
 		<>
-			<SectionHead title="Moderación" kicker="Denuncias de jugadores y revisión de nombres y fotos">
+			<SectionHead title="Moderación" kicker="Denuncias de jugadores y revisión de nombres">
 				<button
 					type="button"
 					className="ar-btn ar-btn--sm ar-btn--sec"
@@ -403,7 +350,7 @@ export default function ModerationSection() {
 			) : queue.error && !queue.data ? (
 				<ErrorBox message={queue.error} onRetry={() => queue.reload()} />
 			) : queue.data ? (
-				<QueuePanel tab={tab} data={queue.data} reload={() => queue.reload(true)} />
+				<NamesPanel data={queue.data} reload={() => queue.reload(true)} />
 			) : null}
 		</>
 	);

@@ -1,7 +1,10 @@
 // src/components/profile/GuestProfileView.tsx
 // Accesibilidad comprobada: SI
 
+import { FaPen } from "react-icons/fa";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
+import { Character } from "../character/Character.tsx";
+import { EditCharacterButton } from "../character/EditCharacterButton.tsx";
 import styles from "./GuestViews.module.css";
 
 interface GuestProfileViewProps {
@@ -9,7 +12,7 @@ interface GuestProfileViewProps {
 }
 
 export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
-	const { user } = useAuthStore();
+	const { user, look } = useAuthStore();
 
 	return (
 		<main
@@ -18,8 +21,8 @@ export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
 			aria-labelledby="guest-profile-title"
 			aria-describedby="guest-profile-desc"
 		>
-			<div className={styles.icon} aria-hidden="true">
-				⚠
+			<div className={styles.photo}>
+				<Character look={look} />
 			</div>
 
 			<h1 id="guest-profile-title" className={styles.title}>
@@ -29,6 +32,10 @@ export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
 			<p id="guest-profile-desc" className={styles.subtitle}>
 				Acceso temporal — Sin perfil permanente
 			</p>
+
+			<EditCharacterButton className={`ar-btn ar-btn--sm ${styles.edit}`}>
+				<FaPen aria-hidden="true" /> Editar personaje
+			</EditCharacterButton>
 
 			<div className={styles.message}>
 				Estás en modo invitado. Tu sesión es temporal y no se registra

@@ -1,5 +1,4 @@
 import api from "../../api/axios";
-import { getFullAvatarUrl } from "../../utils/avatar";
 import { useAuthStore } from "../auth/useAuthStore";
 import { useToastStore } from "../ui/useToastStore";
 import type { ProfileStore } from "./profileStoreTypes";
@@ -14,7 +13,6 @@ export const createProfileActions = (
 ): Partial<ProfileStore> => ({
 	// ---------- setters ----------
 	setActiveTab: (tab) => set({ activeTab: tab }),
-	setShowAvatarModal: (v) => set({ showAvatarModal: v }),
 	setShowUnlinkModal: (v) => set({ showUnlinkModal: v }),
 	setShowFriendRequestsModal: (v) => set({ showFriendRequestsModal: v }),
 	setShowRemoveFriendModal: (v) => set({ showRemoveFriendModal: v }),
@@ -24,127 +22,7 @@ export const createProfileActions = (
 	setUnlinkPasswordError: (e) => set({ unlinkPasswordError: e }),
 	setShowGalleryModal: (v) => set({ showGalleryModal: v }),
 
-	// ---- avatar ----
-	handleAvatarClick: () => {
-		if (get().notMyProfile) return;
-		set({ showAvatarModal: true });
-	},
-	handleFileChange: async (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-
-		const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-		if (!allowedTypes.includes(file.type)) {
-			useToastStore
-				.getState()
-				.showToast("Formato no soportado. Usa JPEG, PNG o WEBP.", "warn");
-			return;
-		}
-		if (file.size > 5 * 1024 * 1024) {
-			useToastStore
-				.getState()
-				.showToast("La imagen no puede superar los 5MB.", "warn");
-			return;
-		}
-
-		set({ isUploading: true });
-		try {
-			const form = new FormData();
-			form.append("avatar", file);
-
-			const userId = get().userId;
-			const response = await api.post(`/users/${userId}/avatar`, form, {
-				headers: { "Content-Type": "multipart/form-data" },
-			});
-
-			// Obtener la ruta devuelta por el backend
-			const rawAvatar =
-				response.data.user?.avatar || response.data.avatar || null;
-			const normalizedAvatar = rawAvatar ? getFullAvatarUrl(rawAvatar) : null;
-
-			// Actualizar el store de autenticación (para AvatarPolaroid)
-			useAuthStore.getState().setAvatar(normalizedAvatar);
-
-			// También actualizar el userRecord del perfil con la URL normalizada
-			const currentUserRecord = get().userRecord;
-			if (currentUserRecord) {
-				set({
-					userRecord: {
-						...currentUserRecord,
-						avatar: normalizedAvatar,
-					},
-				});
-			}
-
-			// Refrescar perfil desde el backend
-			await get().refreshProfile();
-
-			const updatedRecord = get().userRecord;
-			if (updatedRecord?.avatar) {
-				set({
-					userRecord: {
-						...updatedRecord,
-						avatar: getFullAvatarUrl(updatedRecord.avatar),
-					},
-				});
-			}
-
-			set({ showAvatarModal: false, isUploading: false });
-			useToastStore
-				.getState()
-				.showToast("Avatar actualizado correctamente", "success");
-		} catch (err: any) {
-			console.error("Error subiendo avatar:", err);
-			useToastStore
-				.getState()
-				.showToast(
-					err.response?.data?.message || "Error al subir avatar",
-					"danger",
-				);
-			set({ isUploading: false });
-		} finally {
-			if (e.target) e.target.value = "";
-		}
-	},
-
-	handleSelectProviderAvatar: async (provider, avatarUrl) => {
-		if (!avatarUrl) return;
-		try {
-			const response = await api.post(`/users/${get().userId}/avatar`, {
-				provider,
-				avatarUrl,
-			});
-
-			const newAvatar = response.data.avatar || null;
-			useAuthStore.getState().setAvatar(getFullAvatarUrl(newAvatar));
-
-			await get().refreshProfile();
-
-			// Re-normalizar tras el refresh
-			const updatedRecord = get().userRecord;
-			if (updatedRecord?.avatar) {
-				set({
-					userRecord: {
-						...updatedRecord,
-						avatar: getFullAvatarUrl(updatedRecord.avatar),
-					},
-				});
-			}
-
-			set({ showAvatarModal: false });
-			useToastStore
-				.getState()
-				.showToast(`Avatar actualizado desde ${provider}`, "success");
-		} catch (err: any) {
-			useToastStore
-				.getState()
-				.showToast(
-					err.response?.data?.message || "Error al actualizar avatar",
-					"danger",
-				);
-		}
-	},
-
+	// ---- cuentas vinculadas ----
 	handleProviderClick: (provider: string, isLinked: boolean) => {
 		const { notMyProfile } = get();
 		if (notMyProfile) return;
@@ -177,7 +55,7 @@ export const createProfileActions = (
 					.setAuth(
 						updatedUser.id,
 						updatedUser.username,
-						updatedUser.avatar,
+						updatedUser.look,
 						updatedUser.isGuest,
 						updatedUser.role,
 						updatedUser.socialAccounts,

@@ -24,7 +24,7 @@ type UpdateProfileInput = {
 };
 
 export function useAuth() {
-	const { id, user, avatar, isGuest, role, setAuth, logout } = useAuthStore();
+	const { id, user, look, isGuest, role, setAuth, logout } = useAuthStore();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
 
@@ -70,45 +70,16 @@ export function useAuth() {
 			setAuth(
 				res.data.user.id,
 				res.data.user.username,
-				res.data.user.avatar,
+				res.data.user.look,
 				false,
 				res.data.user.role,
-				res.data.user.provider,
-				res.data.user.providerAvatar,
+				res.data.user.socialAccounts,
+				res.data.user.joinedAt,
 				res.data.user.achievements,
 			);
 			return true;
 		} catch (err: any) {
 			setError(err.response?.data?.message || err.response?.data?.error || "Credenciales incorrectas.");
-			return false;
-		} finally {
-			setIsLoading(false);
-		}
-	};
-
-	const uploadAvatar = async (file: File) => {
-		if (!id) return false;
-
-		clearError();
-		setIsLoading(true);
-
-		try {
-			await getCsrfCookie();
-
-			const formData = new FormData();
-			formData.append("avatar", file);
-
-			const res = await api.post(`/users/${id}/avatar`, formData, {
-				headers: {
-					"Content-Type": "multipart/form-data",
-				},
-			});
-
-			useAuthStore.getState().setAvatar?.(res.data.user.avatar);
-
-			return true;
-		} catch (err: any) {
-			setError(err.response?.data?.message || err.response?.data?.error || "Error al subir el archivo.");
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -144,7 +115,7 @@ export function useAuth() {
 	return {
 		id,
 		user,
-		avatar,
+		look,
 		isGuest,
 		role,
 		isLoading,
@@ -153,7 +124,6 @@ export function useAuth() {
 		login,
 		register,
 		logout,
-		uploadAvatar,
 		updateProfile,
 	};
 }

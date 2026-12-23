@@ -1,5 +1,4 @@
 // src/components/profile/ProfileModals.tsx
-import { useRef, type FormEvent } from "react";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore.tsx";
 import ModalLayout from "../../ui/Modals/ModalLayout.tsx";
@@ -8,8 +7,6 @@ import GalleryModal from "./gallery/GalleryModal.tsx";
 
 export default function ProfileModals() {
 	// ── Store del perfil ──
-	const showAvatarModal = useProfileStore((s) => s.showAvatarModal);
-	const setShowAvatarModal = useProfileStore((s) => s.setShowAvatarModal);
 	const showUnlinkModal = useProfileStore((s) => s.showUnlinkModal);
 	const setShowUnlinkModal = useProfileStore((s) => s.setShowUnlinkModal);
 	const providerToUnlink = useProfileStore((s) => s.providerToUnlink);
@@ -25,87 +22,25 @@ export default function ProfileModals() {
 	const userRecord = useProfileStore((s) => s.userRecord);
 
 	// ── Acciones del store ──
-	const handleSelectProviderAvatar = useProfileStore(
-		(s) => s.handleSelectProviderAvatar,
-	);
 	const confirmUnlink = useProfileStore((s) => s.confirmUnlink);
 	const closeForcePasswordModal = useProfileStore(
 		(s) => s.closeForcePasswordModal,
 	);
 	const setUnlinkPassword = useProfileStore((s) => s.setUnlinkPassword);
 	const removeFriend = useProfileStore((s) => s.removeFriend);
-	const handleFileChange = useProfileStore((s) => s.handleFileChange);
 
 	const showGalleryModal = useProfileStore((s) => s.showGalleryModal);
 	const setShowGalleryModal = useProfileStore((s) => s.setShowGalleryModal);
 
 	// ── Auth store (datos del usuario actual) ──
-	const { user: myUser, socialAccounts: mySocialAccounts } = useAuthStore();
+	const { user: myUser } = useAuthStore();
 
 	// ── Datos derivados ──
 	const notMyProfile = useProfileStore((s) => s.notMyProfile);
 	const displayUser = notMyProfile ? userRecord?.username : myUser;
 
-	// Cuentas sociales para el modal de avatar
-	const displaySocialAccounts = notMyProfile
-		? null
-		: userRecord?.socialAccounts || mySocialAccounts;
-
-	// ── Referencia para el input de archivo ──
-	const fileInputRef = useRef<HTMLInputElement>(null);
-
-	// Handler para abrir el diálogo de archivos
-	const handleManualUploadClick = (e: FormEvent) => {
-		e.preventDefault();
-		e.stopPropagation();
-		fileInputRef.current?.click();
-	};
-
 	return (
 		<>
-			{/* ── MODAL DE ACTUALIZAR AVATAR ── */}
-			{showAvatarModal && (
-				<ModalLayout
-					title="Cambiar foto"
-					subtitle="Elige tu foto corporativa"
-					onClose={() => setShowAvatarModal(false)}
-					onSubmit={handleManualUploadClick}
-					submitText="Subir foto manual"
-				>
-					<div className="flex flex-col gap-3 py-2">
-						<p
-							className="text-sm font-bold text-gray-600 mb-2 font-mono"
-							id="avatar-options-label"
-						>
-							Opciones disponibles:
-						</p>
-						<div
-							className="flex flex-col gap-3"
-							role="group"
-							aria-labelledby="avatar-options-label"
-						>
-							{displaySocialAccounts?.map((acc) => (
-								<button
-									key={acc.provider}
-									type="button"
-									onClick={() =>
-										handleSelectProviderAvatar(acc.provider, acc.avatar)
-									}
-									className={`w-full py-3 px-4 font-black text-white text-sm uppercase tracking-wider rounded border flex justify-center items-center gap-2 transition-transform hover:scale-[1.02] ${
-										acc.provider === "discord"
-											? "bg-[#5865f2] border-[#4752c4]"
-											: "bg-[#db4437] border-[#b0362c]"
-									}`}
-									aria-label={`Usar avatar de ${acc.provider}`}
-								>
-									Usar avatar de {acc.provider}
-								</button>
-							))}
-						</div>
-					</div>
-				</ModalLayout>
-			)}
-
 			{/* ── MODAL DE DESVINCULAR CUENTA ── */}
 			{showUnlinkModal && (
 				<ModalLayout
@@ -123,10 +58,6 @@ export default function ProfileModals() {
 					<div className="py-2 text-center text-sm font-mono text-gray-700">
 						<p>
 							Si desvinculas esta cuenta, ya no podrás iniciar sesión usándola.
-						</p>
-						<p className="mt-2 text-red-600 font-bold">
-							Nota: Si tienes la foto de este proveedor como tu avatar
-							principal, se quitará de tu perfil.
 						</p>
 					</div>
 				</ModalLayout>
@@ -209,19 +140,6 @@ export default function ProfileModals() {
 						<p>Esta acción no se puede deshacer.</p>
 					</div>
 				</ModalLayout>
-			)}
-
-			{/* Input oculto para subida de archivos */}
-			{!notMyProfile && (
-				<input
-					type="file"
-					ref={fileInputRef}
-					style={{ display: "none" }}
-					accept="image/jpeg, image/png, image/webp"
-					onChange={handleFileChange}
-					aria-hidden="true"
-					tabIndex={-1}
-				/>
 			)}
 
 			{/* Modal de galería */}

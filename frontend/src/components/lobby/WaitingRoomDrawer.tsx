@@ -9,10 +9,12 @@ import {
 	FaCrown,
 	FaEdit,
 	FaClock,
+	FaPen,
 } from "react-icons/fa";
 import type { RoomData } from "../../types/api";
 import EditRoomModal from "../rooms/EditRoomModal";
-import { getFullAvatarUrl } from "../../utils/avatar";
+import { Character } from "../character/Character";
+import { EditCharacterButton } from "../character/EditCharacterButton";
 
 interface WaitingRoomDrawerProps {
 	room: RoomData;
@@ -151,6 +153,21 @@ export default function WaitingRoomDrawer({
 
 				{/* LISTA DE JUGADORES */}
 				<div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+					{/* Foto de grupo */}
+					<div
+						aria-hidden="true"
+						className="flex h-30 items-end -mx-4 -mt-4 mb-4 px-3 overflow-hidden border-b-3 border-[#14100f] bg-[linear-gradient(#a9c0c6_78%,#5f7378_78%)]"
+					>
+						{room.players?.map((player) => (
+							<Character
+								key={player.id}
+								look={player.look}
+								view="full"
+								className="h-28 min-w-0 flex-1 -mx-1.5"
+							/>
+						))}
+					</div>
+
 					<div className="flex justify-between items-end mb-4 border-b border-gray-300 pb-2">
 						<h3 className="font-bold text-gray-700">JUGADORES</h3>
 						<span className="font-black text-blue-600">
@@ -169,19 +186,10 @@ export default function WaitingRoomDrawer({
 									className="flex items-center justify-between bg-white border-2 border-gray-800 rounded p-2 shadow-sm"
 								>
 									<div className="flex items-center gap-3 overflow-hidden">
-										{/* Avatar / Iniciales */}
-										<div className="w-10 h-10 shrink-0 bg-gray-200 border border-gray-400 rounded-full flex items-center justify-center font-black text-gray-500 overflow-hidden">
-											{player.avatar ? (
-												<img
-													src={getFullAvatarUrl(player.avatar) ?? undefined}
-													alt=""
-													className="w-full h-full object-cover"
-													referrerPolicy="no-referrer"
-												/>
-											) : (
-												player.name.substring(0, 2).toUpperCase()
-											)}
-										</div>
+										<Character
+											look={player.look}
+											className="w-12 h-12 shrink-0 rounded-md border-2 border-[#14100f] bg-[#a9c0c6]"
+										/>
 
 										<div className="flex flex-col truncate">
 											<span className="font-bold truncate text-sm flex items-center gap-1">
@@ -206,6 +214,15 @@ export default function WaitingRoomDrawer({
 											/>
 										)}
 
+										{isMe && (
+											<EditCharacterButton
+												label="Editar tu personaje"
+												className="flex h-11 items-center gap-1.5 rounded border-2 border-[#14100f] bg-[#ffd935] px-3 text-sm font-bold text-[#14100f] hover:bg-[#ffe777]"
+											>
+												<FaPen size={12} aria-hidden="true" /> Editar
+											</EditCharacterButton>
+										)}
+
 										{/* Botón Expulsar: Solo si soy dueño, y el jugador no soy yo */}
 										{isOwner && !isMe && (
 											<button
@@ -228,7 +245,7 @@ export default function WaitingRoomDrawer({
 								key={`empty-${i}`}
 								className="flex items-center gap-3 bg-gray-50 border-2 border-dashed border-gray-400 rounded p-2 opacity-80"
 							>
-								<div className="w-10 h-10 bg-gray-300 rounded-full animate-pulse" />
+								<div className="w-12 h-12 bg-gray-300 rounded-md animate-pulse" />
 								<span className="text-sm italic font-medium text-gray-600">
 									Esperando...
 								</span>

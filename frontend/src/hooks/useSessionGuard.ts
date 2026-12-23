@@ -48,12 +48,12 @@ export function useSessionGuard() {
 				setAuth(
 					me.id,
 					me.username,
-					me.avatar,
+					me.look,
 					Boolean(me.is_guest ?? me.isGuest),
 					me.role ?? "user",
-					me.provider,
-					me.providerAvatar,
+					me.socialAccounts,
 					me.joinedAt,
+					me.achievements,
 				);
 			} catch (err: any) {
 				const status = err?.response?.status;

@@ -6,6 +6,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Support\CastHelper;
+use App\Support\CharacterLook;
 
 class MyDataResource extends JsonResource
 {
@@ -50,6 +51,7 @@ class MyDataResource extends JsonResource
             // Identidad
             'id'                       => $playerId,
             'name'                     => $playerName,
+            'look'                     => CharacterLook::decode($myData['look'] ?? null),
             'role'                     => $myData['role'],
             'stress'                   => $currentStress,
             'max_stress'               => $maxStress,

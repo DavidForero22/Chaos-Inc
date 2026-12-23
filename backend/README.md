@@ -35,7 +35,7 @@ REST API, real-time event server and background processing for **Chaos Inc.**, b
 | `laravel/sanctum` | Stateful SPA authentication (session cookies + CSRF). |
 | `laravel/socialite` + `socialiteproviders/discord` | Google and Discord sign-in. |
 | `laravel/reverb` | WebSocket server. |
-| `intervention/image` | Processing of uploaded avatars. |
+| `intervention/image` | Unused since characters replaced photos. |
 | `phpredis` extension | Redis client. |
 | `laravel/pint`, `phpunit` | Code style and tests. |
 
@@ -142,7 +142,7 @@ Point `.env` to your local services, then:
 
 ```bash
 php artisan migrate --seed       # Tables, cards, achievements and super admin
-php artisan storage:link         # Public link for avatars
+php artisan storage:link         # Public storage link
 
 # One terminal each:
 php artisan serve                # API at http://localhost:8000
@@ -181,7 +181,7 @@ Full commented template in [`.env.example`](.env.example).
 
 | Table | Contents |
 | --- | --- |
-| `users` | Registered users and guests, role, avatar, `total_xp`. Soft delete. |
+| `users` | Registered users and guests, role, character (`look`), `total_xp`. Soft delete. |
 | `social_accounts` | Linked Google/Discord accounts. |
 | `friendships` | Friend relations. |
 | `games` | One row per finished match. |
@@ -224,7 +224,7 @@ Every route hangs from `/api/v1` (except OAuth and `sanctum/csrf-cookie`). Defin
 | **Rooms** | `POST /rooms`, `PUT /rooms/{id}`, `/join`, `/leave`, `/kick`, `/report-disconnect` | Authenticated |
 | **Match** | `/start`, `/sync`, `/action`, `/end-turn`, `/react`, `/react-multi`, `/react-discard`, `/discard`, `/discard-perks`, `/luck-challenge` | Authenticated + game token |
 | **Debug** | `POST /rooms/{id}/debug` | Admin + debug room |
-| **Session and profile** | `GET /me`, `/me/games`, `POST /logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `POST /users/{user}/avatar` | Authenticated |
+| **Session and profile** | `GET /me`, `/me/games`, `POST /logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `PUT /users/{user}/look` | Authenticated |
 | **Social sign-in** | `DELETE /users/{user}/social/{provider}` (plus `/auth/{provider}/…` in `web.php`) | Authenticated |
 | **Friends** | `GET /friends`, `/pending`, `/sent`, `POST /friends/{user}/request\|accept\|reject\|cancel`, `DELETE /friends/{user}` | Authenticated |
 | **Matches and history** | `GET /games`, `/games/{game}`, `/users/{user}/games` | Authenticated |

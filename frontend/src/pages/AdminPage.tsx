@@ -102,7 +102,6 @@ export default function AdminPage() {
 				live: rooms.data?.data?.length ?? 0,
 				moderation:
 					(mod.data?.names?.length ?? 0) +
-					(mod.data?.avatars?.length ?? 0) +
 					(reports.data?.meta?.total ?? 0),
 			});
 		} catch {

@@ -1,6 +1,8 @@
 // src/types/admin.ts
 // Tipos de la Sala de control (administración)
 
+import type { CharacterLook } from "../components/character/pieces";
+
 export type RoleKey = "boss" | "secretary" | "intern" | "union";
 export type WinnerKey = RoleKey | "canceled";
 
@@ -113,7 +115,7 @@ export interface Dossier {
 	id: number;
 	username: string;
 	email: string | null;
-	avatar: string | null;
+	look: CharacterLook;
 	role: "user" | "admin";
 	isGuest: boolean;
 	joinedAt: string;
@@ -141,10 +143,10 @@ export interface Dossier {
 
 // ── Moderación ──
 export interface ModerationQueue {
-	names: { userId: number; username: string; avatar: string | null; word: string; since: string | null }[];
-	avatars: { userId: number; username: string; avatar: string; changedAt: string | null }[];
+	names: { userId: number; username: string; look: CharacterLook; word: string; since: string | null }[];
 }
 
+/** "avatar" solo queda en denuncias antiguas, de cuando había fotos */
 export type ReportReason = "insults" | "cheating" | "abandon" | "name" | "avatar" | "other";
 
 export interface PlayerReport {
@@ -153,7 +155,7 @@ export interface PlayerReport {
 	reporterName: string;
 	reportedId: number | null;
 	reportedName: string;
-	reportedAvatar: string | null;
+	reportedLook: CharacterLook | null;
 	reportedSuspended: boolean;
 	gameId: number | null;
 	roomId: string | null;

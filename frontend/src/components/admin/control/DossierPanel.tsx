@@ -21,7 +21,7 @@ import s from "./ControlRoom.module.css";
 const PROVIDER_LABELS: Record<string, string> = { google: "Google", discord: "Discord" };
 const ROLE_LETTER: Record<RoleKey, string> = { boss: "J", secretary: "S", union: "U", intern: "B" };
 
-type Dialog = "edit" | "suspend" | "unsuspend" | "rename" | "avatar" | "delete" | "temp" | null;
+type Dialog = "edit" | "suspend" | "unsuspend" | "rename" | "delete" | "temp" | null;
 
 export default function DossierPanel({ userId, onClose }: { userId: number; onClose: () => void }) {
 	const { data, loading, error, reload } = useAdminResource<Dossier>(`/admin/users/${userId}/dossier`);
@@ -78,7 +78,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 			<div className={s.drawerBackdrop} onClick={onClose} aria-hidden="true" />
 			<aside className={s.drawer} role="dialog" aria-modal="true" aria-labelledby="dossier-title">
 				<header className={s.drawerHead}>
-					{data ? <Avatar name={data.username} src={data.avatar} size={56} /> : <Skel w={56} h={56} />}
+					{data ? <Avatar name={data.username} look={data.look} size={56} /> : <Skel w={56} h={56} />}
 					<div style={{ flex: 1, minWidth: 0 }}>
 						<div className={s.kpiLabel}>Expediente nº {userId}</div>
 						<h2 id="dossier-title" className={s.drawerName}>
@@ -231,11 +231,6 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 										<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setDialog("rename")}>
 											Cambiar nombre
 										</button>
-										{data.avatar && (
-											<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setDialog("avatar")}>
-												Quitar foto
-											</button>
-										)}
 										{data.suspension ? (
 											<button type="button" className="ar-btn ar-btn--sm" onClick={() => setDialog("unsuspend")}>
 												Levantar suspensión
@@ -283,7 +278,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 
 			{data && dialog === "edit" && (
 				<EditUserModal
-					user={{ id: data.id, username: data.username, email: data.email ?? undefined, role: data.role, avatar: data.avatar, isGuest: data.isGuest, joinedAt: data.joinedAt }}
+					user={{ id: data.id, username: data.username, email: data.email ?? undefined, role: data.role, look: data.look, isGuest: data.isGuest, joinedAt: data.joinedAt }}
 					onClose={() => setDialog(null)}
 					onSave={async (id, payload) => {
 						await api.put(`/users/${id}`, payload);
@@ -304,21 +299,6 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 					onConfirm={async () => {
 						await api.post(`/admin/users/${data.id}/unsuspend`, {}, { hideLoader: true } as any);
 						showToast("Suspensión levantada.", "success");
-						done();
-					}}
-				/>
-			)}
-			{data && dialog === "avatar" && (
-				<ConfirmDialog
-					title="Quitar foto"
-					danger
-					subtitle={data.username}
-					text="Se borrará su foto de perfil y volverá a mostrar sus iniciales. Podrá subir otra."
-					confirmText="Quitar foto"
-					onClose={() => setDialog(null)}
-					onConfirm={async () => {
-						await api.post(`/admin/users/${data.id}/remove-avatar`, {}, { hideLoader: true } as any);
-						showToast("Foto quitada.", "success");
 						done();
 					}}
 				/>

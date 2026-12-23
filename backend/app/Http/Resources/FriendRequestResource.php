@@ -26,7 +26,7 @@ class FriendRequestResource extends JsonResource
                 return [
                     'id'       => $other->id,
                     'username' => $other->username,
-                    'avatar'   => $other->avatar,
+                    'look'     => $other->look,
                     'totalXp'  => $other->total_xp,
                 ];
             }),

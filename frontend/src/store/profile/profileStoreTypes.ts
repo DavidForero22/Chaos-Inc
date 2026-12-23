@@ -16,7 +16,6 @@ export interface ProfilePageState {
 
 	activeTab: ProfileTab;
 
-	showAvatarModal: boolean;
 	showUnlinkModal: boolean;
 	showFriendRequestsModal: boolean;
 	showRemoveFriendModal: boolean;
@@ -31,7 +30,6 @@ export interface ProfilePageState {
 	isSendingRequest: boolean;
 	isFriend: boolean;
 
-	isUploading: boolean;
 	showGalleryModal: boolean;
 
 	onLogout?: () => void;
@@ -42,7 +40,6 @@ export interface ProfilePageState {
 
 export interface ProfilePageActions {
 	setActiveTab: (tab: ProfilePageState["activeTab"]) => void;
-	setShowAvatarModal: (v: boolean) => void;
 	setShowUnlinkModal: (v: boolean) => void;
 	setShowFriendRequestsModal: (v: boolean) => void;
 	setShowRemoveFriendModal: (v: boolean) => void;
@@ -51,12 +48,6 @@ export interface ProfilePageActions {
 	setUnlinkPassword: (p: string) => void;
 	setUnlinkPasswordError: (e: string) => void;
 
-	handleAvatarClick: () => void;
-	handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-	handleSelectProviderAvatar: (
-		provider: string,
-		avatarUrl: string | null,
-	) => void;
 	handleProviderClick: (provider: string, isLinked: boolean) => void;
 	confirmUnlink: () => Promise<void>;
 	closeForcePasswordModal: () => void;

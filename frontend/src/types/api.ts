@@ -1,10 +1,12 @@
 // src/types/api.ts
 // Interfaces de los datos que devuelve API Rest
 
+import type { CharacterLook } from "../components/character/pieces";
+
 export interface RoomPlayer {
 	id: string;
 	name: string;
-	avatar?: string | null;
+	look: CharacterLook | null;
 	level: number;
 }
 

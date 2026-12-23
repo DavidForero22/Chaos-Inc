@@ -100,7 +100,7 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 - **Real-time matches** over WebSockets, with fault-tolerant reconnection and automatic inheritance of the Boss position if the Boss disconnects.
 - **Friend system:** send, accept, reject and remove.
 - **Progression:** experience, levels (up to 50), **14 achievements**, a gallery of collectibles and discovered cards.
-- **Profile and statistics:** match history, performance charts, custom avatar.
+- **Profile and statistics:** match history, performance charts, custom character.
 - **Global leaderboard.**
 - **Admin panel:** management of users, matches and rooms, plus an analytics dashboard.
 - **Debug rooms** (admins only) with tools to manipulate a match and test the game.

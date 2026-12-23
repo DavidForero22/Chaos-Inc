@@ -12,7 +12,7 @@ class LeaderBoardResource extends JsonResource
     {
         return [
             'id'       => $this->id,
-            'avatar'   => $this->avatar,
+            'look'     => $this->look,
             'username' => $this->username,
             'total_xp' => $this->total_xp,
             'level'    => ExperienceService::levelFromXp($this->total_xp),

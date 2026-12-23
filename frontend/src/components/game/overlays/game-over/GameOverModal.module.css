@@ -260,7 +260,7 @@
 
 .staff li {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 5.6rem minmax(0, 7.6rem) 44px;
+	grid-template-columns: 36px minmax(0, 1fr) 5.6rem minmax(0, 7.6rem) 44px;
 	align-items: center;
 	column-gap: 0.5rem;
 	min-height: 40px;
@@ -271,8 +271,13 @@
 	background: rgba(255, 243, 92, 0.6);
 }
 
+.face {
+	width: 36px;
+	height: 36px;
+	background: #a9c0c6;
+}
+
 .player {
-	padding-left: 0.5rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -372,6 +377,38 @@
 	padding-inline: 0.8rem;
 	font-size: 1rem;
 	white-space: nowrap;
+}
+
+/* En móvil, lo que le pasó a cada uno va debajo de su nombre */
+@media (max-width: 640px) {
+	.staff li {
+		grid-template: auto auto / 40px minmax(0, 1fr) 5.6rem 44px;
+		grid-template-areas: "face name role flag" "face fate role flag";
+		align-content: center;
+		min-height: 48px;
+	}
+
+	.staff li > :last-child {
+		grid-area: flag;
+	}
+
+	.face {
+		grid-area: face;
+		width: 40px;
+		height: 40px;
+	}
+
+	.player {
+		grid-area: name;
+	}
+
+	.role {
+		grid-area: role;
+	}
+
+	.fate {
+		grid-area: fate;
+	}
 }
 
 @media (max-width: 379px) {

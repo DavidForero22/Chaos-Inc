@@ -187,7 +187,7 @@ export default function UsersSection() {
 									<tr key={u.id}>
 										<td>
 											<span className={s.who}>
-												<Avatar name={u.username} src={u.avatar} />
+												<Avatar name={u.username} look={u.look} />
 												<span style={{ minWidth: 0 }}>
 													<button type="button" className={s.linkBtn} onClick={() => openDossier(u.id)}>
 														{u.username}

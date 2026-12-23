@@ -1,8 +1,9 @@
 import { create } from "zustand";
+import type { CharacterLook } from "../../components/character/pieces";
 
 export interface LeaderboardUser {
 	id: number;
-	avatar: string | null;
+	look: CharacterLook;
 	username: string;
 	level: number;
 	total_xp: number;

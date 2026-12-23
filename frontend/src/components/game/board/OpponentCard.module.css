@@ -12,6 +12,8 @@
 	bottom: calc(100% - 54 * var(--u));
 	width: var(--figura);
 	max-width: none;
+	/* Los gorros altos asoman por encima */
+	overflow: visible;
 	translate: -50% 0;
 	pointer-events: none;
 }

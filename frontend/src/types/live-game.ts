@@ -1,5 +1,7 @@
 // src/types/live-game.ts
 
+import type { CharacterLook } from "../components/character/pieces";
+
 /**
  * Roles disponibles en el juego
  */
@@ -48,7 +50,8 @@ export interface BasePlayer {
 	id: string;
 	name: string;
 	role: PlayerRole;
-	avatar?: string | null;
+	/** El que llevaba al empezar la partida */
+	look: CharacterLook | null;
 	stress: number;
 	max_stress: number;
 	is_dead: boolean;

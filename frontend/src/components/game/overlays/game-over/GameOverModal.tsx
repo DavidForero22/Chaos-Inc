@@ -14,6 +14,7 @@ import { useGameUIStore } from "../../../../store/game/useGameUIStore.ts";
 import { useGameStore } from "../../../../store/game/useGameStore.ts";
 import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
 import type { GameData, MyData, Opponent } from "../../../../types/live-game.ts";
+import { Character } from "../../../character/Character.tsx";
 import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
 import { XpSummaryCard } from "./XPSummaryCard.tsx";
 
@@ -183,6 +184,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 									const account = "user_id" in p && !p.is_guest ? p.user_id : null;
 									return (
 										<li key={p.id} className={isMe ? styles.me : undefined}>
+											<Character look={p.look} mood={p.is_dead ? "despedido" : undefined} className={styles.face} />
 											<strong className={styles.player} title={p.name}>
 												{isMe ? "Tú" : p.name}
 											</strong>

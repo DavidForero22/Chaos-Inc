@@ -121,7 +121,7 @@ frontend/
 │   ├── store/                # Stores de Zustand por dominio (ver más abajo)
 │   ├── types/                # Tipos compartidos con la API (api, live-game, user, xp, gallery)
 │   ├── data/                 # Datos estáticos: roles, perks, logros, versiones, notificaciones
-│   └── utils/                # Avatar, experiencia, logger, salida de sala
+│   └── utils/                # Experiencia, logger, salida de sala
 ├── index.html
 ├── vite.config.ts
 ├── eslint.config.js
@@ -162,7 +162,7 @@ Se usa **Zustand** (un *store* por dominio, en `src/store/`).
 
 | Store | Responsabilidad |
 | --- | --- |
-| `auth/useAuthStore` | Usuario autenticado (id, nombre, avatar, rol, cuentas sociales). Persiste en `localStorage` y se sincroniza entre pestañas. |
+| `auth/useAuthStore` | Usuario autenticado (id, nombre, personaje, rol, cuentas sociales). Persiste en `localStorage` y se sincroniza entre pestañas. |
 | `auth/useFriendsStore` | Amigos y solicitudes pendientes (recibidas y enviadas). |
 | `room/useRoomStore` | Sala actual: unirse, salir, empezar, expulsar, *game token* y estado de la sala de espera. |
 | `game/useGameStore` | Estado de la partida (`gameData`), `syncGame()` y fin de partida. Es la vista que devuelve `/sync`. |
@@ -240,7 +240,7 @@ Los detalles de cómo responde el servidor a cada paso están en [`docs/rooms.md
 | `active_room_id` | Sala actual, para recuperarla tras recargar. |
 | `role_reveal_shown:{roomId}` | Evita repetir la animación de revelación de rol. |
 | `death_modal_shown:{roomId}` | Evita repetir el modal de eliminación. |
-| `userId`, `user`, `avatar`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Caché de la sesión (se valida siempre con `/me`). |
+| `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Caché de la sesión (se valida siempre con `/me`). |
 
 > `localStorage` es solo una caché de conveniencia: la autenticación real es la cookie de sesión del servidor.
 

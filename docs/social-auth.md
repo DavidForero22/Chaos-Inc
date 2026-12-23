@@ -93,7 +93,7 @@ The **backend** receives the callback and starts the session there. For the brow
 | `user_id` | FK → `users.id` (`ON DELETE CASCADE`). |
 | `provider_name` | `google` or `discord`. |
 | `provider_id` | User ID **at the provider** (immutable; the real identity key). |
-| `provider_avatar` | URL of the provider profile picture (optional). |
+| `provider_avatar` | Unused: pictures are no longer stored. |
 | `created_at`, `updated_at` | Timestamps. |
 
 Constraints and indexes:
@@ -114,7 +114,7 @@ Constraints and indexes:
 [`UserResource`](../backend/app/Http/Resources/UserResource.php) includes:
 
 - `hasPassword` (boolean): whether the user has their own password. The client uses it to know if the last sign-in method can be unlinked.
-- `socialAccounts`: list of `{ provider, avatar }`. Only loaded in `GET /users/{user}` when the requester is **that user or an admin**. `GET /me` does not include it.
+- `socialAccounts`: list of `{ provider }`. Only loaded in `GET /users/{user}` when the requester is **that user or an admin**. `GET /me` does not include it.
 
 ---
 
@@ -198,12 +198,11 @@ flowchart TD
 1. A `social_accounts` row with that `provider_name` + `provider_id` is searched.
 2. If it exists and belongs to **another** user → `VND_ALREADY_LINKED_TO_OTHER` (becomes `provider_taken`).
 3. If it does not exist, it is **linked** to the current user.
-4. If the user had no profile picture, the provider's is used.
-5. The **session user** is returned: identity does not change.
+4. The **session user** is returned: identity does not change.
 
 ### Case B: no session (sign in or register)
 
-1. **Known social account.** If `provider + provider_id` exists, `provider_avatar` is refreshed, the user's `avatar` is filled if empty and that user is returned.
+1. **Known social account.** If `provider + provider_id` exists, that user is returned.
 2. **Email check.** If the provider gives an email, it must be **verified** (`email_verified` in Google, `verified` in Discord); otherwise `VND_EMAIL_NOT_VERIFIED`. If it already belongs to a user, `VND_ACCOUNT_EXISTS`: **an existing account is never linked just because the email matches**; you have to sign in and link it from your profile.
 3. **New user.** Otherwise one is created (inside a **transaction**, so no orphan user is left if linking fails):
 
@@ -214,9 +213,8 @@ flowchart TD
 | `password` | `null`. |
 | `role` | `user`. |
 | `is_guest` | `false`. |
-| `avatar` | The provider picture. |
 
-Its first social account is linked too (`provider_name`, `provider_id`, `provider_avatar`).
+Its first social account is linked too (`provider_name`, `provider_id`).
 
 ### Username generation
 

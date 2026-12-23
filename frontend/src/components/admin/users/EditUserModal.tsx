@@ -5,7 +5,6 @@ import type { UserRecord } from "../../../types/user";
 import { ACHIEVEMENTS } from "../../../data/app/achievements";
 import { useUsersData } from "../../../hooks/admin/useUsersData";
 import { useToastStore } from "../../../store/ui/useToastStore";
-import { getFullAvatarUrl } from "../../../utils/avatar";
 import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
 
 interface EditUserModalProps {
@@ -42,7 +41,6 @@ export default function EditUserModal({
 		role: user.role,
 		unlinkGoogle: false,
 		unlinkDiscord: false,
-		resetAvatar: false,
 		resetXp: false,
 		activeAchievements: [] as string[],
 	});
@@ -228,55 +226,6 @@ export default function EditUserModal({
 							<option value="admin">Administrador</option>
 							{user.isGuest && <option value="guest">Invitado</option>}
 						</select>
-					</div>
-
-					{/* Previsualización y purga de Avatar */}
-					<div className="mt-8 flex items-center gap-4 p-3 bg-black/5 border border-black/10 rounded-sm">
-						<div className="w-12 h-12 rounded-sm overflow-hidden bg-white border-2 border-gray-400 shrink-0 flex items-center justify-center">
-							{user.avatar && !formData.resetAvatar ? (
-								<img
-									src={getFullAvatarUrl(user.avatar) ?? undefined}
-									alt="Avatar"
-									className="w-full h-full object-cover"
-									referrerPolicy="no-referrer"
-								/>
-							) : (
-								<span className="text-xl font-black text-gray-400 opacity-50">
-									{formData.username.substring(0, 2).toUpperCase()}
-								</span>
-							)}
-						</div>
-						<div className="flex-1">
-							<span className="block font-bold text-[#393e42] text-sm uppercase">
-								Avatar del usuario
-							</span>
-							<span className="text-xs opacity-70">
-								{formData.resetAvatar
-									? "Se eliminará al guardar cambios."
-									: "Avatar actual en el sistema."}
-							</span>
-						</div>
-						<label className="flex items-center gap-2 cursor-pointer">
-							<span className="text-xs font-bold text-[#8b2c2c] uppercase">
-								Eliminar
-							</span>
-							{/* Toggle visual */}
-							<div
-								className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${formData.resetAvatar ? "bg-[#8b2c2c]" : "bg-gray-400"}`}
-							>
-								<span
-									className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${formData.resetAvatar ? "translate-x-5" : "translate-x-1"}`}
-								/>
-							</div>
-							<input
-								type="checkbox"
-								className="sr-only"
-								checked={formData.resetAvatar}
-								onChange={(e) =>
-									setFormData({ ...formData, resetAvatar: e.target.checked })
-								}
-							/>
-						</label>
 					</div>
 				</div>
 			)}

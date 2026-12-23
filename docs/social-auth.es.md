@@ -74,7 +74,7 @@ Las claves se leen desde `config/services.php`. El proveedor de Discord se regis
 
 ### 2.3 Permisos solicitados (*scopes*)
 
-- **Google:** los predeterminados de Socialite (identidad, nombre, correo y foto).
+- **Google:** los predeterminados de Socialite (identidad, nombre, correo y foto; la foto no se usa ni se guarda).
 - **Discord:** `identify` y `email`, que el controlador solicita de forma explícita.
 
 ### 2.4 Requisito de dominio y cookies
@@ -93,7 +93,7 @@ El *callback* lo recibe el **backend** y es allí donde se inicia la sesión. Pa
 | `user_id` | FK → `users.id` (`ON DELETE CASCADE`). |
 | `provider_name` | `google` o `discord`. |
 | `provider_id` | ID del usuario **en el proveedor** (inmutable; es la clave real de identidad). |
-| `provider_avatar` | URL de la foto de perfil en el proveedor (opcional). |
+| `provider_avatar` | En desuso: ya no se guardan fotos. |
 | `created_at`, `updated_at` | Marcas de tiempo. |
 
 Restricciones e índices:
@@ -114,7 +114,7 @@ Restricciones e índices:
 [`UserResource`](../backend/app/Http/Resources/UserResource.php) incluye:
 
 - `hasPassword` (booleano): indica si el usuario tiene contraseña propia. El cliente lo usa para saber si podrá desvincular su último método de acceso.
-- `socialAccounts`: lista de `{ provider, avatar }`. Solo se carga en `GET /users/{user}` cuando quien consulta es **el propio usuario o un administrador**; no es visible para terceros. `GET /me` no la incluye.
+- `socialAccounts`: lista de `{ provider }`. Solo se carga en `GET /users/{user}` cuando quien consulta es **el propio usuario o un administrador**; no es visible para terceros. `GET /me` no la incluye.
 
 ---
 
@@ -186,7 +186,7 @@ flowchart TD
     A1 -->|"es del usuario actual"| A2["No hace nada nuevo"]
     A1 -->|"no existe"| A3["Vincularla al usuario actual"]
     L -->|"no"| B1{"¿Existe la cuenta social<br/>por provider + provider_id?"}
-    B1 -->|"sí"| B2["Actualizar la foto y devolver su usuario"]
+    B1 -->|"sí"| B2["Devolver su usuario"]
     B1 -->|"no"| B3{"¿El proveedor<br/>entrega un email?"}
     B3 -->|"sin verificar"| E2["Error: email_unverified"]
     B3 -->|"verificado y ya en uso"| E3["Error: account_exists"]
@@ -198,12 +198,11 @@ flowchart TD
 1. Se busca una `social_accounts` con ese `provider_name` + `provider_id`.
 2. Si existe y pertenece a **otro** usuario → se lanza `VND_ALREADY_LINKED_TO_OTHER` (se traduce a `provider_taken`).
 3. Si no existe, se **vincula** al usuario actual.
-4. Si el usuario no tenía foto de perfil, se usa la del proveedor.
-5. Se devuelve el **usuario de la sesión**: no se cambia de identidad.
+4. Se devuelve el **usuario de la sesión**: no se cambia de identidad.
 
 ### Caso B: no hay sesión (iniciar sesión o registrarse)
 
-1. **Cuenta social conocida.** Si ya existe la pareja `provider + provider_id`, se actualiza `provider_avatar` (por si cambió la foto en el proveedor), se completa el `avatar` del usuario si estaba vacío y se devuelve ese usuario.
+1. **Cuenta social conocida.** Si ya existe la pareja `provider + provider_id`, se devuelve ese usuario.
 2. **Comprobación del correo.** Si el proveedor entrega un correo, debe estar **verificado** (`email_verified` en Google, `verified` en Discord); si no, se lanza `VND_EMAIL_NOT_VERIFIED`. Si ya pertenece a un usuario, se lanza `VND_ACCOUNT_EXISTS`: **nunca se vincula una cuenta existente solo por coincidir el correo**, hay que iniciar sesión y vincular desde el perfil.
 3. **Usuario nuevo.** Si no coincide nada, se crea (dentro de una **transacción**, para no dejar un usuario huérfano si falla la vinculación):
 
@@ -214,9 +213,8 @@ flowchart TD
 | `password` | `null` (sin contraseña). |
 | `role` | `user`. |
 | `is_guest` | `false`. |
-| `avatar` | La foto del proveedor. |
 
-Se vincula además su primera cuenta social (`provider_name`, `provider_id`, `provider_avatar`).
+Se vincula además su primera cuenta social (`provider_name`, `provider_id`).
 
 ### Generación del nombre de usuario
 

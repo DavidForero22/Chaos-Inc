@@ -2,14 +2,13 @@
 // Tu ficha: quién eres, cómo vas y qué llevas puesto.
 // Accesibilidad comprobada: SI
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { CardInstance, MyData } from "../../../types/live-game";
 import { usePlayerStats } from "../../../hooks/game/players/usePlayerStats.ts";
 import type { PerkSlot as Perk } from "../../../hooks/game/players/useDisplayPerks.ts";
-import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
-import { Character, type Mood } from "../character/Character.tsx";
-import { assignLooks } from "../character/look.ts";
+import { Character } from "../../character/Character.tsx";
+import type { Mood } from "../../character/pieces.ts";
 import { ROLE_INK } from "../lab/GameLabContext.ts";
 import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
 import { StressTeeth } from "../ui/StressTeeth.tsx";
@@ -21,19 +20,14 @@ export function PlayerStats({ me }: { me: MyData }) {
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
 	const { isDiscardMode, cardsToDiscard } = useGameUIStore();
 
-	// La misma cara con la que te ven los demás
-	const ids = useGameStore((state) =>
-		[me.id, ...(state.gameData?.game.opponents.map((o) => o.id) ?? [])].join(","),
-	);
-	const look = useMemo(() => assignLooks(ids.split(","))[String(me.id)], [ids, me.id]);
-
 	const perks = displayPerks.filter((perk) => !perk.isEmpty);
 	const cards = me.cards.length - (isDiscardMode ? cardsToDiscard.length : 0);
 	const isOver = cards > me.max_hand_size;
 
-	let mood: Mood = "calm";
-	if (me.is_dead) mood = "fired";
-	else if (me.stress >= me.max_stress - 1) mood = "tense";
+	// Si no te pasa nada, el gesto que hayas elegido
+	let mood: Mood | undefined;
+	if (me.is_dead) mood = "despedido";
+	else if (me.stress >= me.max_stress - 1) mood = "agobiado";
 
 	const states = [
 		me.is_dead && { label: "Despedido", hint: "Estás eliminado de la partida." },
@@ -74,7 +68,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 			)}
 
 			<div className={styles.head}>
-				<Character look={look} mood={mood} headOnly className={styles.face} />
+				<Character look={me.look} mood={mood} className={styles.face} />
 				<div className={styles.who}>
 					<h3 className={styles.name}>{me.name}</h3>
 					<p className={styles.role} style={{ color: ROLE_INK[me.role] }}>

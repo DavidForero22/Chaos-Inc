@@ -8,6 +8,8 @@ import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameActions } from "../../../store/game/useGameActions";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
+import { useAuthStore } from "../../../store/auth/useAuthStore";
+import { randomLook, type CharacterLook } from "../../character/pieces";
 import type { CardInstance, GameData, Opponent, PlayerPerks, PlayerRole } from "../../../types/live-game";
 
 /* ───────────── Estado del banco de pruebas (efectos, pósits, interruptores) ───────────── */
@@ -41,6 +43,9 @@ interface LabState {
 	dropEffect: (id: number) => void;
 	setNote: (playerId: string, note: string | null) => void;
 }
+
+/** Personaje de cada bot: al azar, el mismo mientras no se recargue */
+const botLooks: Record<string, CharacterLook> = {};
 
 let effectSeq = 0;
 
@@ -179,7 +184,7 @@ const publish = () => {
 				name: p.name,
 				// Solo el Jefe se ve; los demás se descubren al caer
 				role: p.role === "boss" || p.dead ? p.role : "hidden",
-				avatar: null,
+				look: (botLooks[p.id] ??= randomLook("neutral")),
 				stress: p.stress,
 				max_stress: p.max,
 				is_dead: p.dead,
@@ -198,7 +203,7 @@ const publish = () => {
 			id: m.id,
 			name: m.name,
 			role: m.role,
-			avatar: null,
+			look: useAuthStore.getState().look,
 			stress: m.stress,
 			max_stress: m.max,
 			is_dead: m.dead,

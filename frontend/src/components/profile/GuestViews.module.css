@@ -16,6 +16,25 @@
 	margin-bottom: 1rem;
 }
 
+.photo {
+	width: 150px;
+	margin: 0 auto 1.25rem;
+	border: 8px solid #fff;
+	background: #a9c0c6;
+	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+	transform: rotate(-3deg);
+}
+
+.photo svg {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+}
+
+.edit {
+	margin-bottom: 1.5rem;
+}
+
 .title {
 	font-size: 1.2rem;
 	font-weight: 900;

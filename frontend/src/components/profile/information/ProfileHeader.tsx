@@ -1,13 +1,15 @@
 // src/components/profile/information/ProfileHeader.tsx
 // Cabecera del perfil: polaroid, nombre, nivel y acciones principales.
 
-import { useRef, useState } from "react";
-import { FaFlag, FaRegImage } from "react-icons/fa";
+import { useState } from "react";
+import { FaFlag, FaPen, FaRegImage } from "react-icons/fa";
 import { IoPersonAddSharp, IoPersonRemove } from "react-icons/io5";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
 import { getLevelProgress, getRankLabel } from "../../../utils/experience";
 import styles from "./ProfileHeader.module.css";
+import { Character } from "../../character/Character";
+import { EditCharacterButton } from "../../character/EditCharacterButton";
 import ReportPlayerDialog from "../../report/ReportPlayerDialog";
 
 function formatJoinedAt(date?: string | null) {
@@ -23,11 +25,8 @@ export default function ProfileHeader() {
 	// ── Store del perfil ──
 	const notMyProfile = useProfileStore((s) => s.notMyProfile);
 	const userRecord = useProfileStore((s) => s.userRecord);
-	const isUploading = useProfileStore((s) => s.isUploading);
 	const isFriend = useProfileStore((s) => s.isFriend);
 	const isSendingRequest = useProfileStore((s) => s.isSendingRequest);
-	const handleAvatarClick = useProfileStore((s) => s.handleAvatarClick);
-	const handleFileChange = useProfileStore((s) => s.handleFileChange);
 	const sendFriendRequest = useProfileStore((s) => s.sendFriendRequest);
 	const setShowRemoveFriendModal = useProfileStore(
 		(s) => s.setShowRemoveFriendModal,
@@ -37,10 +36,9 @@ export default function ProfileHeader() {
 	// ── Auth store ──
 	const {
 		user: myUser,
-		avatar: myAvatar,
+		look: myLook,
 		role: myRole,
 		joinedAt: myJoinedAt,
-		socialAccounts: mySocialAccounts,
 	} = useAuthStore();
 
 	const myId = useAuthStore((s) => s.id);
@@ -48,51 +46,20 @@ export default function ProfileHeader() {
 
 	// ── Datos derivados ──
 	const displayUser = (notMyProfile ? userRecord?.username : myUser) ?? "";
-	const displayAvatar = notMyProfile ? userRecord?.avatar : myAvatar;
+	const look = notMyProfile ? userRecord?.look : myLook;
 	const displayRole = notMyProfile ? userRecord?.role : myRole;
 	const joinedAt = formatJoinedAt(
 		notMyProfile ? userRecord?.joinedAt : (userRecord?.joinedAt ?? myJoinedAt),
 	);
-	const socialAccounts = notMyProfile
-		? userRecord?.socialAccounts
-		: mySocialAccounts;
-	const hasSocialAccounts = !!socialAccounts && socialAccounts.length > 0;
 
 	const { level, xpCurrent, xpNeeded, percent, isMaxLevel } = getLevelProgress(
 		userRecord?.totalXp ?? 0,
 	);
 	const rank = getRankLabel(level);
 
-	// Si la imagen del avatar falla, se muestran las iniciales
-	const [brokenAvatar, setBrokenAvatar] = useState<string | null>(null);
-	const showImage = !!displayAvatar && brokenAvatar !== displayAvatar;
-	const initials = displayUser.slice(0, 2).toUpperCase() || "?";
-
-	const fileInputRef = useRef<HTMLInputElement>(null);
-	const changePhoto = () => {
-		if (notMyProfile) return;
-		if (hasSocialAccounts) handleAvatarClick();
-		else fileInputRef.current?.click();
-	};
-
 	const photo = (
 		<span className={styles.photo}>
-			{isUploading ? (
-				<span className={styles.initials} role="status">
-					…
-				</span>
-			) : showImage ? (
-				<img
-					src={displayAvatar!}
-					alt=""
-					referrerPolicy="no-referrer"
-					onError={() => setBrokenAvatar(displayAvatar ?? null)}
-				/>
-			) : (
-				<span className={styles.initials} aria-hidden="true">
-					{initials}
-				</span>
-			)}
+			<Character look={look} />
 		</span>
 	);
 
@@ -101,32 +68,16 @@ export default function ProfileHeader() {
 			<div className={styles.polaroid}>
 				<span className={styles.pin} aria-hidden="true" />
 				{notMyProfile ? (
-					<div role="img" aria-label={`Foto de ${displayUser}`}>
+					<div role="img" aria-label={`Personaje de ${displayUser}`}>
 						{photo}
 					</div>
 				) : (
-					<>
-						<button
-							type="button"
-							className={styles.photoButton}
-							onClick={changePhoto}
-							aria-label="Cambiar foto de perfil"
-							title="Cambiar foto de perfil"
-						>
-							{photo}
-							<span className={styles.photoHint} aria-hidden="true">
-								cambiar foto
-							</span>
-						</button>
-						<input
-							type="file"
-							ref={fileInputRef}
-							hidden
-							accept="image/jpeg, image/png, image/webp"
-							onChange={handleFileChange}
-							tabIndex={-1}
-						/>
-					</>
+					<EditCharacterButton className={styles.photoButton} label="Editar personaje">
+						{photo}
+						<span className={styles.photoHint} aria-hidden="true">
+							editar personaje
+						</span>
+					</EditCharacterButton>
 				)}
 			</div>
 
@@ -199,13 +150,18 @@ export default function ProfileHeader() {
 							</button>
 						)
 					) : (
-						<button
-							type="button"
-							className="ar-btn ar-btn--sm"
-							onClick={() => setShowGalleryModal(true)}
-						>
-							<FaRegImage aria-hidden="true" /> Galería
-						</button>
+						<>
+							<EditCharacterButton className="ar-btn ar-btn--sm">
+								<FaPen aria-hidden="true" /> Editar personaje
+							</EditCharacterButton>
+							<button
+								type="button"
+								className="ar-btn ar-btn--sm ar-btn--sec"
+								onClick={() => setShowGalleryModal(true)}
+							>
+								<FaRegImage aria-hidden="true" /> Galería
+							</button>
+						</>
 					)}
 					{notMyProfile && myId && userRecord && (
 						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setReporting(true)}>

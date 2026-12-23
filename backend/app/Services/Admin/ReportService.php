@@ -61,7 +61,7 @@ class ReportService
         $status = $filters['status'] ?? 'pending';
 
         return PlayerReport::query()
-            ->with(['reported:id,username,avatar,suspended_at,suspended_until', 'resolver:id,username'])
+            ->with(['reported:id,username,look,suspended_at,suspended_until', 'resolver:id,username'])
             ->when($status !== 'all', fn($q) => $q->where('status', $status))
             ->orderByRaw("status = 'pending' DESC")
             ->orderByDesc('id')
@@ -88,7 +88,7 @@ class ReportService
             'reporterName' => $r->reporter_name,
             'reportedId'   => $r->reported_user_id,
             'reportedName' => $r->reported_name,
-            'reportedAvatar'    => $r->reported?->avatar,
+            'reportedLook'      => $r->reported?->look,
             'reportedSuspended' => $r->reported?->isSuspended() ?? false,
             'gameId'       => $r->game_id,
             'roomId'       => $r->room_id,

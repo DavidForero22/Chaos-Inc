@@ -112,7 +112,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/users', [UserController::class, 'index']);
             Route::get('/users/{user}', [UserController::class, 'show']);
             Route::put('/users/{user}', [UserController::class, 'update']);
-            Route::post('/users/{user}/avatar', [UserController::class, 'updateAvatar']);
+            Route::put('/users/{user}/look', [UserController::class, 'updateLook']);
             Route::get('/users/{user}/games', [GameController::class, 'userGames']);
             Route::delete('/users/{user}/social/{provider}', [SocialAuthController::class, 'unlinkSocialAccount']);
             Route::delete('/users/{user}', [UserController::class, 'destroy']);
@@ -159,7 +159,6 @@ Route::prefix('v1')->group(function () {
                     Route::get('/users/{user}/dossier', [ModerationController::class, 'dossier']);
                     Route::post('/users/{user}/approve', [ModerationController::class, 'approve']);
                     Route::post('/users/{user}/rename', [ModerationController::class, 'rename']);
-                    Route::post('/users/{user}/remove-avatar', [ModerationController::class, 'removeAvatar']);
                     Route::post('/users/{user}/suspend', [ModerationController::class, 'suspend']);
                     Route::post('/users/{user}/unsuspend', [ModerationController::class, 'unsuspend']);
 

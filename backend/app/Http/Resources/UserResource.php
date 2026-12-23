@@ -33,14 +33,13 @@ class UserResource extends JsonResource
 
             'role'     => $this->role,
             'isGuest'  => $this->is_guest,
-            'avatar'   => $this->avatar,
+            'look'     => $this->look,
             'totalXp'  => $this->total_xp,
 
             'socialAccounts' => $this->whenLoaded('socialAccounts', function () {
                 return $this->socialAccounts->map(function ($account) {
                     return [
                         'provider' => $account->provider_name,
-                        'avatar'   => $account->provider_avatar,
                     ];
                 });
             }),
@@ -52,7 +51,7 @@ class UserResource extends JsonResource
                 return $friends->map(fn($friend) => [
                     'id'       => $friend->id,
                     'username' => $friend->username,
-                    'avatar'   => $friend->avatar,
+                    'look'     => $friend->look,
                     'totalXp'  => $friend->total_xp,
                 ]);
             }),

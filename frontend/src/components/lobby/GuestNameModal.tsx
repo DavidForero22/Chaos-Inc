@@ -42,7 +42,7 @@ export default function GuestNameModal({
 			setAuth(
 				res.data.user.id,
 				res.data.user.username,
-				res.data.user.avatar,
+				res.data.user.look,
 				true,
 				res.data.user.role,
 			);

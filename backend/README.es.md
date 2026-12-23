@@ -37,7 +37,7 @@ Para una visión general del proyecto, consulta el [README principal](../README.
 | `laravel/sanctum` | Autenticación *stateful* para SPA (cookies de sesión + CSRF). |
 | `laravel/socialite` + `socialiteproviders/discord` | Inicio de sesión con Google y Discord. |
 | `laravel/reverb` | Servidor de WebSockets. |
-| `intervention/image` | Procesado de avatares subidos por los usuarios. |
+| `intervention/image` | Sin uso desde que los personajes sustituyeron a las fotos. |
 | Extensión `phpredis` | Cliente de Redis. |
 | `laravel/pint`, `phpunit` | Estilo de código y pruebas. |
 
@@ -157,7 +157,7 @@ Edita `.env` apuntando a tus servicios locales (`DB_HOST=127.0.0.1`, `REDIS_HOST
 
 ```bash
 php artisan migrate --seed       # Crea las tablas, cartas, logros y el superadministrador
-php artisan storage:link         # Enlace público para los avatares
+php artisan storage:link         # Enlace público de almacenamiento
 
 # Cada proceso en una terminal distinta:
 php artisan serve                # API en http://localhost:8000
@@ -198,7 +198,7 @@ Guarda lo que debe sobrevivir a una partida.
 
 | Tabla | Contenido |
 | --- | --- |
-| `users` | Usuarios registrados e invitados (`is_guest`), rol (`admin` / `user`), avatar y `total_xp`. Usa *soft delete*. |
+| `users` | Usuarios registrados e invitados (`is_guest`), rol (`admin` / `user`), personaje (`look`) y `total_xp`. Usa *soft delete*. |
 | `social_accounts` | Cuentas de Google/Discord vinculadas a un usuario. |
 | `friendships` | Relaciones de amistad (`pending` / `accepted`). |
 | `games` | Una fila por partida terminada: rol ganador, rondas y eliminaciones (`winner_role` incluye `canceled`). |
@@ -242,7 +242,7 @@ Todas las rutas cuelgan de `/api/v1` (excepto las de OAuth y `sanctum/csrf-cooki
 | **Salas** | `POST /rooms`, `PUT /rooms/{id}`, `POST /rooms/{id}/join`, `/leave`, `/kick`, `/report-disconnect` | Autenticado (límite `game-actions`) |
 | **Partida** | `POST /rooms/{id}/start`, `/sync`, `/action`, `/end-turn`, `/react`, `/react-multi`, `/react-discard`, `/discard`, `/discard-perks`, `/luck-challenge` | Autenticado + *game token* |
 | **Depuración** | `POST /rooms/{id}/debug` | Autenticado + sala de depuración |
-| **Sesión y perfil** | `GET /me`, `GET /me/games`, `POST /logout`, `/logout-all`, `GET/PUT /users/{user}`, `POST /users/{user}/avatar`, `DELETE /users/{user}` | Autenticado |
+| **Sesión y perfil** | `GET /me`, `GET /me/games`, `POST /logout`, `/logout-all`, `GET/PUT /users/{user}`, `PUT /users/{user}/look`, `DELETE /users/{user}` | Autenticado |
 | **Autenticación social** | `DELETE /users/{user}/social/{provider}` (más las rutas `/auth/{provider}/…` de `web.php`) | Autenticado |
 | **Amistades** | `GET /friends`, `/friends/pending`, `/friends/sent`, `POST /friends/{user}/request\|accept\|reject\|cancel`, `DELETE /friends/{user}` | Autenticado |
 | **Partidas e historial** | `GET /games`, `/games/{game}`, `/users/{user}/games` | Autenticado |

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class PlayerReport extends Model
 {
-    public const REASONS = ['insults', 'cheating', 'abandon', 'name', 'avatar', 'other'];
+    public const REASONS = ['insults', 'cheating', 'abandon', 'name', 'other'];
 
     protected $fillable = [
         'reporter_id',

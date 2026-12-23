@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
 import type { FriendRequest, FriendSummary } from "../../../types/user";
-import { getFullAvatarUrl } from "../../../utils/avatar";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
+import { Character } from "../../character/Character";
 import { levelFromXp } from "../../../utils/experience";
 import styles from "./FriendList.module.css";
 
@@ -20,20 +20,9 @@ interface FriendListProps {
 }
 
 function Avatar({ user, size }: { user: FriendSummary; size?: "sm" }) {
-	const url = getFullAvatarUrl(user.avatar);
-	const [broken, setBroken] = useState(false);
 	return (
 		<span className={`${styles.avatar} ${size === "sm" ? styles.avatarSm : ""}`}>
-			{url && !broken ? (
-				<img
-					src={url}
-					alt=""
-					referrerPolicy="no-referrer"
-					onError={() => setBroken(true)}
-				/>
-			) : (
-				<span aria-hidden="true">{user.username.slice(0, 2).toUpperCase()}</span>
-			)}
+			<Character look={user.look} />
 		</span>
 	);
 }

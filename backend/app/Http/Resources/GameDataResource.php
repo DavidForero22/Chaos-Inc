@@ -8,6 +8,7 @@ use App\Services\Game\Status\GameFinalizationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Support\CastHelper;
+use App\Support\CharacterLook;
 use App\Support\LiveGameHelper;
 use App\Support\RoomSnapshot;
 
@@ -63,7 +64,7 @@ class GameDataResource extends JsonResource
             $opponents[] = [
                 'id'          => $playerId,
                 'name'        => $pInfo['username'],
-                'avatar'      => self::resolveAvatar($pInfo),
+                'look'        => CharacterLook::decode($pInfo['look'] ?? null),
                 'user_id'     => isset($pInfo['user_id']) && $pInfo['user_id'] !== '' ? (int) $pInfo['user_id'] : null,
                 'is_guest'    => CastHelper::toBool($pInfo['is_guest'] ?? 0),
 
@@ -134,11 +135,5 @@ class GameDataResource extends JsonResource
             'turn_expires_at'          => $turnExpiresAt,
             'turn_remaining'           => max(0, $turnExpiresAt - now('UTC')->timestamp),
         ];
-    }
-
-    private static function resolveAvatar(array $pInfo): ?string
-    {
-        // Se guarda en Redis al empezar la partida; vacío significa que no tiene foto
-        return ($pInfo['avatar'] ?? '') ?: null;
     }
 }
