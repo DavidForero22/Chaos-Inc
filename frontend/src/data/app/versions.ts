@@ -48,7 +48,7 @@ export const CHANGELOG_DATA: VersionRecord[] = [
 		version: "1.0.0",
 		date: "10-06-2026",
 		description: "Lanzamiento Inicial.",
-		quote: "Solo iba a agregar niveles de jugador.",
+		quote: "Los días más desesperantes de mi vida.",
 		notes: [
 			"Lo que en un principio iba a ser agregar niveles de jugador acabó alargándose y resultando ser la actualización más grande del juego. Con todos estos cambios, creo que hay suficiente contenido como para ser un sitio web algo profundo.",
 			"En este punto intenté desplegar el sitio web en un servidor real (gracias a NowarLab) para que más gente pudiese acceder y jugar, y han sido los días más desesperantes de mi vida. Vaya infierno...",
@@ -154,7 +154,7 @@ export const CHANGELOG_DATA: VersionRecord[] = [
 		version: "0.3.0",
 		date: "04-05-2026",
 		description: "Tematización y mejoras de interfaz y jugabilidad.",
-		quote: "Cualquier cosa menos un post de LinkedIn.",
+		quote: "Cuatro horas reparando algo que ni siquiera funcionaba.",
 		notes: [
 			"Con la web finalizada y el servidor optimizado, pude avanzar en las funcionalidades que realmente quería desarrollar.",
 			"Mientras corregía errores, anotaba constantemente fallos o ideas que se me ocurrían para implementarlas más adelante.",
