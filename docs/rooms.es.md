@@ -244,7 +244,7 @@ Salir de una sala inexistente da `404`; no pertenecer a ella, `409 NOT_IN_ROOM`.
 `POST /rooms/{id}/kick` — `{ "player_to_kick_id": 12 }` (entero, debe existir en `users`).
 
 1. El `game_token` enviado debe pertenecer al usuario autenticado; si no, `403`.
-2. El servicio comprueba que es el líder (`NOT_LEADER` 403), que no se expulsa a sí mismo (`CANNOT_KICK_SELF` 422) y que el objetivo está en la sala (`NOT_IN_ROOM` 404).
+2. El servicio comprueba que es el líder (`NOT_LEADER` 403), que la partida no ha empezado (`GAME_ALREADY_STARTED` 409), que no se expulsa a sí mismo (`CANNOT_KICK_SELF` 422) y que el objetivo está en la sala (`NOT_IN_ROOM` 404).
 3. Se elimina al jugador del conjunto, se borra su `player:{id}:room` y su token.
 4. Se emiten `RoomListUpdated` y `RoomStateUpdated` con `kicked_player_id`. El cliente expulsado reconoce su ID en el evento, muestra un aviso y vuelve a `/rooms`.
 
@@ -343,6 +343,7 @@ Volver a entrar en una sala con partida en curso es simplemente llamar de nuevo 
 | Volvió **en 3 s o menos** (F5, navegación) | Reconexión silenciosa, **sin penalización**. Si era el Jefe, se cancela su temporizador de herencia. |
 | Volvió **más tarde** | Se avisa en el registro y recibe una **penalización**: pierde su siguiente turno (`skip_next_turn`). |
 | Vuelve el **Jefe original** | Se cancelan las gracias de herencia y se quita el cargo interino a quien lo tuviera. |
+| Vuelve el **jefe interino** antes de que acabe su gracia | Recupera el cargo. |
 | Vuelve el **Secretario** mientras el Jefe sigue caído | Pasa a ser jefe interino, desplazando a la Becaria si ella lo era. |
 | Vuelve alguien durante la **gracia de finalización** | Se cancela el cierre de la partida. |
 | Se reanuda el reloj | Si el turno estaba congelado (`turn_expires_at = 0`), se reactiva. |
@@ -369,7 +370,7 @@ Tras unirse, el cliente llama a `/sync` y recibe el estado completo.
 
 `POST /rooms/{id}/start` ([`LiveGameService::startGame`](../backend/app/Services/Game/LiveGameService.php))
 
-Condiciones: la sala existe, quien la inicia es el **líder** (`NOT_LEADER` 403) y hay **al menos 3 jugadores** (`NOT_ENOUGH_PLAYERS` 409).
+Condiciones: la sala existe, quien la inicia es el **líder** (`NOT_LEADER` 403) la partida no ha empezado (`GAME_ALREADY_STARTED` 409) y hay **al menos 3 jugadores** (`NOT_ENOUGH_PLAYERS` 409).
 
 Preparación:
 
@@ -508,7 +509,7 @@ Se evalúan tras cada eliminación (`checkAndFinalizeVictory`) y, por separado, 
 | --- | --- |
 | **Sindicato** | No queda Jefe (ni jefe interino) y queda al menos un Sindicalista. |
 | **Becaria** | No queda Jefe ni Sindicalistas y queda la Becaria. |
-| **Jefe** (y Secretario) | Solo queda el Jefe, sin Secretario, Becaria ni Sindicalistas. |
+| **Jefe** (y Secretario) | Queda el Jefe y no quedan Becaria ni Sindicalistas. El Secretario puede seguir vivo. |
 
 ### 7.2 Victoria por abandono
 

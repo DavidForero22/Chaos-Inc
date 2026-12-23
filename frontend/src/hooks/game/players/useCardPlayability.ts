@@ -51,7 +51,8 @@ export function useCardPlayability(
 					o.perks.vision_bonus > 0 ||
 					o.perks.has_distance ||
 					o.perks.has_luck ||
-					o.perks.has_storage),
+					o.perks.has_storage ||
+					o.perks.has_potato_launcher),
 		);
 
 		const myActivePerksCount =

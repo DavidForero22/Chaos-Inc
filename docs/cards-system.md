@@ -269,7 +269,7 @@ Besides these, `playAction` requires it to be your turn and the target to be in 
 | :-: | --- | --- | --- |
 | 1 | Attack | Not yourself. First attack: target within range. Extra attack in the turn: only with the potato launcher at distance 1. | Marks the attack as used. With **Shield**: it breaks, no damage. If the target holds a **Dodge**: pending, 18 s window. Otherwise **1 stress**. |
 | 2 | Tea | Stress > 0. | −1 stress and `healing_done` +1. |
-| 3 | Dodge | *(No server validation.)* | Nothing when played; used as a **reaction** in `/react` or `/react-multi`. |
+| 3 | Dodge | Cannot be played through `/action` (`INVALID_ACTION`). | Used as a **reaction** in `/react` or `/react-multi`. |
 | 4 | Steal | Not yourself; target has cards. *(No range required.)* | Moves a random card to your hand and records its discovery. |
 | 5 | Shield | Target = yourself; no active shield; passive limit. | `has_shield = 1`. |
 | 6 | Laxative | Not yourself; target alive and not already blocked. | `is_blocked = 1`: on their turn they face the luck challenge. |
@@ -282,7 +282,7 @@ Besides these, `playAction` requires it to be your turn and the target to be in 
 | 13 | Bum bag | Not equipped; passive limit. | `has_storage = 1`. |
 | 14 | Luck | Not equipped; passive limit. | `has_luck = 1`. |
 | 15 | Crazy monkeys | Valid sacrificed card. | Steals from each living, connected opponent: **3** if there is 1, **2** if there are 2, **1** if 3 or more. |
-| 16 | Potato launcher | Sacrifice; not already equipped. | `has_potato_launcher = 1`. |
+| 16 | Potato launcher | Sacrifice; not already equipped; passive limit. | `has_potato_launcher = 1`. |
 | 17 | Resurrection | Sacrifice; target **dead** and not yourself. | Revives with `stress = 2`, no skipped turn or block. |
 
 > The Resurrection card says "revives with 2 health", but the code sets **2 stress**. For a regular player (max 4) that is 2 health; for the Boss (max 5), 3.
@@ -311,7 +311,7 @@ The table is round. Distance is the shortest way between seats (counting only **
 | `has_potato_launcher` | Potato launcher | 0 / 1 | Extra basic attacks at distance 1. |
 | `is_blocked` | *(state, not a passive)* | 0 / 1 | Pending luck challenge (Laxative). |
 
-**Limit of 3 passives.** `checkPerkLimit` counts which of the five normal passives are active and refuses a fourth. *Spyglass* is special: its second level (+2) **takes no new slot**.
+**Limit of 3 passives.** `checkPerkLimit` counts how many of the six passives (potato launcher included) are active and refuses a fourth. *Spyglass* is special: its second level (+2) **takes no new slot**.
 
 **How they are lost:** with a rival's **Cutback**, by discarding them with `POST /discard-perks` (on your own turn; only keys in [`config/game/perks.php`](../backend/config/game/perks.php)), or consumed (Shield). Losing *Luck* resets the extra draw streak (`luck_streak`), which unlocks an achievement.
 
@@ -322,7 +322,7 @@ The table is round. Distance is the shortest way between seats (counting only **
 Cards with `category = chaotic` (Crazy monkeys, Potato launcher, Resurrection) are special:
 
 - **Not in the base deck** (skipped in `buildDeck`; `count` ignored).
-- With probability `chance_per_cycle` (**15%**, `config/game/chaotic.php`) one random chaotic card is meant to be **injected** at a random position between `min_position` (**40**) and the end, every time a deck is built.
+- With probability `chance_per_cycle` (**15%**, `config/game/chaotic.php`) one random chaotic card is **injected** at a random position between `min_position` (**40**) and the end, every time a deck is built.
 - **Playing one requires sacrificing another card** (`sacrifice_card_id`). Both are removed.
 - The frontend shows them with a magenta border and a sacrifice selection mode.
 
@@ -336,7 +336,7 @@ When a card is played, `playAction` records in Redis:
 
 | Where | What |
 | --- | --- |
-| `…:player:{pid}:stats` → `cards_played` | General counter. |
+| `…:player:{pid}:stats` → `cards_played` | General counter. Includes dodges used as a reaction; sacrifices and discards do not count. |
 | `…:player:{pid}:stats` → `passives_played` | If the card is a `perk`. |
 | `…:player:{pid}:card_usage` → `card_{id}` | Times each card was played. |
 

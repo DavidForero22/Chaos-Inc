@@ -160,7 +160,7 @@ sequenceDiagram
 **1. Redirect** (`redirect`)
 
 - Provider not allowed → `404`.
-- If `return_to` is present it is stored in the session (`oauth_return_to`).
+- If `return_to` is present it is stored in the session (`oauth_return_to`). Only internal paths starting with `/` are accepted; anything else becomes `/`.
 - For Discord the `identify` and `email` scopes are added.
 - The provider redirect is returned (Socialite generates the `state` and stores it in the session).
 

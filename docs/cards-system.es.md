@@ -273,7 +273,7 @@ Comprobaciones de validación (`CardValidationService`) y efecto aplicado (`Card
 | :-: | --- | --- | --- |
 | 1 | Ataque | No a uno mismo. Primer ataque: objetivo dentro de alcance. Ataque adicional en el turno: solo con Lanzapatatas y a distancia 1. | Marca el ataque como usado. Con **Escudo**: se rompe y no hay daño. Si el objetivo tiene **Evasión** en mano: queda pendiente y abre una ventana de 18 s. Si no: **1 de estrés directo**. |
 | 2 | Té | Estrés > 0. | −1 estrés y `healing_done` +1. |
-| 3 | Evasión | *(Sin validación en servidor.)* | Sin efecto al jugarla; se usa como **reacción** en `/react` o `/react-multi`. |
+| 3 | Evasión | No se puede jugar por `/action` (`INVALID_ACTION`). | Se usa como **reacción** en `/react` o `/react-multi`. |
 | 4 | Robo | No a uno mismo; el objetivo tiene cartas. *(No exige alcance.)* | Pasa una carta aleatoria del objetivo a tu mano y registra su descubrimiento. |
 | 5 | Escudo | Objetivo = uno mismo; sin escudo activo; límite de pasivas. | `has_shield = 1`. |
 | 6 | Laxante | No a uno mismo; objetivo vivo y no bloqueado ya. | `is_blocked = 1`: al llegar su turno, el rival debe superar la prueba de suerte. |
@@ -286,7 +286,7 @@ Comprobaciones de validación (`CardValidationService`) y efecto aplicado (`Card
 | 13 | Riñonera | Sin la pasiva ya; límite de pasivas. | `has_storage = 1`. |
 | 14 | Suerte | Sin la pasiva ya; límite de pasivas. | `has_luck = 1`. |
 | 15 | Monos Locos | Exige carta sacrificada válida. | Roba a cada oponente vivo y conectado: **3** si solo hay 1, **2** si hay 2, **1** si hay 3 o más. |
-| 16 | Lanzapatatas 3000 | Exige sacrificio; no tenerla ya. | `has_potato_launcher = 1`. |
+| 16 | Lanzapatatas 3000 | Exige sacrificio; no tenerla ya; límite de pasivas. | `has_potato_launcher = 1`. |
 | 17 | Resurrección | Exige sacrificio; objetivo **muerto** y distinto de uno mismo. | Revive al objetivo con `stress = 2`, sin turno saltado ni bloqueo. |
 
 > La carta de Resurrección dice «revive con 2 puntos de vida», pero el código fija **2 de estrés**. Para un jugador normal (máximo 4) equivale a 2 de vida; para el Jefe (máximo 5), a 3.
@@ -315,7 +315,7 @@ Las cartas de tipo `perk` se **equipan** y permanecen hasta que se eliminan. Su 
 | `has_potato_launcher` | Lanzapatatas 3000 | 0 / 1 | Ataques básicos adicionales a distancia 1. |
 | `is_blocked` | *(estado, no pasiva)* | 0 / 1 | Pendiente de prueba de suerte (carta Laxante). |
 
-**Límite de 3 pasivas.** `checkPerkLimit` cuenta cuántas de las cinco pasivas normales están activas y rechaza equipar otra si ya hay 3. *Catalejo* es especial: su segundo nivel (+2) **no ocupa un hueco nuevo**.
+**Límite de 3 pasivas.** `checkPerkLimit` cuenta cuántas de las seis pasivas (Lanzapatatas incluido) están activas y rechaza equipar otra si ya hay 3. *Catalejo* es especial: su segundo nivel (+2) **no ocupa un hueco nuevo**.
 
 **Cómo se pierden:**
 
@@ -333,7 +333,7 @@ Las cartas con `category = chaotic` (Monos Locos, Lanzapatatas 3000 y Resurrecci
 
 - **No están en el mazo base** (se omiten en `buildDeck`; su `count` se ignora).
 - Con una probabilidad de `chance_per_cycle` (**15 %**, `config/game/chaotic.php`) se intenta **inyectar una** (elegida al azar) en el mazo en una posición aleatoria entre `min_position` (**40**) y el final. Si el mazo tiene menos cartas que esa posición, se añade al final. Ocurre cada vez que se construye un mazo: al inicio y cada vez que se agota.
-- **Para jugarlas hay que sacrificar otra carta de la mano** (`sacrifice_card_id`). Ambas se retiran. No se pueden usar con una sola carta en mano.
+- **Para jugarlas hay que sacrificar otra carta de la mano** (`sacrifice_card_id`). Ambas se retiran. No se pueden usar con una sola carta en mano ni sacrificar la propia carta que se juega.
 - En el frontend se muestran con borde magenta y activan un modo de selección de sacrificio.
 
 ---
@@ -346,7 +346,7 @@ Al jugar una carta, `playAction` registra, en Redis:
 
 | Dónde | Qué |
 | --- | --- |
-| `…:player:{pid}:stats` → `cards_played` | Contador general de cartas jugadas. |
+| `…:player:{pid}:stats` → `cards_played` | Contador general de cartas jugadas. Incluye las Evasiones usadas como reacción; no cuenta sacrificios ni descartes. |
 | `…:player:{pid}:stats` → `passives_played` | Si la carta es de tipo `perk`. |
 | `…:player:{pid}:card_usage` → `card_{id}` | Veces que se jugó cada carta concreta. |
 

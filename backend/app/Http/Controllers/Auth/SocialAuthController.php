@@ -28,7 +28,7 @@ class SocialAuthController extends Controller
 
         // Guardar la URL de retorno en la sesión si existe
         if ($request->has('return_to')) {
-            $request->session()->put('oauth_return_to', $request->input('return_to'));
+            $request->session()->put('oauth_return_to', $this->safeReturnPath($request->input('return_to')));
         }
 
         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
@@ -40,6 +40,19 @@ class SocialAuthController extends Controller
         }
 
         return $driver->redirect();
+    }
+
+    /**
+     * Solo rutas internas («/perfil»): lo demás podría llevar a otro dominio al concatenarse a FRONTEND_URL.
+     */
+    private function safeReturnPath(mixed $path): string
+    {
+        $isInternal = is_string($path)
+            && str_starts_with($path, '/')
+            && !str_starts_with($path, '//')
+            && !preg_match('/[\\\\\x00-\x1F]/', $path);
+
+        return $isInternal ? $path : '/';
     }
 
     /**
@@ -63,6 +76,11 @@ class SocialAuthController extends Controller
         }
 
         $currentUser = Auth::guard('web')->user();
+
+        // Un invitado que entra con Google o Discord quiere su cuenta, no vincularla a la de invitado
+        if ($currentUser?->is_guest) {
+            $currentUser = null;
+        }
 
         try {
             $user = $socialAuthService->findOrCreateUser($socialUser, $provider, $currentUser);
@@ -127,6 +145,8 @@ class SocialAuthController extends Controller
      */
     public function unlinkSocialAccount(Request $request, User $user, string $provider, SocialAuthService $socialAuthService): JsonResponse
     {
+        abort_unless(in_array($provider, self::ALLOWED_PROVIDERS, true), 404);
+
         // Solo el propio usuario (o un admin) puede desvincular sus cuentas
         Gate::authorize('update', $user);
 

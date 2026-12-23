@@ -391,6 +391,7 @@ class CardValidationService
         $hasDistance = (int) Redis::hget($playerPerksKey, 'has_distance');
         $hasStorage  = (int) Redis::hget($playerPerksKey, 'has_storage');
         $hasLuck     = (int) Redis::hget($playerPerksKey, 'has_luck');
+        $hasPotato   = (int) Redis::hget($playerPerksKey, 'has_potato_launcher');
 
         $slotsUsed = 0;
 
@@ -411,6 +412,10 @@ class CardValidationService
         }
 
         if ($hasLuck > 0) {
+            $slotsUsed++;
+        }
+
+        if ($hasPotato > 0) {
             $slotsUsed++;
         }
 
@@ -436,6 +441,8 @@ class CardValidationService
         if ($hasChaoticPassive) {
             throw new GameException(GameException::INVALID_ACTION, "Ya tienes activado el caos pasivo.", 422);
         }
+
+        $this->checkPerkLimit($roomId, $playerId);
     }
 
     public function validateChaoticRevive(string $roomId, int $playerId, string $targetId, ?string $sacrificeCardId): void

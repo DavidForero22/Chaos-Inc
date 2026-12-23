@@ -148,6 +148,7 @@ Todos los errores de negocio responden con `{ "message": "…" }`:
 | Situación | Endpoint | HTTP | Mensaje |
 | --- | --- | :---: | --- |
 | Enviarse una solicitud a uno mismo | `request` | 422 | No puedes enviarte una solicitud a ti mismo. |
+| Uno de los dos es invitado | `request`, `accept` | 403 | Los invitados no pueden tener amigos. Hace falta una cuenta registrada. |
 | Ya sois amigos | `request` | 409 | Ya sois amigos. |
 | Ya existe una solicitud pendiente (en cualquier dirección) | `request` | 409 | Ya existe una solicitud pendiente. |
 | No hay solicitud pendiente de ese usuario | `accept`, `reject` | 404 | Solicitud no encontrada. |
@@ -250,7 +251,7 @@ Comportamiento relevante:
 - En el **perfil propio** se cargan las solicitudes recibidas al montar, para mostrar el *badge* con el número de solicitudes pendientes. Las enviadas se cargan al abrir la bandeja.
 - En el **perfil de otro usuario** se carga la lista de amigos propia para decidir si mostrar «Enviar solicitud» o «Eliminar de amigos».
 - La acción **«Cancelar»** de la pestaña de salientes usa `DELETE /friends/{user}` (`removeFriend`); el endpoint específico `POST /friends/{user}/cancel` existe en la API pero no lo utiliza el cliente actual.
-- Los **invitados no participan** en la práctica: su perfil es una vista reducida (`GuestProfileView`) y el perfil público de un invitado no es accesible, por lo que la interfaz no ofrece amistades con ellos.
+- Los **invitados no participan** en la práctica: su perfil es una vista reducida (`GuestProfileView`) y el perfil público de un invitado no es accesible, por lo que la interfaz no ofrece amistades con ellos. El servidor también las rechaza (`403`).
 
 ---
 

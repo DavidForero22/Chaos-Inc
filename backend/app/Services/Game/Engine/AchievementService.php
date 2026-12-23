@@ -78,12 +78,12 @@ class AchievementService
                     $achievementsToUnlock[] = 'ach_no_passives';
                 }
 
-                // 9. Pecho de Hierro (Ganar sin esquivar ni bloquear con escudo)
+                // 8. Pecho de Hierro (Ganar sin esquivar ni bloquear con escudo)
                 if ((int)($player['dodged_or_defended'] ?? 0) === 0) {
                     $achievementsToUnlock[] = 'ach_no_defense';
                 }
 
-                // 10. Invencible (Ganar con 1 HP restante)
+                // 9. Invencible (Ganar con 1 HP restante)
                 if ((int)($player['remaining_hp'] ?? 0) === 1) {
                     $achievementsToUnlock[] = 'ach_one_hp';
                 }

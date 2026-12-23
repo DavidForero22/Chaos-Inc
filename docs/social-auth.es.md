@@ -160,14 +160,14 @@ sequenceDiagram
 **1. Redirección** (`redirect`)
 
 - Si el proveedor no está permitido → `404`.
-- Si llega `return_to`, se guarda en la sesión (`oauth_return_to`).
+- Si llega `return_to`, se guarda en la sesión (`oauth_return_to`). Solo valen rutas internas que empiecen por `/`; cualquier otra se cambia por `/`.
 - Para Discord se añaden los *scopes* `identify` y `email`.
 - Se devuelve la redirección del proveedor (Socialite genera el `state` y lo guarda en la sesión).
 
 **2. *Callback***
 
 - Se obtiene el usuario del proveedor con `Socialite::driver($provider)->user()`. Si falla (el usuario canceló, `state` inválido, error del proveedor…) se registra el error y se redirige a `/social-error?error=oauth_failed`.
-- Se lee si **ya hay una sesión activa** (`Auth::guard('web')->user()`): eso distingue entre *iniciar sesión* y *vincular a un perfil existente*.
+- Se lee si **ya hay una sesión activa** (`Auth::guard('web')->user()`): eso distingue entre *iniciar sesión* y *vincular a un perfil existente*. La sesión de un invitado no cuenta: entra en su cuenta en lugar de vincularla.
 - `SocialAuthService::findOrCreateUser` resuelve (o crea) el usuario. Si falla, se traduce la causa a un código de error (ver [9](#9-gestión-de-errores)).
 - Si todo va bien: `Auth::guard('web')->login($user, remember: true)` y `session()->regenerate()` (previene la fijación de sesión).
 - Se recupera `oauth_return_to` de la sesión (por defecto `/`) y se redirige a `{FRONTEND_URL}{return_to}?login=success`.

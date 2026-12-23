@@ -456,7 +456,8 @@ class GameFinalizationService
 
         $winnerRole = null;
 
-        if ($rolesAlive['boss'] && !$rolesAlive['secretary'] && !$rolesAlive['intern'] && !$rolesAlive['union']) {
+        // El Secretario gana con el Jefe: no hace falta que haya sido eliminado
+        if ($rolesAlive['boss'] && !$rolesAlive['intern'] && !$rolesAlive['union']) {
             $winnerRole = 'boss';
         } elseif (!$rolesAlive['boss'] && $rolesAlive['union']) {
             $winnerRole = 'union';

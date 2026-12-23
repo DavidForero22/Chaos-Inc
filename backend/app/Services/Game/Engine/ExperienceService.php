@@ -81,13 +81,20 @@ class ExperienceService
      */
     public function resolveMvp(array $playersData): ?string
     {
-        $topDamage = 0;
-        $mvpId     = null;
+        // Desempate: más eliminaciones y, si siguen iguales, menos daño recibido
+        $best  = null;
+        $mvpId = null;
 
         foreach ($playersData as $player) {
-            if ($player['damage_dealt'] > $topDamage) {
-                $topDamage = $player['damage_dealt'];
-                $mvpId     = $player['player_id'];
+            if ($player['damage_dealt'] <= 0) {
+                continue;
+            }
+
+            $score = [$player['damage_dealt'], $player['eliminations'] ?? 0, -($player['damage_received'] ?? 0)];
+
+            if ($best === null || $score > $best) {
+                $best  = $score;
+                $mvpId = $player['player_id'];
             }
         }
 

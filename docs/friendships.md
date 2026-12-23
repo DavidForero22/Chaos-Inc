@@ -250,7 +250,7 @@ Relevant behaviour:
 - On **your own profile**, received requests are loaded on mount to show the badge with the pending count. Sent ones load when the inbox opens.
 - On **another user's profile**, your own friend list is loaded to decide between "Send request" and "Remove friend".
 - The **"Cancel"** action in the outgoing tab uses `DELETE /friends/{user}` (`removeFriend`); the specific `POST /friends/{user}/cancel` endpoint exists in the API but the current client does not use it.
-- **Guests do not take part** in practice: their profile is a reduced view (`GuestProfileView`) and a guest's public profile is not accessible, so the interface offers no friendships with them.
+- **Guests do not take part** in practice: their profile is a reduced view (`GuestProfileView`) and a guest's public profile is not accessible, so the interface offers no friendships with them. The server rejects them too (`403`).
 
 <p align="center">
   <img src="assets/friend-requests.gif" alt="Friend request inbox" width="820">

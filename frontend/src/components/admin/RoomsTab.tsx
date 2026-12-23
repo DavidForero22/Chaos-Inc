@@ -83,12 +83,12 @@ export default function RoomsTab() {
 											</span>
 											<span
 												className={`text-xs px-2 py-0.5 border rounded-full ${
-													room.status === "playing"
+													room.status === "in_game"
 														? "border-green-600 text-green-700 bg-green-100"
 														: "border-yellow-600 text-yellow-700 bg-yellow-100"
 												}`}
 											>
-												{room.status === "playing" ? "EN PARTIDA" : "ESPERANDO"}
+												{room.status === "in_game" ? "EN PARTIDA" : "ESPERANDO"}
 											</span>
 										</div>
 										<div className="text-sm space-y-1">
@@ -126,11 +126,11 @@ export default function RoomsTab() {
 									<div className="ml-4 flex flex-col gap-2">
 										<button
 											onClick={() => setEditingRoom(room)}
-											disabled={room.status === "playing"}
+											disabled={room.status === "in_game"}
 											aria-label={`Editar sala ${room.name}`}
 											className="px-4 py-2 bg-amber-500 text-white text-xs font-bold uppercase cursor-pointer rounded hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-full text-center"
 											title={
-												room.status === "playing"
+												room.status === "in_game"
 													? "No se puede editar una partida en curso"
 													: "Editar configuración de la sala"
 											}

@@ -29,6 +29,11 @@ class ModerationService
             ->replaceMatches('/[^a-z]/', '')
             ->toString();
 
+        foreach (config('moderation.allowed_words', []) as $word) {
+            // El espacio impide que lo que queda a los lados forme otra palabra
+            $normalized = str_replace(preg_replace('/[^a-z]/', '', Str::lower(Str::ascii($word))), ' ', $normalized);
+        }
+
         foreach (config('moderation.blocked_words', []) as $word) {
             $needle = preg_replace('/[^a-z]/', '', Str::lower(Str::ascii($word)));
             if ($needle !== '' && str_contains($normalized, $needle)) {

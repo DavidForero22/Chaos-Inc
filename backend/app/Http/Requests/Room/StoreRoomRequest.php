@@ -72,8 +72,8 @@ class StoreRoomRequest extends FormRequest
 
             'turn_timeout.required' => 'El tiempo por turno es obligatorio.',
             'turn_timeout.integer' => 'El tiempo por turno no tiene un formato válido.',
-            'turn_timeout.min' => 'El tiempo por turno debe ser de al menos 30 segundos.',
-            'turn_timeout.max' => 'El tiempo por turno no puede superar 90 segundos.',
+            'turn_timeout.min' => 'El tiempo por turno debe ser de al menos 60 segundos.',
+            'turn_timeout.max' => 'El tiempo por turno no puede superar 120 segundos.',
         ];
     }
 }

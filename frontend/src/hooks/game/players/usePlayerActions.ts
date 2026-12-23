@@ -68,6 +68,7 @@ export function usePlayerActions() {
 		me.perks.has_distance ||
 		me.perks.has_storage ||
 		me.perks.has_luck ||
+		me.perks.has_potato_launcher ||
 		(me.perks.vision_bonus ?? 0) > 0;
 
 	const noSelection =

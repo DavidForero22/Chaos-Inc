@@ -40,6 +40,11 @@ class ReconnectionService
                 $this->handleBossReconnection($roomId);
             }
 
+            if ($this->isReturningActingBoss($roomId, $playerId)) {
+                $this->restoreInternGrace($roomId, $playerId, $playerInfoKey);
+                $this->resumeFrozenTurn($roomId);
+            }
+
             return;
         }
 
@@ -62,10 +67,8 @@ class ReconnectionService
             $needToResumeTimer = true;
         }
 
-        // 2. Si el Becaria (Jefe Heredado) vuelve antes de que expire su gracia
-        $actingGraceValue = Redis::get("room:{$roomId}:acting_boss_grace_period");
-
-        if ((string) $actingGraceValue === (string) $playerId) {
+        // 2. Si el jefe interino vuelve antes de que expire su gracia
+        if ($this->isReturningActingBoss($roomId, $playerId)) {
             RoomLogger::info($roomId, "ReconnectionService.php::handleReconnection: El jugador (como jefe heredado) {$playerName} ({$playerId}) se reconectó, ejecutando restoreInternGrace.");
             $this->restoreInternGrace($roomId, $playerId, $playerInfoKey);
 
@@ -87,16 +90,30 @@ class ReconnectionService
         }
 
         if ($needToResumeTimer) {
-            // Comprobamos si el turno estaba congelado
-            $expiresAt = (int) Redis::hget("room:{$roomId}:state", 'turn_expires_at');
-
-            if ($expiresAt === 0) {
-                RoomLogger::info($roomId, "ReconnectionService.php: Reactivando el temporizador de turno tras reconexión.");
-                $this->turnService->resumeTurnTimer($roomId);
-
-                event(new RoomStateUpdated($roomId));
-            }
+            $this->resumeFrozenTurn($roomId);
         }
+    }
+
+    private function resumeFrozenTurn(string $roomId): void
+    {
+        // Comprobamos si el turno estaba congelado
+        $expiresAt = (int) Redis::hget("room:{$roomId}:state", 'turn_expires_at');
+
+        if ($expiresAt === 0) {
+            RoomLogger::info($roomId, "ReconnectionService.php: Reactivando el temporizador de turno tras reconexión.");
+            $this->turnService->resumeTurnTimer($roomId);
+
+            event(new RoomStateUpdated($roomId));
+        }
+    }
+
+    /**
+     * La clave de gracia guarda un token; el jugador que tenía el cargo va aparte.
+     */
+    private function isReturningActingBoss(string $roomId, int $playerId): bool
+    {
+        return Redis::exists("room:{$roomId}:acting_boss_grace_period")
+            && (string) Redis::get("room:{$roomId}:acting_boss_grace_player") === (string) $playerId;
     }
 
     private function restoreInternGrace(string $roomId, int $playerId, string $playerInfoKey): void

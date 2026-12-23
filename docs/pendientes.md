@@ -19,9 +19,9 @@ El banco de pruebas está en `/pruebas/partida`: una partida contra bots, sin se
 
 ### Pasar a la partida real, si te convencen
 
-- [ ] Temporizador en formato `1:54` en lugar de `0:114`
-- [ ] «Correo interno» en lugar de «Slack Empresarial»
-- [ ] Color del rol legible en tu hoja
+- [x] Temporizador en formato `1:54` en lugar de `0:114`
+- [x] «Correo interno» en lugar de «Slack Empresarial»
+- [x] Color del rol legible en tu hoja
 - [x] Texturas propias en lugar de las de `transparenttextures.com`
 - [ ] Ascensor en lugar de la ruleta «Conectando a la mesa…»
 - [ ] Pósits de sospecha
@@ -63,20 +63,12 @@ Hazlo en escritorio y en móvil.
 - [ ] Modo mantenimiento: no deja crear salas ni unirse
 - [ ] Cerrar una sala en vivo y ver el aviso que reciben los jugadores
 - [ ] Exportar usuarios y partidas a CSV
-- [ ] Revisar las palabras de `backend/config/moderation.php`: algunas, como «cono» o «polla», pueden marcar nombres inocentes
 
 ## 3. Fallos del juego
 
-El detalle y cómo comprobarlos están en [known-issues.md](known-issues.md). Estos siguen en el código:
+El detalle de lo que queda abierto está en [known-issues.md](known-issues.md).
 
-- [ ] Las cartas caóticas nunca entran al mazo
-- [ ] El Jefe no gana si el Secretario sigue vivo. Decidir si es la regla que quieres
-- [ ] `cards_played` suma 2 por cada carta jugada
-- [ ] El Lanzapatatas muestra la información de otra carta
-- [ ] La Evasión se puede gastar sin efecto llamando directamente a la API
-- [x] Los rangos se llaman distinto en el perfil y al final de la partida
-- [x] Cuatro logros no se pueden conseguir: implementarlos o quitarlos
-- [ ] Repasar la tabla «Otros puntos menores» de ese documento
+- [ ] Verificar el correo al registrarse
 
 ## 4. Restos y detalles
 

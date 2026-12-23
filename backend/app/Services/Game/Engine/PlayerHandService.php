@@ -13,11 +13,11 @@ class PlayerHandService
 {
     /**
      * Busca una carta en la mano del jugador, la elimina y devuelve la carta eliminada.
+     * No suma estadísticas: también se usa para sacrificios y descartes, que no son jugadas.
      */
     public function findAndRemoveCard(string $roomId, int $playerId, string $cardId): array
     {
         $handKey  = "room:{$roomId}:player:{$playerId}:hand";
-        $statsKey = "room:{$roomId}:player:{$playerId}:stats";
 
         $cards = json_decode(Redis::get($handKey) ?: '[]', true);
 
@@ -51,9 +51,27 @@ class PlayerHandService
         array_splice($cards, $cardIndex, 1);
 
         Redis::set($handKey, json_encode($cards));
-        Redis::hincrby($statsKey, 'cards_played', 1);
 
         return $foundCard;
+    }
+
+    /**
+     * Gasta una Evasión de la mano. Cualquier otra carta se rechaza sin perderla.
+     */
+    public function useDodge(string $roomId, int $playerId, string $cardId): void
+    {
+        $cards = json_decode(Redis::get("room:{$roomId}:player:{$playerId}:hand") ?: '[]', true);
+        $card  = collect($cards)->firstWhere('id', $cardId);
+
+        if ($card && ($card['card_id'] ?? null) !== 3) {
+            throw new GameException(
+                GameException::INVALID_ACTION,
+                "La carta seleccionada no es un esquive.",
+                422
+            );
+        }
+
+        $this->findAndRemoveCard($roomId, $playerId, $cardId);
     }
 
     public function discardCards(string $roomId, int $playerId, array $cardIdsToDiscard): void

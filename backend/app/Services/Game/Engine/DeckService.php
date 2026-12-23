@@ -53,7 +53,7 @@ class DeckService
             return $deck; // no hay caótica este ciclo
         }
 
-        $allChaotic = array_filter(config('game.game.cards.cards', []), fn($c) => ($c['category'] ?? '') === 'chaotic');
+        $allChaotic = array_filter(config('game.cards.cards', []), fn($c) => ($c['category'] ?? '') === 'chaotic');
 
         if (empty($allChaotic)) {
             return $deck;

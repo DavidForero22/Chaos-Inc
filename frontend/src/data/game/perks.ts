@@ -38,8 +38,8 @@ export const PERKS_DICTIONARY: Record<
 		icon: "💣",
 		image: "/cards/potato_launcher.png",
 		title: "Permite usar el ataque básico más de una vez a 1 de distancia.",
-		cardType: 14,
+		cardType: 16,
 		name: "Lanzapatatas 3000",
-		lore: "Monos entrenados en Gibraltar con un solo propósito: robar. Libéralos y contempla el arte del carterismo en su máximo esplendor.",
+		lore: "Artillería pesada: un prototipo secreto que devoraba el 70% de los ingresos mensuales de la empresa. Las patatas que usa de munición son extremadamente peligrosas.",
 	},
 };

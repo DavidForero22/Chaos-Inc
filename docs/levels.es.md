@@ -80,7 +80,7 @@ XP total = (100 si gana, 30 si pierde) + 20 × eliminaciones + (15 si es MVP)
 | Gana, 1 eliminación y MVP | 100 + 20 + 15 | 135 |
 | Pierde pero es MVP con 1 eliminación | 30 + 20 + 15 | 65 |
 
-**Quién es el MVP.** `resolveMvp` recorre a los jugadores y elige al de mayor `damage_dealt`; en caso de **empate se queda con el primero** encontrado. Si **nadie causó daño** (todos con 0), **no hay MVP**.
+**Quién es el MVP.** `resolveMvp` recorre a los jugadores y elige al de mayor `damage_dealt`; en caso de **empate** gana quien tenga más eliminaciones y, si siguen iguales, quien haya recibido menos daño. Si **nadie causó daño** (todos con 0), **no hay MVP**.
 
 **Quién *no* recibe XP**
 

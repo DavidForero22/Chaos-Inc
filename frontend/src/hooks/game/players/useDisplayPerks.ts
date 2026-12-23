@@ -37,7 +37,7 @@ export function useDisplayPerks(perks: PlayerPerks) {
 				title: `Alcance visual +${vb}`,
 				cardType: 10,
 				name: "Catalejo",
-				lore: "a",
+				lore: "Ahh, por eso les llaman piratas informáticos...",
 			});
 		}
 

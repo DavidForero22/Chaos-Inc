@@ -59,6 +59,10 @@ class GameActionService
 
         $cardBaseId = $card['card_id'];
 
+        if ($sacrificeCardId === $cardId) {
+            throw new GameException(GameException::INVALID_ACTION, "No puedes sacrificar la misma carta que juegas.", 422);
+        }
+
         // Match de validación
         match ($cardBaseId) {
             1 => $this->cardValidationService->validateAttack($roomId, $playerId, $targetId),
@@ -78,7 +82,8 @@ class GameActionService
             16 => $this->cardValidationService->validateChaoticPassive($roomId, $playerId, $sacrificeCardId),
             17 => $this->cardValidationService->validateChaoticRevive($roomId, $playerId, $targetId, $sacrificeCardId),
 
-            default => null,
+            // La Evasión (3) solo se usa como reacción; cualquier otra carta sin regla tampoco se gasta
+            default => throw new GameException(GameException::INVALID_ACTION, "Esta carta no se puede jugar ahora.", 422),
         };
 
         // ── REGISTRO DE ESTADÍSTICAS ──

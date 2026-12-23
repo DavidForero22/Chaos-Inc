@@ -23,4 +23,12 @@ return [
         // Odio
         'nazi', 'hitler', 'heil', 'kkk',
     ],
+
+    // Palabras corrientes que contienen una de las anteriores. Se quitan del nombre antes de
+    // compararlo: «Economista» no salta por «cono», pero «EconomistaPuta» sí.
+    'allowed_words' => [
+        'conor', 'conoc', 'economi', 'economo', 'icono', 'ampolla', 'vergara', 'sheila',
+        'comput', 'reput', 'disput', 'diput', 'imput', 'amput',
+        'dickens', 'dickinson', 'benedick',
+    ],
 ];

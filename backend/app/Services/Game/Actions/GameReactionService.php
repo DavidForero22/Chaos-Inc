@@ -61,19 +61,7 @@ class GameReactionService
                 );
             }
 
-            $card = $this->handService->findAndRemoveCard(
-                $roomId,
-                $playerId,
-                $cardId
-            );
-
-            if (($card['card_id'] ?? null) !== 3) {
-                throw new GameException(
-                    GameException::INVALID_ACTION,
-                    "La carta seleccionada no es un esquive.",
-                    422
-                );
-            }
+            $this->handService->useDodge($roomId, $playerId, $cardId);
 
             Redis::del($pendingKey);
 
@@ -204,19 +192,7 @@ class GameReactionService
                 );
             }
 
-            $card = $this->handService->findAndRemoveCard(
-                $roomId,
-                $playerId,
-                $cardId
-            );
-
-            if (($card['card_id'] ?? null) !== 3) {
-                throw new GameException(
-                    GameException::INVALID_ACTION,
-                    "La carta seleccionada no es un esquive.",
-                    422
-                );
-            }
+            $this->handService->useDodge($roomId, $playerId, $cardId);
 
             $pending['dodgers'][] = $playerId;
 
@@ -321,7 +297,8 @@ class GameReactionService
         Redis::hincrby($statsKey, 'dodged_attacks', 1);
         Redis::hset($statsKey, 'dodged_or_defended', 1);
 
-        // La Evasión también cuenta como carta jugada en el historial
+        // La Evasión también cuenta como carta jugada
+        Redis::hincrby($statsKey, 'cards_played', 1);
         Redis::hincrby("room:{$roomId}:player:{$playerId}:card_usage", 'card_3', 1);
 
         app(AchievementTracker::class)->attackDodged($roomId, $playerId);

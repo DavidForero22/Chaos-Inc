@@ -151,6 +151,10 @@ class LiveRoomService
             throw new RoomException(RoomException::NOT_LEADER, "Solo el lider de la sala puede expulsar a jugadores.", 403);
         }
 
+        if (Redis::hget("room:{$roomId}:state", 'status') !== 'waiting') {
+            throw new GameException(GameException::GAME_ALREADY_STARTED, "No se puede expulsar a nadie con la partida en curso.", 409);
+        }
+
         if ($adminId === $playerToKickId) {
             throw new RoomException(RoomException::CANNOT_KICK_SELF, "No te puedes expulsar a ti mismo.", 422);
         }

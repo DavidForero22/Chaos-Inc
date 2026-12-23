@@ -80,7 +80,7 @@ Total XP = (100 if win, 30 if loss) + 20 × eliminations + (15 if MVP)
 | Wins, 1 elimination and MVP | 100 + 20 + 15 | 135 |
 | Loses but is MVP with 1 elimination | 30 + 20 + 15 | 65 |
 
-**Who is MVP.** `resolveMvp` picks the player with the highest `damage_dealt`; on a **tie the first one found** wins. If **nobody dealt damage**, there is no MVP.
+**Who is MVP.** `resolveMvp` picks the player with the highest `damage_dealt`; on a **tie**, more eliminations wins, then less damage received. If **nobody dealt damage**, there is no MVP.
 
 **Who gets no XP**
 

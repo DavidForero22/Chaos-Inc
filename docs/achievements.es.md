@@ -113,10 +113,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 Las marcas que se anotan durante la partida las escribe [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-Dos de ellos dependen de cosas que hoy no ocurren (ver [known-issues.md](known-issues.md)):
-
-- **Eso No es de mi Departamento** necesita el Lanzapatatas 3000: sin él solo se pueden lanzar 2 ataques por turno, y las cartas caóticas no entran al mazo.
-- **A los Pelotas no se les Toca** solo puede salir si otros eliminan al Secretario, porque el Jefe no gana mientras siga vivo.
+**Eso No es de mi Departamento** necesita el Lanzapatatas 3000 (carta caótica, poco frecuente): sin él solo se pueden lanzar 2 ataques por turno.
 
 ### Iconos provisionales
 

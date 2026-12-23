@@ -6,6 +6,7 @@ namespace App\Services\Auth;
 use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class FriendshipService
 {
@@ -18,23 +19,32 @@ class FriendshipService
             return ['error' => 'No puedes enviarte una solicitud a ti mismo.', 'status' => 422];
         }
 
-        $existing = $sender->friendshipWith($receiver);
-
-        if ($existing) {
-            return match ($existing->status) {
-                'accepted' => ['error' => 'Ya sois amigos.',               'status' => 409],
-                'pending'  => ['error' => 'Ya existe una solicitud pendiente.', 'status' => 409],
-                default    => ['error' => 'No se puede enviar la solicitud.',   'status' => 409],
-            };
+        if ($sender->is_guest || $receiver->is_guest) {
+            return ['error' => 'Los invitados no pueden tener amigos. Hace falta una cuenta registrada.', 'status' => 403];
         }
 
-        $friendship = Friendship::create([
-            'sender_id'   => $sender->id,
-            'receiver_id' => $receiver->id,
-            'status'      => 'pending',
-        ]);
+        return DB::transaction(function () use ($sender, $receiver) {
+            // Bloquear a los dos usuarios, siempre en el mismo orden: dos solicitudes cruzadas no crean dos filas
+            User::whereIn('id', [$sender->id, $receiver->id])->orderBy('id')->lockForUpdate()->get(['id']);
 
-        return ['data' => $friendship, 'status' => 201];
+            $existing = $sender->friendshipWith($receiver);
+
+            if ($existing) {
+                return match ($existing->status) {
+                    'accepted' => ['error' => 'Ya sois amigos.',               'status' => 409],
+                    'pending'  => ['error' => 'Ya existe una solicitud pendiente.', 'status' => 409],
+                    default    => ['error' => 'No se puede enviar la solicitud.',   'status' => 409],
+                };
+            }
+
+            $friendship = Friendship::create([
+                'sender_id'   => $sender->id,
+                'receiver_id' => $receiver->id,
+                'status'      => 'pending',
+            ]);
+
+            return ['data' => $friendship, 'status' => 201];
+        });
     }
 
 
@@ -43,6 +53,10 @@ class FriendshipService
      */
     public function acceptRequest(User $receiver, User $sender): array
     {
+        if ($sender->is_guest || $receiver->is_guest) {
+            return ['error' => 'Los invitados no pueden tener amigos. Hace falta una cuenta registrada.', 'status' => 403];
+        }
+
         $friendship = Friendship::where('sender_id', $sender->id)
             ->where('receiver_id', $receiver->id)
             ->where('status', 'pending')
@@ -102,7 +116,7 @@ class FriendshipService
      */
     public function getFriends(User $user): Collection
     {
-        return $user->friends();
+        return $user->getFriends();
     }
 
     /**

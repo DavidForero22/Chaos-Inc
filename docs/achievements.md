@@ -107,10 +107,7 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 
 The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-Two of them depend on things that do not happen today (see [known-issues.md](known-issues.md)):
-
-- **Eso No es de mi Departamento** needs the Lanzapatatas 3000: without it only 2 attacks per turn are possible, and chaotic cards never enter the deck.
-- **A los Pelotas no se les Toca** can only happen if others eliminate the Secretary, because the Boss cannot win while they are alive.
+**Eso No es de mi Departamento** needs the Lanzapatatas 3000 (a rare chaotic card): without it only 2 attacks per turn are possible.
 
 ### Placeholder icons
 

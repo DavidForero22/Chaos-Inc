@@ -238,7 +238,7 @@ Unknown room → `404`; not a member → `409 NOT_IN_ROOM`.
 `POST /rooms/{id}/kick` — `{ "player_to_kick_id": 12 }`.
 
 1. The `game_token` must belong to the authenticated user (`403`).
-2. Must be leader (`NOT_LEADER`), not kicking yourself (`CANNOT_KICK_SELF`), target in the room (`NOT_IN_ROOM`).
+2. Must be leader (`NOT_LEADER`), match not started (`GAME_ALREADY_STARTED`), not kicking yourself (`CANNOT_KICK_SELF`), target in the room (`NOT_IN_ROOM`).
 3. Player, `player:{id}:room` and token are removed.
 4. `RoomStateUpdated` carries `kicked_player_id`; that client shows a notice and returns to `/rooms`.
 
@@ -335,6 +335,7 @@ Returning to a running match is just calling `join` again. [`ReconnectionService
 | Back **within 3 s** | Silent, **no penalty**. |
 | Back **later** | Logged and **penalised**: skips the next turn (`skip_next_turn`). |
 | The **original Boss** returns | Inheritance graces cancelled, acting role removed. |
+| The **acting boss** returns within their grace | Gets the role back. |
 | The **Secretary** returns while the Boss is gone | Becomes acting boss, replacing the Intern. |
 | Someone returns during the **ending grace** | The match continues. |
 | Frozen clock | Restarted. |
@@ -473,7 +474,7 @@ Checked after every elimination and disconnection. The **acting boss counts as B
 | --- | --- |
 | **Union** | No Boss (nor acting boss) and at least one Unionist. |
 | **Intern** | No Boss, no Unionists, the Intern remains. |
-| **Boss** (and Secretary) | Only the Boss remains, with no Secretary, Intern or Unionists. |
+| **Boss** (and Secretary) | The Boss remains and no Intern or Unionists are left. The Secretary may still be alive. |
 
 ### 7.2 Victory by abandonment
 

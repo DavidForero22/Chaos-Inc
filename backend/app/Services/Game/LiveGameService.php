@@ -45,6 +45,10 @@ class LiveGameService
             throw new RoomException(RoomException::NOT_LEADER, "Solo el líder puede iniciar la partida.", 403);
         }
 
+        if (Redis::hget("room:{$roomId}:state", 'status') !== 'waiting') {
+            throw new GameException(GameException::GAME_ALREADY_STARTED, "La partida ya ha empezado.", 409);
+        }
+
         $playerIds  = Redis::smembers("room:{$roomId}:players");
         $playersCount = count($playerIds);
 
