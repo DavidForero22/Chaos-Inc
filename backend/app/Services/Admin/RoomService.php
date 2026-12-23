@@ -69,31 +69,54 @@ class RoomService
             return [];
         }
 
-        // Segundo pipeline: Obtener todos los nombres de golpe
+        // Por orden de creación: el conjunto de Redis no garantiza ninguno y las salas bailarían en la lista
+        uasort($roomsTemp, fn ($a, $b) => [$a['created_at'] ?? 0, $a['room_id']] <=> [$b['created_at'] ?? 0, $b['room_id']]);
+
+        // Segundo pipeline: Obtener nombre y personaje de todos los jugadores de golpe
         $namesResult = [];
         if (!empty($playerLookups)) {
             $namesResult = Redis::pipeline(function ($pipe) use ($playerLookups) {
                 foreach ($playerLookups as $lookup) {
-                    $pipe->hget("room:{$lookup['roomId']}:player:{$lookup['playerId']}:info", 'username');
+                    $pipe->hmget("room:{$lookup['roomId']}:player:{$lookup['playerId']}:info", ['username', 'look', 'user_id']);
                 }
             });
         }
 
+        $playersInfo = [];
+        foreach ($playerLookups as $i => $lookup) {
+            $info = $namesResult[$i] ?: [];
+            $playersInfo[$lookup['roomId']][$lookup['playerId']] = [
+                'name'    => $info['username'] ?? $info[0] ?? null,
+                'look'    => CharacterLook::decode($info['look'] ?? $info[1] ?? null),
+                'user_id' => $info['user_id'] ?? $info[2] ?? null,
+            ];
+        }
+
+        // Una sola consulta para el personaje y el nivel de los usuarios registrados
+        $userIds = array_filter(array_unique(array_merge(...array_map(
+            fn ($players) => array_column($players, 'user_id'),
+            array_values($playersInfo)
+        ))));
+        $users = $userIds
+            ? \App\Models\User::select('id', 'look', 'total_xp')->whereIn('id', $userIds)->get()->keyBy('id')
+            : collect();
+
         // Construir la respuesta final uniendo los nombres con sus salas
         $formattedRooms = [];
-        $lookupIndex = 0;
 
         foreach ($roomsTemp as $roomId => $roomData) {
             $formattedPlayers = [];
 
             foreach ($roomData['player_ids'] as $pid) {
-                // Rescatar el nombre del segundo pipeline
-                $name = $namesResult[$lookupIndex] ?? false;
+                $info = $playersInfo[$roomId][$pid];
+                $user = $users->get($info['user_id']);
+
                 $formattedPlayers[] = [
-                    'id' => $pid,
-                    'name' => $name ?: "ID_{$pid}"
+                    'id'    => $pid,
+                    'name'  => $info['name'] ?: "ID_{$pid}",
+                    'look'  => $info['look'] ?? $user?->look,
+                    'level' => $user ? ExperienceService::levelFromXp((int) $user->total_xp) : 1,
                 ];
-                $lookupIndex++;
             }
 
             // Limpiar la clave temporal y asignamos los objetos definitivos

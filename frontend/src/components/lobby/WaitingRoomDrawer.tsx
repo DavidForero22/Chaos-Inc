@@ -1,5 +1,5 @@
 // src/components/rooms/WaitingRoomDrawer.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	FaShareAlt,
 	FaCheck,
@@ -12,6 +12,7 @@ import {
 	FaPen,
 } from "react-icons/fa";
 import type { RoomData } from "../../types/api";
+import { useRoomStore } from "../../store/room/useRoomStore";
 import EditRoomModal from "../rooms/EditRoomModal";
 import { Character } from "../character/Character";
 import { EditCharacterButton } from "../character/EditCharacterButton";
@@ -39,7 +40,10 @@ export default function WaitingRoomDrawer({
 	onShare,
 	copied,
 }: WaitingRoomDrawerProps) {
-	const [isOpen, setIsOpen] = useState(true);
+	// En el store porque la página de salas también lo abre («Volver»)
+	const isOpen = useRoomStore((state) => state.isPanelOpen);
+	const setIsOpen = useRoomStore((state) => state.setPanelOpen);
+	useEffect(() => setIsOpen(true), [setIsOpen]);
 	const [showEditModal, setShowEditModal] = useState(false);
 	const isDebugRoom = room.is_debug;
 

@@ -8,14 +8,23 @@ import { useRoomStore } from "../../store/room/useRoomStore";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useLobbySocket } from "./useLobbySockets";
 
+export const isRoomFull = (room: RoomData) =>
+	(room.players?.length ?? 0) >= room.max_players;
+
+export const isRoomJoinable = (room: RoomData) =>
+	room.status === "waiting" && !isRoomFull(room);
+
+const rank = (room: RoomData, activeRoomId: string | null) => {
+	if (room.room_id === activeRoomId) return 0;
+	if (isRoomJoinable(room)) return 1;
+	return room.status === "waiting" ? 2 : 3;
+};
+
 export function useLobby() {
 	const [rooms, setRooms] = useState<RoomData[]>([]);
-	const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
-	const [filterStatus, setFilterStatus] = useState<
-		"all" | "waiting" | "in_game"
-	>("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [isLoadingRooms, setIsLoadingRooms] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 
 	const navigate = useNavigate();
 	const { startLoading, stopLoading } = useLoadingStore();
@@ -67,16 +76,7 @@ export function useLobby() {
 				const response = await api.get("/rooms", { hideLoader: true } as any);
 				const newRooms: RoomData[] = response.data;
 				setRooms(newRooms);
-
-				// Limpiar selección si la sala ya no está disponible
-				setSelectedRoom((current) => {
-					if (!current) return null;
-					const room = newRooms.find((r) => r.room_id === current);
-					if (!room || (room.players?.length ?? 0) >= room.max_players) {
-						return null;
-					}
-					return current;
-				});
+				setLoadFailed(false);
 
 				// Sincronizar roomId si el jugador aparece en otra sala (ej: otra pestaña)
 				const myId = useAuthStore.getState().id;
@@ -91,6 +91,7 @@ export function useLobby() {
 				}
 			} catch (error) {
 				console.error("Error al cargar las salas:", error);
+				setLoadFailed(true);
 			} finally {
 				if (showLocalLoader) setIsLoadingRooms(false);
 			}
@@ -118,15 +119,13 @@ export function useLobby() {
 	useLobbySocket({ onRoomListUpdated: handleRoomListUpdated });
 
 	// Unirse a una sala
-	const handleJoinRoom = async (password: string = "") => {
-		if (!selectedRoom) return;
-
+	const handleJoinRoom = async (roomId: string, password: string = "") => {
 		startLoading("Entrando a la sala...");
 		try {
-			const response = await api.post(`/rooms/${selectedRoom}/join`, {
+			const response = await api.post(`/rooms/${roomId}/join`, {
 				password,
 			});
-			navigate(`/rooms/${selectedRoom}`, {
+			navigate(`/rooms/${roomId}`, {
 				state: { playerName: response.data.player },
 			});
 		} catch (error: any) {
@@ -137,27 +136,29 @@ export function useLobby() {
 		}
 	};
 
-	// Filtrado de salas
-	const filteredRooms = rooms.filter((room) => {
-		const matchesStatus =
-			filterStatus === "all" || room.status === filterStatus;
-		const matchesSearch = room.name
-			.toLowerCase()
-			.includes(searchQuery.toLowerCase());
-		return matchesStatus && matchesSearch;
-	});
+	// Buscar por nombre o por código (el código, completo y sin importar espacios ni guiones)
+	const query = searchQuery.trim().toLowerCase();
+	const code = query.replace(/[\s-]/g, "");
+	const filteredRooms = rooms
+		.filter(
+			(room) =>
+				!query ||
+				room.name.toLowerCase().includes(query) ||
+				room.room_id.toLowerCase() === code,
+		)
+		// Primero la tuya, luego donde se puede entrar y al final las partidas en curso.
+		// Dentro de cada grupo se respeta el orden del servidor para que no bailen al actualizarse.
+		.sort((a, b) => rank(a, activeRoomId) - rank(b, activeRoomId));
 
 	return {
 		rooms,
 		filteredRooms,
-		selectedRoom,
-		setSelectedRoom,
-		filterStatus,
-		setFilterStatus,
 		searchQuery,
 		setSearchQuery,
 		handleJoinRoom,
 		isLoadingRooms,
+		loadFailed,
+		fetchRooms,
 		activeRoomId,
 		isValidatingRoom,
 	};

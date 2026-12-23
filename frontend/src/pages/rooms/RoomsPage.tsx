@@ -1,269 +1,266 @@
 // src/pages/RoomsPage.tsx
-// Accesibilidad comprobada: SI
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useLobby } from "../../hooks/lobby/useLobby.ts";
 import RoomList from "../../components/rooms/RoomList";
 import CreateRoomModal from "../../components/rooms/CreateRoomModal";
 import GuestNameModal from "../../components/lobby/GuestNameModal";
-import styles from "./RoomsPage.module.css";
-import PageTitle from "../../components/ui/PageTitle";
-import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import RoomPasswordBoard from "../../components/lobby/RoomPasswordModal.tsx";
+import LoginModal from "../../components/ui/Modals/AuthModal/LoginModal";
+import RegisterModal from "../../components/ui/Modals/AuthModal/RegisterModal";
+import { useAuthStore } from "../../store/auth/useAuthStore.ts";
+import { useRoomStore } from "../../store/room/useRoomStore";
+import type { RoomData } from "../../types/api";
+import styles from "./RoomsPage.module.css";
+
+type Notice = { text: string; action?: "login" | "register" | "return" };
+
+const ACTION_LABEL = {
+	login: "Iniciar sesión",
+	register: "Registrarse",
+	return: "Volver a mi sala",
+};
 
 export default function RoomsPage() {
 	const {
+		rooms,
 		filteredRooms,
-		selectedRoom,
-		setSelectedRoom,
-		filterStatus,
-		setFilterStatus,
 		searchQuery,
 		setSearchQuery,
 		handleJoinRoom,
 		isLoadingRooms,
+		loadFailed,
+		fetchRooms,
 		activeRoomId,
 		isValidatingRoom,
 	} = useLobby();
+	const { user, isGuest } = useAuthStore();
+	const setPanelOpen = useRoomStore((state) => state.setPanelOpen);
+	const navigate = useNavigate();
 
 	const [showCreateModal, setShowCreateModal] = useState(false);
-	const [showGuestModal, setShowGuestModal] = useState(false);
+	const [authView, setAuthView] = useState<"login" | "register" | null>(null);
+	const [notice, setNotice] = useState<Notice | null>(null);
+	const noticeRef = useRef<HTMLDivElement>(null);
 
-	const [showPasswordModal, setShowPasswordModal] = useState(false);
+	// Sala a la que se está entrando y qué falta para hacerlo
+	const [target, setTarget] = useState<RoomData | null>(null);
+	const [step, setStep] = useState<"guest" | "password" | null>(null);
 	const [passwordError, setPasswordError] = useState("");
 
-	const { user, isGuest } = useAuthStore();
-	const isAlreadyInRoom = !!activeRoomId;
-	const canCreateRoom = !!user && !isGuest;
+	const activeRoom = rooms.find((room) => room.room_id === activeRoomId);
 
-	const executeJoin = async (password: string = "") => {
-		setPasswordError(""); // Limpiar errores previos
+	// El aviso sale arriba: se acerca a la vista si se ha pulsado algo de más abajo
+	useEffect(() => {
+		if (notice) noticeRef.current?.scrollIntoView({ block: "nearest" });
+	}, [notice]);
+
+	const join = async (room: RoomData, password = "") => {
+		setPasswordError("");
 		try {
-			await handleJoinRoom(password);
-			setShowPasswordModal(false);
+			await handleJoinRoom(room.room_id, password);
+			setStep(null);
 		} catch (error: any) {
-			const errorMsg =
-				error.response?.data?.error || "Error al unirse a la sala";
-			if (showPasswordModal) {
-				setPasswordError(errorMsg); // Si el modal está abierto, mostrar el error ahí
+			const message =
+				error.response?.data?.error || "No hemos podido entrar en la sala.";
+			if (password) {
+				setPasswordError(message);
 			} else {
-				alert(errorMsg); // Fallback para salas públicas que fallen
+				setStep(null);
+				setNotice({ text: message });
+				fetchRooms(); // Lo más probable es que la sala haya cambiado
 			}
 		}
 	};
 
-	const checkPasswordAndJoin = () => {
-		const roomInfo = filteredRooms.find((r) => r.room_id === selectedRoom);
-		if (roomInfo?.is_private) {
-			setShowPasswordModal(true);
+	const askPasswordOrJoin = (room: RoomData) => {
+		if (room.is_private) {
+			setPasswordError("");
+			setStep("password");
 		} else {
-			executeJoin("");
+			setStep(null);
+			join(room);
 		}
 	};
 
-	const onJoinClick = () => {
-		if (user) {
-			checkPasswordAndJoin();
+	const alreadyInRoom = (toDo: string) =>
+		setNotice({
+			text: activeRoom
+				? `Ya estás en «${activeRoom.name}». Sal de ella para ${toDo}.`
+				: `Ya estás en una sala. Sal de ella para ${toDo}.`,
+			action: "return",
+		});
+
+	const onEnter = (room: RoomData) => {
+		setNotice(null);
+		if (activeRoomId) return alreadyInRoom("cambiar de sala");
+		setTarget(room);
+		if (user) askPasswordOrJoin(room);
+		else setStep("guest");
+	};
+
+	const onReturn = () => {
+		setNotice(null);
+		if (activeRoom?.status === "in_game") navigate(`/game/${activeRoom.room_id}`);
+		else setPanelOpen(true);
+	};
+
+	const onCreate = () => {
+		setNotice(null);
+		if (!user) {
+			setNotice({
+				text: "Para crear una sala necesitas una cuenta. Para entrar en una, no.",
+				action: "login",
+			});
+		} else if (isGuest) {
+			setNotice({
+				text: "Los invitados no pueden crear salas. Regístrate para hacerlo.",
+				action: "register",
+			});
+		} else if (activeRoomId) {
+			alreadyInRoom("crear otra");
 		} else {
-			setShowGuestModal(true);
+			setShowCreateModal(true);
 		}
 	};
 
-	const handleGuestSuccess = () => {
-		setShowGuestModal(false);
-		checkPasswordAndJoin(); // Una vez tiene nombre, comprobamos si la sala pide clave
+	const onNoticeAction = (action: NonNullable<Notice["action"]>) => {
+		setNotice(null);
+		if (action === "return") onReturn();
+		else setAuthView(action);
 	};
 
-	const isJoinDisabled =
-		!selectedRoom ||
-		filteredRooms.find((r) => r.room_id === selectedRoom)?.status !==
-			"waiting" ||
-		isAlreadyInRoom;
+	const renderRooms = () => {
+		if (!isLoadingRooms && rooms.length === 0) {
+			return loadFailed ? (
+				<div className={styles.empty} role="alert">
+					<h2>No podemos cargar las salas</h2>
+					<p>Revisa tu conexión y vuelve a intentarlo.</p>
+					<button type="button" className="ar-btn" onClick={() => fetchRooms(true)}>
+						Reintentar
+					</button>
+				</div>
+			) : (
+				<div className={styles.empty}>
+					<h2>Todavía no hay nadie</h2>
+					<p>Crea la primera sala y pasa el código a tus amigos.</p>
+					<button type="button" className="ar-btn" onClick={onCreate}>
+						Crear una sala
+					</button>
+				</div>
+			);
+		}
 
-	const joinTitle = isAlreadyInRoom
-		? "Ya estás en una sala"
-		: !selectedRoom
-			? "No has elegido ninguna sala"
-			: undefined;
+		if (!isLoadingRooms && filteredRooms.length === 0) {
+			return (
+				<div className={styles.empty} role="status">
+					<h2>No hay ninguna sala con «{searchQuery.trim()}»</h2>
+					<p>Comprueba el nombre o el código. Puede que ya se haya cerrado.</p>
+					<button
+						type="button"
+						className="ar-btn ar-btn--sec"
+						onClick={() => setSearchQuery("")}
+					>
+						Ver todas
+					</button>
+				</div>
+			);
+		}
 
-	// Lógica limpia para el mensaje de bloqueo del botón de crear sala
-	let lockedMessage = "";
-	if (!user) {
-		lockedMessage = "Inicie sesión con una cuenta para crear salas.";
-	} else if (isGuest) {
-		lockedMessage =
-			"Los invitados no pueden abrir salas. Regístrese para acceder.";
-	} else if (isAlreadyInRoom) {
-		lockedMessage = "Abandone su partida actual para crear una nueva.";
-	}
+		return (
+			<RoomList
+				rooms={filteredRooms}
+				activeRoomId={activeRoomId}
+				isLoading={isLoadingRooms}
+				onEnter={onEnter}
+				onReturn={onReturn}
+			/>
+		);
+	};
 
 	return (
 		<main className="pb-6">
-			{/* ── CABECERA ── */}
-			<header className="mb-6">
-				<PageTitle
-					title="Salas de reuniones"
-					kicker="Libro de reservas · Planta 3"
+			<header className={styles.top}>
+				<h1 className={`ar-titulo ${styles.title}`}>Salas</h1>
+				<input
+					id="room-search"
+					type="search"
+					autoComplete="off"
+					placeholder="Nombre o código"
+					aria-label="Buscar sala por nombre o código"
+					value={searchQuery}
+					onChange={(e) => setSearchQuery(e.target.value)}
+					className={styles.search}
 				/>
-				<p className={styles.intro}>
-					Crea una partida para jugar con tus amigos o únete a una sala que
-					admita gente.
-				</p>
-
-				{/* Buscador + Filtros */}
-				<div className={styles.controlsDiv}>
-					<div className={styles.controlsGrid}>
-						{/* Buscador */}
-						<div className={styles.searchBlock}>
-							<label htmlFor="room-name-search" className="sr-only">
-								Buscar sala por nombre
-							</label>
-							<input
-								id="room-name-search"
-								type="text"
-								placeholder="Buscar por nombre..."
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-								className={styles.searchInput}
-								aria-label="Buscar sala por nombre"
-							/>
-						</div>
-
-						{/* Filtros */}
-						<div
-							className={styles.filters}
-							role="group"
-							aria-label="Filtros de estado de sala"
-						>
-							{(["all", "waiting", "in_game"] as const).map((f) => (
-								<button
-									key={f}
-									onClick={() => setFilterStatus(f)}
-									className={`${styles.filterBtn} ${
-										f === "all"
-											? styles.filterAll
-											: f === "waiting"
-												? styles.filterWaiting
-												: styles.filterInGame
-									} ${filterStatus === f ? styles.filterActive : ""}`}
-									aria-label={`Mostrar salas ${f === "all" ? "todas" : f === "waiting" ? "en espera" : "en partida"}`}
-									aria-pressed={filterStatus === f}
-								>
-									{f === "all"
-										? "Todas"
-										: f === "waiting"
-											? "Esperando"
-											: "En Partida"}
-								</button>
-							))}
-						</div>
-					</div>
-				</div>
+				<button
+					type="button"
+					className={`ar-btn ${styles.create}`}
+					onClick={onCreate}
+					// Solo mientras se comprueba si sigues en una sala
+					disabled={isValidatingRoom}
+				>
+					Crear una sala
+				</button>
 			</header>
 
-			{/* ── LISTA DE SALAS ── */}
-			<section aria-label="Lista de salas disponibles">
-				<RoomList
-					rooms={filteredRooms}
-					selectedRoom={selectedRoom}
-					onSelectRoom={setSelectedRoom}
-					isLoading={isLoadingRooms}
-				/>
-			</section>
-
-			{/* ── PIE: CREAR + UNIRSE ── */}
-			<footer className={styles.listFooter}>
-				<div>
-					{/* Si está validando la sala con el servidor, no mostrar el botón activado aún */}
-					{isValidatingRoom ? (
-						<div className={styles.createBtnWrapper}>
+			<div ref={noticeRef} className={styles.notice} role="status">
+				{notice && (
+					<div className={styles.noticeBox}>
+						<p>{notice.text}</p>
+						{notice.action && (
 							<button
-								disabled
-								className={`ar-btn ${styles.createBtn}`}
-								style={{ opacity: 0.5 }}
-								aria-label="Crear sala no disponible, validando conexión"
-								aria-disabled="true"
+								type="button"
+								className="ar-btn ar-btn--sm"
+								onClick={() => onNoticeAction(notice.action!)}
 							>
-								Reservar una sala <span aria-hidden="true">+</span>
+								{ACTION_LABEL[notice.action]}
 							</button>
-						</div>
-					) : canCreateRoom && !isAlreadyInRoom ? (
+						)}
 						<button
-							onClick={() => setShowCreateModal(true)}
-							className={`ar-btn ${styles.createBtn}`}
-							aria-label="Crear nueva sala"
+							type="button"
+							className={styles.close}
+							aria-label="Cerrar aviso"
+							onClick={() => setNotice(null)}
 						>
-							Reservar una sala <span aria-hidden="true">+</span>
+							×
 						</button>
-					) : (
-						<div className={styles.createBtnWrapper}>
-							<button
-								disabled
-								className={`ar-btn ${styles.createBtn}`}
-								title={
-									isAlreadyInRoom
-										? "Ya estás en una sala"
-										: "No tienes permisos"
-								}
-								style={{ cursor: "not-allowed" }}
-								aria-label={lockedMessage}
-								aria-disabled="true"
-							>
-								Reservar una sala <span aria-hidden="true">+</span>
-							</button>
-							<p className={styles.lockedNote} role="status" aria-live="polite">
-								{lockedMessage}
-							</p>
-						</div>
-					)}
-				</div>
+					</div>
+				)}
+			</div>
 
-				<button
-					disabled={isJoinDisabled}
-					onClick={onJoinClick}
-					title={joinTitle}
-					className={`ar-btn ${styles.joinBtn}`}
-					style={isAlreadyInRoom ? { cursor: "not-allowed" } : {}}
-					aria-label={
-						!user && !isJoinDisabled
-							? "Entrar como Invitado"
-							: "Unirse a la Sala"
-					}
-					aria-disabled={isJoinDisabled}
-				>
-					{!user && !isJoinDisabled
-						? "Entrar como invitado"
-						: "Unirse a la sala"}{" "}
-					<span className="ar-flecha" aria-hidden="true">
-						→
-					</span>
-				</button>
-			</footer>
+			<section aria-label="Lista de salas">{renderRooms()}</section>
 
-			{/* ── MODALES Y AVISOS ── */}
 			{showCreateModal && user && (
-				<CreateRoomModal
-					onClose={() => setShowCreateModal(false)}
-					user={user}
+				<CreateRoomModal onClose={() => setShowCreateModal(false)} user={user} />
+			)}
+
+			{authView === "login" && (
+				<LoginModal
+					onClose={() => setAuthView(null)}
+					onSwitchToRegister={() => setAuthView("register")}
+				/>
+			)}
+			{authView === "register" && (
+				<RegisterModal
+					onClose={() => setAuthView(null)}
+					onSwitchToLogin={() => setAuthView("login")}
 				/>
 			)}
 
-			{showGuestModal && (
+			{step === "guest" && target && (
 				<GuestNameModal
-					onClose={() => setShowGuestModal(false)}
-					onSuccess={handleGuestSuccess}
+					onClose={() => setStep(null)}
+					onSuccess={() => askPasswordOrJoin(target)}
 				/>
 			)}
 
-			{showPasswordModal && selectedRoom && (
+			{step === "password" && target && (
 				<RoomPasswordBoard
-					roomId={selectedRoom}
+					roomId={target.room_id}
 					error={passwordError}
-					onCancel={() => {
-						setShowPasswordModal(false);
-						setPasswordError("");
-					}}
-					onSubmit={executeJoin}
+					onCancel={() => setStep(null)}
+					onSubmit={(password) => join(target, password)}
 				/>
 			)}
 		</main>

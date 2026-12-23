@@ -1,147 +1,106 @@
 /* =====================================================
-   SALAS — Libro de reservas
+   SALAS — cabecera, avisos y estados vacíos
    ===================================================== */
 
-.intro {
-	font-size: 1.15rem;
-	max-width: 36em;
-	margin-bottom: 1.75rem;
-}
-
-/* --- Buscador + filtros --- */
-.controlsDiv {
+.top {
 	display: flex;
-	justify-content: flex-end;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 20px;
 }
 
-.controlsGrid {
-	display: grid;
-	grid-template-columns: 1fr;
-	row-gap: 10px;
-	width: max-content;
-	max-width: 100%;
+.title {
+	flex: 1 1 200px;
 }
 
-.searchBlock {
-	display: flex;
-	width: 100%;
-}
-
-.searchInput {
-	width: 100%;
-	font: 700 0.95rem / 1 var(--ar-maquina);
-	padding: 11px 12px;
-	border: 0;
-	border-bottom: 2px solid var(--ar-tinta);
-	background: rgba(255, 255, 255, 0.55);
+.search {
+	flex: 1 1 200px;
+	max-width: 300px;
+	min-width: 0;
+	height: 50px;
+	padding: 0 12px;
+	font: 400 1rem / 1 var(--ar-texto);
 	color: var(--ar-tinta);
+	background: #fff;
+	border: 2px solid var(--ar-tinta);
+	border-radius: 3px;
 }
 
-.searchInput::placeholder {
+.search::placeholder {
 	color: var(--ar-tinta-2);
 }
 
-.searchInput:focus-visible {
+.search:focus-visible {
 	outline: 3px solid var(--ar-teal);
 	outline-offset: 2px;
 }
 
-.filters {
+.create {
+	white-space: nowrap;
+}
+
+/* --- Aviso: responde a lo que se acaba de pulsar --- */
+.notice {
+	scroll-margin: 90px;
+}
+
+.noticeBox {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	margin-bottom: 1.5rem;
-}
-
-/* Filtros como sellos: inactivos a tinta gris legible, activos entintados */
-.filterBtn {
-	font: 700 0.85rem / 1 var(--ar-titulo);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	padding: 10px 14px 9px;
-	border: 2px solid var(--ar-tinta-2);
-	border-radius: 3px;
-	background: transparent;
-	color: var(--ar-tinta-2);
-	cursor: pointer;
-	transition:
-		background-color 0.15s,
-		color 0.15s;
-}
-
-.filterBtn:hover {
-	border-color: var(--ar-tinta);
+	align-items: center;
+	gap: 10px 16px;
+	margin-bottom: 20px;
+	padding: 12px 16px;
+	font-weight: 700;
 	color: var(--ar-tinta);
+	background: var(--ar-copia);
+	border: 2px solid var(--ar-tinta);
 }
 
-.filterAll.filterActive {
-	background: var(--ar-tinta);
-	border-color: var(--ar-tinta);
-	color: #fff;
+.noticeBox p {
+	flex: 1 1 220px;
 }
 
-.filterWaiting.filterActive {
-	background: var(--ar-beca);
-	border-color: var(--ar-beca);
-	color: #fff;
+.close {
+	min-width: 44px;
+	min-height: 44px;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
 }
 
-.filterInGame.filterActive {
-	background: var(--ar-tinta-2);
-	border-color: var(--ar-tinta-2);
-	color: #fff;
+/* --- Sin salas, sin resultados o sin conexión --- */
+.empty {
+	padding: 48px 20px 56px;
+	text-align: center;
+	border: 3px solid var(--ar-tinta);
+	background: rgba(255, 255, 255, 0.45);
 }
 
-/* --- Pie: crear + unirse --- */
-.listFooter {
-	margin-top: 2rem;
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 16px;
-	flex-wrap: wrap;
+.empty h2 {
+	font: 700 1.7rem / 1.15 var(--ar-titulo);
+	overflow-wrap: anywhere;
+	text-wrap: balance;
 }
 
-.createBtn {
-	white-space: nowrap;
-}
-
-.createBtnWrapper {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 8px;
-}
-
-/* Nota explicativa a bolígrafo */
-.lockedNote {
-	font: 400 1.15rem / 1.2 var(--ar-boli);
-	color: var(--ar-boli-rojo);
-	max-width: 260px;
-	transform: rotate(-1.5deg);
-}
-
-.joinBtn {
-	white-space: nowrap;
+.empty p {
+	margin: 8px 0 22px;
 }
 
 @media (max-width: 768px) {
-	.controlsDiv {
-		display: block;
+	/* Título y crear en una línea; el buscador, entero debajo */
+	.title {
+		flex: 1 1 0;
 	}
 
-	.controlsGrid {
-		width: 100%;
+	.search {
+		order: 1;
+		flex: 1 1 100%;
+		max-width: none;
 	}
 
-	.listFooter {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.createBtnWrapper,
-	.createBtn,
-	.joinBtn {
-		width: 100%;
+	.create {
+		padding-inline: 0.9rem;
 	}
 }

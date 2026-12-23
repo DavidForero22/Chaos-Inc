@@ -1,148 +1,134 @@
-// src/components/lobby/RoomList.tsx
-// Accesibilidad comprobada: SI
+// src/components/rooms/RoomList.tsx
+// El pasillo: cada sala es una ventana. Con luz se puede entrar; con la persiana bajada, están jugando.
 
 import type { RoomData } from "../../types/api";
-import {
-	SkeletonRegion,
-	SkeletonRows,
-} from "../ui/Skeleton/Skeleton";
+import { isRoomFull, isRoomJoinable } from "../../hooks/lobby/useLobby";
+import { Character } from "../character/Character";
+import { Skel, SkeletonRegion } from "../ui/Skeleton/Skeleton";
 import styles from "./RoomList.module.css";
 
 interface RoomListProps {
 	rooms: RoomData[];
-	selectedRoom: string | null;
-	onSelectRoom: (roomId: string) => void;
+	activeRoomId: string | null;
 	isLoading?: boolean;
+	onEnter: (room: RoomData) => void;
+	onReturn: (room: RoomData) => void;
 }
+
+function roomState(room: RoomData, isMine: boolean) {
+	if (isMine) return "Estás aquí";
+	if (room.status !== "waiting") return "En partida";
+	if (isRoomFull(room)) return "Completa";
+	const seats = room.max_players - (room.players?.length ?? 0);
+	return seats === 1 ? "Queda 1 sitio" : `Quedan ${seats} sitios`;
+}
+
+const Chair = () => (
+	<svg className={styles.chair} viewBox="0 0 100 100" aria-hidden="true">
+		<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
+	</svg>
+);
+
+const Lock = () => (
+	<svg width="13" height="15" viewBox="0 0 15 17" aria-hidden="true">
+		<path d="M3.5 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" />
+		<rect x="1" y="7" width="13" height="9" rx="1.5" fill="currentColor" />
+	</svg>
+);
 
 export default function RoomList({
 	rooms,
-	selectedRoom,
-	onSelectRoom,
+	activeRoomId,
 	isLoading,
+	onEnter,
+	onReturn,
 }: RoomListProps) {
-	const playerCount = (room: RoomData) => room.players?.length || 0;
-	const isFull = (room: RoomData) => playerCount(room) >= room.max_players;
+	if (isLoading) {
+		return (
+			<SkeletonRegion label="Consultando salas" className={styles.corridor}>
+				{[0, 1, 2].map((i) => (
+					<div key={i} className={styles.room} aria-hidden="true">
+						<div className={`${styles.window} ${styles.closed}`} />
+						<div className={styles.info}>
+							<Skel w="70%" h={20} />
+							<Skel w="45%" h={14} />
+						</div>
+					</div>
+				))}
+			</SkeletonRegion>
+		);
+	}
 
 	return (
-		<div className={styles.listContainer}>
-			{/* ── OVERLAY: Cargando ── */}
-			{isLoading && (
-				<SkeletonRegion label="Consultando salas">
-					<SkeletonRows rows={5} cols={3} />
-				</SkeletonRegion>
-			)}
+		<ul className={styles.corridor}>
+			{rooms.map((room) => {
+				const isMine = room.room_id === activeRoomId;
+				const canEnter = isRoomJoinable(room);
+				const isPlaying = room.status !== "waiting";
+				// Quien abrió la sala va primero
+				const players = [...(room.players ?? [])].sort(
+					(a, b) =>
+						Number(String(b.id) === room.owner_id) -
+						Number(String(a.id) === room.owner_id),
+				);
+				const freeSeats = isPlaying
+					? 0
+					: Math.max(0, room.max_players - players.length);
 
-			{/* ── ESTADO VACÍO ── */}
-			{!isLoading && rooms.length === 0 && (
-				<div className={styles.emptyState} role="status" aria-live="polite">
-					[ No se han encontrado salas con este filtro ]
-				</div>
-			)}
+				return (
+					<li
+						key={room.room_id}
+						className={`${styles.room} ${isMine ? styles.mine : ""} ${
+							isMine || canEnter ? styles.enterable : ""
+						}`}
+					>
+						<div
+							className={`${styles.window} ${isPlaying ? styles.closed : ""}`}
+							aria-hidden="true"
+						>
+							{players.map((player) => (
+								<Character
+									key={player.id}
+									look={player.look}
+									view="window"
+									className={styles.person}
+								/>
+							))}
+							{Array.from({ length: freeSeats }, (_, i) => (
+								<Chair key={i} />
+							))}
+						</div>
 
-			{/* ── LISTA DE SALAS ── */}
-			{!isLoading && (
-				<div role="listbox" aria-label="Lista de salas disponibles">
-					{rooms.map((room) => {
-						const isDebug = room.is_debug;
-						const isRoomFull = isFull(room);
-						const isSelected = selectedRoom === room.room_id;
-
-						// Clase condicional para oscurecer y cambiar cursor
-						const opacityStyle = isRoomFull
-							? { opacity: 0.65, cursor: "not-allowed" }
-							: {};
-
-						return (
-							<div
-								key={room.room_id}
-								// Bloquear onClick si está llena
-								onClick={() => {
-									if (!isRoomFull) onSelectRoom(room.room_id);
-								}}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" || e.key === " ") {
-										e.preventDefault();
-										// Bloquear selección por teclado si está llena
-										if (!isRoomFull) onSelectRoom(room.room_id);
-									}
-								}}
-								role="option"
-								tabIndex={isRoomFull ? -1 : 0}
-								aria-label={`Sala ${room.name}, ${room.is_private ? "privada" : "pública"}, ${room.status === "waiting" ? "esperando jugadores" : "en partida"}, ${playerCount(room)} de ${room.max_players} jugadores${isRoomFull ? " (Llena)" : ""}`}
-								aria-selected={isSelected}
-								aria-disabled={isRoomFull}
-								style={opacityStyle}
-								className={`${styles.roomRow} ${
-									isSelected ? styles.roomRowSelected : ""
-								} ${isDebug ? styles.roomRowDebug : ""} ${
-									isRoomFull ? "pointer-events-none" : ""
-								}`}
-							>
-								{/* Columna izquierda: info principal */}
-								<div className={styles.roomInfo}>
-									<div className={styles.roomName}>
-										<span className={styles.roomPrivateIcon} aria-hidden="true">
-											{room.is_private ? "🔒" : "○"}
-										</span>
-										<span>{room.name}</span>
-
-										{/* BADGE DE ESTADO */}
-										{room.status === "waiting" && !isRoomFull ? (
-											<span className={styles.badgeWaiting}>Admite gente</span>
-										) : room.status === "waiting" ? (
-											<span className={styles.badgeInGame}>Completa</span>
-										) : (
-											<span className={styles.badgeInGame}>Reunidos</span>
-										)}
-
-										{/* BADGE DE DEBUG */}
-										{isDebug && (
-											<span className={styles.badgeDebug}>
-												Pruebas
-											</span>
-										)}
-									</div>
-
-									<div className={styles.roomOwner}>
-										Creada por{" "}
-										<span className={styles.roomOwnerName}>
-											{room.owner_name}
-										</span>
-									</div>
-
-									{room.players && room.players.length > 0 && (
-										<div
-											className={styles.roomPlayers}
-											aria-label={`Jugadores: ${room.players.map((player) => player.name).join(", ")}`}
-										>
-											{room.players.map((player) => player.name).join(" · ")}
-										</div>
-									)}
-								</div>
-
-								{/* Columna derecha: ID y capacidad */}
-								<div className={styles.roomMeta}>
-									<span
-										className={styles.roomId}
-										aria-label={`ID de sala: ${room.room_id}`}
-									>
-										{room.room_id}
-									</span>
-									<span
-										className={`${styles.roomCapacity} ${
-											isRoomFull ? styles.roomCapacityFull : ""
-										}`}
-										aria-label={`Capacidad: ${playerCount(room)} de ${room.max_players} jugadores${isRoomFull ? ", sala llena" : ""}`}
-									>
-										{playerCount(room)} / {room.max_players}
-									</span>
-								</div>
-							</div>
-						);
-					})}
-				</div>
-			)}
-		</div>
+						<div className={styles.info}>
+							<h2 className={styles.name}>{room.name}</h2>
+							<p className={styles.players}>
+								<span className="sr-only">Jugadores: </span>
+								{players.map((player) => player.name).join(", ")}
+							</p>
+							<p className={styles.facts}>
+								<strong>{roomState(room, isMine)}</strong>
+								{room.is_private && (
+									<strong>
+										<Lock /> Con clave
+									</strong>
+								)}
+								{room.is_debug && <strong>Pruebas</strong>}
+								<span>{room.turn_timeout} s por turno</span>
+							</p>
+							{(isMine || canEnter) && (
+								<button
+									type="button"
+									className={`ar-btn ${styles.enter}`}
+									onClick={() => (isMine ? onReturn(room) : onEnter(room))}
+								>
+									{isMine ? "Volver" : "Entrar"}
+									<span className="sr-only"> a {room.name}</span>
+								</button>
+							)}
+						</div>
+					</li>
+				);
+			})}
+		</ul>
 	);
 }
