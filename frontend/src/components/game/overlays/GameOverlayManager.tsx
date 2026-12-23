@@ -17,6 +17,7 @@ interface GameOverlayManagerProps {
 	me: MyData;
 	game: GameData["game"];
 	isMyTurn: boolean;
+	turnTimeLeft: number | null;
 }
 
 export function GameOverlayManager({
@@ -24,6 +25,7 @@ export function GameOverlayManager({
 	me,
 	game,
 	isMyTurn,
+	turnTimeLeft,
 }: GameOverlayManagerProps) {
 	const navigate = useNavigate();
 
@@ -62,8 +64,14 @@ export function GameOverlayManager({
 
 	return (
 		<>
-			{isFirstLoad && (
-				<RoleRevealModal role={me.role} onClose={() => setIsFirstLoad(false)} />
+			{isFirstLoad && !gameOver && (
+				<RoleRevealModal
+					me={me}
+					game={game}
+					isMyTurn={isMyTurn}
+					turnTimeLeft={turnTimeLeft}
+					onClose={() => setIsFirstLoad(false)}
+				/>
 			)}
 
 			{showActingBossModal && (

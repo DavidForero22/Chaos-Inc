@@ -71,6 +71,7 @@ export default function GameBoardPage() {
 				me={board.me}
 				game={board.game}
 				isMyTurn={board.isMyTurn}
+				turnTimeLeft={timers.turnTimeLeft}
 			/>
 
 			<GameBanners

@@ -1,176 +1,297 @@
-/* src/components/game/RoleRevealModal.module.css */
+/* Carpeta confidencial con tu rol. Abierta: en móvil, una hoja con el botón fijo
+   abajo; en ordenador y con el móvil tumbado, dibujo a un lado e informe al otro. */
 
-.modalOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background-color: rgba(57, 62, 66, 0.9);
-    backdrop-filter: blur(4px);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background: rgba(20, 16, 12, 0.78);
+	animation: aparece 0.25s ease-out;
 }
 
-@keyframes slideInDownFolder {
-    0% { transform: translateY(-50px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
+.folder {
+	color: var(--ar-tinta);
+	font-family: var(--ar-texto);
+	line-height: 1.5;
 }
 
-@keyframes slideInLeftFolder {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(0); }
+.folder:focus {
+	outline: none;
 }
 
-.folderWrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;    
-    justify-content: center;
-    width: 100vw;
-    height: 100vh;
-    animation: slideInDownFolder 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+.folder button:focus-visible {
+	outline: 3px solid var(--ar-boli-azul);
+	outline-offset: 3px;
 }
 
-/* =========================================
-   1. DISEÑO MÓVIL (Por defecto)
-========================================= */
-
-.folderTab {
-    display: none; 
+.folder button {
+	min-height: 52px;
+	justify-content: center;
 }
 
-/* Contenedor que establece el tamaño y bloquea la flecha */
-.paperContainer {
-    position: relative;
-    width: 100%;
-    max-width: 800px;
-    height: 95vh;
-    z-index: 10;
+.boss {
+	--rol: var(--ar-jefe);
 }
 
-.paperSheet {
-    position: relative;
-    width: 100%;
-    height: 100%; 
-    background-color: #d2d4d1;
-    display: flex;
-    flex-direction: column;
-    font-family: monospace;
-    color: #393e42;
-    border-radius: 8px; 
-    box-shadow: 10px 10px 30px rgba(0, 0, 0, 0.4);
-    overflow-y: auto;
-    line-height: 32px;
-    background-image:
-        linear-gradient(to right, transparent 50px, rgba(220, 50, 50, 0.2) 50px, rgba(220, 50, 50, 0.2) 52px, transparent 52px),
-        repeating-linear-gradient(transparent, transparent 31px, rgba(146, 158, 156, 0.35) 31px, rgba(146, 158, 156, 0.35) 32px);
+.secretary {
+	--rol: var(--ar-secre);
 }
 
-.redMargin {
-    position: absolute;
-    top: 0; bottom: 0;
-    left: 50px;
-    width: 2px;
-    background-color: rgba(220, 50, 50, 0.2);
-    pointer-events: none;
+.intern {
+	--rol: var(--ar-beca);
 }
 
-.doodleArrow {
-    position: absolute;
-    bottom: 25px;
-    right: 25px;
-    z-index: 30;
-    pointer-events: none; 
-    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-    animation: doodleBounce 1.5s infinite;
-    display: block; 
+.union {
+	--rol: var(--ar-sind);
 }
 
-.doodleArrow.hidden {
-    opacity: 0;
-    transform: translateY(20px);
+/* --- Carpeta cerrada --- */
+.closed {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.2rem;
+	width: min(800px, 100vw - 1.75rem);
+	min-height: min(540px, 100dvh - 1.75rem);
+	max-height: calc(100dvh - 1rem);
+	padding: 1.25rem;
+	overflow-y: auto;
+	border-radius: 4px 14px 8px 8px;
+	background: var(--ar-fibra), var(--ar-carton);
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.6);
+	text-align: center;
+	animation: cae 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.doodleArrow.visible {
-    opacity: 1;
+.closed .stamp {
+	margin-bottom: 0.6rem;
+	box-shadow: none;
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+	font-size: clamp(1.9rem, 8vw, 3.1rem);
+	transform: rotate(-5deg);
 }
 
-@keyframes doodleBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(10px); }
+.closedTitle {
+	font: 700 clamp(1.7rem, 6vw, 2.3rem) / 1.1 var(--ar-titulo);
 }
 
+.closedText {
+	max-width: 27rem;
+	font-size: 1.1rem;
+	overflow-wrap: anywhere;
+}
 
-/* =========================================
-   2. DISEÑO ESCRITORIO (PC y Tablets Grandes)
-========================================= */
-@media (min-width: 1024px) and (min-height: 700px) {
-    
-    .folderWrapper {
-        display: flex;
-        flex-direction: row; 
-        justify-content: flex-start;
-        align-items: center;
-        height: 100vh;
-        width: auto;
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        animation: slideInLeftFolder 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    }
+/* --- Qué pasa en la mesa --- */
+.table {
+	font: 700 0.95rem / 1.4 var(--ar-maquina);
+	overflow-wrap: anywhere;
+}
 
-    .folderTab {
-        display: block;
-        position: relative;
-        background-color: #c19a6b;
-        z-index: 20;
-        flex-shrink: 0;
-        width: 15vw;
-        min-width: 150px;
-        max-width: 250px;
-        height: 95vh;
-        border-right: 1px solid rgba(0, 0, 0, 0.3);
-        border-top-right-radius: 1rem;
-        border-bottom-right-radius: 1rem;
-        box-shadow: 15px 0 30px rgba(0, 0, 0, 0.6);
-    }
+.hurry {
+	padding: 0.2rem 0.6rem;
+	background: var(--ar-marca);
+	text-align: center;
+}
 
-    .folderTab::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        opacity: 0.1;
-        background-image: var(--ar-fibra);
-    }
+/* --- Informe abierto --- */
+.open {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 640px;
+	height: 100%;
+	max-height: 960px;
+	border-top: 10px solid var(--rol);
+	background: var(--ar-grano), var(--ar-papel);
+	animation: abre 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
-    .folderTabProtrusion {
-        position: absolute;
-        background-color: #c19a6b;
-        top: 15vh; 
-        right: -12px;
-        width: 12px;
-        height: 30vh;
-        border-bottom-right-radius: 8px;
-        border-top-right-radius: 8px;
-        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
-    }
+.content {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 1rem;
+}
 
-    .paperContainer {
-        width: 75vw;
-        height: 85vh; 
-        max-width: 900px;
-        margin-left: -10px; 
-    }
+.photo img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 707 / 405;
+	object-fit: cover;
+	border: 2px solid var(--ar-tinta);
+}
 
-    .paperSheet {
-        border-top-left-radius: 0; 
-        border-bottom-left-radius: 0;
-        box-shadow: 20px 20px 40px rgba(0,0,0,0.3);
-    }
+.report {
+	margin-top: 0.9rem;
+}
 
-    .doodleArrow {
-        display: none;
-    }
+.kicker {
+	display: block;
+	font: 700 0.9rem / 1.4 var(--ar-maquina);
+}
+
+.role {
+	display: block;
+	color: var(--rol);
+	font: 700 clamp(2.6rem, 12vw, 3.4rem) / 1.05 var(--ar-titulo);
+}
+
+.goal {
+	margin-top: 0.5rem;
+	font: 700 1.5rem / 1.25 var(--ar-titulo);
+	text-wrap: balance;
+}
+
+.story {
+	margin-top: 0.7rem;
+	font-size: 1.1rem;
+}
+
+.secrecy {
+	margin-top: 0.7rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+	border-top: 2px solid var(--ar-tinta);
+}
+
+/* --- Móvil tumbado --- */
+@media (min-width: 560px) and (max-height: 559px) {
+	.closed {
+		gap: 0.7rem;
+	}
+
+	.closed .stamp {
+		font-size: 1.6rem;
+	}
+
+	.open {
+		max-width: none;
+	}
+
+	.content {
+		display: grid;
+		grid-template-columns: 42% minmax(0, 1fr);
+		gap: 1.1rem;
+		padding: 0.75rem 1rem;
+	}
+
+	/* El dibujo se queda quieto mientras se lee el informe */
+	.photo {
+		position: sticky;
+		top: 0;
+		align-self: start;
+	}
+
+	.report {
+		margin-top: 0;
+	}
+
+	.role {
+		font-size: 2.2rem;
+	}
+
+	.goal {
+		margin-top: 0.2rem;
+		font-size: 1.3rem;
+	}
+
+	.story,
+	.secrecy {
+		margin-top: 0.45rem;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+
+	.actions {
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 1rem;
+		padding-block: 0.5rem 0.7rem;
+	}
+
+	.actions button {
+		min-width: 50%;
+	}
+}
+
+/* --- Carpeta abierta sobre la mesa --- */
+@media (min-width: 1000px) and (min-height: 560px) {
+	.open {
+		display: grid;
+		grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(380px, 34vw, 450px);
+		column-gap: 1.4rem;
+		width: min(1250px, 100vw - 3rem);
+		max-width: none;
+		height: auto;
+		max-height: calc(100dvh - 2rem);
+		padding: 1.4rem;
+		border-top: 0;
+		border-radius: 4px 14px 8px 8px;
+		background: var(--ar-fibra), var(--ar-carton);
+		box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.6);
+	}
+
+	.content {
+		display: contents;
+	}
+
+	.photo {
+		grid-row: 1 / -1;
+		align-self: center;
+		padding: 0.75rem 0.75rem 0.9rem;
+		background: #fff;
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+		transform: rotate(-0.6deg);
+	}
+
+	.report {
+		min-height: 0;
+		margin: 0;
+		padding: 1.4rem 1.7rem 0.9rem;
+		overflow-y: auto;
+		border-top: 10px solid var(--rol);
+		background: var(--ar-grano), var(--ar-papel);
+	}
+
+	.actions {
+		grid-column: 2;
+		padding: 0.6rem 1.7rem 1.5rem;
+		border-top: 0;
+		background: var(--ar-grano), var(--ar-papel);
+	}
+}
+
+@keyframes aparece {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes cae {
+	from {
+		opacity: 0;
+		transform: translateY(-40px) rotate(-3deg);
+	}
+}
+
+@keyframes abre {
+	from {
+		opacity: 0;
+		transform: perspective(1400px) rotateY(-14deg) scale(0.96);
+	}
 }
