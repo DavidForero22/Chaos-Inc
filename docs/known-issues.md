@@ -10,7 +10,7 @@ Revisados el 23 de diciembre de 2026 jugando partidas con bots contra el servido
 | --- | --- |
 | Registro con correo y contraseña | No verifica el correo: alguien puede registrarse con uno ajeno e impedir que su dueño entre con Google o Discord. Hace falta configurar el envío de correos y decidir el flujo. |
 | `ExperienceService` / `experience.ts` | La fórmula de niveles está duplicada sin comprobación automática de que coincidan. Hoy coinciden. |
-| `frontend/public/achievements/` | Los archivos `*_big.png` y `*_sketch.png` no se usan. **No borrar** `ach_8_sketch.jpg`, `ach_9_sketch.jpg` ni `ach_10_sketch.jpg`: son las imágenes de tres logros. |
+| `frontend/public/achievements/` | Los archivos `*_sketch.png` y la mayoría de los `*_big.png` no se usan. **No borrar** `ach_5_big.png`, `ach_6_big.png` ni `ach_7_big.png` (salen en «Saber más»). **No borrar** `ach_8_sketch.jpg`, `ach_9_sketch.jpg` ni `ach_10_sketch.jpg`: son las imágenes de tres logros. |
 
 ## Ten en cuenta
 

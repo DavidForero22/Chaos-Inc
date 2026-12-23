@@ -167,6 +167,9 @@ export default function VersionTower() {
 											{release.notes.length > 0 && (
 												<section>
 													<h4>Notas de desarrollo</h4>
+													{release.quote && (
+														<blockquote className={styles.quote}>«{release.quote}»</blockquote>
+													)}
 													{release.notes.map((note) => (
 														<p key={note}>{note}</p>
 													))}

@@ -25,8 +25,8 @@ const ARTISTS = [
 		works: [
 			{ src: "/achievements/ach_6_big.png", alt: "Logro «Heredero del Poder»" },
 			{ src: "/achievements/ach_4.jpg", alt: "Logro «Abajo con el Trabajo»" },
-			{ src: "/achievements/ach_5.jpg", alt: "Logro «Solo ante el Peligro»" },
-			{ src: "/achievements/ach_7.jpg", alt: "Logro «Sin Bolsillos»" },
+			{ src: "/achievements/ach_5_big.png", alt: "Logro «Solo ante el Peligro»" },
+			{ src: "/achievements/ach_7_big.png", alt: "Logro «Sin Bolsillos»" },
 		],
 	},
 ];

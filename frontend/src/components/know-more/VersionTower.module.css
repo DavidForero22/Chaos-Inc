@@ -211,6 +211,17 @@
 	font: 700 1.25rem / 1.2 var(--ar-titulo);
 }
 
+/* La frase que abre las notas de desarrollo */
+.quote {
+	margin: 4px 0 18px;
+	padding: 14px 0 12px;
+	border: solid var(--negro);
+	border-width: 3px 0;
+	font: 700 clamp(1.45rem, 5vw, 1.9rem) / 1.12 var(--ar-titulo);
+	color: var(--ar-sello);
+	text-wrap: balance;
+}
+
 .content ul {
 	padding-left: 1.2rem;
 	list-style: square;
