@@ -262,4 +262,4 @@ Relevant behaviour:
 
 - **No notifications, no real time.** A new request does not show until the receiver reloads their inbox or profile.
 - **No user blocking and no limits** on friends or requests; lists are not paginated.
-- **Deleted users.** When an account is deleted (anonymised and soft-deleted, as happens with expired guests) **its `friendships` rows are not removed**, but the user stops appearing in friend lists. `ON DELETE CASCADE` would only act on a physical delete.
+- **Deleted users.** When an account is deleted (anonymised and soft-deleted, as happens with expired guests) **its `friendships` rows are removed** (`AccountAnonymizer`), since `ON DELETE CASCADE` would only act on a physical delete.

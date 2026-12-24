@@ -6,24 +6,35 @@ namespace App\Services\Admin;
 use App\Events\RoomStateUpdated;
 use App\Exceptions\UserException;
 use App\Models\User;
+use App\Services\Auth\AccountAnonymizer;
 use App\Support\CharacterLook;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
 class UserService
 {
-    public function getAllUsers($perPage = 20, array $filters = [])
+    /**
+     * Solo la administración busca por correo y filtra por rol, suspensión o última conexión:
+     * con esos filtros cualquiera podría deducir datos privados de otra persona.
+     */
+    public function getAllUsers($perPage = 20, array $filters = [], bool $isAdmin = false)
     {
         $query = User::query();
+
+        if (!$isAdmin) {
+            unset($filters['role'], $filters['status']);
+            if (($filters['sortField'] ?? null) === 'lastSeenAt') {
+                unset($filters['sortField']);
+            }
+        }
 
         // Filtro: Búsqueda por nombre
         if (!empty($filters['search'])) {
             $term = '%' . addcslashes($filters['search'], '%_\\') . '%';
-            $query->where(fn($q) => $q->where('username', 'LIKE', $term)->orWhere('email', 'LIKE', $term));
+            $query->where(fn($q) => $q->where('username', 'LIKE', $term)
+                ->when($isAdmin, fn($w) => $w->orWhere('email', 'LIKE', $term)));
         }
 
         // Filtro: Rol
@@ -74,7 +85,6 @@ class UserService
 
     public function updateUser($id, array $data)
     {
-        Log::info("Datos recibidos para actualizar el usuario", $data);
         $user = User::findOrFail($id);
 
         // EXTRAER CAMPOS DE ACCIÓN
@@ -173,27 +183,12 @@ class UserService
         return $user;
     }
 
-    public function deleteUser($id)
+    public function deleteUser($id): User
     {
-        // Usar transacciones evita inconsistencias si algo falla a la mitad
-        return DB::transaction(function () use ($id) {
-            $user = User::findOrFail($id);
+        $user = User::findOrFail($id);
+        app(AccountAnonymizer::class)->archive($user);
 
-            // Limpiar datos personales 
-            $user->update([
-                'username' => 'DeletedPlayer_' . $user->id,
-                'email'    => 'deleted_' . $user->id . '@example.com',
-                'password' => 'anonimized',
-                'look'     => null,
-            ]);
-            $user->forceFill(['avatar' => null])->save();
-
-            // Eliminar todas las vinculaciones sociales 
-            $user->socialAccounts()->delete();
-            $user->delete();
-
-            return $user;
-        });
+        return $user;
     }
 
     /**

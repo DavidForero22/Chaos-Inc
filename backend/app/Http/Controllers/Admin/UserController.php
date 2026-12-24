@@ -32,7 +32,7 @@ class UserController extends Controller
     {
         $filters = $request->only(['search', 'role', 'status', 'sortField', 'sortDir']);
 
-        $users = $this->userService->getAllUsers(20, $filters);
+        $users = $this->userService->getAllUsers(20, $filters, $request->user()->role === 'admin');
 
         return UserResource::collection($users);
     }
@@ -156,11 +156,10 @@ class UserController extends Controller
 
         Gate::authorize('delete', $targetUser);
 
-        $label = $targetUser->username;
-        $this->userService->deleteUser($id);
+        $deleted = $this->userService->deleteUser($id);
 
         if (request()->user()->id !== $targetUser->id) {
-            $this->audit->log(request()->user(), 'user.delete', 'user', $id, $label);
+            $this->audit->log(request()->user(), 'user.delete', 'user', $id, $deleted->username);
         }
         return response()->noContent();
     }

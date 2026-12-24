@@ -79,8 +79,7 @@ class SocialAuthService
         // no se quede un usuario "huérfano" en la base de datos.
         return DB::transaction(function () use ($socialUser, $provider) {
 
-            $displayName = $socialUser->getName() ?? $socialUser->getNickname() ?? 'user';
-            $username = $this->generateUsername($displayName);
+            $username = $this->generateUsername();
 
             $email = $socialUser->getEmail() ?? "{$provider}_{$socialUser->getId()}@oauth.noemail";
 
@@ -135,40 +134,16 @@ class SocialAuthService
         });
     }
 
-    private function generateUsername(string $displayName): string
+    /**
+     * Alias neutro: el nombre de Google o Discord puede ser el real, y aquí es público.
+     * Se puede cambiar desde el perfil.
+     */
+    private function generateUsername(): string
     {
-        // Limpiar caracteres extraños
-        $base = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $displayName));
-        $base = $base ?: 'user';
-        $base = substr($base, 0, 12);
-        $baseLower = strtolower($base);
+        do {
+            $username = 'Empleado_' . random_int(100000, 999999);
+        } while (User::withTrashed()->where('username', $username)->exists());
 
-        $existingUsernames = User::where('username', 'LIKE', $base . '%')
-            ->pluck('username')
-            ->filter(function ($username) use ($baseLower) {
-                return preg_match('/^' . preg_quote($baseLower, '/') . '(_[0-9]+)?$/i', strtolower($username));
-            })
-            ->toArray();
-
-        // Si no hay colisiones, el nombre base está libre
-        if (empty($existingUsernames)) {
-            return $base;
-        }
-
-        // Comprobación estricta ignorando mayúsculas/minúsculas
-        $lowercaseUsernames = array_map('strtolower', $existingUsernames);
-        if (!in_array($baseLower, $lowercaseUsernames)) {
-            return $base;
-        }
-
-        // Calcular el sufijo más alto
-        $maxSuffix = 1;
-        foreach ($existingUsernames as $username) {
-            if (preg_match('/_([0-9]+)$/', $username, $matches)) {
-                $maxSuffix = max($maxSuffix, (int)$matches[1]);
-            }
-        }
-
-        return $base . '_' . ($maxSuffix + 1);
+        return $username;
     }
 }

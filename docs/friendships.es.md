@@ -263,4 +263,4 @@ Comportamiento relevante:
 
 - **Sin notificaciones ni tiempo real.** Una solicitud nueva no se refleja hasta que el receptor recarga su bandeja o su perfil.
 - **Sin bloqueo de usuarios ni límites** de número de amigos ni de solicitudes; las listas no están paginadas.
-- **Usuarios eliminados.** Al borrar una cuenta (se anonimiza y se archiva con *soft delete*, y lo mismo ocurre con los invitados que caducan) **sus filas de `friendships` no se eliminan**, pero el usuario deja de aparecer en las listas de amigos. El `ON DELETE CASCADE` solo actuaría ante un borrado físico.
+- **Usuarios eliminados.** Al borrar una cuenta (se anonimiza y se archiva con *soft delete*, y lo mismo ocurre con los invitados que caducan) **sus filas de `friendships` se eliminan** (`AccountAnonymizer`), porque el `ON DELETE CASCADE` solo actuaría ante un borrado físico.

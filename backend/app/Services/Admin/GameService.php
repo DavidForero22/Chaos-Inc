@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 
 use App\Models\Game;
 use App\Models\GameUser;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class GameService
@@ -39,6 +40,16 @@ class GameService
     }
 
     /**
+     * Quien borra su cuenta a mitad de partida sigue en Redis con su nombre: aquí se guarda ya el anónimo.
+     */
+    private function anonymizeDeleted(array $players): array
+    {
+        $names = User::onlyTrashed()->whereIn('id', array_filter(array_column($players, 'user_id')))->pluck('username', 'id');
+
+        return array_map(fn($p) => [...$p, 'display_name' => $names[$p['user_id'] ?? 0] ?? $p['display_name']], $players);
+    }
+
+    /**
      * Crea una partida y vincula a los jugadores con sus estadísticas y uso de cartas.
      */
     public function createGame(array $validatedData)
@@ -53,7 +64,7 @@ class GameService
             ]);
 
             // Insertar los expedientes de cada jugador
-            foreach ($validatedData['players'] as $player) {
+            foreach ($this->anonymizeDeleted($validatedData['players']) as $player) {
                 \App\Models\GameUser::create([
                     'game_id'         => $game->id,
                     'user_id'         => $player['user_id'] ?? null,
@@ -114,7 +125,7 @@ class GameService
         ]);
 
         // Crear los registros game_user para cada jugador
-        foreach ($playersData as $player) {
+        foreach ($this->anonymizeDeleted($playersData) as $player) {
             // Solo guardar si no es invitado
             if (!$player['is_guest'] && $player['user_id']) {
                 GameUser::create([

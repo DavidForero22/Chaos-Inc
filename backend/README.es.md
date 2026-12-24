@@ -304,7 +304,7 @@ Todos los *jobs* se ejecutan en la cola `redis`. Usan **tokens únicos** para ig
 | `CheckVictoryJob` | Condición de victoria por abandono (12 s) | Confirma y cierra la partida. |
 | `CleanupRoomJob` | Fin de partida (10 s) | Borra todas las claves de la sala en Redis. |
 
-**Tarea programada** (`routes/console.php`): `purge-guests`, cada hora. Anonimiza (`DeletedGuest_{id}`) y archiva (*soft delete*) los invitados con más de 24 horas, manteniendo intactas las estadísticas de sus partidas. También se puede lanzar a mano: `php artisan guests:purge`.
+**Tarea programada** (`routes/console.php`): `purge-guests`, cada hora. Anonimiza (`DeletedGuest_{id}`) y archiva (*soft delete*) los invitados con más de 24 horas, manteniendo las estadísticas de sus partidas con ese nombre anónimo. También se puede lanzar a mano: `php artisan guests:purge`.
 
 ---
 

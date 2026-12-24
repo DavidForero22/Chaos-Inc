@@ -208,7 +208,7 @@ flowchart TD
 
 | Campo | Valor |
 | --- | --- |
-| `username` | Generado desde el nombre del proveedor (ver abajo). |
+| `username` | Alias neutro generado al azar (ver abajo). |
 | `email` | El del proveedor, o `{provider}_{id}@oauth.noemail` si no lo entrega. |
 | `password` | `null` (sin contraseña). |
 | `role` | `user`. |
@@ -218,11 +218,7 @@ Se vincula además su primera cuenta social (`provider_name`, `provider_id`).
 
 ### Generación del nombre de usuario
 
-`generateUsername` parte del nombre (o *nickname*) del proveedor:
-
-1. Sustituye espacios por `_` y elimina todo lo que no sea `A-Z`, `a-z`, `0-9` o `_` (si queda vacío, usa `user`).
-2. Lo recorta a **12 caracteres**.
-3. Si ya existe (sin distinguir mayúsculas), añade un sufijo `_N` con el siguiente número libre (`Ana`, `Ana_2`, `Ana_3`…).
+`generateUsername` asigna un **alias neutro**, `Empleado_` y seis cifras al azar que no estén en uso. El nombre del proveedor no se usa porque puede ser el real y aquí sería público. Se cambia desde el perfil.
 
 ---
 

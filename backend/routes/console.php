@@ -4,9 +4,8 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use App\Models\User;
+use App\Services\Auth\AccountAnonymizer;
 
 /**
  * Purgar invitados expirados (Con Anonimización y Soft Delete)
@@ -25,15 +24,8 @@ $purgeGuestsTask = function () {
         // Limpiar cualquier sesión activa en la base de datos 
         DB::table('sessions')->where('user_id', $guest->id)->delete();
 
-        // Anonimanizar los datos para mantener el historial del juego intacto
-        $guest->update([
-            'username' => 'DeletedGuest_' . $guest->id,
-            'email'    => 'deleted_guest_' . $guest->id . '_' . time() . '@example.com',
-            'password' => Hash::make(Str::random(32)),
-        ]);
-
-        // Apilcar Borrado Suave (Soft Delete)
-        $guest->delete();
+        // Anonimizar los datos (también en sus partidas) y archivar la cuenta
+        app(AccountAnonymizer::class)->archive($guest);
     }
 
     return $count;

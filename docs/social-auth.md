@@ -208,7 +208,7 @@ flowchart TD
 
 | Field | Value |
 | --- | --- |
-| `username` | Generated from the provider name (below). |
+| `username` | Random neutral alias (below). |
 | `email` | The provider's, or `{provider}_{id}@oauth.noemail` if none. |
 | `password` | `null`. |
 | `role` | `user`. |
@@ -218,11 +218,7 @@ Its first social account is linked too (`provider_name`, `provider_id`).
 
 ### Username generation
 
-`generateUsername` starts from the provider name (or nickname):
-
-1. Spaces become `_` and everything other than `A-Z`, `a-z`, `0-9` or `_` is removed (`user` if nothing is left).
-2. It is cut to **12 characters**.
-3. If taken (case-insensitive), a `_N` suffix with the next free number is added (`Ana`, `Ana_2`, `Ana_3`…).
+`generateUsername` assigns a **neutral alias**, `Empleado_` plus six random unused digits. The provider name is not used because it may be the person's real name and would be public here. It can be changed from the profile.
 
 ---
 

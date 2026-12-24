@@ -132,7 +132,8 @@ export default function ProfileActions({
 				{!confirmDelete ? (
 					<>
 						<p className={styles.cardText}>
-							Borrar la cuenta elimina tu historial, tus logros y tus amigos.{" "}
+							Borrar la cuenta elimina tus datos, tus logros y tus amigos. Tus partidas se
+							conservan con un nombre anónimo.{" "}
 							<strong>No se puede deshacer.</strong>
 						</p>
 						<button
@@ -157,8 +158,9 @@ export default function ProfileActions({
 							¿Seguro que quieres borrar tu cuenta?
 						</p>
 						<p id="warning-description" className={styles.cardText}>
-							Esta acción es <strong>irreversible</strong>. Todos tus registros,
-							logros y estadísticas se eliminarán de los servidores de Chaos Resources.
+							Esta acción es <strong>irreversible</strong>. Se eliminarán tu correo, tus
+							accesos, tu personaje, tus logros y tus amistades. En las partidas que jugaste
+							aparecerá un nombre anónimo en lugar del tuyo.
 						</p>
 						<div
 							className={styles.actionsRow}
