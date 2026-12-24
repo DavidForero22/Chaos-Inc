@@ -74,9 +74,15 @@ export function toLook(value: unknown): CharacterLook {
 	) as CharacterLook;
 }
 
+/** Peinados que salen al azar con cada género. A mano se puede elegir cualquiera */
+const RANDOM_HAIR: Record<CharacterLook["gender"], CharacterLook["hair"][]> = {
+	hombre: ["corto", "pompadour", "rizado", "calva"],
+	mujer: ["larga", "media", "mono", "coleta"],
+};
+
 /**
  * Un personaje al azar, gesto incluido salvo que se pida uno fijo; los complementos salen menos
- * para no recargarlo. Las mujeres salen sin vello, y las piezas especiales solo si están desbloqueadas.
+ * para no recargarlo. El pelo va con el género, las mujeres salen sin vello, y las piezas especiales solo si están desbloqueadas.
  */
 export function randomLook(mood?: CharacterLook["mood"], unlocked: readonly string[] = []): CharacterLook {
 	const pick = (piece: Piece) => {
@@ -85,7 +91,9 @@ export function randomLook(mood?: CharacterLook["mood"], unlocked: readonly stri
 		return optional && Math.random() < 0.4 ? "nada" : options[Math.floor(Math.random() * options.length)];
 	};
 	const look = toLook({ ...Object.fromEntries(PIECE_KEYS.map((piece) => [piece, pick(piece)])), ...(mood && { mood }) });
-	return look.gender === "mujer" ? { ...look, facial: "nada" } : look;
+	const hairs = RANDOM_HAIR[look.gender];
+	const hair = hairs[Math.floor(Math.random() * hairs.length)];
+	return { ...look, hair, facial: look.gender === "mujer" ? "nada" : look.facial };
 }
 
 export const sameLook = (a: CharacterLook, b: CharacterLook) => PIECE_KEYS.every((piece) => a[piece] === b[piece]);
