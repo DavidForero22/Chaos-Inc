@@ -86,7 +86,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 			else localStorage.removeItem("achievements");
 		}
 		set({
-			id,
+			// El servidor lo manda como número y aquí siempre es texto: si cambiara de tipo al
+			// confirmar la sesión, la partida creería que eres otro y volvería a entrar en la sala
+			id: id === null ? null : String(id),
 			user,
 			look,
 			isGuest,
