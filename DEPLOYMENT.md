@@ -64,9 +64,18 @@ For Google or Discord sign-in, register `https://api.mydomain.com/auth/{provider
 ```bash
 git pull
 sudo docker compose -f docker-compose-vps.yml --env-file .env.vps up -d --build
+```
 
-# Backup
-sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec -T mysql sh -c 'mysqldump --no-tablespaces -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' > backup.sql
+The `backup` service saves a daily copy of the database in `./backups` and deletes copies older than 14 days. Copy them off the server too: if the disk is lost, so are they. To restore one (it replaces the current data):
+
+```bash
+gunzip -c backups/chaosinc-YYYY-MM-DD.sql.gz | sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec -T mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'
+```
+
+The `SUPER_ADMIN_*` account is only created when there is no administrator: changing those variables later does not change its password. If you lose it:
+
+```bash
+sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec backend php artisan admin:password email@example.com
 ```
 
 `down -v` deletes the database and the avatars: do not use it in production.

@@ -19,6 +19,7 @@ use App\Services\Game\Engine\TurnService;
 use App\Services\Game\Status\DisconnectionService;
 use Illuminate\Support\Facades\Redis;
 use App\Support\LiveGameHelper;
+use App\Support\RoomLock;
 use App\Support\RoomLogger;
 use App\Support\RoomSnapshot;
 
@@ -104,7 +105,7 @@ class LiveGameService
 
         // Esta comprobación puede nombrar un jefe interino: si actúa, hay que releer la sala
         if ($snapshot->bossIsOffline()) {
-            $this->disconnectionService->checkBossGracePeriod($roomId);
+            RoomLock::run("room:{$roomId}", fn() => $this->disconnectionService->checkBossGracePeriod($roomId));
             $snapshot = RoomSnapshot::load($roomId, $playerId);
         }
 

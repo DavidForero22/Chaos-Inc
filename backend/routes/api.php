@@ -22,6 +22,7 @@ use App\Http\Middleware\BlockDuringMaintenance;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\IsAdmin;
 use App\Http\Middleware\IsDebugRoom;
+use App\Http\Middleware\SerializeRoom;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
@@ -43,7 +44,7 @@ Route::get('/health', function () {
 
 Route::prefix('v1')->group(function () {
 
-    Broadcast::routes(['middleware' => ['auth:sanctum']]);
+    Broadcast::routes(['middleware' => ['auth:sanctum', EnsureAccountActive::class]]);
 
     // Rutas de autenticacion
     Route::middleware(['throttle:auth'])->group(function () {
@@ -72,29 +73,29 @@ Route::prefix('v1')->group(function () {
         // ESCUDO JUEGO: Rutas de juego y salas
         // ==========================================================
         Route::middleware(['throttle:game-actions'])->group(function () {
-            Route::post('/rooms/{id}/join', [LiveRoomController::class, 'join'])->middleware(BlockDuringMaintenance::class);
-            Route::post('/rooms/{id}/leave', [LiveRoomController::class, 'leave']);
-            Route::post('/rooms/{id}/kick', [LiveRoomController::class, 'kick']);
+            Route::post('/rooms/{id}/join', [LiveRoomController::class, 'join'])->middleware([BlockDuringMaintenance::class, SerializeRoom::class]);
+            Route::post('/rooms/{id}/leave', [LiveRoomController::class, 'leave'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/kick', [LiveRoomController::class, 'kick'])->middleware(SerializeRoom::class);
             Route::post('/rooms', [RoomController::class, 'store'])->middleware(BlockDuringMaintenance::class);
-            Route::put('/rooms/{id}', [RoomController::class, 'update']);
+            Route::put('/rooms/{id}', [RoomController::class, 'update'])->middleware(SerializeRoom::class);
 
-            Route::post('/rooms/{id}/start', [LiveGameController::class, 'start']);
+            Route::post('/rooms/{id}/start', [LiveGameController::class, 'start'])->middleware(SerializeRoom::class);
             Route::post('/rooms/{id}/sync', [LiveGameController::class, 'sync']);
-            Route::post('/rooms/{id}/action', [LiveGameController::class, 'action']);
-            Route::post('/rooms/{id}/end-turn', [LiveGameController::class, 'endTurn']);
+            Route::post('/rooms/{id}/action', [LiveGameController::class, 'action'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/end-turn', [LiveGameController::class, 'endTurn'])->middleware(SerializeRoom::class);
 
-            Route::post('/rooms/{id}/react', [LiveGameController::class, 'react']);
-            Route::post('/rooms/{id}/react-discard', [LiveGameController::class, 'reactDiscard']);
-            Route::post('/rooms/{id}/discard', [LiveGameController::class, 'discard']);
+            Route::post('/rooms/{id}/react', [LiveGameController::class, 'react'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/react-discard', [LiveGameController::class, 'reactDiscard'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/discard', [LiveGameController::class, 'discard'])->middleware(SerializeRoom::class);
 
             Route::post('/rooms/{id}/report-disconnect', [LiveRoomController::class, 'reportDisconnect']);
 
-            Route::post('/rooms/{id}/luck-challenge', [LiveGameController::class, 'resolveLuckChallenge']);
-            Route::post('/rooms/{id}/react-multi', [LiveGameController::class, 'reactMulti']);
-            Route::post('/rooms/{room}/discard-perks', [LiveGameController::class, 'discardPerks']);
+            Route::post('/rooms/{id}/luck-challenge', [LiveGameController::class, 'resolveLuckChallenge'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/react-multi', [LiveGameController::class, 'reactMulti'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{room}/discard-perks', [LiveGameController::class, 'discardPerks'])->middleware(SerializeRoom::class);
 
             Route::post('/rooms/{id}/debug', [DebugController::class, 'handle'])
-                ->middleware([IsAdmin::class, IsDebugRoom::class]);
+                ->middleware([IsAdmin::class, IsDebugRoom::class, SerializeRoom::class]);
 
             Route::get('/gallery', [\App\Http\Controllers\GalleryController::class, 'index']);
         });

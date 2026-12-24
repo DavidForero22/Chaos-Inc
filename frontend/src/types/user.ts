@@ -32,9 +32,10 @@ export interface FriendRequest {
 export interface UserRecord {
 	id: number;
 	username: string;
+	/** Solo en la cuenta propia o para la administración */
 	hasPassword?: boolean;
 	email?: string;
-	role: string;
+	role?: string;
 	look: CharacterLook;
 	socialAccounts?: SocialAccountInfo[];
 	isGuest: boolean;

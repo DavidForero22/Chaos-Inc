@@ -47,6 +47,18 @@ class UpdateUserRequest extends FormRequest
             }
         }
 
+        // Cambiar el correo o la contraseña propios exige la actual: una sesión robada no basta
+        if ($authUser && $authUser->id === $targetUser->id && !$targetUser->is_guest) {
+            $rules['password'] = 'nullable|string|min:8|max:128';
+
+            $email = $this->input('email');
+            $changesEmail = isset($rules['email']) && is_string($email) && $email !== '' && $email !== $targetUser->email;
+
+            if ($targetUser->password !== null && ($changesEmail || $this->filled('password'))) {
+                $rules['current_password'] = 'required|string|max:128|current_password:web';
+            }
+        }
+
         return $rules;
     }
 
@@ -56,6 +68,8 @@ class UpdateUserRequest extends FormRequest
             'username.unique' => 'Este nombre de usuario ya está en uso por otro jugador.',
             'email.email'     => 'Por favor, proporciona una dirección de correo electrónico válida.',
             'email.unique'    => 'Este correo electrónico ya está vinculado a otra cuenta.',
+            'current_password.*' => 'Escribe tu contraseña actual correctamente para cambiar el correo o la contraseña.',
+            'password.max'    => 'La contraseña no puede superar 128 caracteres.',
             'password.min'    => 'La contraseña debe tener al menos 8 caracteres.',
             'role.in'         => 'El rol seleccionado no es válido.',
             'activeAchievements.array' => 'El formato de los logros no es válido.',

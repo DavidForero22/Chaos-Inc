@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class ResolveSingleAttackJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, Middleware\SerializesRoom;
 
     protected $roomId;
     protected $attackerId;

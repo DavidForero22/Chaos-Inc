@@ -21,7 +21,7 @@ class ExportController extends Controller
 
     public function users(Request $request): StreamedResponse
     {
-        $filters = $request->only(['search', 'role', 'status']);
+        $filters = $this->textFilters($request, ['search', 'role', 'status']);
         $this->audit->log($request->user(), 'export.users', null, null, null, $filters);
 
         return $this->export->users($filters);
@@ -29,7 +29,7 @@ class ExportController extends Controller
 
     public function games(Request $request): StreamedResponse
     {
-        $filters = $request->only(['winner', 'players']);
+        $filters = $this->textFilters($request, ['winner', 'players']);
         $this->audit->log($request->user(), 'export.games', null, null, null, $filters);
 
         return $this->export->games($filters);

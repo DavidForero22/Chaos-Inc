@@ -12,9 +12,18 @@
     root * /var/www/html/public
     php_server
 
-    # Pasar la información real de la IP y el protocolo a Laravel
+    # Cabeceras de seguridad de las respuestas
     header {
-        X-Forwarded-Proto {http.request.scheme}
-        X-Forwarded-For {http.request.remote.host}
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        -Server
+        -X-Powered-By
     }
+
+    # La API solo devuelve datos: nada que cargar ni que mostrar dentro de otra página
+    @api path /api/* /sanctum/* /broadcasting/*
+    header @api Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 }

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Redis;
 
 class LiveRoomController extends Controller
 {
+    use ReadsGameToken;
+
     protected $liveRoomService;
 
     public function __construct(LiveRoomService $liveRoomService)
@@ -38,9 +40,7 @@ class LiveRoomController extends Controller
 
     public function leave(Request $request, $id)
     {
-        $gameToken = $request->header('X-Game-Token')
-            ?? $request->input('game_token')
-            ?? $request->query('game_token');
+        $gameToken = $this->gameToken($request);
 
         $playerIdFromRedis = $gameToken
             ? Redis::get("room:{$id}:token:{$gameToken}")
@@ -70,9 +70,7 @@ class LiveRoomController extends Controller
     public function kick(KickPlayerRequest $request, $id)
     {
         $user = $request->user();
-        $gameToken = $request->header('X-Game-Token')
-            ?? $request->input('game_token')
-            ?? $request->query('game_token');
+        $gameToken = $this->gameToken($request);
 
         $adminIdFromRedis = Redis::get("room:{$id}:token:{$gameToken}");
 
@@ -89,7 +87,15 @@ class LiveRoomController extends Controller
 
     public function reportDisconnect(string $roomId, Request $request)
     {
-        $targetPlayerId = (string) $request->input('disconnected_player_id');
+        $data = $request->validate(['disconnected_player_id' => 'required|integer']);
+        $targetPlayerId = (string) $data['disconnected_player_id'];
+        $playersKey = "room:{$roomId}:players";
+
+        // Solo avisa quien está en la sala, y solo de alguien que también está
+        if (!Redis::sismember($playersKey, (string) $request->user()->id) || !Redis::sismember($playersKey, $targetPlayerId)) {
+            return response()->json(['status' => 'ignored', 'reason' => 'not_in_room']);
+        }
+
         $disconnectKey = "room:{$roomId}:disconnecting:{$targetPlayerId}";
 
         // Si ya existe el lock, ignorar 
@@ -97,16 +103,14 @@ class LiveRoomController extends Controller
             return response()->json(['status' => 'ignored', 'reason' => 'already_processing']);
         }
 
-        // Comprobar socket
-        $pusher = Broadcast::driver()->getPusher();
-        $channelName = "presence-room.{$roomId}";
-
-        $isSocketAlive = false;
+        // Comprobar socket. Si Reverb no contesta no se sabe quién sigue conectado: no se echa a nadie
         try {
-            $response = $pusher->get_users_info($channelName);
+            $response = Broadcast::driver()->getPusher()->get_users_info("presence-room.{$roomId}");
             $isSocketAlive = collect($response->users ?? [])->contains('id', $targetPlayerId);
         } catch (\Exception $e) {
-            $isSocketAlive = false;
+            Log::warning('LiveRoomController.php::reportDisconnect() - Reverb no responde.', ['message' => $e->getMessage()]);
+
+            return response()->json(['status' => 'ignored', 'reason' => 'socket_status_unknown']);
         }
 
         if ($isSocketAlive) {

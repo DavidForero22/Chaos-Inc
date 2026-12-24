@@ -9,6 +9,8 @@ use App\Exceptions\RoomException;
 use App\Http\Resources\RoomResource;
 use App\Services\Game\Engine\ExperienceService;
 use App\Support\CharacterLook;
+use App\Support\RoomLock;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
@@ -196,9 +198,15 @@ class RoomService
 
     public function createRoom(array $data, string $ownerId, string $ownerName): array
     {
-        // Usar el ID para comprobar si el jugador ya está en una sala
+        // De una en una por jugador: varias peticiones a la vez no crean varias salas
+        return RoomLock::run("player:{$ownerId}", fn() => $this->create($data, $ownerId, $ownerName));
+    }
+
+    private function create(array $data, string $ownerId, string $ownerName): array
+    {
+        // Usar el ID para comprobar si el jugador ya está en una sala que siga abierta
         $currentRoom = Redis::get("player:{$ownerId}:room");
-        if ($currentRoom) {
+        if ($currentRoom && Redis::exists("room:{$currentRoom}:info")) {
             throw new \Exception("Ya tienes una partida en curso en la sala {$currentRoom}.", 400);
         }
 
@@ -311,7 +319,8 @@ class RoomService
         event(new RoomListUpdated($roomId));
         event(new RoomStateUpdated($roomId));
 
-        return array_merge($currentInfo, $updatedInfo);
+        // Ni siquiera el líder necesita la contraseña cifrada
+        return Arr::except(array_merge($currentInfo, $updatedInfo), 'password');
     }
 
     public function deleteRoom(string $roomId): void

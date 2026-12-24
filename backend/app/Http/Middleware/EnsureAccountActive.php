@@ -9,9 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Corta la sesión de las cuentas suspendidas y apunta la última conexión.
- * La sesión va en una cookie, así que no se puede borrar desde el servidor:
- * por eso se comprueba en cada petición autenticada.
+ * Corta la sesión de las cuentas suspendidas o cerradas en todos los dispositivos,
+ * y apunta la última conexión.
  */
 class EnsureAccountActive
 {
@@ -30,6 +29,17 @@ class EnsureAccountActive
                 'errorType' => 'ACCOUNT_SUSPENDED',
                 'message'   => $user->suspensionMessage(),
             ], 403);
+        }
+
+        // Sesiones cerradas desde otro dispositivo o por un cambio de contraseña
+        $version = $user && $request->hasSession() ? $request->session()->get('session_version') : null;
+        if ($version !== null && (int) $version !== (int) $user->session_version) {
+            // Solo esta sesión: logout() cambiaría el «recordarme» de las que siguen abiertas
+            Auth::guard('web')->logoutCurrentDevice();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return response()->json(['message' => 'Tu sesión se ha cerrado. Vuelve a entrar.'], 401);
         }
 
         // Última conexión: como mucho una escritura cada 5 minutos por usuario

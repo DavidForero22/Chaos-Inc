@@ -1,3 +1,4 @@
+# Los puertos solo se abren en el propio servidor: delante va un proxy inverso con HTTPS.
 services:
   # FRONTEND (React + Vite)
   frontend:
@@ -11,7 +12,7 @@ services:
         - VITE_REVERB_PORT=8080 
         - VITE_REVERB_SCHEME=http 
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
 
@@ -21,7 +22,7 @@ services:
       context: .
       dockerfile: ./docker/Dockerfile.php
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     volumes:
       - storage_data:/var/www/html/storage/app
     env_file:
@@ -48,7 +49,7 @@ services:
       context: .
       dockerfile: ./docker/Dockerfile.php
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
     depends_on:
       redis:
@@ -142,7 +143,7 @@ services:
     container_name: chaosinc_valkey
     restart: always
     command: >
-      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} & 
+      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} --maxmemory 256mb --maxmemory-policy noeviction & 
              sleep 2; 
              valkey-cli -a ${REDIS_PASSWORD} flushall; 
              wait"

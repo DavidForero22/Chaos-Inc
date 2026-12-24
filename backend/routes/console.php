@@ -45,6 +45,28 @@ Artisan::command('guests:purge', function () use ($purgeGuestsTask) {
 })->purpose('Anonimiza y archiva invitados con más de 24h de antigüedad');
 
 
+// COMANDO MANUAL: recuperar el acceso de un administrador
+Artisan::command('admin:password {email}', function (string $email) {
+    $admin = User::where('email', $email)->where('role', 'admin')->first();
+
+    if (!$admin) {
+        $this->error('No hay ningún administrador con ese correo.');
+        return 1;
+    }
+
+    $password = (string) $this->secret('Contraseña nueva (mínimo 8 caracteres)');
+
+    if (mb_strlen($password) < 8) {
+        $this->error('La contraseña debe tener al menos 8 caracteres.');
+        return 1;
+    }
+
+    $admin->update(['password' => $password]);
+    $admin->closeSessions();
+    $this->info('Contraseña cambiada. Se han cerrado sus sesiones.');
+})->purpose('Cambia la contraseña de un administrador');
+
+
 // TAREA PROGRAMADA (Cada hora)
 Schedule::call($purgeGuestsTask)
     ->hourly()

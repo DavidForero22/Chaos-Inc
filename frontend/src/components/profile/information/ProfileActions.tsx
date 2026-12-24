@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./ProfileActions.module.css";
 import EditProfileModal from "./EditProfileModal.tsx";
+import CloseSessionsModal from "./CloseSessionsModal.tsx";
 import type { UserRecord } from "../../../types/user.ts";
 
 interface ProfileActionsProps {
@@ -21,6 +22,7 @@ export default function ProfileActions({
 }: ProfileActionsProps) {
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+	const [isCloseSessionsOpen, setIsCloseSessionsOpen] = useState(false);
 	const [isUpdating, setIsUpdating] = useState(false);
 
 	// Referencias para gestión de foco
@@ -106,7 +108,7 @@ export default function ProfileActions({
 			</h2>
 			<p className={styles.cardText}>
 				Cambia tu nombre, tu correo o tu contraseña, o cierra la sesión en este
-				dispositivo.
+				dispositivo o en todos.
 			</p>
 
 			<div className={styles.actionsRow} role="group" aria-label="Acciones de perfil">
@@ -125,6 +127,14 @@ export default function ProfileActions({
 					onClick={handleLogout}
 				>
 					Cerrar sesión
+				</button>
+				<button
+					type="button"
+					className="ar-btn ar-btn--sm ar-btn--sec"
+					onClick={() => setIsCloseSessionsOpen(true)}
+					aria-haspopup="dialog"
+				>
+					Cerrar todas las sesiones
 				</button>
 			</div>
 
@@ -187,6 +197,13 @@ export default function ProfileActions({
 					</div>
 				)}
 			</div>
+
+			{isCloseSessionsOpen && user && (
+				<CloseSessionsModal
+					hasPassword={user.hasPassword !== false}
+					onClose={() => setIsCloseSessionsOpen(false)}
+				/>
+			)}
 
 			{isEditModalOpen && user && (
 				<EditProfileModal

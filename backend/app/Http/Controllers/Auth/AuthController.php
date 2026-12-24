@@ -13,6 +13,7 @@ use App\Services\Game\Engine\AchievementService;
 use App\Support\CharacterLook;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -101,24 +102,25 @@ class AuthController extends Controller
 
     public function logoutAll(Request $request)
     {
-        $request->validate([
-            'password' => 'required|string',
-        ]);
+        $user = $request->user();
 
-        // Verificar contraseña
-        if (!Hash::check($request->password, $request->user()->password)) {
-            return response()->json([
-                'message' => 'La contraseña proporcionada es incorrecta'
-            ], 403);
+        // Quien entra con Google o Discord puede no tener contraseña
+        if ($user->password !== null) {
+            $request->validate(
+                ['password' => 'required|string|max:128'],
+                ['password.*' => 'Escribe tu contraseña.']
+            );
+
+            if (!Hash::check($request->input('password'), $user->password)) {
+                throw ValidationException::withMessages(['password' => 'La contraseña no es correcta.']);
+            }
         }
 
-        Auth::logoutOtherDevices($request->password);
-        Auth::guard('web')->logout();
+        $user->closeSessions();
+        Auth::guard('web')->logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json([
-            'message' => 'Se han cerrado todas las sesiones en todos los dispositivos de forma segura'
-        ], 200);
+        return response()->json(['message' => 'Se han cerrado todas tus sesiones.'], 200);
     }
 }

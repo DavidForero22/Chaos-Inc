@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessDisconnectionJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, Middleware\SerializesRoom;
 
     public function __construct(
         public string $roomId,

@@ -68,6 +68,10 @@ export default function PrivacyPage() {
 				<li>
 					<strong>Registros de errores de la aplicación:</strong> 14 días.
 				</li>
+				<li>
+					<strong>Copias de seguridad:</strong> 14 días. Lo que borres puede seguir en ellas hasta que
+					caduquen.
+				</li>
 			</ul>
 
 			<h2>Quién más interviene</h2>

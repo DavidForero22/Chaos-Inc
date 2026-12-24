@@ -6,6 +6,7 @@ namespace App\Providers;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -48,6 +49,13 @@ class AppServiceProvider extends ServiceProvider
                 // Techo por IP: crear muchos invitados no multiplica los intentos
                 Limit::perMinute(600)->by('ip:' . $request->ip()),
             ];
+        });
+
+        // Cada sesión recuerda con qué versión de la cuenta se abrió (ver EnsureAccountActive)
+        Event::listen(Login::class, function (Login $event) {
+            if (request()->hasSession()) {
+                request()->session()->put('session_version', (int) ($event->user->session_version ?? 1));
+            }
         });
 
         Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {

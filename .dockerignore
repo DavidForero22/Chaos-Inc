@@ -3,3 +3,7 @@ backend/public/storage
 **/.env.vps
 **/node_modules
 backend/vendor
+backend/bootstrap/cache/*.php
+backend/storage/logs/*.log
+backups
+tmp

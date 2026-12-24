@@ -151,6 +151,7 @@ class UserService
         $user->update([
             'password' => Hash::make($rawPassword)
         ]);
+        $user->closeSessions();
 
         return $rawPassword;
     }

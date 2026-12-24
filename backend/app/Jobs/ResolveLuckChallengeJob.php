@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 
 class ResolveLuckChallengeJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, Middleware\SerializesRoom;
 
     protected $roomId;
     protected $playerId;

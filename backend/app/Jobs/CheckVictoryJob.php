@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Redis;
 
 class CheckVictoryJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, Middleware\SerializesRoom;
 
     public function __construct(
         private readonly string $roomId,

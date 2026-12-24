@@ -22,6 +22,7 @@ export default function EditProfileModal({
 	const [username, setUsername] = useState(user?.username || "");
 	const [email, setEmail] = useState(user?.email || "");
 	const [password, setPassword] = useState("");
+	const [currentPassword, setCurrentPassword] = useState("");
 
 	// ESTADOS PARA ERRORES
 	const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -29,6 +30,10 @@ export default function EditProfileModal({
 
 	const isOAuthUser =
 		(user?.socialAccounts && user.socialAccounts.length > 0) || false;
+
+	const changesEmail = !isOAuthUser && email.trim() !== "" && email !== user?.email;
+	const needsCurrentPassword =
+		user?.hasPassword !== false && (changesEmail || password.trim() !== "");
 
 	const handleSubmit = async (e: FormEvent) => {
 		e.preventDefault();
@@ -40,9 +45,9 @@ export default function EditProfileModal({
 		const payload: any = {};
 		if (username.trim() !== "" && username !== user?.username)
 			payload.username = username;
-		if (!isOAuthUser && email !== user?.email && email.trim() !== "")
-			payload.email = email;
+		if (changesEmail) payload.email = email;
 		if (password.trim() !== "") payload.password = password;
+		if (needsCurrentPassword) payload.current_password = currentPassword;
 
 		try {
 			// Esperar la respuesta. Si falla, saltará al catch
@@ -162,6 +167,33 @@ export default function EditProfileModal({
 					</p>
 				)}
 			</div>
+
+			{needsCurrentPassword && (
+				<div className={styles.formGroup}>
+					<label htmlFor="current-password-input" className={styles.label}>
+						CONTRASEÑA ACTUAL
+					</label>
+					<input
+						id="current-password-input"
+						autoComplete="current-password"
+						type="password"
+						className={`${styles.input} ${fieldErrors.current_password ? styles.inputError : ""}`}
+						value={currentPassword}
+						onChange={(e) => setCurrentPassword(e.target.value)}
+						required
+						aria-invalid={!!fieldErrors.current_password}
+						aria-describedby={`${fieldErrors.current_password ? "current-password-error" : ""} current-password-hint`.trim()}
+					/>
+					<p id="current-password-hint" className={styles.hint}>
+						Hace falta para cambiar el correo o la contraseña.
+					</p>
+					{fieldErrors.current_password && (
+						<p id="current-password-error" className={styles.errorText} role="alert">
+							{fieldErrors.current_password[0]}
+						</p>
+					)}
+				</div>
+			)}
 		</ModalLayout>
 	);
 }

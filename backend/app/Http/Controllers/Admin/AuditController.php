@@ -17,7 +17,7 @@ class AuditController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $page = $this->audit->paginate($request->only(['action', 'admin', 'target']));
+        $page = $this->audit->paginate($this->textFilters($request, ['action', 'admin', 'target']));
 
         return response()->json([
             'data' => collect($page->items())->map(fn($a) => [

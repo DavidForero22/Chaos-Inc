@@ -1,0 +1,21 @@
+# Propone actualizaciones cada mes. Los avisos de seguridad llegan en cuanto se publican.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /frontend
+    target-branch: dev
+    schedule: { interval: monthly }
+    groups:
+      menores: { update-types: [minor, patch] }
+
+  - package-ecosystem: composer
+    directory: /backend
+    target-branch: dev
+    schedule: { interval: monthly }
+    groups:
+      menores: { update-types: [minor, patch] }
+
+  - package-ecosystem: docker
+    directory: /docker
+    target-branch: dev
+    schedule: { interval: monthly }

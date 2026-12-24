@@ -12,6 +12,7 @@ use App\Services\Auth\TokenService;
 use App\Services\Game\Status\DisconnectionService;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Services\Game\Status\ReconnectionService;
+use App\Support\RoomLock;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Hash;
@@ -26,6 +27,12 @@ class LiveRoomService
     ) {}
 
     public function joinRoom(string $roomId, string $playerId, string $playerName, ?string $password = null): array
+    {
+        // Sin esto, el mismo jugador podría entrar en dos salas a la vez
+        return RoomLock::run("player:{$playerId}", fn() => $this->join($roomId, $playerId, $playerName, $password));
+    }
+
+    private function join(string $roomId, string $playerId, string $playerName, ?string $password): array
     {
         $currentRoom = Redis::get("player:{$playerId}:room");
 
@@ -106,8 +113,10 @@ class LiveRoomService
         $roomInfoKey  = "room:{$roomId}:info";
         $roomStateKey = "room:{$roomId}:state";
 
-        // Quitar la relación global antes de validar
-        Redis::del("player:{$playerId}:room");
+        // Quitar la relación global antes de validar, solo si es con esta sala
+        if (Redis::get("player:{$playerId}:room") === $roomId) {
+            Redis::del("player:{$playerId}:room");
+        }
 
         if (!Redis::exists($roomInfoKey)) {
             throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala con ID {$roomId} no existe.", 404);

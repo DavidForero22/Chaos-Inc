@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class ResolveSabotageJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, Middleware\SerializesRoom;
 
     protected $roomId;
     protected $targetId;

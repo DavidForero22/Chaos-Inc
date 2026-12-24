@@ -71,20 +71,6 @@ class AuthService
             );
         }
 
-        // Detectar si la cuenta existe pero es OAuth (sin contraseña propia)
-        $candidate = User::where('email', $email)->first();
-
-        if ($candidate && empty($candidate->password)) {
-            $socialAccount = $candidate->socialAccounts()->first();
-            $providerName = $socialAccount ? ucfirst($socialAccount->provider_name) : 'una red social';
-
-            throw new UserException(
-                UserException::INVALID_DATA,
-                "Esta cuenta usa {$providerName} para iniciar sesión. Usa el botón correspondiente.",
-                401
-            );
-        }
-
         $ok = Auth::guard('web')->attempt([
             'email'    => $email,
             'password' => $password,
@@ -93,7 +79,8 @@ class AuthService
         if (!$ok) {
             throw new UserException(
                 UserException::INVALID_DATA,
-                'Credenciales incorrectas.',
+                // El mismo mensaje siempre: no revela qué correos tienen cuenta ni cómo entran
+                'Credenciales incorrectas. Si te registraste con Google o Discord, entra con su botón.',
                 401
             );
         }

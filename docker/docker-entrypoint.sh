@@ -21,8 +21,8 @@ if [ "$1" = "frankenphp" ]; then
     
     echo "MySQL está listo!"
     
-    # Crear enlace de storage si no existe
-    php artisan storage:link || true
+    # Crear enlace de storage si no existe (en producción ya viene en la imagen)
+    [ -e public/storage ] || php artisan storage:link || true
     
     # Limpiar cachés
     php artisan config:clear
@@ -34,7 +34,7 @@ if [ "$1" = "frankenphp" ]; then
 
     # Solo en producción: en desarrollo impediría ver los cambios de código y de .env
     if [ "$APP_ENV" = "production" ]; then
-      echo "opcache.validate_timestamps=0" > /usr/local/etc/php/conf.d/zz-produccion.ini
+      export PHP_VALIDATE_TIMESTAMPS=0
       php artisan optimize
     fi
     

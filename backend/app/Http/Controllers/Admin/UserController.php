@@ -14,6 +14,8 @@ use App\Services\Admin\AuditService;
 use App\Services\Admin\UserService;
 use App\Services\Game\Engine\AchievementService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -30,7 +32,7 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['search', 'role', 'status', 'sortField', 'sortDir']);
+        $filters = $this->textFilters($request, ['search', 'role', 'status', 'sortField', 'sortDir']);
 
         $users = $this->userService->getAllUsers(20, $filters, $request->user()->role === 'admin');
 
@@ -83,7 +85,7 @@ class UserController extends Controller
             return response()->json(['message' => 'No puedes administrar tu propia cuenta. Cambia tus datos desde tu perfil.'], 403);
         }
 
-        $validated = $request->validated();
+        $validated = Arr::except($request->validated(), 'current_password');
 
         // Eliminar del array cualquier campo que esté vacío o sea nulo
         $dataToUpdate = array_filter($validated, function ($value) {
@@ -101,6 +103,16 @@ class UserController extends Controller
         $before = $targetUser->username;
         $user = $this->userService->updateUser($id, $dataToUpdate);
         $user->load('socialAccounts');
+
+        // Contraseña nueva: se cierran las demás sesiones y sigue abierta la de quien la cambia
+        if (isset($dataToUpdate['password'])) {
+            $user->closeSessions();
+
+            if ($authUser->id === $user->id && $request->hasSession()) {
+                Auth::guard('web')->login($user, $request->hasCookie(Auth::guard('web')->getRecallerName()));
+                $request->session()->regenerate();
+            }
+        }
 
         // Solo se apunta cuando un administrador edita a otra persona
         if ($authUser->role === 'admin' && $authUser->id !== $targetUser->id) {

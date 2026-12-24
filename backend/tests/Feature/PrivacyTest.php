@@ -32,6 +32,7 @@ class PrivacyTest extends TestCase
             '2026_12_22_100200_create_admin_actions_table',
             '2026_12_22_100400_create_player_reports_table',
             '2026_12_23_100000_add_look_to_users_table',
+            '2026_12_24_140000_add_session_version_to_users_table',
         ] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }

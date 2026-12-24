@@ -82,7 +82,9 @@ services:
       REVERB_APP_ID: "${REVERB_APP_ID}"
       REVERB_APP_KEY: "${REVERB_APP_KEY}"
       REVERB_APP_SECRET: "${REVERB_APP_SECRET}"
+      SESSION_DRIVER: redis
       SESSION_DOMAIN: "${SESSION_DOMAIN}"
+      SESSION_SECURE_COOKIE: "true"
       SANCTUM_STATEFUL_DOMAINS: "${DOMAIN}"
     depends_on:
       redis:
@@ -242,11 +244,29 @@ services:
     container_name: chaosinc_valkey
     restart: always
     command: >
-      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} &
+      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} --maxmemory 256mb --maxmemory-policy noeviction &
              sleep 2;
              valkey-cli -a ${REDIS_PASSWORD} flushall;
              wait"
 
+  # Copia diaria de la base de datos en el volumen backups_data. Llévatelas también fuera del servidor
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      BACKUP_DAYS: "14" # El plazo que figura en la página de privacidad
+    volumes:
+      - ./docker/backup.sh:/backup.sh:ro
+      - backups_data:/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
+
 volumes:
+  backups_data:
   db_data:
   storage_data:

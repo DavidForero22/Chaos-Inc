@@ -15,7 +15,7 @@ use App\Support\RoomLogger;
 
 class AutoEndTurnJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, Middleware\SerializesRoom;
 
     /**
      * Create a new job instance.

@@ -25,13 +25,14 @@ class UserResource extends JsonResource
         return [
             'id'       => $this->id,
             'username' => $this->username,
-            'hasPassword' => !is_null($this->password),
 
             // El email solo viaja en el JSON si tiene permiso. 
             // Si no, la clave 'email' ni siquiera existirá en la respuesta.
             'email'    => $this->when($canViewSensitiveData, $this->email),
 
-            'role'     => $this->role,
+            // Ni cómo entra ni si es de la administración: facilitaría elegir a quién atacar
+            'hasPassword' => $this->when($canViewSensitiveData, fn() => !is_null($this->password)),
+            'role'     => $this->when($canViewSensitiveData, $this->role),
             'isGuest'  => $this->is_guest,
             'look'     => $this->look,
             'totalXp'  => $this->total_xp,

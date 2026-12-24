@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -97,6 +98,17 @@ class User extends Authenticatable
                 $user->name_reviewed_at = null;
             }
         });
+    }
+
+    /**
+     * Invalida todas las sesiones abiertas y los «recordarme» de la cuenta.
+     */
+    public function closeSessions(): void
+    {
+        $this->forceFill([
+            'session_version' => (int) ($this->session_version ?? 1) + 1,
+            'remember_token'  => Str::random(60),
+        ])->save();
     }
 
     /**

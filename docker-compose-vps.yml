@@ -45,7 +45,7 @@ x-backend: &backend
     REDIS_PREFIX: ""
     QUEUE_CONNECTION: redis
     CACHE_STORE: file
-    SESSION_DRIVER: cookie
+    SESSION_DRIVER: redis
     SESSION_DOMAIN: .${DOMAIN}
     SESSION_SECURE_COOKIE: "true"
     SANCTUM_STATEFUL_DOMAINS: ${DOMAIN}
@@ -158,7 +158,25 @@ services:
     restart: unless-stopped
     logging: *logging
     # Sin persistencia: salas y partidas son efímeras
-    command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD}", "--save", ""]
+    command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD}", "--save", "", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+
+  # Copia diaria de la base de datos en ./backups. Llévatelas también fuera del servidor
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    logging: *logging
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-chaosinc_game_db}
+      MYSQL_USER: ${MYSQL_USER:-chaosinc_admin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      BACKUP_DAYS: "14" # El plazo que figura en la página de privacidad
+    volumes:
+      - ./docker/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 volumes:
   db_data:

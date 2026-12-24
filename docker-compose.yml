@@ -1,3 +1,4 @@
+# Desarrollo. Los puertos solo se abren para este equipo (127.0.0.1), no para el resto de la red.
 services:
   # FRONTEND (React + Vite)
   frontend:
@@ -8,7 +9,7 @@ services:
       - ./frontend:/app
       - /app/node_modules
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     environment:
       - VITE_API_URL=http://localhost:8000
     depends_on:
@@ -19,12 +20,15 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile.php
+      args:
+        COMPOSER_FLAGS: "" # Con herramientas de desarrollo
+    user: root # Solo en desarrollo: escribe en la carpeta del proyecto
     volumes:
       - ./backend:/var/www/html
       - /var/www/html/vendor
       - ./docker/Caddyfile:/etc/caddy/Caddyfile
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80"
     env_file:
       - ./backend/.env
     environment:
@@ -47,11 +51,14 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile.php
+      args:
+        COMPOSER_FLAGS: "" # Con herramientas de desarrollo
+    user: root # Solo en desarrollo: escribe en la carpeta del proyecto
     volumes:
       - ./backend:/var/www/html
       - /var/www/html/vendor
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
     depends_on:
       redis:
@@ -74,6 +81,9 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile.php
+      args:
+        COMPOSER_FLAGS: "" # Con herramientas de desarrollo
+    user: root # Solo en desarrollo: escribe en la carpeta del proyecto
     volumes:
       - ./backend:/var/www/html
       - /var/www/html/vendor
@@ -101,6 +111,9 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile.php
+      args:
+        COMPOSER_FLAGS: "" # Con herramientas de desarrollo
+    user: root # Solo en desarrollo: escribe en la carpeta del proyecto
     volumes:
       - ./backend:/var/www/html
       - /var/www/html/vendor
@@ -135,7 +148,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -150,12 +163,12 @@ services:
     container_name: chaosinc_valkey
     restart: always
     command: >
-      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} & 
+      sh -c "valkey-server --requirepass ${REDIS_PASSWORD} --maxmemory 256mb --maxmemory-policy noeviction & 
              sleep 2; 
              valkey-cli -a ${REDIS_PASSWORD} flushall; 
              wait"
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
 volumes:
   db_data:

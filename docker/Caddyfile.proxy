@@ -10,5 +10,10 @@ api.{$DOMAIN} {
 }
 
 ws.{$DOMAIN} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
     reverse_proxy reverb:8080
 }

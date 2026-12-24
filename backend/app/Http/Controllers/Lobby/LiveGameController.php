@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lobby;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Game\PlayActionRequest;
+use App\Http\Requests\Game\ReactionRequest;
 use App\Services\Game\Actions\GameActionService;
 use App\Services\Game\Actions\GameReactionService;
 use App\Services\Game\Engine\PlayerHandService;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Redis;
 
 class LiveGameController extends Controller
 {
+    use ReadsGameToken;
+
     protected $liveGameService;
     protected $gameActionService;
     protected $gameReactionService;
@@ -39,8 +42,9 @@ class LiveGameController extends Controller
 
     private function getPlayerId(Request $request, $id): ?string
     {
-        $gameToken = $request->header('X-Game-Token') ?? $request->input('game_token');
-        return Redis::get("room:{$id}:token:{$gameToken}");
+        $gameToken = $this->gameToken($request);
+
+        return $gameToken ? (Redis::get("room:{$id}:token:{$gameToken}") ?: null) : null;
     }
 
     private function syncResponse($id, $playerId)
@@ -54,9 +58,7 @@ class LiveGameController extends Controller
     public function start(Request $request, $id)
     {
         // Obtener el ID del token o del usuario autenticado
-        $gameToken = $request->header('X-Game-Token')
-            ?? $request->input('game_token')
-            ?? $request->query('game_token');
+        $gameToken = $this->gameToken($request);
 
         $playerId = $gameToken
             ? Redis::get("room:{$id}:token:{$gameToken}")
@@ -107,7 +109,7 @@ class LiveGameController extends Controller
         return $this->syncResponse($id, $playerId);
     }
 
-    public function react(Request $request, $id)
+    public function react(ReactionRequest $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
         if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
@@ -127,6 +129,8 @@ class LiveGameController extends Controller
         $playerId = $this->getPlayerId($request, $id);
         if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
 
+        $request->validate(['color' => 'required|string|max:20']);
+
         try {
             $success = $this->gameReactionService->resolveLuckChallenge($id, $playerId, $request->input('color'));
 
@@ -142,7 +146,7 @@ class LiveGameController extends Controller
         }
     }
 
-    public function reactMulti(Request $request, $id)
+    public function reactMulti(ReactionRequest $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
         if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);

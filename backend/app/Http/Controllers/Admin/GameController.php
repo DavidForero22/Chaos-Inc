@@ -22,7 +22,7 @@ class GameController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['winner', 'players', 'sortField', 'sortDir']);
+        $filters = $this->textFilters($request, ['winner', 'players', 'sortField', 'sortDir']);
 
         $games = $this->gameService->getAllGames(20, $filters);
 
