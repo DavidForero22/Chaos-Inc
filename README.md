@@ -99,7 +99,7 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 - **Real-time rooms:** public or password-protected rooms, a live room list, waiting room, kicking players and shareable links.
 - **Real-time matches** over WebSockets, with fault-tolerant reconnection and automatic inheritance of the Boss position if the Boss disconnects.
 - **Friend system:** send, accept, reject and remove.
-- **Progression:** experience, levels (up to 50), **30 achievements**, a gallery of collectibles and discovered cards.
+- **Progression:** experience, levels (up to 50), **31 achievements**, a gallery of collectibles and discovered cards.
 - **Profile and statistics:** match history, performance charts, custom character.
 - **Global leaderboard.**
 - **Admin panel:** management of users, matches and rooms, plus an analytics dashboard.

@@ -251,6 +251,15 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
+		id: "ach_sold_world",
+		title: "El Hombre que Vendió al Mundo",
+		technicalDescription:
+			"Gana como Jefe habiendo eliminado a tu propio Secretario.",
+		lore: "Yo soy tú, y tú eres yo. ⁠ Llévate eso contigo, vayas donde vayas.",
+		image: "/achievements/provisional/ach_sold_world.svg",
+		active: true,
+	},
+	{
 		id: "ach_middle_manager",
 		title: "Consecuencias imprevistas",
 		technicalDescription:

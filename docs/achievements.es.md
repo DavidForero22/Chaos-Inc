@@ -70,7 +70,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 ## 2. Catálogo actual
 
-30 logros, **todos activos**. Los 20 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
+31 logros, **todos activos**. Los 21 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
@@ -106,6 +106,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_burnout_back` | Alta Voluntaria | Quedarse con 1 punto de vida y ganar terminando con 3 o más. |
 | `ach_clean_hands` | Una de los Nuestros | Ganar como Becaria eliminando al Jefe y a nadie más. |
 | `ach_fired_by_boss` | Así Me lo Pagas | Que el Jefe (o el jefe interino) te elimine siendo Secretario (se gane o no). |
+| `ach_sold_world` | El Hombre que Vendió al Mundo | Ganar como Jefe original habiendo eliminado a tu propio Secretario. |
 | `ach_middle_manager` | Consecuencias imprevistas | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Viernes de Cañas y después Inspección Sorpresa en el mismo turno (se gane o no). |
@@ -136,6 +137,7 @@ Están en `evaluateLoginAchievements` y `evaluateCardAchievements`, y llegan al 
 | Gesto empanado | `ach_no_defense` |
 | Pasamontañas | `ach_clean_hands` |
 | Puro | `ach_win_boss` |
+| Parche | `ach_sold_world` |
 | Cabeza de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya la llevaba la conserva |
 
 La lista que manda es `LOCKED`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php): el servidor rechaza guardar una pieza sin ganar. `LOCKS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. Si la administración retira un logro, su pieza vuelve a la básica.

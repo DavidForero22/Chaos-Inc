@@ -263,6 +263,11 @@ class AchievementService
             $unlocked[] = 'ach_clean_hands';
         }
 
+        // El Hombre que Vendió al Mundo: el Jefe original gana tras eliminar a su Secretario
+        if ($role === 'boss' && $this->hasMark($player, 'sold_secretary')) {
+            $unlocked[] = 'ach_sold_world';
+        }
+
         // Consecuencias imprevistas: ganar sin estresar a nadie, a base de cartas de control
         $usage   = $player['card_details'] ?? [];
         $control = array_sum(array_map(

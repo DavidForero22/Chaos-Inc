@@ -162,7 +162,7 @@ class CosmeticsTest extends TestCase
     }
 
     /** Marcas del Secretario (jugador 2) después de que el jugador 1 le dé un golpe */
-    private function marksAfterHit(array $attacker, array $target, int $stress): array
+    private function marksAfterHit(array $attacker, array $target, int $stress, ?array &$attackerMarks = null): array
     {
         $data = ['room:ABC123:player:1:info' => $attacker, 'room:ABC123:player:2:info' => $target];
         Redis::shouldReceive('hgetall')->andReturnUsing(function ($key) use (&$data) { return $data[$key] ?? []; });
@@ -170,6 +170,8 @@ class CosmeticsTest extends TestCase
         Redis::shouldReceive('hset', 'hsetnx')->andReturnUsing(function ($key, $field, $value) use (&$data) { $data[$key][$field] = $value; });
 
         app(AchievementTracker::class)->damageDealt('ABC123', 1, 2, $stress, 4, false);
+
+        $attackerMarks = $data['room:ABC123:player:1:stats'] ?? [];
 
         return $data['room:ABC123:player:2:stats'] ?? [];
     }
@@ -196,6 +198,34 @@ class CosmeticsTest extends TestCase
             'lo elimina un sindicalista'   => [['role' => 'union'], ['role' => 'secretary'], 4, false],
             'la victima es la becaria'     => [['role' => 'boss'], ['role' => 'intern'], 4, false],
             'el secretario ya era el jefe' => [['role' => 'union'], ['role' => 'secretary', 'acting_boss' => '1'], 4, false],
+        ];
+    }
+
+    #[DataProvider('soldWorld')]
+    public function test_el_hombre_que_vendio_al_mundo_pide_ganar_como_jefe_sin_su_secretario(array $attacker, array $target, int $stress, bool $won, bool $abandoned, bool $expected): void
+    {
+        $user = $this->user();
+        $this->marksAfterHit($attacker, $target, $stress, $marks);
+
+        $player = ['player_id' => $user->id, 'user_id' => $user->id, 'is_guest' => false, 'has_won' => $won, 'by_abandonment' => $abandoned, 'role' => $attacker['role'], 'acting_boss' => ($attacker['acting_boss'] ?? '0') === '1', 'is_dead' => false, 'eliminations' => 1, 'feats' => $marks];
+        $ids    = array_column(app(AchievementService::class)->evaluateEndGameAchievements([$player], 4), 'achievementId');
+
+        $this->assertSame($expected, in_array('ach_sold_world', $ids, true));
+        $this->wear($user, ['glasses' => 'parche'])->assertStatus($expected ? 200 : 403);
+    }
+
+    public static function soldWorld(): array
+    {
+        $boss = ['role' => 'boss'];
+        $secretary = ['role' => 'secretary'];
+
+        return [
+            'el jefe gana sin su secretario' => [$boss, $secretary, 4, true, false, true],
+            'el jefe pierde'                 => [$boss, $secretary, 4, false, false, false],
+            'gana por abandono'              => [$boss, $secretary, 4, true, true, false],
+            'el golpe no lo elimina'         => [$boss, $secretary, 3, true, false, false],
+            'elimina a la becaria'           => [$boss, ['role' => 'intern'], 4, true, false, false],
+            'es jefe interino'               => [['role' => 'intern', 'acting_boss' => '1'], $secretary, 4, true, false, false],
         ];
     }
 
@@ -231,11 +261,11 @@ class CosmeticsTest extends TestCase
     {
         $user = $this->user();
         $this->unlock($user, 'ach_triple_kill', 'ach_last_unionist');
-        $this->wear($user, ['glasses' => 'bigshot', 'hat' => 'sheriff', 'hair' => 'mono'])->assertOk();
+        $this->wear($user, ['glasses' => 'bigshot', 'hat' => 'sheriff', 'hair' => 'coleta'])->assertOk();
 
         app(UserService::class)->updateUser($user->id, ['activeAchievements' => ['ach_last_unionist']]);
 
-        $this->assertEquals($this->look(['hat' => 'sheriff', 'hair' => 'mono']), $user->fresh()->look);
+        $this->assertEquals($this->look(['hat' => 'sheriff', 'hair' => 'coleta']), $user->fresh()->look);
     }
 
     public function test_el_cumpleanos_se_consigue_una_vez_y_solo_el_19_de_febrero(): void
@@ -288,19 +318,35 @@ class CosmeticsTest extends TestCase
         $user  = $this->user();
         $other = $this->user('dani');
         $user->update(['look' => $this->look(['head' => 'chad', 'hair' => 'chad'])]);
-        $other->update(['look' => $this->look(['hair' => 'mono'])]);
+        $other->update(['look' => $this->look(['hair' => 'coleta'])]);
 
         $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_24_110000_remove_chad_hair.php'])->assertSuccessful();
 
         $this->assertEquals($this->look(['head' => 'chad', 'hair' => 'corto']), $user->fresh()->look);
-        $this->assertSame('mono', $other->fresh()->look['hair']);
+        $this->assertSame('coleta', $other->fresh()->look['hair']);
+    }
+
+    public function test_la_migracion_cambia_los_pelos_retirados_por_los_nuevos(): void
+    {
+        $looks = ['ana' => 'media', 'dani' => 'mono', 'eva' => 'coleta'];
+        $users = [];
+        foreach ($looks as $name => $hair) {
+            $users[$name] = $this->user($name);
+            $users[$name]->update(['look' => $this->look(['hair' => $hair, 'outfit' => 'camisa'])]);
+        }
+
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_24_120000_replace_hairs.php'])->assertSuccessful();
+
+        foreach (['ana' => 'rizos', 'dani' => 'monos', 'eva' => 'coleta'] as $name => $hair) {
+            $this->assertEquals($this->look(['hair' => $hair, 'outfit' => 'camisa']), $users[$name]->fresh()->look);
+        }
     }
 
     public function test_la_migracion_retira_el_gorro_de_fiesta_y_la_corona_sin_victorias(): void
     {
         $user = $this->user();
         $other = $this->user('dani');
-        $user->update(['look' => $this->look(['hat' => 'fiesta', 'hair' => 'mono'])]);
+        $user->update(['look' => $this->look(['hat' => 'fiesta', 'hair' => 'coleta'])]);
         $winner = $this->user('ana');
         $this->play($winner, 'boss', 'boss', true);
         $this->play($other, 'boss', 'intern', false);
@@ -308,7 +354,7 @@ class CosmeticsTest extends TestCase
 
         $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_24_100000_lock_party_hat.php'])->assertSuccessful();
 
-        $this->assertEquals($this->look(['hair' => 'mono']), $user->fresh()->look);
+        $this->assertEquals($this->look(['hair' => 'coleta']), $user->fresh()->look);
         $this->assertSame('nada', $other->fresh()->look['hat']);
         $this->assertSame('corona', $winner->fresh()->look['hat']);
     }

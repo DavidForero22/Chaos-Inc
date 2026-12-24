@@ -13,7 +13,7 @@ export const CAST: CharacterLook[] = [
 	{ ...base, head: "ancha", skin: "#c98a5a", hair: "calva", tint: "#211814", facial: "bigote", outfit: "chaleco", color: "#c0562c" },
 	{ ...base, gender: "mujer", head: "pera", skin: "#8a5a3c", hair: "rizado", tint: "#211814", outfit: "traje", color: "#6a4c86" },
 	{ ...base, head: "pera", skin: "#f0c9a8", hair: "corto", tint: "#b3421f", hat: "gorra", outfit: "sudadera", color: "#4b4b50" },
-	{ ...base, gender: "mujer", head: "larga", skin: "#e2c25a", hair: "media", tint: "#e2c274", outfit: "sudadera", color: "#2f6b63", mood: "tonto" },
+	{ ...base, gender: "mujer", head: "larga", skin: "#e2c25a", hair: "rizos", tint: "#e2c274", outfit: "sudadera", color: "#2f6b63", mood: "tonto" },
 ];
 
 export const face = (look: CharacterLook, mood: Mood) => svg(faceView(look), drawCharacter({ ...look, mood }));

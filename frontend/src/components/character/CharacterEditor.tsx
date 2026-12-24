@@ -36,6 +36,8 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 		mood: "neutral",
 		hat: "nada",
 		glasses: hidesGlasses ? "nada" : look.glasses,
+		// La barba larga llega al pecho y taparía la ropa
+		facial: piece === "outfit" ? "nada" : look.facial,
 		[piece]: value,
 	};
 }

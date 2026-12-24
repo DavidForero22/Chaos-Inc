@@ -19,13 +19,13 @@ final class CharacterLook
         'gender'  => ['hombre', 'mujer'],
         'head'    => ['cuadrada', 'larga', 'ancha', 'pera', 'bombilla', 'papada', 'chad'],
         'skin'    => ['#f0c9a8', '#d99a86', '#c98a5a', '#8a5a3c', '#5e3c2b', '#a98bb0', '#86a69c', '#e2c25a'],
-        'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'larga', 'media', 'mono', 'coleta'],
+        'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'afro', 'larga', 'rizos', 'monos', 'coleta', 'trenzas'],
         'tint'    => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
-        'facial'  => ['nada', 'bigote', 'perilla', 'barba'],
-        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'hawaiana'],
+        'facial'  => ['nada', 'bigote', 'perilla', 'barba', 'barbon', 'patillas', 'manillar', 'uniceja'],
+        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto'],
         'color'   => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
-        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'bigshot', 'empollon', 'pasamontanas', 'puro'],
-        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'corona', 'fiesta', 'sheriff'],
+        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche'],
+        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff'],
         'mood'    => ['neutral', 'enfadado', 'distraido', 'tonto', 'confiado', 'codicioso', 'herido', 'triste', 'empanado', 'traumatizado'],
     ];
 
@@ -33,7 +33,7 @@ final class CharacterLook
      * Piezas libres añadidas después de estrenar el sorteo de forId(). No entran en él: con más
      * opciones, a quien no ha creado su personaje le cambiaría la figura de un día para otro.
      */
-    private const NOT_DRAWN = ['bombilla', 'confiado'];
+    private const NOT_DRAWN = ['bombilla', 'afro', 'trenzas', 'confiado', 'barbon', 'tirantes', 'lectura', 'obra'];
 
     /** Requisito que no es un logro: haber ganado alguna partida, con el rol que sea */
     private const ANY_WIN = 'win';
@@ -44,8 +44,9 @@ final class CharacterLook
     /** Piezas que hay que ganarse y el logro que las abre. La misma lista está en pieces.ts */
     public const LOCKED = [
         'head'    => ['papada' => 'ach_library_rat', 'chad' => self::PLATINUM],
-        'outfit'  => ['hawaiana' => 'ach_open_bar'],
-        'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss'],
+        'facial'  => ['patillas' => 'ach_play_25', 'manillar' => 'ach_no_confidence', 'uniceja' => 'ach_grudge'],
+        'outfit'  => ['hawaiana' => 'ach_open_bar', 'laboratorio' => 'ach_middle_manager', 'limpieza' => 'ach_empty_desk', 'peto' => 'ach_win_unionist'],
+        'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss', 'parche' => 'ach_sold_world'],
         'hat'     => ['corona' => self::ANY_WIN, 'fiesta' => 'ach_company_birthday', 'sheriff' => 'ach_last_unionist'],
         'mood'    => ['codicioso' => 'ach_luck', 'herido' => 'ach_one_hp', 'triste' => 'ach_fired_by_boss', 'empanado' => 'ach_no_defense', 'traumatizado' => 'ach_failed_mass_attack'],
     ];
@@ -81,7 +82,7 @@ final class CharacterLook
         $man  = $look['gender'] === 'hombre';
 
         $look['mood'] = 'neutral';
-        $look['hair'] = $pick(array_slice(self::PIECES['hair'], $man ? 0 : 4, 4));
+        $look['hair'] = $pick(array_slice(array_values(array_diff(self::PIECES['hair'], self::NOT_DRAWN)), $man ? 0 : 4, 4));
         if (!$man || $chance(50)) $look['facial'] = 'nada';
         if ($chance(60)) $look['glasses'] = 'nada';
         if ($chance(75) || isset(self::LOCKED['hat'][$look['hat']])) $look['hat'] = 'nada';

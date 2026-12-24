@@ -7,13 +7,13 @@ const PIECES = {
 	gender: { hombre: "Hombre", mujer: "Mujer" },
 	head: { cuadrada: "Cuadrada", larga: "Larga", ancha: "Ancha", pera: "Pera", bombilla: "Bombilla", papada: "Papada", chad: "Chad" },
 	skin: { "#f0c9a8": "Clara", "#d99a86": "Rosada", "#c98a5a": "Tostada", "#8a5a3c": "Morena", "#5e3c2b": "Oscura", "#a98bb0": "Lila", "#86a69c": "Verdosa", "#e2c25a": "Amarilla" },
-	hair: { corto: "Corto", pompadour: "Pompadour", rizado: "Rizado", calva: "Tres pelos", larga: "Melena", media: "Con flequillo", mono: "Moño", coleta: "Coleta" },
+	hair: { corto: "Corto", pompadour: "Pompadour", rizado: "Rizado", calva: "Tres pelos", afro: "Afro", larga: "Melena", rizos: "Rizos largos", monos: "Dos moños", coleta: "Coleta", trenzas: "Trenzas" },
 	tint: { "#211814": "Negro", "#5b3a22": "Castaño", "#b3421f": "Pelirrojo", "#e2c274": "Rubio", "#8d8d88": "Canoso", "#3f7f8c": "Azul" },
-	facial: { nada: "Sin vello", bigote: "Bigote", perilla: "Perilla", barba: "Barba" },
-	outfit: { traje: "Traje", camisa: "Camisa", sudadera: "Sudadera", chaleco: "Chaleco", hawaiana: "Hawaiana" },
+	facial: { nada: "Sin vello", bigote: "Bigote", perilla: "Perilla", barba: "Barba", barbon: "Barba larga", patillas: "Patillas", manillar: "De manillar", uniceja: "Uniceja" },
+	outfit: { traje: "Traje", camisa: "Camisa", sudadera: "Sudadera", chaleco: "Chaleco", tirantes: "Tirantes", hawaiana: "Hawaiana", laboratorio: "Bata de laboratorio", limpieza: "Mono de limpieza", peto: "Peto de piquete" },
 	color: { "#7a2f3a": "Granate", "#33405e": "Azul marino", "#5c7a3f": "Verde", "#6a4c86": "Morado", "#2f6b63": "Verde azulado", "#c0562c": "Naranja", "#4b4b50": "Gris", "#c79a2e": "Mostaza" },
-	glasses: { nada: "Sin gafas", pasta: "De pasta", monoculo: "Monóculo", sol: "De sol", bigshot: "De pez gordo", empollon: "De empollón", pasamontanas: "Pasamontañas", puro: "Puro" },
-	hat: { nada: "Sin gorro", gorra: "Gorra", cascos: "Cascos", cono: "Cono", corona: "Corona", fiesta: "De fiesta", sheriff: "De sheriff" },
+	glasses: { nada: "Sin gafas", pasta: "De pasta", monoculo: "Monóculo", sol: "De sol", lectura: "De lectura", bigshot: "De pez gordo", empollon: "De empollón", pasamontanas: "Pasamontañas", puro: "Puro", parche: "Parche" },
+	hat: { nada: "Sin gorro", gorra: "Gorra", cascos: "Cascos", cono: "Cono", obra: "Casco de obra", corona: "Corona", fiesta: "De fiesta", sheriff: "De sheriff" },
 	mood: { neutral: "Neutral", enfadado: "Enfadado", distraido: "Distraído", tonto: "Tonto", confiado: "Confiado", codicioso: "Codicioso", herido: "Herido", triste: "Triste", empanado: "Empanado", traumatizado: "Traumatizado" },
 } as const;
 
@@ -29,8 +29,9 @@ export type Mood = CharacterLook["mood"] | "agobiado" | "despedido";
  */
 const LOCKS: { [P in Piece]?: Partial<Record<CharacterLook[P], string>> } = {
 	head: { papada: "ach_library_rat", chad: "platinum" },
-	outfit: { hawaiana: "ach_open_bar" },
-	glasses: { bigshot: "ach_triple_kill", empollon: "ach_library_rat", pasamontanas: "ach_clean_hands", puro: "ach_win_boss" },
+	facial: { patillas: "ach_play_25", manillar: "ach_no_confidence", uniceja: "ach_grudge" },
+	outfit: { hawaiana: "ach_open_bar", laboratorio: "ach_middle_manager", limpieza: "ach_empty_desk", peto: "ach_win_unionist" },
+	glasses: { bigshot: "ach_triple_kill", empollon: "ach_library_rat", pasamontanas: "ach_clean_hands", puro: "ach_win_boss", parche: "ach_sold_world" },
 	hat: { corona: "win", fiesta: "ach_company_birthday", sheriff: "ach_last_unionist" },
 	mood: { codicioso: "ach_luck", herido: "ach_one_hp", triste: "ach_fired_by_boss", empanado: "ach_no_defense", traumatizado: "ach_failed_mass_attack" },
 };
@@ -76,8 +77,8 @@ export function toLook(value: unknown): CharacterLook {
 
 /** Peinados que salen al azar con cada género. A mano se puede elegir cualquiera */
 const RANDOM_HAIR: Record<CharacterLook["gender"], CharacterLook["hair"][]> = {
-	hombre: ["corto", "pompadour", "rizado", "calva"],
-	mujer: ["larga", "media", "mono", "coleta"],
+	hombre: ["corto", "pompadour", "rizado", "calva", "afro"],
+	mujer: ["larga", "rizos", "monos", "coleta", "trenzas"],
 };
 
 /**

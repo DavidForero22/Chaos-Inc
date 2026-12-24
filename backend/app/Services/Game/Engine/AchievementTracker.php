@@ -50,10 +50,11 @@ class AchievementTracker
             Redis::hset($attackerStats, 'killed_boss', 1);
         }
 
-        // Así Me lo Pagas: vale también el jefe interino, pero no un Secretario ya ascendido
+        // Así Me lo Pagas y, para quien lo elimina, El Hombre que Vendió al Mundo: vale también el jefe interino, pero no un Secretario ya ascendido
         if (($targetInfo['role'] ?? '') === 'secretary' && !$this->isBoss($targetInfo)
             && $this->isBoss(Redis::hgetall("room:{$roomId}:player:{$attackerId}:info"))) {
             Redis::hset($targetStats, 'fired_by_boss', 1);
+            Redis::hset($attackerStats, 'sold_secretary', 1);
         }
 
         if ((string) Redis::hget($targetStats, 'lost_turn_to') === (string) $attackerId) {

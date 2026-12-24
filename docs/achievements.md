@@ -64,7 +64,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 ## 2. Current catalogue
 
-30 achievements, **all active**. The 20 most recently published ones use a [placeholder icon](#placeholder-icons).
+31 achievements, **all active**. The 21 most recently published ones use a [placeholder icon](#placeholder-icons).
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
@@ -100,6 +100,7 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. | `critical_reached` mark, `remaining_hp` |
 | `ach_clean_hands` | Una de los Nuestros | Win as Intern eliminating the Boss and nobody else. | `killed_boss` mark, `eliminations` |
 | `ach_fired_by_boss` | Así Me lo Pagas | Be eliminated by the Boss (or the acting boss) as Secretary (win or lose). | `fired_by_boss` mark |
+| `ach_sold_world` | El Hombre que Vendió al Mundo | Win as the original Boss having eliminated your own Secretary. | `sold_secretary` mark |
 | `ach_middle_manager` | Consecuencias imprevistas | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Play Viernes de Cañas and then Inspección Sorpresa in the same turn (win or lose). | `cake_lie` mark |
@@ -130,6 +131,7 @@ They live in `evaluateLoginAchievements` and `evaluateCardAchievements`, and rea
 | Dazed expression | `ach_no_defense` |
 | Balaclava | `ach_clean_hands` |
 | Cigar | `ach_win_boss` |
+| Eyepatch | `ach_sold_world` |
 | Chad head | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing it keep it |
 
 The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.

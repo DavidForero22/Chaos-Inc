@@ -21,6 +21,7 @@ Todos están publicados con un [icono provisional](achievements.es.md#iconos-pro
 | ☐ | `ach_burnout_back` | Alta Voluntaria | Un empleado saliendo en bata de la enfermería, radiante, arrastrando un gotero lleno de té. |
 | ☐ | `ach_clean_hands` | Una de los Nuestros | La Becaria con pasamontañas dando una charla ante la oficina, justo cuando una taza le vuela hacia la cara. (*Meet the Spy*) |
 | ☐ | `ach_fired_by_boss` | Así Me lo Pagas | El Secretario con ojos de cachorro y la taza de «Mejor jefe del mundo» rota en las manos, mientras el Jefe le grapa el despido en la corbata. |
+| ☐ | `ach_sold_world` | El Hombre que Vendió al Mundo | El Jefe con parche en el ojo y un puro, de espaldas a su Secretario caído, saludando con la mano en la sien ante un espejo donde se ve su doble. (*Metal Gear Solid V*) |
 | ☐ | `ach_middle_manager` | Consecuencias imprevistas | Un hombre pálido de traje con maletín, ajustándose la corbata en un pasillo mientras la oficina se ha quedado congelada detrás. (*Half-Life 2*) |
 | ☐ | `ach_group_raid` | Dos Expedientes, un Sello | Un sello enorme de «DESPEDIDO» aplastando dos expedientes, con dos pares de zapatos asomando. |
 | ☐ | `ach_triple_kill` | BIG SHOT | Un vendedor marioneta colgado de cables, con gafas de dos colores y alas, volando a carcajadas sobre tres empleados fulminados. (*Deltarune*) |

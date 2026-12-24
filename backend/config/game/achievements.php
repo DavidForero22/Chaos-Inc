@@ -39,6 +39,7 @@ return [
         'ach_burnout_back',
         'ach_clean_hands',
         'ach_fired_by_boss',
+        'ach_sold_world',
         'ach_middle_manager',
         'ach_group_raid',
         'ach_cake_lie',
