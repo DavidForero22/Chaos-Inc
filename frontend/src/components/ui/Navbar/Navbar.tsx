@@ -11,7 +11,7 @@ import styles from "./Navbar.module.css";
 import { FaBars } from "react-icons/fa";
 
 export default function Navbar() {
-	const { user, isGuest, role } = useAuthStore();
+	const { id, user, isGuest, role } = useAuthStore();
 	const [showLogin, setShowLogin] = useState(false);
 	const [showRegister, setShowRegister] = useState(false);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,6 +20,7 @@ export default function Navbar() {
 
 	// Props comunes que necesitan los enlaces
 	const navProps = {
+		userId: id,
 		user,
 		isGuest,
 		role,

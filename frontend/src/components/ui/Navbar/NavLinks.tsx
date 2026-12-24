@@ -9,6 +9,7 @@ import { GoPersonFill } from "react-icons/go";
 
 interface NavLinksProps {
 	isMobile?: boolean;
+	userId: string | null;
 	user: any | null;
 	isGuest: boolean;
 	role: string | null;
@@ -19,6 +20,7 @@ interface NavLinksProps {
 
 export function NavLinks({
 	isMobile = false,
+	userId,
 	user,
 	isGuest,
 	role,
@@ -35,6 +37,10 @@ export function NavLinks({
 			}
 			return `${styles.bookmark} ${desktopTabStyle} ${isActive ? styles.bookmarkActive : ""}`;
 		};
+
+	// Enlace directo al perfil propio: con "end", la pestaña no se marca en los perfiles ajenos.
+	// Los invitados no tienen URL única y se quedan en /profile
+	const profilePath = isGuest || !userId ? "/profile" : `/profile/${userId}`;
 
 	return (
 		<>
@@ -102,7 +108,8 @@ export function NavLinks({
 						</NavLink>
 					)}
 					<NavLink
-						to="/profile"
+						to={profilePath}
+						end
 						className={getLinkClass(styles.tabProfile)}
 						onClick={onItemClick}
 						aria-label={isGuest ? "Perfil de invitado" : "Ver mi perfil"}

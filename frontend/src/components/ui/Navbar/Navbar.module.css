@@ -213,7 +213,13 @@
 
 .mobileItemActive {
 	background: linear-gradient(100deg, transparent 0 1%, var(--ar-marca) 2%, var(--ar-marca) 97%, transparent 99%);
+	/* Deja ver el gris del hover a través del subrayador */
+	background-blend-mode: multiply;
 	font-weight: 700;
+}
+
+.mobileItemActive:hover {
+	padding-left: 40px;
 }
 
 .mobileUserGroup {
