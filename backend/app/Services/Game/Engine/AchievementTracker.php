@@ -70,6 +70,17 @@ class AchievementTracker
     }
 
     /**
+     * Al lanzar una Inspección Sorpresa, antes de repartir los golpes: puede terminar la partida.
+     */
+    public function massAttackLaunched(string $roomId, int $attackerId): void
+    {
+        // Primero la cena de empresa y después los recortes, en el mismo turno
+        if (Redis::hexists($this->trackerKey($roomId), "party:{$attackerId}")) {
+            Redis::hset($this->statsKey($roomId, $attackerId), 'cake_lie', 1);
+        }
+    }
+
+    /**
      * Cuando ya han respondido todos a una Inspección Sorpresa.
      *
      * @param int $avoided Rivales que la han esquivado o bloqueado.
@@ -90,6 +101,9 @@ class AchievementTracker
     public function groupHealed(string $roomId, int $casterId, array $healedIds): void
     {
         $casterStats = $this->statsKey($roomId, $casterId);
+
+        // ¡El pastel es una mentira!: por si después llega una Inspección Sorpresa
+        $this->countInTurn($roomId, "party:{$casterId}");
 
         if (count($healedIds) >= 4) {
             Redis::hset($casterStats, 'open_bar', 1);
@@ -131,13 +145,6 @@ class AchievementTracker
         }
     }
 
-    public function attackDodged(string $roomId, int $playerId): void
-    {
-        if ($this->countInTurn($roomId, "dodges:{$playerId}") >= 3) {
-            Redis::hset($this->statsKey($roomId, $playerId), 'triple_dodge', 1);
-        }
-    }
-
     /** El jugador ha fallado el reto del Laxante y pierde el turno */
     public function turnLost(string $roomId, int $playerId): void
     {
@@ -148,13 +155,6 @@ class AchievementTracker
         }
 
         Redis::hset($this->statsKey($roomId, $playerId), 'lost_turn_to', $blockerId);
-
-        // Turnos que el mismo rival ha perdido por sus Laxantes (Reserva Anticipada)
-        $blockerStats = $this->statsKey($roomId, (int) $blockerId);
-
-        if (Redis::hincrby($blockerStats, "turns_taken_from:{$playerId}", 1) >= 2) {
-            Redis::hset($blockerStats, 'advance_booking', 1);
-        }
     }
 
     public function turnStarted(string $roomId, int $playerId): void

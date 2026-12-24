@@ -169,6 +169,8 @@ class CardEffectService
             1
         );
 
+        app(AchievementTracker::class)->massAttackLaunched($roomId, $playerId);
+
         $players = Redis::smembers("room:{$roomId}:players");
 
         $pendingTargets = [];

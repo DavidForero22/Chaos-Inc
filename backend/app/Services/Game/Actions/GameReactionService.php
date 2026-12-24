@@ -300,8 +300,6 @@ class GameReactionService
         // La Evasión también cuenta como carta jugada
         Redis::hincrby($statsKey, 'cards_played', 1);
         Redis::hincrby("room:{$roomId}:player:{$playerId}:card_usage", 'card_3', 1);
-
-        app(AchievementTracker::class)->attackDodged($roomId, $playerId);
     }
 
     public function resolveSabotage(string $roomId, int $playerId, string $cardId): void

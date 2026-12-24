@@ -104,9 +104,9 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: "ach_triple_kill",
-		title: "Cazador Fiscal",
+		title: "BIG SHOT",
 		technicalDescription: "Elimina a 3 jugadores en una misma partida.",
-		lore: "Los abogados y empleados de Hacienda te miran con temor.",
+		lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
 		image: "/achievements/provisional/ach_triple_kill.svg",
 		active: true,
 	},
@@ -155,10 +155,10 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: "ach_ghost_hours",
-		title: "Venganza desde el Más Allá",
+		title: "Despido Improcedente",
 		technicalDescription:
 			"Gana estando eliminado, habiendo eliminado antes a alguien.",
-		lore: "Ni muerto te libras de cerrar el trimestre.",
+		lore: "Hoy me han despedido. O quizá ayer. No lo sé. Recibí un aviso por Slack... Pero no quiere decir nada. Quizá haya sido ayer.",
 		image: "/achievements/provisional/ach_ghost_hours.svg",
 		active: true,
 	},
@@ -199,20 +199,19 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
-		id: "ach_dodge_master",
-		title: "Eso No es de mi Departamento",
-		technicalDescription:
-			"Esquiva 3 ataques en un mismo turno.",
-		lore: "Has perfeccionado el arte de levantarte justo cuando llega el marrón.",
-		image: "/achievements/provisional/ach_dodge_master.svg",
+		id: "ach_no_confidence",
+		title: "Moción de Censura",
+		technicalDescription: "Da el golpe final al Jefe siendo Sindicalista.",
+		lore: "¡Váyase, señor Oswaldo! ¡Váyase! ¡¡Chorizo!!",
+		image: "/achievements/provisional/ach_no_confidence.svg",
 		active: true,
 	},
 	{
 		id: "ach_collective_agreement",
-		title: "Convenio Colectivo",
+		title: "Rebelión en la empresa",
 		technicalDescription:
 			"Gana como Sindicalista en una mesa de 6 con los tres Sindicalistas vivos y conectados.",
-		lore: "Entraron juntos, salieron juntos y pidieron juntos el día libre.",
+		lore: "Todos los empleados son iguales, pero algunos son más iguales que otros.",
 		image: "/achievements/provisional/ach_collective_agreement.svg",
 		active: true,
 	},
@@ -236,10 +235,10 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: "ach_clean_hands",
-		title: "Con las Manos Limpias",
+		title: "Una de los Nuestros",
 		technicalDescription:
 			"Gana como Becaria dando el golpe final al Jefe y sin haber eliminado a nadie más.",
-		lore: "Tú solo traías los cafés. Hasta que dejaste de traerlos.",
+		lore: "¡Podría ser cualquiera de nosotros! ¡Podrías ser tú! ¡Podría ser yo! Incluso podría ser... *le lanzan una taza a la cara*",
 		image: "/achievements/provisional/ach_clean_hands.svg",
 		active: true,
 	},
@@ -254,10 +253,10 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: "ach_middle_manager",
-		title: "Mando Intermedio",
+		title: "Consecuencias imprevistas",
 		technicalDescription:
 			"Gana sin causar estrés a nadie, habiendo jugado al menos 4 cartas de Robo, Laxante, Sabotaje o Recorte.",
-		lore: "No has hecho nada y aun así te han felicitado.",
+		lore: "El empleado adecuado en la oficina equivocada puede marcar la diferencia en la empresa.",
 		image: "/achievements/provisional/ach_middle_manager.svg",
 		active: true,
 	},
@@ -271,12 +270,12 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
-		id: "ach_advance_booking",
-		title: "Reserva Anticipada",
+		id: "ach_cake_lie",
+		title: "¡El pastel es una mentira!",
 		technicalDescription:
-			"Haz que un mismo rival pierda dos turnos en una partida con tus Laxantes.",
-		lore: "La primera fue casualidad. La segunda llevaba tu firma.",
-		image: "/achievements/provisional/ach_advance_booking.svg",
+			"Juega Viernes de Cañas y después Inspección Sorpresa en el mismo turno.",
+		lore: "Prometieron cena de empresa. ¡Solo querían notificarnos recortes de personal presencialmente!",
+		image: "/achievements/provisional/ach_cake_lie.svg",
 		active: true,
 	},
 ];

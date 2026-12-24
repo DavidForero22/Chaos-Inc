@@ -34,7 +34,7 @@ class AchievementSeeder extends Seeder
             ['id' => 'ach_bodyguard'],
             ['id' => 'ach_own_stapler'],
             ['id' => 'ach_empty_desk'],
-            ['id' => 'ach_dodge_master'],
+            ['id' => 'ach_no_confidence'],
             ['id' => 'ach_collective_agreement'],
             ['id' => 'ach_bathroom_layoff'],
             ['id' => 'ach_burnout_back'],
@@ -42,7 +42,7 @@ class AchievementSeeder extends Seeder
             ['id' => 'ach_boss_instinct'],
             ['id' => 'ach_middle_manager'],
             ['id' => 'ach_group_raid'],
-            ['id' => 'ach_advance_booking'],
+            ['id' => 'ach_cake_lie'],
         ];
 
         DB::table('achievements')->insertOrIgnore($achievements);

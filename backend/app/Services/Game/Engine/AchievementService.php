@@ -139,11 +139,10 @@ class AchievementService
             'grudge_settled'  => 'ach_grudge',
             'own_stapler'     => 'ach_own_stapler',
             'empty_desk'      => 'ach_empty_desk',
-            'triple_dodge'    => 'ach_dodge_master',
             'bathroom_layoff' => 'ach_bathroom_layoff',
             'group_raid'      => 'ach_group_raid',
             'failed_mass_attack' => 'ach_failed_mass_attack',
-            'advance_booking' => 'ach_advance_booking',
+            'cake_lie'        => 'ach_cake_lie',
         ];
 
         $unlocked = array_values(array_filter(
@@ -152,9 +151,14 @@ class AchievementService
             ARRAY_FILTER_USE_KEY
         ));
 
-        // Cazador Fiscal
+        // BIG SHOT
         if ((int) ($player['eliminations'] ?? 0) >= 3) {
             $unlocked[] = 'ach_triple_kill';
+        }
+
+        // Moción de Censura: el golpe final al Jefe lo da un Sindicalista
+        if ($player['role'] === 'union' && $this->hasMark($player, 'killed_boss')) {
+            $unlocked[] = 'ach_no_confidence';
         }
 
         return $unlocked;
@@ -173,12 +177,12 @@ class AchievementService
         $eliminations = (int) ($player['eliminations'] ?? 0);
         $unlocked     = [];
 
-        // Venganza desde el Más Allá
+        // Despido Improcedente
         if ($player['is_dead'] && $eliminations >= 1) {
             $unlocked[] = 'ach_ghost_hours';
         }
 
-        // Convenio Colectivo: mesa de 6 con los tres Sindicalistas en pie y conectados
+        // Rebelión en la empresa: mesa de 6 con los tres Sindicalistas en pie y conectados
         if ($role === 'union' && $totalPlayers === 6) {
             $standing = array_filter(
                 $playersData,
@@ -195,7 +199,7 @@ class AchievementService
             $unlocked[] = 'ach_burnout_back';
         }
 
-        // Con las Manos Limpias: la única eliminación es la del Jefe
+        // Una de los Nuestros: la única eliminación es la del Jefe
         if ($role === 'intern' && !($player['acting_boss'] ?? false)
             && $this->hasMark($player, 'killed_boss') && $eliminations === 1) {
             $unlocked[] = 'ach_clean_hands';
@@ -208,7 +212,7 @@ class AchievementService
             $unlocked[] = 'ach_boss_instinct';
         }
 
-        // Mando Intermedio: ganar sin estresar a nadie, a base de cartas de control
+        // Consecuencias imprevistas: ganar sin estresar a nadie, a base de cartas de control
         $usage   = $player['card_details'] ?? [];
         $control = array_sum(array_map(
             fn($cardId) => (int) ($usage["card_{$cardId}"] ?? 0),

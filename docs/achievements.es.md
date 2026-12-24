@@ -83,7 +83,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_no_defense` | Pecho de Hierro | Ganar sin haber esquivado ni bloqueado con escudo ningún ataque. | Fin de partida |
 | `ach_one_hp` | Invencible | Ganar con 1 punto de vida restante. | Fin de partida |
 | `ach_luck` | Suerte del Principiante | Robar carta extra con *Suerte* 3 turnos seguidos. | **Mitad de partida** |
-| `ach_triple_kill` | Cazador Fiscal | Eliminar a 3 jugadores en una partida (se gane o no). | Fin de partida |
+| `ach_triple_kill` | BIG SHOT | Eliminar a 3 jugadores en una partida (se gane o no). | Fin de partida |
 | `ach_failed_mass_attack` | Desgraciado Mal-pagado | Inspección Sorpresa que los 5 rivales de una mesa de 6 esquiven o bloqueen. | Fin de partida |
 | `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas (las canceladas no cuentan). | Fin de partida |
 | `ach_play_25` | Empleado Indefinido | Jugar 25 partidas (las canceladas no cuentan). | Fin de partida |
@@ -96,24 +96,24 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | --- | --- | --- |
 | `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con un solo Viernes de Cañas. |
 | `ach_employee_manual` | Se Leyó el Manual | Jugar al menos una vez las 14 cartas del mazo base, sumando partidas. |
-| `ach_ghost_hours` | Venganza desde el Más Allá | Ganar estando eliminado, habiendo eliminado antes a alguien. |
+| `ach_ghost_hours` | Despido Improcedente | Ganar estando eliminado, habiendo eliminado antes a alguien. |
 | `ach_grudge` | Rencor Laboral | Eliminar al primer jugador que te causó estrés (se gane o no). |
 | `ach_bodyguard` | Lamebotas con Dientes | Quitar 99 puntos de estrés en total a Jefes siendo Secretario. |
 | `ach_own_stapler` | Con tu Propia Grapadora | Causar estrés a un rival con un Ataque que le robaste con Robo. |
 | `ach_empty_desk` | Política de Mesas Limpias | En un mismo turno, dejar sin cartas a 2 jugadores con Robo, Monos Locos o Sabotaje. |
-| `ach_dodge_master` | Eso No es de mi Departamento | Esquivar 3 ataques en un mismo turno. |
-| `ach_collective_agreement` | Convenio Colectivo | Ganar como Sindicalista en mesa de 6 con los tres vivos y conectados. |
+| `ach_no_confidence` | Moción de Censura | Dar el golpe final al Jefe siendo Sindicalista. |
+| `ach_collective_agreement` | Rebelión en la empresa | Ganar como Sindicalista en mesa de 6 con los tres vivos y conectados. |
 | `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminar a quien ha perdido el turno por tu Laxante, antes de que vuelva a jugar. |
 | `ach_burnout_back` | Alta Voluntaria | Quedarse con 1 punto de vida y ganar terminando con 3 o más. |
-| `ach_clean_hands` | Con las Manos Limpias | Ganar como Becaria eliminando al Jefe y a nadie más. |
+| `ach_clean_hands` | Una de los Nuestros | Ganar como Becaria eliminando al Jefe y a nadie más. |
 | `ach_boss_instinct` | A los Pelotas no se les Toca | Ganar como Jefe, en mesa de 4 o más, sin estresar al Secretario. |
-| `ach_middle_manager` | Mando Intermedio | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
+| `ach_middle_manager` | Consecuencias imprevistas | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
-| `ach_advance_booking` | Reserva Anticipada | Hacer que un mismo rival pierda dos turnos en una partida con tus Laxantes (se gane o no). |
+| `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Viernes de Cañas y después Inspección Sorpresa en el mismo turno (se gane o no). |
 
 Las marcas que se anotan durante la partida las escribe [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-**Eso No es de mi Departamento** necesita el Lanzapatatas 3000 (carta caótica, poco frecuente): sin él solo se pueden lanzar 2 ataques por turno.
+**Logros retirados:** `ach_dodge_master` (Eso No es de mi Departamento) y `ach_advance_booking` (Reserva Anticipada). Ya no se conceden ni se muestran, pero sus filas siguen en la base de datos de las instalaciones anteriores: quien los tuviera no pierde *extras* de la galería. No reutilices esos IDs.
 
 ### Iconos provisionales
 
@@ -258,7 +258,7 @@ Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. 
 
 ## 7. Guía: crear un logro nuevo
 
-Ejemplo guía: desbloquear *Cazador Fiscal* (`ach_triple_kill`, «Elimina a 3 jugadores en una misma partida»). Los pasos son los mismos para cualquier logro.
+Ejemplo guía: desbloquear *BIG SHOT* (`ach_triple_kill`, «Elimina a 3 jugadores en una misma partida»). Los pasos son los mismos para cualquier logro.
 
 ### Paso 1: elegir el ID y registrarlo en la base de datos
 
@@ -293,10 +293,10 @@ Elige el punto de evaluación:
 - **Fin de partida** → `evaluateEndGameAchievements` (la mayoría de logros).
 - **Mitad de partida** → `evaluateMidGameAchievements` (logros que deben saltar en el momento).
 
-Para *Cazador Fiscal* (fin de partida), tras el bloque `if ($player['has_won']) { … }` y **antes** del código que guarda los desbloqueos, para que cuente aunque el jugador pierda:
+Para *BIG SHOT* (fin de partida), tras el bloque `if ($player['has_won']) { … }` y **antes** del código que guarda los desbloqueos, para que cuente aunque el jugador pierda:
 
 ```php
-// Cazador Fiscal: 3 eliminaciones en la misma partida (gane o pierda)
+// BIG SHOT: 3 eliminaciones en la misma partida (gane o pierda)
 if ((int) ($player['eliminations'] ?? 0) >= 3) {
     $achievementsToUnlock[] = 'ach_triple_kill';
 }
@@ -313,9 +313,9 @@ En [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts), añad
 ```ts
 {
     id: "ach_triple_kill",
-    title: "Cazador Fiscal",
+    title: "BIG SHOT",
     technicalDescription: "Elimina a 3 jugadores en una misma partida.",
-    lore: "Los abogados y empleados de Hacienda te miran con temor.",
+    lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
     image: "/achievements/ach_11.jpg",
     active: true,
 },
@@ -352,7 +352,7 @@ Recuerda que se necesita un **usuario registrado** (no invitado), que la partida
 
 ### 8.1 Basado en datos que ya existen
 
-Si el dato está en la tabla de [3.1](#31-fin-de-partida-evaluateendgameachievements), basta una condición (como *Cazador Fiscal* arriba). Otros ejemplos:
+Si el dato está en la tabla de [3.1](#31-fin-de-partida-evaluateendgameachievements), basta una condición (como *BIG SHOT* arriba). Otros ejemplos:
 
 ```php
 // Sanador: curar 5 o más puntos de estrés en una partida

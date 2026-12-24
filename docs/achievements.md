@@ -77,7 +77,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 | `ach_no_defense` | Pecho de Hierro | Win without dodging or shielding any attack. | Match end |
 | `ach_one_hp` | Invencible | Win with 1 health left. | Match end |
 | `ach_luck` | Suerte del Principiante | Draw an extra card with *Luck* 3 turns in a row. | **Mid-match** |
-| `ach_triple_kill` | Cazador Fiscal | Eliminate 3 players in one match (win or lose). | End of match |
+| `ach_triple_kill` | BIG SHOT | Eliminate 3 players in one match (win or lose). | End of match |
 | `ach_failed_mass_attack` | Desgraciado Mal-pagado | An Inspección Sorpresa that all 5 opponents at a table of 6 dodge or block. | End of match |
 | `ach_play_10` | Empleado en Prácticas | Play 10 matches (cancelled ones do not count). | End of match |
 | `ach_play_25` | Empleado Indefinido | Play 25 matches (cancelled ones do not count). | End of match |
@@ -90,24 +90,24 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | --- | --- | --- | --- |
 | `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. | `open_bar` mark |
 | `ach_employee_manual` | Se Leyó el Manual | Play each of the 14 base deck cards at least once, across games. | `game_card_usage` + this match |
-| `ach_ghost_hours` | Venganza desde el Más Allá | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
+| `ach_ghost_hours` | Despido Improcedente | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
 | `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). | `grudge_settled` mark |
 | `ach_bodyguard` | Lamebotas con Dientes | Remove 99 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
 | `ach_own_stapler` | Con tu Propia Grapadora | Stress a player with an Ataque you took from them with Robo. | `own_stapler` mark |
 | `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. | `empty_desk` mark |
-| `ach_dodge_master` | Eso No es de mi Departamento | Dodge 3 attacks in a single turn. | `triple_dodge` mark |
-| `ach_collective_agreement` | Convenio Colectivo | Win as Unionist at a table of 6 with all three alive and connected. | `role`, `is_dead`, `is_online` |
+| `ach_no_confidence` | Moción de Censura | Deal the final blow to the Boss as Unionist. | `killed_boss` mark, `role` |
+| `ach_collective_agreement` | Rebelión en la empresa | Win as Unionist at a table of 6 with all three alive and connected. | `role`, `is_dead`, `is_online` |
 | `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminate someone who lost their turn to your Laxante, before they play again. | `bathroom_layoff` mark |
 | `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. | `critical_reached` mark, `remaining_hp` |
-| `ach_clean_hands` | Con las Manos Limpias | Win as Intern eliminating the Boss and nobody else. | `killed_boss` mark, `eliminations` |
+| `ach_clean_hands` | Una de los Nuestros | Win as Intern eliminating the Boss and nobody else. | `killed_boss` mark, `eliminations` |
 | `ach_boss_instinct` | A los Pelotas no se les Toca | Win as Boss, at a table of 4 or more, without stressing the Secretary. | `hit_secretary` mark |
-| `ach_middle_manager` | Mando Intermedio | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
+| `ach_middle_manager` | Consecuencias imprevistas | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
-| `ach_advance_booking` | Reserva Anticipada | Make the same opponent lose two turns in one match with your Laxante cards (win or lose). | `advance_booking` mark |
+| `ach_cake_lie` | ¡El pastel es una mentira! | Play Viernes de Cañas and then Inspección Sorpresa in the same turn (win or lose). | `cake_lie` mark |
 
 The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-**Eso No es de mi Departamento** needs the Lanzapatatas 3000 (a rare chaotic card): without it only 2 attacks per turn are possible.
+**Retired achievements:** `ach_dodge_master` (Eso No es de mi Departamento) and `ach_advance_booking` (Reserva Anticipada). They are no longer granted or shown, but their rows remain in the database of earlier installations, so players who had them keep their gallery extras. Do not reuse those IDs.
 
 ### Placeholder icons
 
@@ -229,7 +229,7 @@ sequenceDiagram
 
 ## 7. Guide: creating a new achievement
 
-Example: unlock *Cazador Fiscal* (`ach_triple_kill`, "eliminate 3 players in one match").
+Example: unlock *BIG SHOT* (`ach_triple_kill`, "eliminate 3 players in one match").
 
 ### Step 1: pick the ID and register it
 
@@ -253,7 +253,7 @@ docker compose exec backend php artisan db:seed --class=AchievementSeeder
 
 ### Step 2: write the condition
 
-For *Cazador Fiscal*, after the `if ($player['has_won']) { … }` block and **before** the saving code, so it counts even when losing:
+For *BIG SHOT*, after the `if ($player['has_won']) { … }` block and **before** the saving code, so it counts even when losing:
 
 ```php
 if ((int) ($player['eliminations'] ?? 0) >= 3) {
@@ -270,9 +270,9 @@ In [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts):
 ```ts
 {
     id: "ach_triple_kill",
-    title: "Cazador Fiscal",
+    title: "BIG SHOT",
     technicalDescription: "Elimina a 3 jugadores en una misma partida.",
-    lore: "Los abogados y empleados de Hacienda te miran con temor.",
+    lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
     image: "/achievements/ach_11.jpg",
     active: true,
 },
