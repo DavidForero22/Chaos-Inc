@@ -64,7 +64,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 - Los logros de **fin de partida** solo se evalúan para quien **ha ganado** (el bloque está dentro de `if ($player['has_won'])`), salvo que el nuevo logro se coloque fuera de ese bloque.
 - Los logros **no son retroactivos**: se conceden al jugar a partir de que existan.
 - Las partidas **canceladas** no evalúan logros.
-- Dos logros se consiguen [fuera de la partida](#logros-fuera-de-la-partida): el del cumpleaños y el de la galería.
+- Dos logros se consiguen [fuera de la partida](#logros-fuera-de-la-partida): el del cumpleaños y el de jugar todas las cartas.
 
 ---
 
@@ -115,9 +115,9 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
 | `ach_company_birthday` | Aniversario de la Empresa | Conectarse el 19 de febrero (hora de Madrid), el día del primer commit del proyecto en 2026. | Al iniciar sesión y al cargar la web (`GET /me`) |
-| `ach_library_rat` | Ratón de Biblioteca | Tener toda la galería: 17 cartas, 4 roles, 7 extras y 3 finales. El de partida cancelada no se exige, para que nadie cancele partidas a propósito. | Fin de partida, ya guardada, y al abrir la galería |
+| `ach_library_rat` | Ratón de Biblioteca | Jugar las 17 cartas al menos una vez, sumando partidas. Cuentan las partidas guardadas (`game_card_usage`); tener la carta en la mano no basta. | Fin de partida, ya guardada, y al abrir la galería |
 
-Están en `evaluateLoginAchievements` y `evaluateGalleryAchievements`, y llegan al navegador en el campo `newAchievements` de la respuesta.
+Están en `evaluateLoginAchievements` y `evaluateCardAchievements`, y llegan al navegador en el campo `newAchievements` de la respuesta.
 
 ### Piezas del personaje que se desbloquean
 
@@ -127,7 +127,7 @@ Están en `evaluateLoginAchievements` y `evaluateGalleryAchievements`, y llegan 
 | Gorro de fiesta | `ach_company_birthday` |
 | Sombrero de sheriff | `ach_last_unionist` |
 | Gafas de pez gordo | `ach_triple_kill` |
-| Gafas de empollón | `ach_library_rat` |
+| Gafas de empollón y cabeza con papada | `ach_library_rat` |
 | Camisa hawaiana | `ach_open_bar` |
 | Gesto codicioso | `ach_luck` |
 | Gesto herido | `ach_one_hp` |
@@ -136,7 +136,7 @@ Están en `evaluateLoginAchievements` y `evaluateGalleryAchievements`, y llegan 
 | Gesto empanado | `ach_no_defense` |
 | Pasamontañas | `ach_clean_hands` |
 | Puro | `ach_win_boss` |
-| Cabeza y pelo de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya las llevaba las conserva |
+| Cabeza de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya la llevaba la conserva |
 
 La lista que manda es `LOCKED`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php): el servidor rechaza guardar una pieza sin ganar. `LOCKS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. Si la administración retira un logro, su pieza vuelve a la básica.
 

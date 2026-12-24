@@ -96,17 +96,11 @@ class GalleryService
         ];
     }
 
-    /**
-     * Si ya tiene todos los elementos. El final de partida cancelada no se exige:
-     * nadie debería tener que estropear una partida para completar el álbum.
-     */
-    public function isComplete(User $user): bool
+    /** Si ha jugado todas las cartas del catálogo al menos una vez, sumando partidas */
+    public function hasPlayedEveryCard(User $user): bool
     {
-        $gallery = $this->getUserGalleryData($user);
+        $played = DB::table('game_card_usage')->where('user_id', $user->id)->distinct()->pluck('card_id');
 
-        return !in_array(false, array_column($gallery['cards'], 'is_discovered'), true)
-            && !in_array(false, array_column($gallery['extras'], 'is_unlocked'), true)
-            && !array_diff(['boss', 'secretary', 'intern', 'union'], $gallery['roles']->all())
-            && !array_diff(['boss', 'union', 'intern'], $gallery['endings']->all());
+        return collect(config('game.cards.cards', []))->pluck('id')->diff($played)->isEmpty();
     }
 }

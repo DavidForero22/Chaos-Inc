@@ -148,7 +148,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: "ach_library_rat",
 		title: "Ratón de Biblioteca",
 		technicalDescription:
-			"Desbloquea todos los elementos de la galería. El final de partida cancelada no hace falta.",
+			"Juega todas las cartas al menos una vez.",
 		lore: "Ya no te queda nada por leer. Sal a tocar el césped: es verde, está fuera y no da logros.",
 		image: "/achievements/provisional/ach_library_rat.svg",
 		active: true,

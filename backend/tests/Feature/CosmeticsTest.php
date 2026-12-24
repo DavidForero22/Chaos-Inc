@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Services\Admin\UserService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\AchievementTracker;
-use App\Services\GalleryService;
 use App\Support\CharacterLook;
 use Database\Seeders\AchievementSeeder;
 use Illuminate\Database\Schema\Blueprint;
@@ -144,12 +143,12 @@ class CosmeticsTest extends TestCase
 
         // Si el que falta está sin publicar, no se exige
         config(['game.achievements.pending' => [$all[0]]]);
-        $this->wear($user, ['head' => 'chad', 'hair' => 'chad'])->assertOk();
+        $this->wear($user, ['head' => 'chad'])->assertOk();
 
         // Si después se publica, quien ya la llevaba la conserva y puede cambiar lo demás
         config(['game.achievements.pending' => []]);
-        $this->wear($user->fresh(), ['head' => 'chad', 'hair' => 'chad', 'outfit' => 'camisa'])->assertOk();
-        $this->wear($user->fresh(), ['hair' => 'chad'])->assertOk();
+        $this->wear($user->fresh(), ['head' => 'chad', 'outfit' => 'camisa'])->assertOk();
+        $this->wear($user->fresh(), ['head' => 'cuadrada'])->assertOk();
         $this->wear($user->fresh(), ['head' => 'chad'])->assertForbidden();
     }
 
@@ -258,35 +257,43 @@ class CosmeticsTest extends TestCase
         $this->assertSame(0, $guest->achievements()->count());
     }
 
-    public function test_raton_de_biblioteca_pide_la_galeria_entera_menos_el_final_cancelado(): void
+    public function test_raton_de_biblioteca_pide_haber_jugado_todas_las_cartas(): void
     {
-        $user = $this->user();
+        $user    = $this->user();
+        $other   = $this->user('dani');
         $service = app(AchievementService::class);
+        $cards   = array_column(config('game.cards.cards'), 'id');
+        $use     = fn(User $who, int $card) => DB::table('game_card_usage')->insert(['user_id' => $who->id, 'card_id' => $card, 'times_played' => 1]);
 
-        foreach (['boss' => 'boss', 'secretary' => 'union', 'intern' => 'intern'] as $role => $winner) {
-            $this->play($user, $winner, $role, false);
+        // Tenerlas en la mano no basta, y repetir una no sustituye a la que falta
+        foreach ($cards as $card) {
+            DB::table('user_discovered_cards')->insert(['user_id' => $user->id, 'card_id' => $card, 'discovered_at' => now()]);
         }
-        foreach (config('game.cards.cards') as $card) {
-            DB::table('user_discovered_cards')->insert(['user_id' => $user->id, 'card_id' => $card['id'], 'discovered_at' => now()]);
-        }
-        $this->unlock($user, ...DB::table('achievements')->where('id', '!=', 'ach_library_rat')->limit(10)->pluck('id')->all());
+        foreach (array_slice($cards, 1) as $card) $use($user, $card);
+        $use($user, $cards[1]);
+        $use($other, $cards[0]);
+        $this->assertSame([], $service->evaluateCardAchievements($user));
 
-        // Falta el rol de Sindicalista
-        $this->assertFalse(app(GalleryService::class)->isComplete($user));
-        $this->assertSame([], $service->evaluateGalleryAchievements($user));
-
-        $this->play($user, 'boss', 'union', false);
-        $this->assertTrue(app(GalleryService::class)->isComplete($user));
-
-        // Quien ya la tuviera completa lo recibe al abrirla
+        // Quien ya las hubiera jugado todas lo recibe al abrir la galería, y solo una vez
+        $use($user, $cards[0]);
         $this->actingAs($user)->getJson('/api/v1/gallery')->assertOk()
             ->assertJsonPath('newAchievements', ['ach_library_rat'])
-            ->assertJsonPath('data.achievements_count', 11);
-        $this->assertSame([], $service->evaluateGalleryAchievements($user));
+            ->assertJsonPath('data.achievements_count', 1);
+        $this->assertSame([], $service->evaluateCardAchievements($user));
+        $this->assertSame([], $service->evaluateCardAchievements($other));
+    }
 
-        // Sin una carta ya no estaría completa
-        DB::table('user_discovered_cards')->where('card_id', 1)->delete();
-        $this->assertFalse(app(GalleryService::class)->isComplete($user));
+    public function test_la_migracion_cambia_el_pelo_de_chad_y_respeta_la_cabeza(): void
+    {
+        $user  = $this->user();
+        $other = $this->user('dani');
+        $user->update(['look' => $this->look(['head' => 'chad', 'hair' => 'chad'])]);
+        $other->update(['look' => $this->look(['hair' => 'mono'])]);
+
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_24_110000_remove_chad_hair.php'])->assertSuccessful();
+
+        $this->assertEquals($this->look(['head' => 'chad', 'hair' => 'corto']), $user->fresh()->look);
+        $this->assertSame('mono', $other->fresh()->look['hair']);
     }
 
     public function test_la_migracion_retira_el_gorro_de_fiesta_y_la_corona_sin_victorias(): void

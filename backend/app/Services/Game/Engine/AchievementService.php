@@ -55,17 +55,17 @@ class AchievementService
 
     /**
      * Ratón de Biblioteca. Al terminar una partida hay que llamarlo cuando ya esté todo
-     * guardado: la galería se lee de la base de datos.
+     * guardado: las cartas jugadas se leen de la base de datos.
      *
      * @return string[]
      */
-    public function evaluateGalleryAchievements(User $user): array
+    public function evaluateCardAchievements(User $user): array
     {
         if ($user->is_guest || $user->achievements()->where('achievements.id', 'ach_library_rat')->exists()) {
             return [];
         }
 
-        return $this->galleryService->isComplete($user) && $this->grant($user, 'ach_library_rat')
+        return $this->galleryService->hasPlayedEveryCard($user) && $this->grant($user, 'ach_library_rat')
             ? ['ach_library_rat']
             : [];
     }

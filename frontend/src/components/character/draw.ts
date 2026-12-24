@@ -5,7 +5,7 @@
 
 import { dark, INK, light, mix } from "./paint";
 import type { CharacterLook, Mood } from "./pieces";
-import { balaclava, chadFace, chadJaw, cigar, dazedFace, MASK, sadFace, TINY, traumaFace, type Face, type Pen } from "./special";
+import { balaclava, chadFace, chadJaw, cigar, confidentFace, dazedFace, jowls, MASK, sadFace, TINY, traumaFace, type Face, type Pen } from "./special";
 
 export { INK };
 const BONE = "#fbf6e6", CX = 150, K = 1.55, CHIN = 270;
@@ -20,6 +20,8 @@ const HEAD = {
 	larga: { d: "M-27 8Q-29 60-26 96L-11 117Q2 120 13 117L27 96Q31 52 28 7Q1-3-27 8z", w: 27.5, top: 1, chin: 118, ear: [28, 50], eye: [13.5, 46], nose: 58, mouth: 92, m: 0.88 },
 	ancha: { d: "M-41 22Q-49 58-41 86L-20 108Q2 113 23 108L43 86Q50 56 43 21Q1 6-41 22z", w: 42, top: 12, chin: 110, ear: [45, 54], eye: [18, 50], nose: 60, mouth: 87, m: 1.14 },
 	pera: { d: "M-28 15Q-31 46-41 78Q-44 98-27 108Q1 113 28 108Q45 98 42 77Q33 44 29 14Q1 4-28 15z", w: 29.5, top: 8, chin: 110, ear: [34, 52], eye: [14.5, 45], nose: 57, mouth: 87, m: 1.1 },
+	bombilla: { d: "M-40 22Q-48 46-37 67Q-28 81-24 98L-12 112Q1 116 14 112L26 97Q30 80 39 66Q50 45 41 21Q1-3-40 22z", w: 40, top: 8, chin: 114, ear: [42, 47], eye: [17, 47], nose: 58, mouth: 89, m: 0.78 },
+	papada: { d: "M-34 15Q-39 40-48 62Q-61 84-52 105Q-38 127 0 128Q39 127 53 104Q62 83 49 61Q41 39 36 14Q2 3-34 15z", w: 35, top: 8, chin: 127, ear: [40, 48], eye: [15.5, 45], nose: 58, mouth: 85, m: 1.1 },
 	chad: { d: "M-34 9Q-38 48-40 76L-37 99L-19 122Q0 127 20 122L38 99L41 76Q40 45 35 8Q2 0-34 9z", w: 35, top: 4, chin: 123, ear: [36, 48], eye: [15.5, 45], nose: 57, mouth: 91, m: 1.05 },
 };
 
@@ -66,7 +68,6 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 		calva: { f: () => both("M-34 58Q-47 55-46 40Q-46 26-35 24Q-31 40-34 58Z", (d) => P(d, hc, 4, 1)) + (hat ? "" : L("M-3 4Q-9-9 2-13", 2.6, INK) + L("M5 4Q14-6 9-15", 2.6, INK)) },
 		larga: { b: () => P("M-39 12Q-56 60-50 112Q-36 122-24 114Q0 122 26 114Q39 122 52 111Q57 58 40 12Z", dark(hc, 0.2)), f: () => P(hat ? "M-40 66Q-43 26-37 11Q0-5 38 11Q44 26 41 66Q36 34 6 13Q-28 32-40 66Z" : "M-40 66Q-50 12-26-2Q-8-12 6-4Q34-10 44 18Q47 42 41 66Q37 32 6 11Q-28 30-40 66Z", hc) + (hat ? "" : L("M-31 24Q-24 9-9 4", 2.6, sheen) + L("M36 28Q31 13 19 6", 2.6, sheen)) },
 		media: { b: () => P("M-40 14Q-55 44-51 82Q-36 91-26 80L26 80Q38 91 53 81Q56 44 40 14Z", dark(hc, 0.2)), f: () => P(hat ? "M-41 62L-39 11Q0-5 39 10L42 61Q38 46 34 31Q0 36-33 32Q-38 46-41 62Z" : "M-41 62Q-53 12-28-3Q0-15 29-4Q53 11 42 61Q39 44 34 30Q0 35-33 31Q-38 46-41 62Z", hc) + L("M-14 32Q-15 22-11 15", 2.4, dark(hc, 0.5)) + L("M13 32Q14 22 10 15", 2.4, dark(hc, 0.5)) },
-		chad: { f: () => hat ? hairs.corto.f() : both("M-38 48Q-42 24-36 6L-27 9Q-32 20-32 32Z", (d) => P(d, dark(hc, 0.2), 4, 1)) + P("M-35 13Q-43-6-31-19Q-20-33-3-29Q8-39 23-30Q41-26 39-6Q40 5 35 13Q29 3 14 5Q-2 9-16 5Q-28 5-35 13Z", hc) + L("M-27 2Q-29-13-15-21M-14 1Q-16-14-1-22M1 2Q0-13 13-23M15 0Q16-12 27-18", 2.4, sheen) },
 		mono: { b: () => hat ? "" : P("M-15 0Q-25-13-17-25Q-7-37 9-34Q25-29 23-13Q21-3 14 2Z", hc) + L("M-9-10Q-7-22 5-24", 2.6, sheen), f: () => P(hat ? "M-38 46L-37 11Q0-5 38 11L39 45Q34 25 2 17Q-30 26-38 46Z" : "M-38 46Q-45 12-24 1Q0-8 25 0Q45 11 39 45Q35 22 6 15Q-28 22-38 46Z", hc) },
 		coleta: { b: () => P("M22 6Q58-8 70 18Q80 46 63 82Q59 72 53 79Q50 52 34 34Z", hc) + L("M48 13Q64 24 62 52", 2.6, sheen), f: () => P(hat ? "M-38 50L-37 11Q0-5 38 11L38 34Q8 32-16 20Q-32 30-38 50Z" : "M-38 50Q-48 14-26 0Q0-11 26-1Q43 10 39 34Q8 33-16 18Q-32 28-38 50Z", hc) + P("M34 9L44 4L48 16L39 24Z", "#c8281f", 3.2, 0.6) },
 	}, hair = hairs[l.hair], wrap = (x?: string) => x ? `<g transform="translate(0 ${H.top - 9}) scale(${kx.toFixed(3)} 1)">${x}</g>` : "";
@@ -88,7 +89,7 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 	const atLens = (list: string[]) => list.map((eye, i) => { const s = i ? 1 : -1; return nerd && !dead ? `<g transform="translate(${s * NERD_X} ${ey}) scale(1.32) translate(${-s * ex} ${-ey})">${eye}</g>` : eye; }).join("");
 	const by = ey - (nerd ? 25 : 16), brow = (s: number) => { const x = s * ex, [i, o, m] = mad ? [6, -3, 0] : greedy ? (s > 0 ? [-1, -5, -9] : [4, -1, 0]) : hurt ? [-6, 1, -4] : worry ? [-7, 1, -5] : dead ? [-3, 2, -2] : away ? (s > 0 ? [-4, -2, -9] : [-2, 1, -5]) : silly ? (s > 0 ? [-3, -3, -9] : [2, 0, -1]) : [-1, 1, s > 0 ? -5 : -3]; if (woman) { const y = by - (mad ? 0.5 : 3), a = mad ? 1 : 4; return `<path d="M${x - s * 8} ${y + i + 1}Q${x + s * 4} ${y + m - a - 2} ${x + s * 13} ${y + o + 1}Q${x + s * 4} ${y + m - a + 3} ${x - s * 8} ${y + i + 1}Z" fill="${INK}" stroke-width="2.4"/>`; }
 		return `<path d="M${x - s * 9} ${by + i}Q${x} ${by + m} ${x + s * 11} ${by + o}" fill="none" stroke-width="5.4"/>`; };
-	const n = H.nose, nose = { cuadrada: `M1 ${n - 9}Q-5 ${n + 4}-9 ${n + 11}Q-6 ${n + 17} 6 ${n + 14}`, larga: `M0 ${n - 10}Q-2 ${n + 8}-8 ${n + 18}Q-3 ${n + 24} 7 ${n + 19}`, ancha: `M-8 ${n + 3}Q-13 ${n + 13}-4 ${n + 14}Q1 ${n + 19} 6 ${n + 14}Q15 ${n + 12} 9 ${n + 2}`, chad: `M2 ${n - 11}Q-3 ${n + 3}-8 ${n + 11}Q-5 ${n + 16} 7 ${n + 13}`, pera: `M3 ${n - 8}Q0 ${n + 2} 9 ${n + 10}Q8 ${n + 17}-5 ${n + 14}` }[l.head];
+	const n = H.nose, nose = { cuadrada: `M1 ${n - 9}Q-5 ${n + 4}-9 ${n + 11}Q-6 ${n + 17} 6 ${n + 14}`, larga: `M0 ${n - 10}Q-2 ${n + 8}-8 ${n + 18}Q-3 ${n + 24} 7 ${n + 19}`, ancha: `M-8 ${n + 3}Q-13 ${n + 13}-4 ${n + 14}Q1 ${n + 19} 6 ${n + 14}Q15 ${n + 12} 9 ${n + 2}`, chad: `M2 ${n - 11}Q-3 ${n + 3}-8 ${n + 11}Q-5 ${n + 16} 7 ${n + 13}`, bombilla: `M1 ${n - 8}Q-1 ${n + 4}-6 ${n + 9}Q-4 ${n + 15} 6 ${n + 12}`, papada: `M-7 ${n + 1}Q-13 ${n + 9}-6 ${n + 13}Q0 ${n + 17} 7 ${n + 13}Q14 ${n + 8} 8 ${n + 1}`, pera: `M3 ${n - 8}Q0 ${n + 2} 9 ${n + 10}Q8 ${n + 17}-5 ${n + 14}` }[l.head];
 	const my = H.mouth + (l.head === "larga" ? 2 : 0), m = (x: number, y: number) => `${(x * H.m).toFixed(1)} ${(my + y).toFixed(1)}`, grille = (d: string, xs: number[]) => P(d, "#fffdf0", 3.4, 0.6) + inside(d, L(xs.map((x) => `M${m(x, -14)}L${m(x * 0.94, 14)}`).join("") + `M${m(-26, 1)}Q${m(0, 3)} ${m(26, 0)}`, 2));
 	const mouth = dead ? P(`M${m(4, 1)}L${m(16, 0)}Q${m(19, 15)} ${m(11, 16)}Q${m(5, 15)} ${m(4, 1)}Z`, "#d9566a", 3, 0.4) + L(`M${m(-17, 5)}Q${m(0, -5)} ${m(19, 4)}`, 4)
 		: mad ? grille(`M${m(-18, -5)}Q${m(0, -9)} ${m(18, -7)}L${m(20, 8)}Q${m(0, 5)} ${m(-19, 10)}Z`, [-11, -3, 5, 13])
@@ -98,17 +99,18 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 			: hurt ? (() => { const d = `M${m(-18, 1)}Q${m(-4, -7)} ${m(18, -4)}Q${m(21, 3)} ${m(16, 8)}Q${m(0, 4)} ${m(-15, 10)}Q${m(-20, 6)} ${m(-18, 1)}Z`; return P(d, "#fffdf0", 3.4, 0.6) + inside(d, F(`M${m(-4, -10)}L${m(4, -10)}L${m(4, 14)}L${m(-4, 14)}Z`, "#5b1520") + L([-11, -4, 4, 11].map((x) => `M${m(x, -10)}L${m(x, 14)}`).join(""), 2)) + `<path d="${d}" fill="none" stroke-width="3.4"/>`; })()
 			: worry ? grille(`M${m(-21, -5)}Q${m(0, -2)} ${m(21, -6)}Q${m(23, 3)} ${m(19, 8)}Q${m(0, 5)} ${m(-19, 9)}Q${m(-23, 2)} ${m(-21, -5)}Z`, [-14, -7, 0, 7, 14])
 				: L(`M${m(-15, 0)}Q${m(1, 6)} ${m(16, -3)}`, 3.8) + L(`M${m(-5, 10)}Q${m(0, 12)} ${m(5, 10)}`, 2.4);
-	const low = H.chin, jaw = { cuadrada: 33, larga: 27, ancha: 43, pera: 41, chad: 39 }[l.head], side = { cuadrada: 34.5, larga: 27.5, ancha: 45, pera: 36.5, chad: 38 }[l.head];
+	const low = H.chin, jaw = { cuadrada: 33, larga: 27, ancha: 43, pera: 41, bombilla: 26, papada: 52, chad: 39 }[l.head], side = { cuadrada: 34.5, larga: 27.5, ancha: 45, pera: 36.5, bombilla: 42, papada: 44, chad: 38 }[l.head];
 	const facial = { nada: "", bigote: `M${m(0, -11)}Q${m(-9, -17)} ${m(-17, -9)}Q${m(-22, -3)} ${m(-28, -5)}Q${m(-23, 6)} ${m(-11, 2)}Q${m(-4, 0)} ${m(0, -4)}Q${m(4, 0)} ${m(11, 2)}Q${m(23, 6)} ${m(28, -5)}Q${m(22, -3)} ${m(17, -9)}Q${m(9, -17)} ${m(0, -11)}Z`,
 		perilla: `M${m(-8, 8)}Q${m(0, 5)} ${m(8, 8)}Q${m(12, 14)} ${(9 * H.m).toFixed(1)} ${low + 4}Q${m(4, 0).split(" ")[0]} ${low + 14} 0 ${low + 16}Q${m(-6, 0).split(" ")[0]} ${low + 12} ${(-9 * H.m).toFixed(1)} ${low + 4}Q${m(-12, 14)} ${m(-8, 8)}Z`,
 		barba: `M${-side - 1} ${H.ear[1] + 8}Q${-jaw - 4} ${low - 20} ${-jaw * 0.62} ${low + 3}Q0 ${low + 15} ${jaw * 0.66} ${low + 3}Q${jaw + 4} ${low - 20} ${side + 2} ${H.ear[1] + 8}Q${m(27, -4)} ${m(17, -12)}Q${m(8, -16)} ${m(0, -11)}Q${m(-8, -16)} ${m(-17, -12)}Q${m(-27, -4)} ${-side - 1} ${H.ear[1] + 8}Z` }[l.facial];
-	const lip = l.facial === "barba" && (l.mood === "neutral" || l.mood === "triste") ? F(`M${m(-17, -3)}Q${m(0, 1)} ${m(17, -5)}Q${m(20, 4)} ${m(12, 7)}Q${m(0, 10)} ${m(-12, 7)}Q${m(-20, 4)} ${m(-17, -3)}Z`, l.skin) : "";
+	const lip = l.facial === "barba" && (l.mood === "neutral" || l.mood === "confiado" || l.mood === "triste") ? F(`M${m(-17, -3)}Q${m(0, 1)} ${m(17, -5)}Q${m(20, 4)} ${m(12, 7)}Q${m(0, 10)} ${m(-12, 7)}Q${m(-20, 4)} ${m(-17, -3)}Z`, l.skin) : "";
 	const face = P(H.d, l.skin, 4.8, 1.6) + inside(H.d, F(`M${H.w * 0.62}-10Q${H.w * 0.5} 60 ${jaw * 0.66} 84L${jaw * 0.35} 130H80V-10Z`, dark(l.skin, 0.2)) + [-1, 1].map((s) => `<ellipse cx="${s * ex * 1.45}" cy="${n + 13}" rx="8" ry="5" fill="#d6493c" stroke="none" opacity="${mad ? 0.5 : 0.26}"/>`).join("") + (dead ? F("M-80-20H80V140H-80Z", "#7b8f86", 0.38) : "")) + `<path d="${H.d}" fill="none" stroke-width="4.8"/>`;
 
 	/* ---- piezas especiales que cambian media cara ---- */
 	const pen: Pen = { P, L, F, inside, both, m, lashes, skin: l.skin, head: H, ex, ey, nose: n, mouth: my, chin: low, jaw };
-	const special: Face | undefined = l.mood === "triste" ? sadFace(pen) : l.mood === "empanado" ? dazedFace(pen) : l.mood === "traumatizado" ? traumaFace(pen) : l.head === "chad" && l.mood === "neutral" ? chadFace(pen) : undefined;
-	const under = (l.head === "chad" ? chadJaw(pen, !woman && l.facial === "nada" ? l.tint : null) : "") + (special?.under ?? "");
+	const special: Face | undefined = l.mood === "triste" ? sadFace(pen) : l.mood === "empanado" ? dazedFace(pen) : l.mood === "traumatizado" ? traumaFace(pen) : l.mood === "confiado" ? confidentFace(pen) : l.head === "chad" && l.mood === "neutral" ? chadFace(pen) : undefined;
+	const stubble = !woman && !dead && l.facial === "nada" ? l.tint : null;
+	const under = (l.head === "chad" ? chadJaw(pen, stubble) : l.head === "papada" ? jowls(pen, stubble) : "") + (special?.under ?? "");
 	// El empanado tiene toda la cara apretada alrededor de la boca, gafas incluidas
 	const near = (x: string) => x && l.mood === "empanado" ? `<g transform="translate(0 ${my + 1}) scale(${TINY}) translate(0 ${-my - 1})">${x}</g>` : x;
 	const eyes = atLens(special?.eyes ?? plainEyes()), brows = special ? (nerd ? `<g transform="translate(0 -9)">${special.brows}</g>` : special.brows) : brow(-1) + brow(1);
@@ -138,7 +140,7 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 }
 
 /** Lo que sube el pelo y el gorro, en las medidas de la cabeza */
-const HAIR_TOP: Record<CharacterLook["hair"], number> = { corto: -14, pompadour: -45, rizado: -27, calva: -17, larga: -13, media: -15, mono: -38, coleta: -12, chad: -40 };
+const HAIR_TOP: Record<CharacterLook["hair"], number> = { corto: -14, pompadour: -45, rizado: -27, calva: -17, larga: -13, media: -15, mono: -38, coleta: -12 };
 const HAT_TOP: Partial<Record<CharacterLook["hat"], number>> = { gorra: -37, cono: -69, corona: -67, fiesta: -79, sheriff: -57 };
 
 /**

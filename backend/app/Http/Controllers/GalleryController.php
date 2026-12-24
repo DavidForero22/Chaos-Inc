@@ -22,8 +22,8 @@ class GalleryController extends Controller
             return response()->json(['message' => 'Unauthenticated'], 401);
         }
 
-        // Antes de leerla: quien ya la tuviera completa recibe aquí el logro
-        $newAchievements = $this->achievementService->evaluateGalleryAchievements($user);
+        // Antes de leerla: quien ya hubiera jugado todas las cartas recibe aquí el logro
+        $newAchievements = $this->achievementService->evaluateCardAchievements($user);
         $data = $this->galleryService->getUserGalleryData($user);
 
         return (new GalleryResource($data))->additional(['newAchievements' => $newAchievements]);

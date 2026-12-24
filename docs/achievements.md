@@ -58,7 +58,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 - **End-of-match** achievements are only evaluated for **winners** (inside `if ($player['has_won'])`), unless placed outside that block.
 - They are **not retroactive**.
 - **Cancelled** matches evaluate nothing.
-- Two achievements are earned [outside a match](#achievements-outside-a-match): the birthday one and the gallery one.
+- Two achievements are earned [outside a match](#achievements-outside-a-match): the birthday one and the one for playing every card.
 
 ---
 
@@ -109,9 +109,9 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | ID | Title | Condition | Evaluated |
 | --- | --- | --- | --- |
 | `ach_company_birthday` | Aniversario de la Empresa | Connect on 19 February (Madrid time), the day of the project's first commit in 2026. | On login and on page load (`GET /me`) |
-| `ach_library_rat` | Ratón de Biblioteca | Own the whole gallery: 17 cards, 4 roles, 7 extras and 3 endings. The cancelled-match ending is not required, so nobody cancels matches on purpose. | Match end, once saved, and when opening the gallery |
+| `ach_library_rat` | Ratón de Biblioteca | Play all 17 cards at least once, across matches. Saved matches count (`game_card_usage`); just holding the card is not enough. | Match end, once saved, and when opening the gallery |
 
-They live in `evaluateLoginAchievements` and `evaluateGalleryAchievements`, and reach the browser in the response's `newAchievements` field.
+They live in `evaluateLoginAchievements` and `evaluateCardAchievements`, and reach the browser in the response's `newAchievements` field.
 
 ### Unlockable character pieces
 
@@ -121,7 +121,7 @@ They live in `evaluateLoginAchievements` and `evaluateGalleryAchievements`, and 
 | Party hat | `ach_company_birthday` |
 | Sheriff hat | `ach_last_unionist` |
 | Big shot glasses | `ach_triple_kill` |
-| Nerd glasses | `ach_library_rat` |
+| Nerd glasses and double-chin head | `ach_library_rat` |
 | Hawaiian shirt | `ach_open_bar` |
 | Greedy expression | `ach_luck` |
 | Wounded expression | `ach_one_hp` |
@@ -130,7 +130,7 @@ They live in `evaluateLoginAchievements` and `evaluateGalleryAchievements`, and 
 | Dazed expression | `ach_no_defense` |
 | Balaclava | `ach_clean_hands` |
 | Cigar | `ach_win_boss` |
-| Chad head and hair | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing them keep them |
+| Chad head | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing it keep it |
 
 The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.
 

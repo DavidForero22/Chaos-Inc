@@ -1,8 +1,8 @@
 // src/components/character/special.ts
-// Piezas especiales que cambian media cara: los gestos triste, empanado y traumatizado, la
-// cabeza de chad, el pasamontañas y el puro. draw.ts pasa sus trazos y las medidas de la cabeza.
+// Piezas especiales que cambian media cara: los gestos confiado, triste, empanado y
+// traumatizado, las cabezas de papada y de chad, el pasamontañas y el puro. draw.ts pasa sus trazos y las medidas de la cabeza.
 
-import { dark, INK, mix } from "./paint";
+import { dark, INK, light, mix } from "./paint";
 
 type Stroke = (d: string, w?: number, c?: string) => string;
 
@@ -120,13 +120,38 @@ export function traumaFace({ L, F, P, inside, both, m, lashes, skin, head: { m: 
 	};
 }
 
+/** Una ceja en alto y media sonrisa de quien va a corregirte */
+export function confidentFace({ L, P, inside, m, lashes, skin, ex, ey }: Pen): Face {
+	const r = 10.4;
+	return {
+		brows: L(`M${-ex - 11} ${ey - 12}Q${-ex} ${ey - 17} ${-ex + 10} ${ey - 13}M${ex - 10} ${ey - 17}Q${ex + 1} ${ey - 25} ${ex + 12} ${ey - 19}`, 5.6),
+		eyes: SIDES.map((s) => {
+			const x = s * ex, d = oval(x, ey, r), lid = ey - (s < 0 ? 0 : 2);
+			return lashes(x, ey, r, s) + P(d, "#fffdf4", 3.4, 0)
+				+ inside(d, dot(x + 1.5 - s * 1.2, ey + 2, 3.4) + `<path d="M${x - 16} ${ey - 18}H${x + 16}V${lid}H${x - 16}Z" fill="${dark(skin, 0.14)}" stroke-width="3"/>`)
+				+ edge(d, 3.4) + L(`M${x - 7} ${ey + 14.5}Q${x} ${ey + 17} ${x + 7} ${ey + 14}`, 2);
+		}),
+		mouth: L(`M${m(-13, 3)}Q${m(3, 6)} ${m(17, -6)}`, 3.8) + L(`M${m(14, -9)}Q${m(19, -7)} ${m(19, -2)}`, 2.4) + L(`M${m(-5, 11)}Q${m(0, 13)} ${m(6, 10)}`, 2.4),
+	};
+}
+
+/** Papada, mofletes y frente brillante, con barba de cuello si no lleva otro vello */
+export function jowls({ L, F, inside, both, skin, head: { d, w, top } }: Pen, stubble: string | null): string {
+	const hairs = [-38, -31, -24, -17, -10, -3, 4, 11, 18, 25, 32, 39].map((x, i) => `M${x} ${(119 - (x * x) / 120).toFixed(1)}q${i % 2 ? 2.5 : -2.5} 3.3 ${i % 3 ? 0.5 : 2} ${6 + (i % 3) * 1.6}`).join("");
+	return inside(d, F("M-31 98Q-18 111 0 111Q19 111 32 97Q42 112 20 120Q0 125-20 120Q-42 112-31 98Z", dark(skin, 0.2), 0.7)
+			+ (stubble ? F("M-47 100Q-31 104-24 107Q0 121 25 106Q33 103 48 99L52 112Q28 134 0 134Q-28 134-52 113Z", stubble, 0.5) + L(hairs, 2, stubble) : ""))
+		+ edge(d, 4.8) + L("M-31 98Q-18 111 0 111Q19 111 32 97", 3)
+		+ both("M27 71Q38 76 36 89", (x) => L(x, 2.3))
+		+ L(`M${-w * 0.42} ${top + 19}Q${-w * 0.12} ${top + 13} ${w * 0.2} ${top + 15}`, 3.4, light(skin, 0.6)) + dot(w * 0.4, top + 17.5, 1.8, light(skin, 0.6));
+}
+
 /** Gesto neutral de la cabeza de chad: mirada entornada y boca seria */
 export function chadFace({ L, F, P, inside, both, m, lashes, skin, ex, ey }: Pen): Face {
 	return {
 		brows: both(`M${ex - 11} ${ey - 10}L${ex + 2} ${ey - 13}Q${ex + 9} ${ey - 13} ${ex + 13} ${ey - 8}`, (d) => L(d, 6.5)),
 		eyes: SIDES.map((s) => {
 			const x = s * ex, d = `M${x - 10} ${ey - 2}Q${x} ${ey - 7} ${x + 10} ${ey - 2}Q${x + 4} ${ey + 5} ${x} ${ey + 5}Q${x - 5} ${ey + 5} ${x - 10} ${ey - 2}Z`;
-			return lashes(x, ey - 1, 9, s) + P(d, "#fffdf4", 3, 0) + inside(d, dot(x - s * 0.5 + 1, ey - 1, 3.8)) + L(`M${x - 6} ${ey + 9}Q${x} ${ey + 11} ${x + 7} ${ey + 8}`, 1.9);
+			return lashes(x, ey - 1, 9, s) + P(d, "#fffdf4", 3, 0) + inside(d, dot(x - s, ey - 1, 3.8)) + L(`M${x - 6} ${ey + 9}Q${x} ${ey + 11} ${x + 7} ${ey + 8}`, 1.9);
 		}),
 		mouth: F(`M${m(-15, -4)}Q${m(0, -6)} ${m(16, -6)}Q${m(17, 4)} ${m(8, 6)}Q${m(0, 7)} ${m(-9, 6)}Q${m(-16, 4)} ${m(-15, -4)}Z`, skin)
 			+ L(`M${m(-13, 0)}Q${m(2, 1)} ${m(15, -4)}`, 3.6) + L(`M${m(-5, 6)}L${m(6, 5)}`, 2.2),

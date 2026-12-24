@@ -5,16 +5,16 @@
 
 const PIECES = {
 	gender: { hombre: "Hombre", mujer: "Mujer" },
-	head: { cuadrada: "Cuadrada", larga: "Larga", ancha: "Ancha", pera: "Pera", chad: "Chad" },
+	head: { cuadrada: "Cuadrada", larga: "Larga", ancha: "Ancha", pera: "Pera", bombilla: "Bombilla", papada: "Papada", chad: "Chad" },
 	skin: { "#f0c9a8": "Clara", "#d99a86": "Rosada", "#c98a5a": "Tostada", "#8a5a3c": "Morena", "#5e3c2b": "Oscura", "#a98bb0": "Lila", "#86a69c": "Verdosa", "#e2c25a": "Amarilla" },
-	hair: { corto: "Corto", pompadour: "Pompadour", rizado: "Rizado", calva: "Tres pelos", larga: "Melena", media: "Con flequillo", mono: "Moño", coleta: "Coleta", chad: "Chad" },
+	hair: { corto: "Corto", pompadour: "Pompadour", rizado: "Rizado", calva: "Tres pelos", larga: "Melena", media: "Con flequillo", mono: "Moño", coleta: "Coleta" },
 	tint: { "#211814": "Negro", "#5b3a22": "Castaño", "#b3421f": "Pelirrojo", "#e2c274": "Rubio", "#8d8d88": "Canoso", "#3f7f8c": "Azul" },
 	facial: { nada: "Sin vello", bigote: "Bigote", perilla: "Perilla", barba: "Barba" },
 	outfit: { traje: "Traje", camisa: "Camisa", sudadera: "Sudadera", chaleco: "Chaleco", hawaiana: "Hawaiana" },
 	color: { "#7a2f3a": "Granate", "#33405e": "Azul marino", "#5c7a3f": "Verde", "#6a4c86": "Morado", "#2f6b63": "Verde azulado", "#c0562c": "Naranja", "#4b4b50": "Gris", "#c79a2e": "Mostaza" },
 	glasses: { nada: "Sin gafas", pasta: "De pasta", monoculo: "Monóculo", sol: "De sol", bigshot: "De pez gordo", empollon: "De empollón", pasamontanas: "Pasamontañas", puro: "Puro" },
 	hat: { nada: "Sin gorro", gorra: "Gorra", cascos: "Cascos", cono: "Cono", corona: "Corona", fiesta: "De fiesta", sheriff: "De sheriff" },
-	mood: { neutral: "Neutral", enfadado: "Enfadado", distraido: "Distraído", tonto: "Tonto", codicioso: "Codicioso", herido: "Herido", triste: "Triste", empanado: "Empanado", traumatizado: "Traumatizado" },
+	mood: { neutral: "Neutral", enfadado: "Enfadado", distraido: "Distraído", tonto: "Tonto", confiado: "Confiado", codicioso: "Codicioso", herido: "Herido", triste: "Triste", empanado: "Empanado", traumatizado: "Traumatizado" },
 } as const;
 
 export type Piece = keyof typeof PIECES;
@@ -28,8 +28,7 @@ export type Mood = CharacterLook["mood"] | "agobiado" | "despedido";
  * La lista que manda es LOCKED, en CharacterLook.php: sin el logro, el servidor no las guarda.
  */
 const LOCKS: { [P in Piece]?: Partial<Record<CharacterLook[P], string>> } = {
-	head: { chad: "platinum" },
-	hair: { chad: "platinum" },
+	head: { papada: "ach_library_rat", chad: "platinum" },
 	outfit: { hawaiana: "ach_open_bar" },
 	glasses: { bigshot: "ach_triple_kill", empollon: "ach_library_rat", pasamontanas: "ach_clean_hands", puro: "ach_win_boss" },
 	hat: { corona: "win", fiesta: "ach_company_birthday", sheriff: "ach_last_unionist" },
