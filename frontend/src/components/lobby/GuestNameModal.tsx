@@ -7,6 +7,7 @@ import ModalLayout from "../ui/Modals/ModalLayout.tsx";
 import styles from "../ui/Modals/ModalLayout.module.css";
 import LoginModal from "../ui/Modals/AuthModal/LoginModal.tsx";
 import RegisterModal from "../ui/Modals/AuthModal/RegisterModal.tsx";
+import LegalConsent from "../ui/LegalConsent.tsx";
 import { DiscordIcon, GoogleIcon } from "../ui/AuthIcons";
 
 interface GuestNameModalProps {
@@ -219,6 +220,7 @@ export default function GuestNameModal({
 					Entrar como Invitado Temporal
 				</button>
 			</div>
+			<LegalConsent />
 		</ModalLayout>
 	);
 }

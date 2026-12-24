@@ -2,7 +2,8 @@
 // Pie de página: ficha de tarjetero con la marca, las secciones y el contacto.
 
 import { Link } from "react-router-dom";
-import { FaLinkedin, FaGithub, FaEnvelope } from "react-icons/fa";
+import { FaLinkedin, FaGithub } from "react-icons/fa";
+import { LEGAL_LINKS } from "../data/app/legal";
 import styles from "./Footer.module.css";
 
 const SECTIONS = [
@@ -51,15 +52,19 @@ export default function Footer() {
 								<FaGithub aria-hidden="true" /> GitHub
 							</a>
 						</li>
-						<li>
-							<a href="mailto:forero.santillana.david@gmail.com" className={`${styles.link} ${styles.contact}`}>
-								<FaEnvelope aria-hidden="true" /> Correo
-							</a>
-						</li>
 					</ul>
 				</div>
 
-				<p className={styles.bar}>© {new Date().getFullYear()} Chaos Resources</p>
+				<div className={styles.bar}>
+					<p>© {new Date().getFullYear()} Chaos Resources</p>
+					<nav aria-label="Información legal">
+						{LEGAL_LINKS.map((l) => (
+							<Link key={l.to} to={l.to} className={styles.link}>
+								{l.label}
+							</Link>
+						))}
+					</nav>
+				</div>
 			</div>
 		</footer>
 	);

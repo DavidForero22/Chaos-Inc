@@ -20,7 +20,7 @@ const ARTISTS = [
 	},
 	{
 		name: "Payasy",
-		role: "Artista de algunos logros",
+		role: "Artista de los logros pixelados",
 		avatar: "/acknowledgments/isa.png",
 		link: { href: "https://vgen.co/unapayasy", label: "Comisiones de Payasy" },
 		works: [
@@ -49,6 +49,10 @@ export default function KnowMorePage() {
 					mecánicas de juego y la temática. No se busca plagiar el juego
 					original, sino presentar nuevas ideas y cambios en las bases del
 					mismo.
+				</p>
+				<p>
+					Los roles son de Danitron y los logros pixelados, de Payasy. El resto de
+					ilustraciones las he dibujado a mano o generado con inteligencia artificial.
 				</p>
 			</div>
 

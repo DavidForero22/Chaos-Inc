@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuth } from "../../../../hooks/auth/useAuth";
+import LegalConsent from "../../LegalConsent.tsx";
 import ModalLayout from "../ModalLayout";
 import styles from "../ModalLayout.module.css";
 import { GoogleIcon, DiscordIcon } from "../../AuthIcons";
@@ -187,6 +188,7 @@ export default function LoginModal({
 					Discord
 				</button>
 			</div>
+			<LegalConsent />
 
 			<p className="mt-4 italic text-sm text-gray-500
 ">

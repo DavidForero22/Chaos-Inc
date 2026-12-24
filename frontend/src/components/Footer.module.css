@@ -116,6 +116,11 @@
 
 .bar {
 	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 24px;
 	margin: 0;
 	padding: 10px 24px;
 	border-top: 2px solid var(--ar-tinta);
@@ -123,6 +128,12 @@
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
+}
+
+.bar nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 20px;
 }
 
 /* Estrecho: la marca arriba y dos columnas debajo */

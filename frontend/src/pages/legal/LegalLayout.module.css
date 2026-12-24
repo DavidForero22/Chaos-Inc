@@ -1,0 +1,63 @@
+.page {
+	padding-bottom: 1.5rem;
+}
+
+.nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 22px;
+	margin-bottom: 2rem;
+	padding-bottom: 10px;
+	border-bottom: 2px solid var(--ar-tinta);
+}
+
+.nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	font-weight: 700;
+}
+
+.nav a[aria-current="page"] {
+	box-shadow: inset 0 -0.5em 0 var(--ar-marca);
+}
+
+.page a:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 2px;
+}
+
+.text {
+	max-width: 72ch;
+	line-height: 1.6;
+}
+
+.text h2 {
+	margin: 2rem 0 0.5rem;
+	font: 700 1.6rem / 1.15 var(--ar-titulo);
+}
+
+.text h2:first-child {
+	margin-top: 0;
+}
+
+.text p + p,
+.text p + ul,
+.text ul + p {
+	margin-top: 0.8em;
+}
+
+.text ul {
+	padding-left: 1.3em;
+	list-style: square;
+}
+
+.text li + li {
+	margin-top: 0.35em;
+}
+
+.text a {
+	color: var(--ar-teal);
+	font-weight: 600;
+	text-decoration: underline;
+}

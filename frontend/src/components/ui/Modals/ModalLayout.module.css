@@ -251,6 +251,19 @@
 	color: var(--ar-tinta-2);
 }
 
+.legal {
+	margin-top: 16px;
+	font-size: 0.85rem;
+	line-height: 1.45;
+	color: var(--ar-tinta-2);
+}
+
+.legal a {
+	color: var(--ar-teal);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
 .error {
 	margin-top: 12px;
 	padding: 8px 10px;

@@ -34,6 +34,11 @@ const HowToPlayPage = lazy(() => import("./pages/info/HowToPlayPage.tsx"));
 const KnowMorePage = lazy(() => import("./pages/info/KnowMorePage.tsx"));
 const SecretRoomPage = lazy(() => import("./pages/info/SecretRoomPage.tsx"));
 
+// Páginas legales
+const LegalNoticePage = lazy(() => import("./pages/legal/LegalNoticePage.tsx"));
+const PrivacyPage = lazy(() => import("./pages/legal/PrivacyPage.tsx"));
+const RulesPage = lazy(() => import("./pages/legal/RulesPage.tsx"));
+
 // Páginas de Error (Lazy)
 const RoomNotFoundPage = lazy(
 	() => import("./pages/errors/RoomNotFoundPage.tsx"),
@@ -86,6 +91,9 @@ function App() {
 						<Route path="/how-to-play" element={<HowToPlayPage />} />
 						<Route path="/know-more" element={<KnowMorePage />} />
 						<Route path="/archivo" element={<SecretRoomPage />} />
+						<Route path="/legal" element={<LegalNoticePage />} />
+						<Route path="/privacy" element={<PrivacyPage />} />
+						<Route path="/rules" element={<RulesPage />} />
 
 						{/* ── Páginas de Error Explícitas ── */}
 						<Route path="/room-not-found" element={<RoomNotFoundPage />} />
