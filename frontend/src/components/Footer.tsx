@@ -18,7 +18,10 @@ export default function Footer() {
 		<footer className={styles.wrap}>
 			<div className={styles.card}>
 				<div className={`${styles.col} ${styles.brand}`}>
-					<p className={styles.name}>Chaos Resources</p>
+					<div className={styles.logo}>
+						<img src="/favicon.svg" alt="" width={58} height={58} />
+						<p className={styles.name}>Chaos Resources</p>
+					</div>
 					<p className={styles.tagline}>Un juego de roles ocultos de 15 a 30 minutos para 3 a 6 personas.</p>
 				</div>
 

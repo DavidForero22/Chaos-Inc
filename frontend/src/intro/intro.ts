@@ -3,7 +3,9 @@
 // aquí se reproduce, se espera a que la página esté lista y se retira.
 
 import "./intro.css";
-import { COVERED, createFight, EXIT, LOOP, TITLE_END } from "./scene";
+import { findLanding } from "./logo";
+import type { Landing } from "./logo";
+import { BOOM, COVERED, createFight, EXIT, LANDED, LOOP, TITLE_END, TITLE_STILL } from "./scene";
 import { TITLE_FONT } from "./stage";
 
 /** Lo lanza la maqueta cuando la primera página ya está pintada */
@@ -38,20 +40,31 @@ export async function playIntro() {
 	const wide = innerWidth > innerHeight;
 	const scale = Math.min(innerWidth / (wide ? 1180 : 760), innerHeight / (wide ? 680 : 1300));
 	const W = Math.round(innerWidth / scale), H = Math.round(innerHeight / scale);
-	const fit = () => {
+	const view = () => {
 		const k = Math.max(innerWidth / W, innerHeight / H);
-		world.style.cssText = `width:${W}px;height:${H}px;transform:translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`;
+		return { k, x: (innerWidth - W * k) / 2, y: (innerHeight - H * k) / 2 };
+	};
+	const fit = () => {
+		const { k, x, y } = view();
+		world.style.cssText = `width:${W}px;height:${H}px;transform:translate(${x}px,${y}px) scale(${k})`;
+	};
+	/** El sitio de la C en el menú, pasado a medidas de la escena */
+	const landing = (): Landing | null => {
+		const to = findLanding(), { k, x, y } = view();
+		return to && { ...to, x: (to.x - x) / k, y: (to.y - y) / k, box: to.box / k };
 	};
 	fit();
 
 	const font = document.fonts.load(TITLE_FONT, "CHAOS").catch(() => []);
 	if (calm) await Promise.race([font, wait(800)]);
 	const render = createFight(world, W, H, Math.min(1.6, scale * Math.min(devicePixelRatio, 1.5)));
-	let t = calm ? TITLE_END : 0, extra = 0, out = -1, skipped = false;
-	render(t, extra, out);
+	let t = calm ? TITLE_STILL : 0, extra = 0, out = -1, skipped = false, flies = true;
+	render(t, extra, out, flies, null);
 	document.body.append(overlay);
 	delete root.dataset.intro;
 	root.classList.add("con-intro");
+	// El icono del menú no se ve hasta que llega la C
+	if (!calm) root.classList.add("logo-en-vuelo");
 
 	const skip = () => (skipped = true);
 	overlay.addEventListener("click", skip);
@@ -76,10 +89,18 @@ export async function playIntro() {
 					// Con la pantalla tapada de humo se espera, si hace falta, a que haya algo que enseñar
 					const next = out + dt;
 					out = !ready && next > COVERED ? COVERED : next;
-				} else if (skipped || t >= TITLE_END) out = 0;
+				} else if (skipped || t >= TITLE_END) {
+					out = 0;
+					// Si se salta antes de la explosión no hay vuelo: el icono ya está en su sitio
+					flies = t >= BOOM;
+					if (!flies) root.classList.remove("logo-en-vuelo");
+				}
 				if (out >= COVERED) root.classList.remove("con-intro");
 				try {
-					render(t, extra, out);
+					const to = flies && out > COVERED ? landing() : null;
+					// En ordenador el icono releva a la C al terminar; en móvil las rayas salen cuando se encoge
+					if (out >= (to?.menu ? LANDED + 0.15 : EXIT)) root.classList.remove("logo-en-vuelo");
+					render(t, extra, out, flies, to);
 				} catch (error) {
 					// Si algo falla, main.tsx retira la animación y deja la web a la vista
 					return fail(error);
@@ -91,7 +112,7 @@ export async function playIntro() {
 		});
 	}
 
-	root.classList.remove("con-intro");
+	root.classList.remove("con-intro", "logo-en-vuelo");
 	overlay.removeEventListener("click", skip);
 	window.removeEventListener("keydown", skip);
 	window.removeEventListener("resize", fit);

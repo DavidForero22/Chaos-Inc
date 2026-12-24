@@ -1,6 +1,7 @@
 // Accesibilidad comprobada: SI
 
 import { useLoadingStore } from "../../store/ui/useLoadingStore";
+import { LogoLoader } from "./Logo.tsx";
 
 export function GlobalLoader() {
 	const { requestCount, message } = useLoadingStore();
@@ -15,13 +16,9 @@ export function GlobalLoader() {
 			aria-busy="true"
 			aria-label="Cargando contenido, por favor espera"
 		>
-			{/* Spinner animado - decorativo */}
-			<div
-				className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500 mb-4 shadow-lg"
-				aria-hidden="true"
-			></div>
+			<LogoLoader />
 
-			<h2 className="text-xl font-bold text-white animate-pulse tracking-widest uppercase">
+			<h2 className="mt-4 text-xl font-bold text-white text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">
 				{message}
 			</h2>
 		</div>

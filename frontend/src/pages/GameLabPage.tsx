@@ -9,6 +9,7 @@ import { FaDoorOpen } from "react-icons/fa";
 import { useAuthStore } from "../store/auth/useAuthStore.ts";
 import { useGameBoard } from "../hooks/game/core/useGameBoard.ts";
 import { useGameTimers } from "../hooks/game/core/useGameTimers.ts";
+import { useTurnAlert } from "../hooks/game/ui/useTurnAlert.ts";
 import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
 
 import { OpponentsBoard } from "../components/game/board/OpponentsBoard.tsx";
@@ -98,6 +99,7 @@ export default function GameLabPage() {
 	const timers = useGameTimers();
 	const board = useGameBoard();
 	useInfoModeGuard();
+	useTurnAlert();
 
 	const lab = useMemo(
 		() => ({

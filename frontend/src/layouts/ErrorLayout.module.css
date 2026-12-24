@@ -44,12 +44,18 @@
 	color: var(--ar-tinta-2);
 }
 
-/* --- Sello y nota a boli --- */
+/* --- La C explotada, el sello y la nota a boli --- */
 .side {
 	position: relative;
 	display: grid;
 	place-items: center;
+	align-content: center;
 	min-height: 240px;
+}
+
+.logo {
+	width: 190px;
+	height: auto;
 }
 
 .note {
@@ -104,6 +110,11 @@
 	.side {
 		order: -1;
 		min-height: 130px;
+		padding-bottom: 1.25rem;
+	}
+
+	.logo {
+		width: 130px;
 	}
 
 	.note {

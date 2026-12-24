@@ -1,19 +1,28 @@
 // src/intro/scene.ts
 // La pelea: seis empleados chocan, se forma la nube, asoman cosas por turnos, la nube
-// estalla, aparece el título y el humo tapa la pantalla para dejar paso a la web.
+// estalla y aparece el título. A su C, que es la del logotipo, le arde la mecha: explota, se lleva
+// las demás letras y, mientras el humo deja paso a la web, vuela hasta su sitio en el menú.
 // Cada fotograma se calcula entero a partir del tiempo, sin guardar nada del anterior.
 
 import { bareArm, burst, CAST, face, glove, holding, leg, person, PROPS, STAR } from "./drawings";
-import { clamp, easeOut, key, layer, rnd, shake, smoke, TAU, title } from "./stage";
+import { BOX, flash, logoLetter } from "./logo";
+import type { Landing } from "./logo";
+import { CAP, clamp, easeOut, key, layer, rnd, shake, smoke, TAU, title } from "./stage";
 import type { Letter, Puff } from "./stage";
 
 /** Segundos de la escena. El tramo LOOP se repite hasta que la web está lista */
 export const BLAST = 2.55;
 export const LOOP = [1.05, 2.05] as const;
-export const TITLE_END = 3.95;
-/** Segundos del humo final: en COVERED no se ve nada debajo y en EXIT ya se ha ido */
+/** La C del título explota */
+export const BOOM = 4.35;
+export const TITLE_END = BOOM + 0.14;
+/** El título entero y con la mecha encendida, para quien tiene «reducir movimiento» */
+export const TITLE_STILL = 3.7;
+/** Segundos del humo final: en COVERED no se ve nada debajo */
 export const COVERED = 0.52;
-export const EXIT = 1.25;
+/** La C toca el menú en LANDED, y en EXIT ya ha terminado de botar */
+export const LANDED = COVERED + 0.62;
+export const EXIT = LANDED + 0.22;
 
 const FIRST_HIT = 0.6;
 const AIR: (keyof typeof PROPS)[] = ["taza", "platano", "folio", "pato", "grapa", "pollo", "pez", "folio", "bomba", "silla", "telefono", "rosquilla", "calavera", "teclado", "corbata", "cactus", "billete", "desatascador", "folio", "reloj", "zapato", "billete"];
@@ -83,7 +92,12 @@ export function createFight(world: HTMLElement, W: number, H: number, sharpness:
 	// Las letras se miden justo antes de usarlas, para dar tiempo a que llegue su fuente
 	let letters: Letter[] | null = null;
 
+	const bomb = logoLetter(cam), bang = flash(cam);
+	/** La C en el título y lo que mide respecto a su dibujo */
+	const logo = { x: 0, y: 0, scale: 1 };
+
 	const drawWipe = smoke(world, W, H, sharpness);
+	const survivor = logoLetter(world);
 	const step = wide ? 190 : 150, cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
 	const grid = Array.from({ length: cols * rows }, (_, i) => {
 		const row = Math.floor(i / cols);
@@ -101,8 +115,21 @@ export function createFight(world: HTMLElement, W: number, H: number, sharpness:
 	/**
 	 * t: segundos de la escena. extra: segundos de espera ya repetidos.
 	 * out: segundos desde que empezó el humo final, o -1 si aún no toca.
+	 * flies: la C ha llegado a explotar (no se ha saltado antes). to: dónde aterriza.
 	 */
-	return function render(t: number, extra: number, out: number) {
+	return function render(t: number, extra: number, out: number, flies: boolean, to: Landing | null) {
+		const blown = t - BOOM;
+		if (blown < 0 || !flies || !letters) survivor.hide();
+		else {
+			// Sale rebotada al centro, espera flotando si la web no está lista y vuela al menú
+			const q = key(blown, [0.04, 0], [0.62, 1, "out"]), u = (out - COVERED) / (LANDED - COVERED);
+			const x = logo.x + (cx - logo.x) * q, y = logo.y + (H / 2 - logo.y) * q + Math.sin(Math.max(0, blown - 0.62) * 5) * 8;
+			const size = logo.scale * (1.2 - 0.25 * q);
+			survivor.scorch(1 - key(u, [1, 0], [1.3, 1]));
+			if (u <= 0) survivor.put(x, y, q * 372, size);
+			else if (to) survivor.fly(u, x, y, size, -348, to);
+			else survivor.put(x, y + u * u * H, u * 200, size);
+		}
 		drawWipe(out < 0 ? [] : grid.map(({ x, y, late }): Puff => [
 			x,
 			y - key(out, [0.5, 0], [1.2, 90]),
@@ -113,9 +140,9 @@ export function createFight(world: HTMLElement, W: number, H: number, sharpness:
 
 		// T es el reloj de la pelea: sigue corriendo aunque la escena repita el tramo de espera
 		const T = t + extra, live = key(t, [2.08, 1], [BLAST - 0.06, 0]), after = Math.max(0, t - BLAST);
-		const [sx, sy] = shake(t, 0.5, 16), [bx, by] = shake(t, BLAST, 26, 0.45);
+		const [sx, sy] = shake(t, 0.5, 16), [bx, by] = shake(t, BLAST, 26, 0.45), [kx, ky] = shake(t, BOOM, 28, 0.45);
 		const zoom = key(t, [0.45, 1], [0.8, 1.04], [BLAST - 0.35, 1.04], [BLAST - 0.03, 1.1], [BLAST + 0.1, 1, "out"]);
-		cam.style.transform = `translate(${sx + bx}px,${sy + by}px) scale(${zoom})`;
+		cam.style.transform = `translate(${sx + bx + kx}px,${sy + by + ky}px) scale(${zoom})`;
 		rays.put(cx, H / 2, t * 20, key(t, [BLAST - 0.05, 0], [BLAST + 0.3, 1, "out"]));
 
 		crew.forEach((body, i) => {
@@ -191,10 +218,31 @@ export function createFight(world: HTMLElement, W: number, H: number, sharpness:
 			box.put(cx + Math.cos(a) * d * (wide ? 1.4 : 0.9), H / 2 + Math.sin(a) * d * (wide ? 1 : 1.6), u * 300, u ? 1.2 * (1 - u) : 0);
 		});
 
-		if (t > BLAST - 0.1) letters ??= title(titleBox, wide ? Math.min(W * 0.68, H * 1.25) : Math.min(W * 0.88, H * 0.7));
+		if (t > BLAST - 0.1 && !letters) {
+			letters = title(titleBox, wide ? Math.min(W * 0.65, H * 1.2) : Math.min(W * 0.8, H * 0.65));
+			// La C del logotipo es más ancha que la de la fuente: CHAOS se corre un poco para seguir centrado
+			const cap = letters[0].size * CAP;
+			for (const l of letters.slice(0, 5)) l.x += cap * 0.13;
+			letters[0].x -= cap * 0.13;
+			logo.x = cx + letters[0].x;
+			logo.y = H / 2 - 6 + letters[0].y;
+			logo.scale = ((cap / 45) * 64 * 0.97) / BOX;
+		}
 		letters?.forEach((l, i) => {
 			const from = BLAST + 0.22 + i * 0.014, e = Math.max(0, key(t, [from, 0], [from + 0.36, 1, "back"]));
-			l.put(cx + l.x * e, H / 2 - 6 + l.y * e, (1 - e) * (rnd(i) - 0.5) * 420 + (rnd(i, 7) - 0.5) * 8 + Math.sin(t * 5 + i * 1.3) * 1.3, e);
+			const x = cx + l.x * e, y = H / 2 - 6 + l.y * e;
+			const turn = (1 - e) * (rnd(i) - 0.5) * 420 + (rnd(i, 7) - 0.5) * 8 + Math.sin(t * 5 + i * 1.3) * 1.3;
+			if (i === 0) {
+				l.hide();
+				if (blown >= 0) return bomb.hide();
+				// La mecha sale, prende y se consume; al final la C tiembla y se hincha
+				bomb.burn(key(t, [3.15, 0], [3.35, 1, "out"], [3.45, 1], [BOOM, 0.04, "lin"]), key(t, [3.33, 0], [3.45, 1, "back"]), t);
+				return bomb.put(x + (blown > -0.45 ? Math.sin(t * 120) * 5 : 0), y, turn, logo.scale * e * key(blown, [-0.35, 1], [0, 1.2, "in"]));
+			}
+			if (blown < 0) return l.put(x, y, turn, e);
+			const a = Math.atan2(y - logo.y + 40, x - logo.x), d = 2300 * blown;
+			l.put(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 + 700 * blown ** 2, turn + blown * 900 * (rnd(i, 3) - 0.5), 1);
 		});
+		bang(blown, logo.x, logo.y);
 	};
 }

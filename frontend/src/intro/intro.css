@@ -54,3 +54,8 @@
 .con-intro {
 	overflow: hidden;
 }
+
+/* La C del título viene volando a ocupar su sitio en el menú (src/intro/logo.ts) */
+.logo-en-vuelo [data-intro-logo] {
+	visibility: hidden;
+}

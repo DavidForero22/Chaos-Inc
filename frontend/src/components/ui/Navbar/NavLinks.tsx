@@ -3,7 +3,8 @@
 
 import { NavLink } from "react-router-dom";
 import { FaQuestion, FaBook, FaFolder, FaTrophy } from "react-icons/fa";
-import { IoHome, IoGameController } from "react-icons/io5";
+import { IoGameController } from "react-icons/io5";
+import { LogoMark } from "../Logo.tsx";
 import styles from "./Navbar.module.css";
 import { GoPersonFill } from "react-icons/go";
 
@@ -51,7 +52,7 @@ export function NavLinks({
 				onClick={onItemClick}
 				aria-label="Ir a la página de inicio"
 			>
-				<span className={styles.label}><IoHome aria-hidden="true" /> Inicio</span>
+				<span className={styles.label}><LogoMark className={styles.logo} data-intro-logo={isMobile ? undefined : "logo"} /> Inicio</span>
 			</NavLink>
 
 			<NavLink

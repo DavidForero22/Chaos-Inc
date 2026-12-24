@@ -8,6 +8,7 @@ import { Suspense, lazy } from "react";
 
 // -- IMPORTACIONES SÍNCRONAS (Componentes globales y Layouts siempre visibles) --
 import { GlobalLoader } from "./components/ui/GlobalLoader.tsx";
+import { LogoLoader } from "./components/ui/Logo.tsx";
 import NotebookLayout from "./layouts/NotebookLayout.tsx";
 import { useSessionGuard } from "./hooks/useSessionGuard.ts";
 import { AchievementNotification } from "./components/ui/AchievementNotification.tsx";
@@ -58,8 +59,9 @@ const AlreadyInAnotherRoomPage = lazy(
 
 // ── Cargador estático para la navegación ──
 const PageTransitionLoader = () => (
-	<div className="fixed inset-0 z-50 flex items-center justify-center bg-[#393e42] text-white font-mono">
-		<div className="animate-pulse">Cargando página...</div>
+	<div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#393e42] text-white" role="status">
+		<LogoLoader />
+		<p className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">Cargando página...</p>
 	</div>
 );
 

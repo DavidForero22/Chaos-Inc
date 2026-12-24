@@ -16,6 +16,8 @@ import { IconGuide } from "../components/game/board/IconGuide.tsx";
 import { LeaveMatch } from "../components/game/board/LeaveMatch.tsx";
 import { NotificationStack } from "../components/game/ui/NotificationStack.tsx";
 import { DebugTools } from "../components/game/overlays/debug/DebugTools.tsx";
+import { useTurnAlert } from "../hooks/game/ui/useTurnAlert.ts";
+import { LogoLoader } from "../components/ui/Logo.tsx";
 import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
 
 export default function GameBoardPage() {
@@ -27,6 +29,7 @@ export default function GameBoardPage() {
 	const board = useGameBoard();
 
 	useInfoModeGuard();
+	useTurnAlert();
 
 	if (isConnecting || !board.gameData || !board.me || !board.game) {
 		return (
@@ -37,11 +40,8 @@ export default function GameBoardPage() {
 				aria-label="Conectando al juego"
 				aria-busy="true"
 			>
-				<div
-					className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#cbbe34] mb-4"
-					aria-hidden="true"
-				></div>
-				<h2 className="text-xl font-mono animate-pulse">
+				<LogoLoader />
+				<h2 className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">
 					Conectando a la mesa...
 				</h2>
 			</main>

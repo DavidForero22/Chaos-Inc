@@ -1,0 +1,53 @@
+/* src/components/ui/Logo.module.css
+   La mecha de la pantalla de carga: se acorta y la chispa la recorre hacia la C */
+
+.loader {
+	width: 186px;
+	max-width: 60vw;
+	height: auto;
+	overflow: visible;
+}
+
+.fuse {
+	stroke-dasharray: 100 200;
+	animation: burn 2.6s linear infinite;
+}
+
+.spark {
+	/* El mismo trazo que FUSE en Logo.tsx */
+	offset-path: path("M42 17C42 2 58-4 72 4S98 22 108 6");
+	offset-rotate: 0deg;
+	offset-distance: 100%;
+	animation: travel 2.6s linear infinite;
+}
+
+.sparkSpin {
+	animation: spin 0.9s linear infinite;
+}
+
+@keyframes burn {
+	to {
+		stroke-dashoffset: 88;
+	}
+}
+
+@keyframes travel {
+	to {
+		offset-distance: 12%;
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+/* Sin movimiento: la mecha entera y encendida */
+@media (prefers-reduced-motion: reduce) {
+	.fuse,
+	.spark,
+	.sparkSpin {
+		animation: none;
+	}
+}

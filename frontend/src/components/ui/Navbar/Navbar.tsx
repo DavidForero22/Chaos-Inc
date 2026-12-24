@@ -120,7 +120,7 @@ export default function Navbar() {
 						aria-expanded={isMenuOpen}
 						aria-haspopup="menu"
 					>
-						<span className={styles.label}><FaBars aria-hidden="true" /> Menú</span>
+						<span className={styles.label}><FaBars data-intro-logo="menu" aria-hidden="true" /> Menú</span>
 					</button>
 
 					{/* Desplegable Móvil */}

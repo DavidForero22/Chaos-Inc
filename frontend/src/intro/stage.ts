@@ -108,10 +108,10 @@ export function smoke(parent: Element, W: number, H: number, sharpness: number) 
 
 const FONT = "'Londrina Solid', Impact, sans-serif";
 /** Lo que ocupa una mayúscula respecto al tamaño de la letra */
-const CAP = 0.74;
+export const CAP = 0.74;
 export const TITLE_FONT = `900 100px ${FONT}`;
 
-export type Letter = Layer & { x: number; y: number };
+export type Letter = Layer & { x: number; y: number; size: number };
 /** CHAOS y RESOURCES al mismo ancho, letra a letra y centradas en (0, 0) */
 export function title(parent: Element, width: number): Letter[] {
 	const ruler = document.createElement("canvas").getContext("2d")!;
@@ -127,7 +127,7 @@ export function title(parent: Element, width: number): Letter[] {
 		let x = -width / 2;
 		[...word].forEach((ch, i) => {
 			const w = (widths[i] * size) / 100;
-			letters.push({ ...letter(parent, ch, size), x: x + w / 2, y: y + (size * CAP) / 2 });
+			letters.push({ ...letter(parent, ch, size), x: x + w / 2, y: y + (size * CAP) / 2, size });
 			x += w;
 		});
 		y += size * CAP + gap;

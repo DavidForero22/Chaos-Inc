@@ -6,7 +6,7 @@ if (document.documentElement.dataset.intro) {
 		.then(({ playIntro }) => playIntro())
 		.catch(() => {
 			delete document.documentElement.dataset.intro;
-			document.documentElement.classList.remove("con-intro");
+			document.documentElement.classList.remove("con-intro", "logo-en-vuelo");
 			document.querySelector(".intro")?.remove();
 		});
 }

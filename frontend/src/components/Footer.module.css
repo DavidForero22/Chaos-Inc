@@ -45,6 +45,16 @@
 	border-right: 0;
 }
 
+.logo {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.logo img {
+	flex: none;
+}
+
 .name {
 	margin: 0;
 	font: 700 2.2rem / 0.9 var(--ar-titulo);

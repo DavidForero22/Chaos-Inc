@@ -1,8 +1,9 @@
 // src/layouts/ErrorLayout.tsx
-// Página de error dentro de la carpeta del archivo: título, textos y un sello rojo.
+// Página de error dentro de la carpeta del archivo: título, textos, la C explotada y un sello rojo.
 
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
+import { LogoExploded } from "../components/ui/Logo.tsx";
 import styles from "./ErrorLayout.module.css";
 
 interface ErrorLayoutProps {
@@ -46,6 +47,7 @@ export default function ErrorLayout({
 
 			<div className={styles.side} aria-hidden="true">
 				{note && <span className={styles.note}>{note}</span>}
+				<LogoExploded className={styles.logo} />
 				<div className={styles.stamp}>
 					{stamp}
 					{code && <small>Ref. {code}</small>}
