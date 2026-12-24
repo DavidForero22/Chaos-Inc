@@ -20,6 +20,9 @@ type Album = Record<GalleryTab, GalleryItem[]>;
 const ROLES: DisplayableRole[] = ["boss", "secretary", "intern", "union"];
 const ENDINGS: EndingKey[] = ["boss", "union", "intern", "canceled"];
 
+/** Título de todo lo que falta por conseguir, para no destripar qué es */
+const HIDDEN_NAME = "Sin descubrir";
+
 const TYPE_LABELS: Record<string, string> = {
 	attack: "Ataque",
 	heal: "Curación",
@@ -41,7 +44,7 @@ function buildAlbum(data: GalleryResponse): Album {
 		cards: data.cards.map((c) => ({
 			id: String(c.id),
 			tab: "cards",
-			name: c.is_discovered ? c.display_name : "Sin descubrir",
+			name: c.is_discovered ? c.display_name : HIDDEN_NAME,
 			unlocked: c.is_discovered,
 			hint: "Juega una partida y ten esta carta en tu mano para descubrirla.",
 			kind: TYPE_LABELS[c.type] ?? c.type,
@@ -55,11 +58,12 @@ function buildAlbum(data: GalleryResponse): Album {
 		})),
 		roles: ROLES.map((role) => {
 			const config = ROLE_CONFIG[role];
+			const unlocked = data.roles?.includes(role) ?? false;
 			return {
 				id: role,
 				tab: "roles",
-				name: config.label,
-				unlocked: data.roles?.includes(role) ?? false,
+				name: unlocked ? config.label : HIDDEN_NAME,
+				unlocked,
 				hint: config.unlockHint,
 				kind: "Rol",
 				chaotic: false,
@@ -69,11 +73,12 @@ function buildAlbum(data: GalleryResponse): Album {
 		}),
 		endings: ENDINGS.map((ending) => {
 			const config = RESULT_CONFIG[ending];
+			const unlocked = data.endings?.includes(ending) ?? false;
 			return {
 				id: ending,
 				tab: "endings",
-				name: config.name,
-				unlocked: data.endings?.includes(ending) ?? false,
+				name: unlocked ? config.name : HIDDEN_NAME,
+				unlocked,
 				hint: config.unlockHint,
 				kind: "Final",
 				chaotic: false,
@@ -84,7 +89,7 @@ function buildAlbum(data: GalleryResponse): Album {
 		extras: data.extras.map((e) => ({
 			id: String(e.id),
 			tab: "extras",
-			name: e.name,
+			name: e.is_unlocked ? e.name : HIDDEN_NAME,
 			unlocked: e.is_unlocked,
 			hint: `Consigue ${e.achievements_required} ${e.achievements_required === 1 ? "logro" : "logros"}. Llevas ${logros}.`,
 			kind: "Extra",

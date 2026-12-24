@@ -290,10 +290,10 @@ Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. 
 | **Perfil** (`ProfileAchievements`) | Cuadrícula de pegatinas. Desbloqueados: imagen, fecha y descripción. Bloqueados: imagen apagada, descripción y texto de ambiente. Los `active: false` (hoy ninguno) aparecen como «Próximamente…». El **porcentaje** de completado y el marco (`HonorFrame`: sin rango, cobre, plata, oro y platino, cada uno con más adornos) se calculan solo sobre los logros **activos** en `getAchievementProgress`. Con todos conseguidos aparece además la copa de platino (`PlatinumTrophy`) junto al nombre. |
 | **Aviso en partida** | Toast al desbloquear (ver arriba). |
 | **Pantalla de fin de partida** | Lista de los logros obtenidos en esa partida. |
-| **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 1, 2, 3, 4, 6, 8 y 10). Se cuentan todas las filas de `achievement_user`. |
+| **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 3, 6, 9, 12, 18, 24 y 30, de los 40 que hay). Se cuentan todas las filas de `achievement_user`. |
 | **Administración** | El modal de edición de usuario permite activar o quitar logros a mano (los activos del frontend). `PUT /users/{user}` con `activeAchievements` **sincroniza** la lista con fecha actual para los nuevos. |
 
-> Al añadir logros nuevos **activos**, el 100 % del perfil exige conseguirlos también, y los *extras* de la galería siguen necesitando 10 logros en total.
+> Al añadir logros nuevos **activos**, el 100 % del perfil exige conseguirlos también, y los *extras* de la galería se quedan como están (el último pide 30): si cambia mucho el número de logros, reajústalos en `config/gallery.php`.
 
 ---
 

@@ -58,10 +58,6 @@ export default function GalleryGrid({
 							)}
 						</span>
 						<span className={styles.name}>{item.name}</span>
-						{/* Los roles y demás ya dicen su nombre: aclarar que faltan */}
-						{locked && item.tab !== "cards" && (
-							<span className="sr-only">, sin descubrir</span>
-						)}
 						<span className={styles.number}>
 							N.º {String(numberOf(item)).padStart(2, "0")}
 						</span>
