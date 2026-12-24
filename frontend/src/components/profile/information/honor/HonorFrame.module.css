@@ -1,0 +1,28 @@
+/* Marco «Cuadro de honor»: el dibujo va en SVG encima; aquí, el hueco que ocupa */
+
+.frame {
+	--escala: 1;
+	position: relative;
+	padding: calc(var(--grosor) * var(--escala) * 1px);
+	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* z-index propio: los adornos pisan el papel y sus mezclas de color no salen del marco */
+.drawing {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.drawing svg {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+}
+
+@media (max-width: 640px) {
+	.frame {
+		--escala: 0.62;
+	}
+}

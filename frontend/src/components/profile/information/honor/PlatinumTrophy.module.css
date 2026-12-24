@@ -1,0 +1,61 @@
+/* Copa de platino en su balda, junto al nombre */
+
+.shelf {
+	width: 172px;
+	text-align: center;
+	animation: colocar 0.6s 0.15s ease-out backwards;
+}
+
+.shelf::after {
+	content: "";
+	display: block;
+	height: 12px;
+	border-radius: 2px;
+	background: linear-gradient(#b98650, #7d5228);
+	box-shadow: 0 5px 8px rgba(0, 0, 0, 0.27);
+}
+
+.cup {
+	display: block;
+	height: 168px;
+	margin: 0 auto -8px;
+	overflow: visible;
+}
+
+.sparkle {
+	transform: scale(0);
+	opacity: 0;
+}
+
+@keyframes colocar {
+	from {
+		opacity: 0;
+		transform: translateY(-14px);
+	}
+}
+
+@media (max-width: 860px) {
+	.shelf {
+		width: 140px;
+	}
+
+	.cup {
+		height: 138px;
+	}
+}
+
+@media (max-width: 640px) {
+	.shelf {
+		width: 112px;
+	}
+
+	.cup {
+		height: 122px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.shelf {
+		animation: none;
+	}
+}

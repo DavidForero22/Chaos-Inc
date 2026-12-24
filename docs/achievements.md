@@ -217,7 +217,7 @@ sequenceDiagram
 
 | Place | Behaviour |
 | --- | --- |
-| **Profile** | Sticker grid. Unlocked: image, date and description. Locked: silhouette. `active: false` show as "Coming soon…". Completion percentage and frame colour (bronze → platinum) count **active** ones only. |
+| **Profile** | Sticker grid. Unlocked: image, date and description. Locked: greyed image, description and flavour text. `active: false` show as "Coming soon…". Completion percentage and frame (`HonorFrame`: no rank, copper, silver, gold and platinum, each more ornate) count **active** ones only (`getAchievementProgress`). With all of them unlocked, the platinum cup (`PlatinumTrophy`) appears next to the name. |
 | **In-match** | Toast on unlock. |
 | **End screen** | Achievements earned in that match. |
 | **Gallery (extras)** | Unlocked by **accumulating achievements** (`config/gallery.php`: 1, 2, 3, 4, 6, 8 and 10). |

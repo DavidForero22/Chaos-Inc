@@ -7,7 +7,9 @@ import { FaFlag, FaFolderOpen, FaPen, FaRegImage } from "react-icons/fa";
 import { IoPersonAddSharp, IoPersonRemove } from "react-icons/io5";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
+import { getAchievementProgress } from "../../../utils/achievementProgress";
 import { getLevelProgress, getRankLabel } from "../../../utils/experience";
+import PlatinumTrophy from "./honor/PlatinumTrophy";
 import styles from "./ProfileHeader.module.css";
 import { Character } from "../../character/Character";
 import { EditCharacterButton } from "../../character/EditCharacterButton";
@@ -63,6 +65,7 @@ export default function ProfileHeader() {
 		userRecord?.totalXp ?? 0,
 	);
 	const rank = getRankLabel(level);
+	const hasPlatinum = getAchievementProgress(userRecord?.achievements).rank === "platinum";
 
 	const photo = (
 		<span className={styles.photo}>
@@ -71,7 +74,7 @@ export default function ProfileHeader() {
 	);
 
 	return (
-		<header className={styles.header}>
+		<header className={`${styles.header} ${hasPlatinum ? styles.withTrophy : ""}`}>
 			<div className={styles.polaroid}>
 				<span className={styles.pin} aria-hidden="true" />
 				{notMyProfile ? (
@@ -204,6 +207,8 @@ export default function ProfileHeader() {
 						document.body,
 					)}
 			</div>
+
+			{hasPlatinum && <PlatinumTrophy />}
 		</header>
 	);
 }

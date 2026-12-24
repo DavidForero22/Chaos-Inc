@@ -1,61 +1,4 @@
-/* Logros: marco que cambia de material según el porcentaje conseguido */
-
-.frame {
-	--marco: #bfae86;
-	--marco-2: #a8966c;
-	position: relative;
-	padding: 16px;
-	background: linear-gradient(135deg, var(--marco), var(--marco-2));
-	box-shadow:
-		inset 0 0 0 2px rgba(0, 0, 0, 0.25),
-		0 6px 16px rgba(0, 0, 0, 0.22);
-	transition: background 0.4s;
-}
-
-.frame[data-rank="bronze"] {
-	--marco: #c98a4b;
-	--marco-2: #8a4f22;
-}
-
-.frame[data-rank="silver"] {
-	--marco: #e3e5e8;
-	--marco-2: #9aa1a8;
-}
-
-.frame[data-rank="gold"] {
-	--marco: #f3d36b;
-	--marco-2: #b58a12;
-}
-
-.frame[data-rank="platinum"] {
-	--marco: #f4f7fa;
-	--marco-2: #9fc3d6;
-}
-
-/* Destello que recorre el marco de platino */
-.frame[data-rank="platinum"]::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	background: linear-gradient(
-		115deg,
-		transparent 30%,
-		rgba(255, 255, 255, 0.55) 45%,
-		transparent 60%
-	);
-	background-size: 250% 100%;
-	animation: destello 4s ease-in-out infinite;
-}
-
-@keyframes destello {
-	from {
-		background-position: 120% 0;
-	}
-	to {
-		background-position: -120% 0;
-	}
-}
+/* Logros: el marco está en honor/HonorFrame */
 
 .inner {
 	background: var(--ar-grano), #fbfaf5;
@@ -95,6 +38,13 @@
 	text-transform: uppercase;
 	cursor: pointer;
 	border-radius: 2px;
+	transition:
+		background-color 0.2s,
+		color 0.2s;
+}
+
+.chip:hover:not([aria-pressed="true"]) {
+	background: var(--ar-papel-2);
 }
 
 .chip[aria-pressed="true"] {
@@ -109,6 +59,8 @@
 
 /* --- Miniaturas pequeñas: a este tamaño no se nota el pixelado --- */
 .grid {
+	position: relative;
+	align-content: start;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -159,6 +111,7 @@ button.sticker:focus-visible,
 }
 
 .empty {
+	animation: aparecer 0.35s 0.15s ease-out backwards;
 	margin: 0;
 	font-size: 0.9rem;
 	color: var(--ar-tinta-2);
@@ -167,18 +120,29 @@ button.sticker:focus-visible,
 /* --- Ficha del logro seleccionado --- */
 .detail {
 	margin-top: 18px;
-	min-height: 3em;
+	min-height: 6.4em;
+}
+
+.detailBody {
+	animation: aparecer 0.25s ease-out;
+}
+
+@keyframes aparecer {
+	from {
+		opacity: 0;
+		transform: translateY(5px);
+	}
 }
 
 .detailTitle {
-	margin: 0 0 3px;
-	font: 700 1rem var(--ar-titulo);
+	margin: 0 0 4px;
+	font: 700 1.15rem var(--ar-titulo);
 	color: var(--ar-tinta);
 }
 
 .state {
 	margin-left: 8px;
-	font: 700 0.62rem var(--ar-maquina);
+	font: 700 0.75rem var(--ar-maquina);
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 	border: 1px solid currentColor;
@@ -189,14 +153,17 @@ button.sticker:focus-visible,
 
 .detailText {
 	margin: 0;
-	font-size: 0.9rem;
+	font-size: 1rem;
 	line-height: 1.45;
 	color: var(--ar-tinta);
 }
 
 .lore {
-	margin: 6px 0 0;
-	font: 1rem / 1.35 var(--ar-boli);
+	max-width: 70ch;
+	margin: 9px 0 0;
+	padding-left: 12px;
+	border-left: 3px solid var(--ar-boli-azul);
+	font: 500 1.05rem / 1.5 var(--ar-texto);
 	color: var(--ar-boli-azul);
 }
 
@@ -232,15 +199,10 @@ button.sticker:focus-visible,
 .bar i {
 	display: block;
 	height: 100%;
-	background: linear-gradient(90deg, var(--marco-2), var(--marco));
 	transition: width 0.4s;
 }
 
 @media (max-width: 640px) {
-	.frame {
-		padding: 9px;
-	}
-
 	.inner {
 		padding: 14px 10px;
 	}
@@ -257,7 +219,8 @@ button.sticker:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.frame[data-rank="platinum"]::after {
+	.detailBody,
+	.empty {
 		animation: none;
 	}
 }
