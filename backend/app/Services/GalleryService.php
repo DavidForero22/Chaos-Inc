@@ -96,11 +96,11 @@ class GalleryService
         ];
     }
 
-    /** Si ha jugado todas las cartas del catálogo al menos una vez, sumando partidas */
-    public function hasPlayedEveryCard(User $user): bool
+    /** Si ha tenido en la mano todas las cartas del catálogo alguna vez, sumando partidas */
+    public function hasDiscoveredEveryCard(User $user): bool
     {
-        $played = DB::table('game_card_usage')->where('user_id', $user->id)->distinct()->pluck('card_id');
+        $discovered = UserDiscoveredCard::where('user_id', $user->id)->pluck('card_id');
 
-        return collect(config('game.cards.cards', []))->pluck('id')->diff($played)->isEmpty();
+        return collect(config('game.cards.cards', []))->pluck('id')->diff($discovered)->isEmpty();
     }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Icono provisional: sustituir por el dibujo definitivo -->
+  <rect width="128" height="128" fill="#f4f0e4"/>
+  <rect x="6" y="6" width="116" height="116" fill="none" stroke="#a89c7c" stroke-width="3" stroke-dasharray="9 7"/>
+  <g fill="none" stroke="#2f2a24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.4 6.4) scale(.9)">
+    <path d="M22 100q0-28 20-28t20 28zM66 100q0-28 20-28t20 28z" fill="#1f5a5e"/><circle cx="42" cy="56" r="14" fill="#efc9a4"/><circle cx="86" cy="56" r="14" fill="#efc9a4"/><path d="M28 42h28M34 42V26h16v16M72 42h28M78 42V26h16v16"/><circle cx="42" cy="58" r="3" fill="#c8281f" stroke="#c8281f"/><circle cx="86" cy="58" r="3" fill="#c8281f" stroke="#c8281f"/>
+  </g>
+</svg>

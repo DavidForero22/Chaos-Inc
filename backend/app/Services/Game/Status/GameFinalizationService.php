@@ -187,11 +187,11 @@ class GameFinalizationService
             }
         }
 
-        // Ratón de Biblioteca: las cartas de esta partida ya están guardadas
+        // Cartas descubiertas y nivel: lo de esta partida ya está guardado
         $registered = array_filter($playersData, fn($p) => !$p['is_guest'] && !empty($p['user_id']));
         foreach ($registered as $player) {
             $user = User::find($player['user_id']);
-            foreach ($user ? $this->achievementService->evaluateCardAchievements($user) : [] as $achievementId) {
+            foreach ($user ? $this->achievementService->evaluateProgressAchievements($user) : [] as $achievementId) {
                 $achievementsUnlocked[] = ['playerId' => $player['player_id'], 'achievementId' => $achievementId];
             }
         }

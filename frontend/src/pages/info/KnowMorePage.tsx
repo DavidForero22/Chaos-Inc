@@ -1,5 +1,6 @@
 // src/pages/KnowMorePage.tsx
 
+import { Link } from "react-router-dom";
 import PageTitle from "../../components/ui/PageTitle";
 import VersionTower from "../../components/know-more/VersionTower";
 import styles from "./KnowMorePage.module.css";
@@ -69,6 +70,8 @@ export default function KnowMorePage() {
 					</svg>
 
 					<VersionTower />
+					{/* Entrada a la habitación secreta (logro «Creado por…») */}
+					<Link to="/archivo" className={styles.dot} aria-label="Un punto gris" />
 				</div>
 			</section>
 

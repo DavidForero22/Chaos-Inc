@@ -56,15 +56,15 @@ The backend **does not know the texts or images**; the frontend **does not know 
 - Only **registered users** unlock achievements.
 - Each one is unlocked **once** per user.
 - **End-of-match** achievements are only evaluated for **winners** (inside `if ($player['has_won'])`), unless placed outside that block.
-- They are **not retroactive**.
+- Match achievements are **not retroactive**. The [progress](#achievements-outside-a-match) ones are: anyone who already qualifies receives them on their next visit.
 - **Cancelled** matches evaluate nothing.
-- Two achievements are earned [outside a match](#achievements-outside-a-match): the birthday one and the one for playing every card.
+- Some are earned [outside a match](#achievements-outside-a-match).
 
 ---
 
 ## 2. Current catalogue
 
-31 achievements, **all active**. The 21 most recently published ones use a [placeholder icon](#placeholder-icons).
+40 achievements, **all active**. The 30 most recently published ones use a [placeholder icon](#placeholder-icons).
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
@@ -82,6 +82,9 @@ The backend **does not know the texts or images**; the frontend **does not know 
 | `ach_failed_mass_attack` | Desgraciado Mal-pagado | An Inspección Sorpresa that all 5 opponents at a table of 6 dodge or block. | End of match |
 | `ach_play_10` | Empleado en Prácticas | Play 10 matches (cancelled ones do not count). | End of match |
 | `ach_play_25` | Empleado Indefinido | Play 25 matches (cancelled ones do not count). | End of match |
+| `ach_play_42` | La Respuesta | Play 42 matches (cancelled ones do not count). | Match end |
+| `ach_win_streak` | Tres en Raya | Win 3 matches in a row. Cancelled or abandoned matches neither count nor break the streak. | Match end |
+| `ach_comeback` | Un Asalto Más | Win a match after losing 3 in a row. | Match end |
 
 ### Feat achievements
 
@@ -102,6 +105,8 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | `ach_fired_by_boss` | Así Me lo Pagas | Be eliminated by the Boss (or the acting boss) as Secretary (win or lose). | `fired_by_boss` mark |
 | `ach_sold_world` | El Hombre que Vendió al Mundo | Win as the original Boss having eliminated your own Secretary. | `sold_secretary` mark |
 | `ach_middle_manager` | Consecuencias imprevistas | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
+| `ach_friend_fire` | ¿Tú También, Bruto? | Eliminate someone who is on your friends list when the match ends (win or lose). | `killed:{id}` marks, `friendships` |
+| `ach_untouchable` | Los Intocables de Recursos Humanos | Win without taking a single point of stress. | `damage_received` |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Play Viernes de Cañas and then Inspección Sorpresa in the same turn (win or lose). | `cake_lie` mark |
 
@@ -110,9 +115,15 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | ID | Title | Condition | Evaluated |
 | --- | --- | --- | --- |
 | `ach_company_birthday` | Aniversario de la Empresa | Connect on 19 February (Madrid time), the day of the project's first commit in 2026. | On login and on page load (`GET /me`) |
-| `ach_library_rat` | Ratón de Biblioteca | Play all 17 cards at least once, across matches. Saved matches count (`game_card_usage`); just holding the card is not enough. | Match end, once saved, and when opening the gallery |
+| `ach_library_rat` | Ratón de Biblioteca | Discover all 17 cards: having held each one in hand at some point, across finished matches (`user_discovered_cards`). Playing them is not required. | Progress |
+| `ach_level_7` | Licencia para Despedir | Reach level 7 (2,145 experience points). | Progress |
+| `ach_five_friends` | Hola, Don José | Have 5 friends. | Progress |
+| `ach_three_pieces` | El Diablo Viste de Oficina | Save a character wearing 3 unlockable pieces. | Progress |
+| `ach_secret_room` | Creado por… | Enter the secret room (`/archivo`), through the grey dot in the corner of the building in "Saber más". | On entering (`POST /me/secret-room`) |
 
-They live in `evaluateLoginAchievements` and `evaluateCardAchievements`, and reach the browser in the response's `newAchievements` field.
+**Progress** means `evaluateProgressAchievements`, which looks at what is already saved: on page load, when opening the gallery, saving the character, accepting a friend and at match end.
+
+They live in `evaluateLoginAchievements`, `evaluateProgressAchievements` and `enterSecretRoom`, and reach the browser in the response's `newAchievements` field.
 
 ### Unlockable character pieces
 
@@ -132,6 +143,12 @@ They live in `evaluateLoginAchievements` and `evaluateCardAchievements`, and rea
 | Balaclava | `ach_clean_hands` |
 | Cigar | `ach_win_boss` |
 | Eyepatch | `ach_sold_world` |
+| Sideburns | `ach_play_25` |
+| Handlebar moustache | `ach_no_confidence` |
+| Unibrow | `ach_grudge` |
+| Lab coat | `ach_middle_manager` |
+| Cleaning overalls | `ach_empty_desk` |
+| Picket dungarees | `ach_win_unionist` |
 | Chad head | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing it keep it |
 
 The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.

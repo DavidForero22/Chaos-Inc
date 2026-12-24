@@ -33,6 +33,21 @@
 	stroke-opacity: 0.6;
 }
 
+/* Se ve pequeño, pero se puede pulsar con el dedo */
+.city > .dot {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 32px;
+	height: 32px;
+	background: radial-gradient(circle, #8b979d 3px, transparent 3.5px);
+}
+
+.dot:focus-visible {
+	outline: 3px solid #ffdf6b;
+	outline-offset: -3px;
+}
+
 .intro {
 	line-height: 1.6;
 }

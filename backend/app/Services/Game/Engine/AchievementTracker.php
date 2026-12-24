@@ -46,6 +46,9 @@ class AchievementTracker
             Redis::hset($attackerStats, 'grudge_settled', 1);
         }
 
+        // ¿Tú También, Bruto?: al terminar se mira si alguno era amigo suyo
+        Redis::hset($attackerStats, "killed:{$targetId}", 1);
+
         if ($this->isBoss($targetInfo)) {
             Redis::hset($attackerStats, 'killed_boss', 1);
         }

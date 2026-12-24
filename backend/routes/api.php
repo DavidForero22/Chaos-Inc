@@ -105,6 +105,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['throttle:api'])->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::get('/me/pieces', [AuthController::class, 'pieces']);
+            Route::post('/me/secret-room', [AuthController::class, 'secretRoom']);
             Route::get('/me/games', [GameController::class, 'myGames']);
 
             Route::post('/logout', [AuthController::class, 'logout']);

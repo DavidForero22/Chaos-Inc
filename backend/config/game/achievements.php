@@ -23,6 +23,7 @@ return [
         'ach_failed_mass_attack',
         'ach_play_10',
         'ach_play_25',
+        'ach_play_42',
         'ach_luck',
         'ach_no_defense',
         'ach_one_hp',
@@ -43,6 +44,14 @@ return [
         'ach_middle_manager',
         'ach_group_raid',
         'ach_cake_lie',
+        'ach_friend_fire',
+        'ach_untouchable',
+        'ach_win_streak',
+        'ach_comeback',
+        'ach_level_7',
+        'ach_five_friends',
+        'ach_three_pieces',
+        'ach_secret_room',
     ],
 
     /*

@@ -7,12 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\FriendRequestResource;
 use App\Models\User;
 use App\Services\Auth\FriendshipService;
+use App\Services\Game\Engine\AchievementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class FriendshipController extends Controller
 {
-    public function __construct(private FriendshipService $friendshipService) {}
+    public function __construct(
+        private FriendshipService $friendshipService,
+        private AchievementService $achievementService,
+    ) {}
 
     /** Amigos confirmados */
     public function index(Request $request): JsonResponse
@@ -73,9 +77,13 @@ class FriendshipController extends Controller
     {
         $result = $this->friendshipService->acceptRequest($request->user(), $user);
 
+        // Quien envió la solicitud recibe el suyo la próxima vez que entre en la web
         return isset($result['error'])
             ? response()->json(['message' => $result['error']], $result['status'])
-            : response()->json(['data' => $result['data']]);
+            : response()->json([
+                'data'            => $result['data'],
+                'newAchievements' => $this->achievementService->evaluateProgressAchievements($request->user()),
+            ]);
     }
 
     /** Rechazar solicitud */

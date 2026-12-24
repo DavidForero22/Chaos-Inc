@@ -62,15 +62,15 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 - Solo los **usuarios registrados** pueden desbloquear logros. Los invitados se ignoran.
 - Un logro se desbloquea **una sola vez** por usuario; si ya lo tenía, no se vuelve a notificar.
 - Los logros de **fin de partida** solo se evalúan para quien **ha ganado** (el bloque está dentro de `if ($player['has_won'])`), salvo que el nuevo logro se coloque fuera de ese bloque.
-- Los logros **no son retroactivos**: se conceden al jugar a partir de que existan.
+- Los logros de la partida **no son retroactivos**: se conceden al jugar a partir de que existan. Los de [progreso](#logros-fuera-de-la-partida) sí: quien ya cumpla los recibe al entrar.
 - Las partidas **canceladas** no evalúan logros.
-- Dos logros se consiguen [fuera de la partida](#logros-fuera-de-la-partida): el del cumpleaños y el de jugar todas las cartas.
+- Algunos se consiguen [fuera de la partida](#logros-fuera-de-la-partida).
 
 ---
 
 ## 2. Catálogo actual
 
-31 logros, **todos activos**. Los 21 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
+40 logros, **todos activos**. Los 30 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
@@ -88,6 +88,9 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_failed_mass_attack` | Desgraciado Mal-pagado | Inspección Sorpresa que los 5 rivales de una mesa de 6 esquiven o bloqueen. | Fin de partida |
 | `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas (las canceladas no cuentan). | Fin de partida |
 | `ach_play_25` | Empleado Indefinido | Jugar 25 partidas (las canceladas no cuentan). | Fin de partida |
+| `ach_play_42` | La Respuesta | Jugar 42 partidas (las canceladas no cuentan). | Fin de partida |
+| `ach_win_streak` | Tres en Raya | Ganar 3 partidas seguidas. Ni las canceladas ni las que abandonas cuentan ni cortan la racha. | Fin de partida |
+| `ach_comeback` | Un Asalto Más | Ganar una partida después de perder 3 seguidas. | Fin de partida |
 
 ### Logros de hazañas
 
@@ -108,6 +111,8 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_fired_by_boss` | Así Me lo Pagas | Que el Jefe (o el jefe interino) te elimine siendo Secretario (se gane o no). |
 | `ach_sold_world` | El Hombre que Vendió al Mundo | Ganar como Jefe original habiendo eliminado a tu propio Secretario. |
 | `ach_middle_manager` | Consecuencias imprevistas | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
+| `ach_friend_fire` | ¿Tú También, Bruto? | Eliminar a alguien que esté en tu lista de amigos al terminar la partida (se gane o no). |
+| `ach_untouchable` | Los Intocables de Recursos Humanos | Ganar sin recibir ni un punto de estrés. |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Viernes de Cañas y después Inspección Sorpresa en el mismo turno (se gane o no). |
 
@@ -116,9 +121,15 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
 | `ach_company_birthday` | Aniversario de la Empresa | Conectarse el 19 de febrero (hora de Madrid), el día del primer commit del proyecto en 2026. | Al iniciar sesión y al cargar la web (`GET /me`) |
-| `ach_library_rat` | Ratón de Biblioteca | Jugar las 17 cartas al menos una vez, sumando partidas. Cuentan las partidas guardadas (`game_card_usage`); tener la carta en la mano no basta. | Fin de partida, ya guardada, y al abrir la galería |
+| `ach_library_rat` | Ratón de Biblioteca | Descubrir las 17 cartas: haberlas tenido en la mano alguna vez, sumando partidas terminadas (`user_discovered_cards`). No hace falta jugarlas. | Progreso |
+| `ach_level_7` | Licencia para Despedir | Llegar al nivel 7 (2.145 puntos de experiencia). | Progreso |
+| `ach_five_friends` | Hola, Don José | Tener 5 amigos. | Progreso |
+| `ach_three_pieces` | El Diablo Viste de Oficina | Guardar un personaje con 3 piezas de las que hay que desbloquear. | Progreso |
+| `ach_secret_room` | Creado por… | Entrar en la habitación secreta (`/archivo`). Se llega por el punto gris de la esquina del edificio, en «Saber más». | Al entrar (`POST /me/secret-room`) |
 
-Están en `evaluateLoginAchievements` y `evaluateCardAchievements`, y llegan al navegador en el campo `newAchievements` de la respuesta.
+**Progreso** quiere decir `evaluateProgressAchievements`, que mira lo que ya está guardado: al entrar en la web, al abrir la galería, al guardar el personaje, al aceptar a un amigo y al terminar una partida.
+
+Están en `evaluateLoginAchievements`, `evaluateProgressAchievements` y `enterSecretRoom`, y llegan al navegador en el campo `newAchievements` de la respuesta.
 
 ### Piezas del personaje que se desbloquean
 
@@ -138,6 +149,12 @@ Están en `evaluateLoginAchievements` y `evaluateCardAchievements`, y llegan al 
 | Pasamontañas | `ach_clean_hands` |
 | Puro | `ach_win_boss` |
 | Parche | `ach_sold_world` |
+| Patillas | `ach_play_25` |
+| Bigote de manillar | `ach_no_confidence` |
+| Uniceja | `ach_grudge` |
+| Bata de laboratorio | `ach_middle_manager` |
+| Mono de limpieza | `ach_empty_desk` |
+| Peto de piquete | `ach_win_unionist` |
 | Cabeza de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya la llevaba la conserva |
 
 La lista que manda es `LOCKED`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php): el servidor rechaza guardar una pieza sin ganar. `LOCKS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. Si la administración retira un logro, su pieza vuelve a la básica.

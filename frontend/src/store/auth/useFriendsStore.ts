@@ -1,6 +1,7 @@
 // src/store/friends/useFriendsStore.ts
 
 import { create } from "zustand";
+import { announceAchievements } from "../ui/useAchievementNotificationStore";
 import api, { getCsrfCookie } from "../../api/axios";
 import type { FriendSummary, FriendRequest } from "../../types/user";
 
@@ -97,7 +98,8 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 		set({ isLoading: true, error: null });
 		try {
 			await getCsrfCookie();
-			await api.post(`/friends/${userId}/accept`);
+			const res = await api.post(`/friends/${userId}/accept`);
+			announceAchievements(res.data?.newAchievements);
 			await get().fetchFriends();
 			await get().fetchPendingReceived();
 			await get().fetchPendingSent();

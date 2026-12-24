@@ -11,12 +11,12 @@ use Tests\TestCase;
 
 class CharacterLookTest extends TestCase
 {
-    /** Solo las tablas de usuarios: otras migraciones usan SQL propio de MySQL */
+    /** Solo las tablas de usuarios, amigos y logros (al guardar el personaje se miran los logros): otras migraciones usan SQL propio de MySQL */
     protected function setUp(): void
     {
         parent::setUp();
 
-        foreach (['0001_01_01_000000_create_users_table', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
+        foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_05_18_011329_friendships', '2026_05_22_225709_user_discovered_cards', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }
     }

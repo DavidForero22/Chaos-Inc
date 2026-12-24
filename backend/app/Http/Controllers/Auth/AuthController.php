@@ -41,6 +41,14 @@ class AuthController extends Controller
         return response()->json(['unlocked' => CharacterLook::unlockedBy($request->user())]);
     }
 
+    /**
+     * Ha entrado en la habitación secreta de la web.
+     */
+    public function secretRoom(Request $request)
+    {
+        return response()->json(['newAchievements' => $this->achievementService->enterSecretRoom($request->user())]);
+    }
+
     public function register(RegisterUserRequest $request)
     {
         $user = $this->authService->register($request->validated());

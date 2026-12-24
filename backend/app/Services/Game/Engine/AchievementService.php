@@ -3,9 +3,11 @@
 
 namespace App\Services\Game\Engine;
 
+use App\Models\Friendship;
 use App\Models\GameUser;
 use App\Models\User;
 use App\Services\GalleryService;
+use App\Support\CharacterLook;
 use Illuminate\Support\Facades\DB;
 
 class AchievementService
@@ -15,6 +17,15 @@ class AchievementService
 
     /** Cumpleaños del juego (mes-día): su primer commit es del 19 de febrero de 2026 */
     private const BIRTHDAY = '02-19';
+
+    /** Nivel de «Licencia para Despedir», por el 007 */
+    private const LICENSE_LEVEL = 7;
+
+    /** Amigos para «Hola, Don José» */
+    private const FRIENDS = 5;
+
+    /** Piezas especiales puestas a la vez para «El Diablo Viste de Oficina» */
+    private const SPECIAL_PIECES = 3;
 
     public function __construct(private readonly GalleryService $galleryService) {}
 
@@ -46,28 +57,47 @@ class AchievementService
      */
     public function evaluateLoginAchievements(User $user): array
     {
-        if (now('Europe/Madrid')->format('m-d') !== self::BIRTHDAY) {
-            return [];
-        }
+        $isBirthday = now('Europe/Madrid')->format('m-d') === self::BIRTHDAY;
 
-        return $this->grant($user, 'ach_company_birthday') ? ['ach_company_birthday'] : [];
+        return [
+            ...($isBirthday && $this->grant($user, 'ach_company_birthday') ? ['ach_company_birthday'] : []),
+            ...$this->evaluateProgressAchievements($user),
+        ];
+    }
+
+    /** Creado por…: ha entrado en la habitación secreta de la web */
+    public function enterSecretRoom(User $user): array
+    {
+        return $this->grant($user, 'ach_secret_room') ? ['ach_secret_room'] : [];
     }
 
     /**
-     * Ratón de Biblioteca. Al terminar una partida hay que llamarlo cuando ya esté todo
-     * guardado: las cartas jugadas se leen de la base de datos.
+     * Logros que dependen de lo que ya tiene guardado: cartas descubiertas, nivel, amigos y
+     * personaje. Quien ya cumpliera uno antes de que existiera también lo recibe. Al terminar
+     * una partida hay que llamarlo cuando ya esté todo guardado.
      *
      * @return string[]
      */
-    public function evaluateCardAchievements(User $user): array
+    public function evaluateProgressAchievements(User $user): array
     {
-        if ($user->is_guest || $user->achievements()->where('achievements.id', 'ach_library_rat')->exists()) {
+        if ($user->is_guest) {
             return [];
         }
 
-        return $this->galleryService->hasPlayedEveryCard($user) && $this->grant($user, 'ach_library_rat')
-            ? ['ach_library_rat']
-            : [];
+        $conditions = [
+            'ach_library_rat'  => fn() => $this->galleryService->hasDiscoveredEveryCard($user),
+            'ach_level_7'      => fn() => ExperienceService::levelFromXp((int) $user->total_xp) >= self::LICENSE_LEVEL,
+            'ach_five_friends' => fn() => $user->friendsOfMine()->count() + $user->friendOf()->count() >= self::FRIENDS,
+            'ach_three_pieces' => fn() => CharacterLook::countSpecial($user->look) >= self::SPECIAL_PIECES,
+        ];
+
+        // Solo se comprueban los que le faltan
+        $owned = $user->achievements()->whereIn('achievements.id', array_keys($conditions))->pluck('achievements.id')->all();
+
+        return array_values(array_filter(
+            array_diff(array_keys($conditions), $owned),
+            fn(string $id) => $conditions[$id]() && $this->grant($user, $id)
+        ));
     }
 
     /**
@@ -150,6 +180,7 @@ class AchievementService
             $achievementsToUnlock = [
                 ...$achievementsToUnlock,
                 ...$this->featAchievements($player),
+                ...$this->friendlyFireAchievements($user, $player, $playersData),
                 ...$this->combatWinAchievements($player, $playersData, $totalPlayers),
                 ...$this->careerAchievements($user, $player),
             ];
@@ -223,6 +254,31 @@ class AchievementService
     }
 
     /**
+     * ¿Tú También, Bruto?: ha eliminado a un amigo, se gane o se pierda.
+     */
+    private function friendlyFireAchievements(User $user, array $player, array $playersData): array
+    {
+        $victims = array_filter(
+            $playersData,
+            fn($p) => !$p['is_guest'] && !empty($p['user_id']) && $this->hasMark($player, "killed:{$p['player_id']}")
+        );
+
+        if (!$victims) {
+            return [];
+        }
+
+        $isFriend = Friendship::where('status', 'accepted')
+            ->where(function ($query) use ($user, $victims) {
+                $ids = array_column($victims, 'user_id');
+                $query->where(fn($q) => $q->where('sender_id', $user->id)->whereIn('receiver_id', $ids))
+                    ->orWhere(fn($q) => $q->where('receiver_id', $user->id)->whereIn('sender_id', $ids));
+            })
+            ->exists();
+
+        return $isFriend ? ['ach_friend_fire'] : [];
+    }
+
+    /**
      * Logros que exigen ganar en combate: una victoria por abandono del rival no vale.
      */
     private function combatWinAchievements(array $player, array $playersData, int $totalPlayers): array
@@ -234,6 +290,11 @@ class AchievementService
         $role         = $player['role'];
         $eliminations = (int) ($player['eliminations'] ?? 0);
         $unlocked     = [];
+
+        // Los Intocables de Recursos Humanos
+        if ((int) ($player['damage_received'] ?? 0) === 0) {
+            $unlocked[] = 'ach_untouchable';
+        }
 
         // Despido Improcedente
         if ($player['is_dead'] && $eliminations >= 1) {
@@ -291,11 +352,12 @@ class AchievementService
         $pending  = config('game.achievements.pending', []);
 
         // Partidas terminadas (las canceladas no cuentan), más la actual
-        $gamesPlayed = 1 + DB::table('game_user')
+        $finished = DB::table('game_user')
             ->join('games', 'games.id', '=', 'game_user.game_id')
             ->where('game_user.user_id', $user->id)
-            ->where('games.winner_role', '!=', 'canceled')
-            ->count();
+            ->where('games.winner_role', '!=', 'canceled');
+
+        $gamesPlayed = 1 + (clone $finished)->count();
 
         if ($gamesPlayed >= 10) {
             $unlocked[] = 'ach_play_10';
@@ -303,6 +365,26 @@ class AchievementService
 
         if ($gamesPlayed >= 25) {
             $unlocked[] = 'ach_play_25';
+        }
+
+        if ($gamesPlayed >= 42) {
+            $unlocked[] = 'ach_play_42';
+        }
+
+        if ($player['has_won']) {
+            // Las tres anteriores, de la más reciente a la más antigua
+            $previous = $finished->orderByDesc('game_user.id')->limit(3)->pluck('has_won')
+                ->map(fn($won) => (bool) $won)->all();
+
+            // Tres en Raya: esta y las dos anteriores
+            if (array_slice($previous, 0, 2) === [true, true]) {
+                $unlocked[] = 'ach_win_streak';
+            }
+
+            // Un Asalto Más: esta, después de tres derrotas seguidas
+            if ($previous === [false, false, false]) {
+                $unlocked[] = 'ach_comeback';
+            }
         }
 
         if (!in_array('ach_bodyguard', $pending, true)) {

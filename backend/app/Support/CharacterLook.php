@@ -149,6 +149,12 @@ final class CharacterLook
         );
     }
 
+    /** Cuántas piezas de las que hay que ganarse lleva puestas (las de fondo morado en el editor) */
+    public static function countSpecial(array $look): int
+    {
+        return count(array_filter($look, fn($value, $piece) => isset(self::LOCKED[$piece][$value]), ARRAY_FILTER_USE_BOTH));
+    }
+
     /** Lee un personaje guardado como texto en Redis. Null si no lo hay o no es válido */
     public static function decode(?string $json): ?array
     {

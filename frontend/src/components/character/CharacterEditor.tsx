@@ -12,6 +12,7 @@ import { useDialogFocus } from "../../hooks/ui/useDialogFocus";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useToastStore } from "../../store/ui/useToastStore";
+import { announceAchievements } from "../../store/ui/useAchievementNotificationStore";
 import { Character, type CharacterView } from "./Character";
 import { canWear, labelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
 import styles from "./CharacterEditor.module.css";
@@ -134,6 +135,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 			if (!res.data?.look) throw new Error("Sin respuesta");
 
 			useAuthStore.getState().setLook(res.data.look);
+			announceAchievements(res.data.newAchievements);
 			// Tu fila de la sala de espera, sin aguardar al aviso del servidor
 			useRoomStore.setState(({ room }) => ({
 				room: room && {

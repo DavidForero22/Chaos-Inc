@@ -24,7 +24,7 @@ class CosmeticsTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
+        foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_05_18_011329_friendships', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }
 
@@ -287,30 +287,165 @@ class CosmeticsTest extends TestCase
         $this->assertSame(0, $guest->achievements()->count());
     }
 
-    public function test_raton_de_biblioteca_pide_haber_jugado_todas_las_cartas(): void
+    public function test_raton_de_biblioteca_pide_haber_descubierto_todas_las_cartas(): void
     {
         $user    = $this->user();
         $other   = $this->user('dani');
         $service = app(AchievementService::class);
         $cards   = array_column(config('game.cards.cards'), 'id');
-        $use     = fn(User $who, int $card) => DB::table('game_card_usage')->insert(['user_id' => $who->id, 'card_id' => $card, 'times_played' => 1]);
+        $find    = fn(User $who, int $card) => DB::table('user_discovered_cards')->insert(['user_id' => $who->id, 'card_id' => $card, 'discovered_at' => now()]);
 
-        // Tenerlas en la mano no basta, y repetir una no sustituye a la que falta
-        foreach ($cards as $card) {
-            DB::table('user_discovered_cards')->insert(['user_id' => $user->id, 'card_id' => $card, 'discovered_at' => now()]);
-        }
-        foreach (array_slice($cards, 1) as $card) $use($user, $card);
-        $use($user, $cards[1]);
-        $use($other, $cards[0]);
-        $this->assertSame([], $service->evaluateCardAchievements($user));
+        // Falta una, aunque la haya descubierto otro
+        foreach (array_slice($cards, 1) as $card) $find($user, $card);
+        $find($other, $cards[0]);
+        $this->assertSame([], $service->evaluateProgressAchievements($user));
 
-        // Quien ya las hubiera jugado todas lo recibe al abrir la galería, y solo una vez
-        $use($user, $cards[0]);
+        // Con todas descubiertas y ninguna jugada lo recibe al abrir la galería, y solo una vez
+        $find($user, $cards[0]);
         $this->actingAs($user)->getJson('/api/v1/gallery')->assertOk()
             ->assertJsonPath('newAchievements', ['ach_library_rat'])
             ->assertJsonPath('data.achievements_count', 1);
-        $this->assertSame([], $service->evaluateCardAchievements($user));
-        $this->assertSame([], $service->evaluateCardAchievements($other));
+        $this->assertSame([], $service->evaluateProgressAchievements($user));
+        $this->assertSame([], $service->evaluateProgressAchievements($other));
+    }
+
+    /** Logros que da una partida recién terminada */
+    private function finish(User $user, array $changes = [], array $others = []): array
+    {
+        $player = ['player_id' => (string) $user->id, 'user_id' => $user->id, 'is_guest' => false, 'has_won' => true, 'role' => 'union', 'is_dead' => false, 'damage_received' => 1, ...$changes];
+
+        return array_column(array_filter(
+            app(AchievementService::class)->evaluateEndGameAchievements([$player, ...$others], 4),
+            fn($unlock) => $unlock['playerId'] === (string) $user->id
+        ), 'achievementId');
+    }
+
+    /** Guarda partidas de la más antigua a la más reciente: true ganada, false perdida, null cancelada */
+    private function history(User $user, array $results): void
+    {
+        foreach ($results as $won) {
+            $game = DB::table('games')->insertGetId(['winner_role' => $won === null ? 'canceled' : 'boss']);
+            DB::table('game_user')->insert(['game_id' => $game, 'user_id' => $user->id, 'has_won' => (bool) $won]);
+        }
+    }
+
+    #[DataProvider('streaks')]
+    public function test_rachas_de_partidas(array $history, bool $won, array $expected): void
+    {
+        $user = $this->user();
+        $this->history($this->user('dani'), [true, true, true]);
+        $this->history($user, $history);
+
+        $this->assertSame($expected, array_values(array_intersect($this->finish($user, ['has_won' => $won]), ['ach_win_streak', 'ach_comeback', 'ach_play_42'])));
+    }
+
+    public static function streaks(): array
+    {
+        return [
+            'tercera victoria seguida'           => [[false, true, true], true, ['ach_win_streak']],
+            'la cancelada no corta la racha'     => [[true, null, true], true, ['ach_win_streak']],
+            'solo dos seguidas'                  => [[true, false, true], true, []],
+            'dos en total'                       => [[true], true, []],
+            'pierde la tercera'                  => [[true, true], false, []],
+            'gana tras tres derrotas'            => [[true, false, false, false], true, ['ach_comeback']],
+            'gana tras dos derrotas'             => [[true, false, false], true, []],
+            'cuarta derrota'                     => [[false, false, false], false, []],
+            'partida 42, aunque pierda'          => [array_fill(0, 41, false), false, ['ach_play_42']],
+            'partida 41'                         => [array_fill(0, 40, false), false, []],
+            'la cancelada no suma'               => [[...array_fill(0, 40, false), null], false, []],
+        ];
+    }
+
+    #[DataProvider('untouchable')]
+    public function test_los_intocables_pide_ganar_en_combate_sin_estres(array $changes, bool $expected): void
+    {
+        $this->assertSame($expected, in_array('ach_untouchable', $this->finish($this->user(), $changes), true));
+    }
+
+    public static function untouchable(): array
+    {
+        return [
+            'gana sin un golpe'    => [['damage_received' => 0], true],
+            'gana con un golpe'    => [['damage_received' => 1], false],
+            'pierde sin un golpe'  => [['damage_received' => 0, 'has_won' => false], false],
+            'gana por abandono'    => [['damage_received' => 0, 'by_abandonment' => true], false],
+        ];
+    }
+
+    public function test_tu_tambien_bruto_pide_eliminar_a_un_amigo(): void
+    {
+        [$user, $friend, $pending, $stranger] = array_map(fn($name) => $this->user($name), ['marta', 'bruto', 'casio', 'cesar']);
+        DB::table('friendships')->insert([
+            ['sender_id' => $friend->id, 'receiver_id' => $user->id, 'status' => 'accepted'],
+            ['sender_id' => $user->id, 'receiver_id' => $pending->id, 'status' => 'pending'],
+            ['sender_id' => $friend->id, 'receiver_id' => $stranger->id, 'status' => 'accepted'],
+        ]);
+        $others = array_map(fn($u) => ['player_id' => (string) $u->id, 'user_id' => $u->id, 'is_guest' => false, 'has_won' => false, 'role' => 'boss', 'is_dead' => true], [$friend, $pending, $stranger]);
+        $kill   = fn(User ...$victims) => in_array('ach_friend_fire', $this->finish($user, ['has_won' => false, 'feats' => array_fill_keys(array_map(fn($v) => "killed:{$v->id}", $victims), '1')], $others), true);
+
+        $this->assertFalse($kill());
+        $this->assertFalse($kill($pending, $stranger));
+        $this->assertTrue($kill($stranger, $friend));
+    }
+
+    public function test_el_golpe_final_apunta_a_quien_se_ha_eliminado(): void
+    {
+        $this->marksAfterHit(['role' => 'union'], ['role' => 'intern'], 3, $before);
+        $this->assertArrayNotHasKey('killed:2', $before);
+    }
+
+    public function test_el_golpe_que_elimina_queda_apuntado(): void
+    {
+        $this->marksAfterHit(['role' => 'union'], ['role' => 'intern'], 4, $after);
+        $this->assertEquals(1, $after['killed:2'] ?? 0);
+    }
+
+    public function test_el_nivel_7_se_reconoce_al_entrar_y_una_sola_vez(): void
+    {
+        $user = $this->user();
+        $me = fn() => $this->actingAs($user->fresh())->getJson('/api/v1/me')->assertOk()->json('newAchievements');
+        Carbon::setTestNow('2027-05-05 12:00');
+
+        $user->update(['total_xp' => 2144]);
+        $this->assertSame([], $me());
+        $user->update(['total_xp' => 2145]);
+        $this->assertSame(['ach_level_7'], $me());
+        $this->assertSame([], $me());
+    }
+
+    public function test_hola_don_jose_llega_al_aceptar_al_quinto_amigo(): void
+    {
+        $user = $this->user();
+        foreach (range(1, 5) as $i) {
+            $friend = $this->user("amigo{$i}");
+            // Dos los pide él y tres se los piden
+            [$from, $to] = $i <= 2 ? [$user, $friend] : [$friend, $user];
+            DB::table('friendships')->insert(['sender_id' => $from->id, 'receiver_id' => $to->id, 'status' => 'pending']);
+            $new = $this->actingAs($to)->postJson("/api/v1/friends/{$from->id}/accept")->assertOk()->json('newAchievements');
+            $this->assertSame($i === 5 ? ['ach_five_friends'] : [], $new);
+        }
+    }
+
+    public function test_el_diablo_viste_de_oficina_pide_tres_piezas_especiales(): void
+    {
+        $user = $this->user();
+        $this->unlock($user, 'ach_triple_kill', 'ach_last_unionist', 'ach_open_bar');
+
+        $this->wear($user, ['glasses' => 'bigshot', 'hat' => 'sheriff'])->assertOk()->assertJsonPath('newAchievements', []);
+        $three = ['glasses' => 'bigshot', 'hat' => 'sheriff', 'outfit' => 'hawaiana'];
+        $this->wear($user, $three)->assertOk()->assertJsonPath('newAchievements', ['ach_three_pieces']);
+        $this->wear($user, $three)->assertOk()->assertJsonPath('newAchievements', []);
+    }
+
+    public function test_la_habitacion_secreta_da_su_logro_solo_a_las_cuentas(): void
+    {
+        $enter = fn(User $user) => $this->actingAs($user)->postJson('/api/v1/me/secret-room')->assertOk()->json('newAchievements');
+
+        $this->postJson('/api/v1/me/secret-room')->assertUnauthorized();
+        $user = $this->user();
+        $this->assertSame(['ach_secret_room'], $enter($user));
+        $this->assertSame([], $enter($user));
+        $this->assertSame([], $enter($this->user('invitado', true)));
     }
 
     public function test_la_migracion_cambia_el_pelo_de_chad_y_respeta_la_cabeza(): void

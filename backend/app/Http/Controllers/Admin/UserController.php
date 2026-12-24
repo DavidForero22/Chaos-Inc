@@ -12,6 +12,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\Admin\AuditService;
 use App\Services\Admin\UserService;
+use App\Services\Game\Engine\AchievementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -137,12 +138,16 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function updateLook(UpdateLookRequest $request, User $user): JsonResponse
+    public function updateLook(UpdateLookRequest $request, User $user, AchievementService $achievementService): JsonResponse
     {
         Gate::authorize('update', $user);
         $this->userService->updateLook($user, $request->validated('look'));
 
-        return response()->json(['message' => 'Personaje guardado.', 'look' => $user->look]);
+        return response()->json([
+            'message'         => 'Personaje guardado.',
+            'look'            => $user->look,
+            'newAchievements' => $request->user()->is($user) ? $achievementService->evaluateProgressAchievements($user) : [],
+        ]);
     }
 
     public function destroy($id)

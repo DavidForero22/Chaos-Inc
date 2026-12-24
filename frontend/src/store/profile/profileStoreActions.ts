@@ -1,4 +1,5 @@
 import api from "../../api/axios";
+import { announceAchievements } from "../ui/useAchievementNotificationStore";
 import { useAuthStore } from "../auth/useAuthStore";
 import { useToastStore } from "../ui/useToastStore";
 import type { ProfileStore } from "./profileStoreTypes";
@@ -141,7 +142,8 @@ export const createProfileActions = (
 
 	acceptRequest: async (requestId) => {
 		try {
-			await api.post(`/friends/${requestId}/accept`);
+			const res = await api.post(`/friends/${requestId}/accept`);
+			announceAchievements(res.data?.newAchievements);
 			get().loadFriendRequests();
 			get().refreshProfile();
 			useToastStore.getState().showToast("Solicitud aceptada", "success");

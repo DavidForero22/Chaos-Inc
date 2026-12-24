@@ -32,6 +32,7 @@ const PublicProfilePage = lazy(
 const AdminPage = lazy(() => import("./pages/AdminPage.tsx"));
 const HowToPlayPage = lazy(() => import("./pages/info/HowToPlayPage.tsx"));
 const KnowMorePage = lazy(() => import("./pages/info/KnowMorePage.tsx"));
+const SecretRoomPage = lazy(() => import("./pages/info/SecretRoomPage.tsx"));
 
 // Páginas de Error (Lazy)
 const RoomNotFoundPage = lazy(
@@ -84,6 +85,7 @@ function App() {
 						<Route path="/profile/:userId" element={<PublicProfilePage />} />
 						<Route path="/how-to-play" element={<HowToPlayPage />} />
 						<Route path="/know-more" element={<KnowMorePage />} />
+						<Route path="/archivo" element={<SecretRoomPage />} />
 
 						{/* ── Páginas de Error Explícitas ── */}
 						<Route path="/room-not-found" element={<RoomNotFoundPage />} />

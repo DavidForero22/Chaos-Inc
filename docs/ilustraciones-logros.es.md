@@ -29,3 +29,12 @@ Todos están publicados con un [icono provisional](achievements.es.md#iconos-pro
 | ☐ | `ach_play_10` | Empleado en Prácticas | Una acreditación nueva, todavía torcida, con la palabra «Prácticas». |
 | ☐ | `ach_play_25` | Empleado Indefinido | Un empleado fundido con su silla, rodeado de tazas acumuladas. |
 | ☐ | `ach_cake_lie` | ¡El pastel es una mentira! | Una mesa de cena de empresa con una tarta de cartón en el centro y, en cada plato, un sobre de despido. (*Portal*) |
+| ☐ | `ach_play_42` | La Respuesta | Un ordenador gigantesco con un «42» en la pantalla y toda la oficina delante, decepcionada, tras años de espera. (*Guía del autoestopista galáctico*) |
+| ☐ | `ach_friend_fire` | ¿Tú También, Bruto? | Un empleado con corona de laurel y una grapadora clavada en la espalda, mirando con pena a su amigo de la mesa de al lado. (*Julio César*, de Shakespeare) |
+| ☐ | `ach_untouchable` | Los Intocables de Recursos Humanos | Cuatro empleados con gabardina y sombrero saliendo del ascensor con expedientes bajo el brazo, impecables entre el caos. (*Los intocables de Eliot Ness*) |
+| ☐ | `ach_win_streak` | Tres en Raya | Una pared con tres marcos seguidos y la misma foto sonriente en todos, cada vez con más ojeras. (*Bob Esponja*) |
+| ☐ | `ach_comeback` | Un Asalto Más | Un empleado magullado, con guantes de boxeo y corbata, con los brazos en alto en lo alto de las escaleras de la oficina. (*Rocky*) |
+| ☐ | `ach_level_7` | Licencia para Despedir | Un empleado de esmoquin visto a través del cañón de una grapadora, con una taza de café en la mano. (*James Bond*) |
+| ☐ | `ach_five_friends` | Hola, Don José | Dos oficinistas con nariz de payaso y bombín saludándose en el pasillo con el sombrero en la mano. (*Los payasos de la tele*) |
+| ☐ | `ach_three_pieces` | El Diablo Viste de Oficina | Una jefa de pelo blanco y gafas de sol dejando caer su abrigo sobre la mesa de un empleado disfrazado con de todo un poco. (*El diablo viste de Prada*) |
+| ☐ | `ach_secret_room` | Creado por… | Una habitación de píxeles con un nombre brillando en la pared y un cuadradito que acaba de entrar por la puerta. (*Adventure*, de Atari) |
