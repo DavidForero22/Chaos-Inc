@@ -18,7 +18,7 @@ const STAFF: Person[] = [
 	{
 		name: "Oswaldo Calzas",
 		desk: "Despacho principal",
-		icon: "/roles/boss_icon.png",
+		icon: "/roles/boss_icon.webp",
 		role: "Jefe",
 		ink: "var(--ar-jefe)",
 		tilt: "-1.5deg",
@@ -26,7 +26,7 @@ const STAFF: Person[] = [
 	{
 		name: "Gusi Baboncia",
 		desk: "Mesa junto al fax",
-		icon: "/roles/secretary_icon.png",
+		icon: "/roles/secretary_icon.webp",
 		role: "Secretario",
 		ink: "var(--ar-secre)",
 		tilt: "1deg",
@@ -34,7 +34,7 @@ const STAFF: Person[] = [
 	{
 		name: "Torete y Samuel",
 		desk: "Sala de descanso",
-		icon: "/roles/union_icon.png",
+		icon: "/roles/union_icon.webp",
 		role: "Sindicato",
 		ink: "var(--ar-sind)",
 		tilt: "-0.8deg",
@@ -42,7 +42,7 @@ const STAFF: Person[] = [
 	{
 		name: "Petrana",
 		desk: "Junto a la fotocopiadora",
-		icon: "/roles/intern_icon.png",
+		icon: "/roles/intern_icon.webp",
 		role: "Becaria",
 		ink: "var(--ar-beca)",
 		tilt: "1.6deg",
@@ -89,6 +89,9 @@ export default function MainMenuPage() {
 					<div className={styles.print}>
 						<img
 							src="/home/oswaldo.webp"
+							srcSet="/home/oswaldo-480.webp 480w, /home/oswaldo-800.webp 800w, /home/oswaldo.webp 1134w"
+							sizes="(max-width: 1050px) 92vw, 620px"
+							fetchPriority="high"
 							width={1134}
 							height={850}
 							alt="Oswaldo Calzas, el Jefe, con un puro y un fajo de billetes"
@@ -120,7 +123,7 @@ export default function MainMenuPage() {
 								{ "--tilt": person.tilt, "--ink": person.ink } as CSSProperties
 							}
 						>
-							<img src={person.icon} alt="" className={styles.badgeImg} />
+							<img src={person.icon} alt="" width={72} height={76} className={styles.badgeImg} />
 							<div>
 								<p className={styles.badgeName}>{person.name}</p>
 								<p className={styles.badgeDesk}>{person.desk}</p>

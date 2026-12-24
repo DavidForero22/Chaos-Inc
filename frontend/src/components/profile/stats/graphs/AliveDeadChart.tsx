@@ -1,5 +1,5 @@
 // src/components/profile/graphs/AliveDeadChart.tsx
-import ReactECharts from "echarts-for-react";
+import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
 
@@ -105,7 +105,7 @@ export default function AliveDeadChart({
 				)}
 			</div>
 			<div aria-hidden="true">
-				<ReactECharts
+				<Chart
 					option={option}
 					style={{ height: 220 }}
 					opts={{ renderer: "svg" }}

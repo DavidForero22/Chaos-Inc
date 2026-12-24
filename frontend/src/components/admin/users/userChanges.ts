@@ -38,7 +38,7 @@ export interface UserDraft {
 export const draftFrom = (u: UserRecord): UserDraft => ({
 	username: u.username,
 	email: u.email ?? "",
-	role: u.role,
+	role: u.role ?? "user",
 	unlink: [],
 	resetXp: false,
 	achievements: u.achievements?.map((a) => String(a.id)) ?? [],

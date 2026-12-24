@@ -321,7 +321,7 @@ In [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts):
     title: "BIG SHOT",
     technicalDescription: "Elimina a 3 jugadores en una misma partida.",
     lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
-    image: "/achievements/ach_11.jpg",
+    image: "/achievements/ach_11.webp",
     active: true,
 },
 ```
@@ -339,7 +339,7 @@ The array **order** is the sticker order.
 
 ### Step 4: add the image
 
-Put it in [`frontend/public/achievements/`](../frontend/public/achievements/) (pattern `ach_N.jpg`). Until then use `ach_placeholder.jpg`.
+Put it in [`frontend/public/achievements/`](../frontend/public/achievements/) (pattern `ach_N.webp`). Until then use `ach_placeholder.webp`.
 
 ### Step 5: test
 

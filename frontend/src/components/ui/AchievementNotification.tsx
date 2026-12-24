@@ -26,7 +26,7 @@ function useAchievementInfo(achievementId?: string) {
 	return {
 		title: achievement?.title ?? achievementId,
 		description: achievement?.technicalDescription ?? "",
-		image: achievement?.image ?? "/achievements/ach_placeholder.jpg",
+		image: achievement?.image ?? "/achievements/ach_placeholder.webp",
 		reward: pieces.length ? `${pieces.length > 1 ? "Nuevas piezas" : "Nueva pieza"}: ${pieces.join(" y ")}` : "",
 	};
 }

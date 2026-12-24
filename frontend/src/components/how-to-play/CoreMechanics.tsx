@@ -26,7 +26,10 @@ export default function CoreMechanics() {
 					</p>
 					<div className="flex justify-center flex-col text-center my-10">
 						<img
-							src="/guide/stress-guide.png"
+							src="/guide/stress-guide.webp"
+							className="w-full h-auto"
+							width={675}
+							height={151}
 							alt="Dibujo conceptual de la barra de estrés"
 							loading="lazy"
 						/>
@@ -34,7 +37,9 @@ export default function CoreMechanics() {
 
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-example.png"
+								src="/guide/stress-example.webp"
+								width={374}
+								height={166}
 								className="w-90 mt-8"
 								alt="Ejemplo de indicador de estrés en la interfaz"
 								loading="lazy"
@@ -53,7 +58,9 @@ export default function CoreMechanics() {
 					<div className="flex justify-center flex-col text-center my-10">
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-low-example.png"
+								src="/guide/stress-low-example.webp"
+								width={540}
+								height={177}
 								className="w-110"
 								alt="Ejemplo de límite de cartas con estrés bajo (6 cartas)"
 								loading="lazy"
@@ -65,7 +72,9 @@ export default function CoreMechanics() {
 
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-high-example.png"
+								src="/guide/stress-high-example.webp"
+								width={524}
+								height={181}
 								className="w-110 mt-8"
 								alt="Ejemplo de límite de cartas con estrés alto (2 cartas, excede el límite)"
 								loading="lazy"
@@ -101,7 +110,10 @@ export default function CoreMechanics() {
 
 					<div className="flex justify-center flex-col text-center my-10">
 						<img
-							src="/guide/distance-guide.png"
+							src="/guide/distance-guide.webp"
+							className="w-full h-auto"
+							width={737}
+							height={419}
 							alt="Dibujo conceptual de la distancia entre jugadores"
 							loading="lazy"
 						/>
@@ -110,7 +122,9 @@ export default function CoreMechanics() {
 						</p>
 						<div className="flex justify-center mt-8">
 							<img
-								src="/guide/distance-example.png"
+								src="/guide/distance-example.webp"
+								width={577}
+								height={123}
 								className="w-140"
 								alt="Interfaz mostrando la distancia a un jugador indicada en su carta"
 								loading="lazy"
@@ -122,7 +136,9 @@ export default function CoreMechanics() {
 						</p>
 						<div className="flex justify-center mt-8">
 							<img
-								src="/guide/distance-invalid-example.jpg"
+								src="/guide/distance-invalid-example.webp"
+								width={504}
+								height={390}
 								className="w-100"
 								alt="Jugadores fuera de alcance deshabilitados al seleccionar una carta de ataque"
 								loading="lazy"
@@ -196,7 +212,9 @@ export default function CoreMechanics() {
 				</p>
 				<div className="flex justify-center my-10">
 					<img
-						src="/guide/cards_example.png"
+						src="/guide/cards_example.webp"
+						width={787}
+						height={215}
 						alt="Ejemplos de cartas con diferentes bordes e iconos"
 						loading="lazy"
 					/>

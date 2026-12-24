@@ -12,9 +12,9 @@ import { Character } from "../character/Character";
 import { EditCharacterButton } from "../character/EditCharacterButton";
 import EditRoomModal from "../rooms/EditRoomModal";
 import { MeetingRoomScene } from "./MeetingRoomScene";
+import { MIN_PLAYERS } from "./minPlayers";
 import styles from "./WaitingRoom.module.css";
 
-export const MIN_PLAYERS = 3;
 
 type Player = RoomData["players"][number];
 type Notice = { text: string; action?: { label: string; run: () => void } };

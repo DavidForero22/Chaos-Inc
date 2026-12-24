@@ -265,7 +265,7 @@ class GameFinalizationService
         }
 
         // Buscar todas las llaves de la sala
-        $allRoomKeys = Redis::keys("room:{$roomId}*");
+        $allRoomKeys = \App\Support\RoomKeys::matching("room:{$roomId}*");
 
         if (!empty($allRoomKeys)) {
             Redis::del($allRoomKeys);

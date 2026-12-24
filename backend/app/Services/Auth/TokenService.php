@@ -3,6 +3,7 @@
 
 namespace App\Services\Auth;
 
+use App\Support\RoomKeys;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 
@@ -19,13 +20,9 @@ class TokenService
 
     public function deletePlayerToken(string $roomId, string $playerName): void
     {
-        $prefix = config('database.redis.options.prefix', '');
-        $tokenKeys = Redis::keys("room:{$roomId}:token:*");
-
-        foreach ($tokenKeys as $key) {
-            $cleanKey = str_replace($prefix, '', $key);
-            if (Redis::get($cleanKey) === $playerName) {
-                Redis::del($cleanKey);
+        foreach (RoomKeys::matching("room:{$roomId}:token:*") as $key) {
+            if (Redis::get($key) === $playerName) {
+                Redis::del($key);
             }
         }
     }

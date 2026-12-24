@@ -1,10 +1,12 @@
+import { lazy, Suspense } from "react";
 import { useLocation } from "react-router-dom";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useRoom } from "../../hooks/room/useRoom";
 
-import GuestNameModal from "./GuestNameModal";
-import RoomPasswordBoard from "./RoomPasswordModal";
-import RoomWidget from "./RoomWidget";
+// Este componente está en todas las páginas: sus ventanas se descargan solo si hacen falta
+const GuestNameModal = lazy(() => import("./GuestNameModal"));
+const RoomPasswordBoard = lazy(() => import("./RoomPasswordModal"));
+const RoomWidget = lazy(() => import("./RoomWidget"));
 
 // Rutas donde no se ve el widget
 const EXCLUDED_PATHS = [
@@ -41,12 +43,14 @@ export function GlobalRoomManager() {
 	if (needsPassword) {
 		return (
 			<div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-				<RoomPasswordBoard
-					roomId={roomId}
-					error={passwordError}
-					onCancel={() => useRoomStore.getState().resetRoomStore(false)}
-					onSubmit={attemptJoin}
-				/>
+				<Suspense fallback={null}>
+					<RoomPasswordBoard
+						roomId={roomId}
+						error={passwordError}
+						onCancel={() => useRoomStore.getState().resetRoomStore(false)}
+						onSubmit={attemptJoin}
+					/>
+				</Suspense>
 			</div>
 		);
 	}
@@ -55,10 +59,12 @@ export function GlobalRoomManager() {
 	if (!user) {
 		return (
 			<div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-				<GuestNameModal
-					onClose={() => useRoomStore.getState().resetRoomStore(false)}
-					onSuccess={() => attemptJoin()}
-				/>
+				<Suspense fallback={null}>
+					<GuestNameModal
+						onClose={() => useRoomStore.getState().resetRoomStore(false)}
+						onSuccess={() => attemptJoin()}
+					/>
+				</Suspense>
 			</div>
 		);
 	}
@@ -68,5 +74,9 @@ export function GlobalRoomManager() {
 	// En la página de salas, la sala de espera ya se ve entera
 	if (room.status === "waiting" && location.pathname === "/rooms") return null;
 
-	return <RoomWidget room={room} />;
+	return (
+		<Suspense fallback={null}>
+			<RoomWidget room={room} />
+		</Suspense>
+	);
 }

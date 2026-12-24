@@ -19,7 +19,7 @@
   <meta property="og:description"
     content="Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?" />
   <meta property="og:url" content="https://chaosinc.monolook.dev" />
-  <meta property="og:image" content="https://chaosinc.monolook.dev/og-preview.png" />
+  <meta property="og:image" content="https://chaosinc.monolook.dev/og-preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
@@ -28,7 +28,7 @@
   <meta name="twitter:title" content="Chaos Resources - La oficina es un campo de batalla" />
   <meta name="twitter:description"
     content="Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?" />
-  <meta name="twitter:image" content="https://chaosinc.monolook.dev/og-preview.png" />
+  <meta name="twitter:image" content="https://chaosinc.monolook.dev/og-preview.jpg" />
   <meta name="twitter:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
 
   <!-- Animación de inicio (src/intro): una vez por sesión, y nunca al entrar directamente en una sala, una partida,
@@ -43,6 +43,16 @@
         && !/[?&]login=/.test(location.search)) document.documentElement.dataset.intro = "1";
       sessionStorage.setItem("intro-vista", "1");
     } catch (e) { /* sin almacenamiento no hay animación */ }
+    // La foto de la portada, desde ya: sin esto no se pide hasta que arranca la web (mismas medidas que MainMenuPage)
+    if (location.pathname === "/") {
+      const foto = document.createElement("link");
+      foto.rel = "preload";
+      foto.as = "image";
+      foto.fetchPriority = "high";
+      foto.setAttribute("imagesrcset", "/home/oswaldo-480.webp 480w, /home/oswaldo-800.webp 800w, /home/oswaldo.webp 1134w");
+      foto.setAttribute("imagesizes", "(max-width: 1050px) 92vw, 620px");
+      document.head.append(foto);
+    }
   </script>
 </head>
 

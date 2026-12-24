@@ -16,12 +16,12 @@ import AdminGuard from "./components/admin/AdminGuard.tsx";
 import { Toast } from "./components/ui/Toast/Toast.tsx";
 import { GlobalRoomManager } from "./components/lobby/GlobalRoomManager.tsx";
 import RoomJoinInterceptor from "./components/lobby/RoomJoinInterceptor.tsx";
-import LeaderboardPage from "./pages/leaderboard/LeaderboardPage.tsx";
 import RouteChange from "./components/ui/RouteChange.tsx";
 
 // -- IMPORTACIONES PEREZOSAS --
 // Solo se descargarán cuando el usuario intente acceder a esa ruta
 const MainMenuPage = lazy(() => import("./pages/MainMenuPage.tsx"));
+const LeaderboardPage = lazy(() => import("./pages/leaderboard/LeaderboardPage.tsx"));
 const RoomsPage = lazy(() => import("./pages/rooms/RoomsPage.tsx"));
 const GameBoardPage = lazy(() => import("./pages/GameBoardPage.tsx"));
 const GameLabPage = lazy(() => import("./pages/GameLabPage.tsx"));

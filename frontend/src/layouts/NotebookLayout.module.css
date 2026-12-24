@@ -41,6 +41,17 @@
 	overflow-x: clip;
 }
 
+/* En el móvil solo se ve el borde izquierdo de la madera: el mismo trozo, recortado */
+@media (max-width: 768px) {
+	.pageWrapper {
+		background-image:
+			radial-gradient(ellipse 60% 45% at 32% 4%, rgba(255, 226, 160, 0.32), transparent 70%),
+			radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(20, 10, 0, 0.55)),
+			url("/background_1-movil.webp");
+		background-size: auto, auto, 768px;
+	}
+}
+
 /* --- SALTAR EL MENÚ (solo se ve al llegar con el teclado) --- */
 .skipLink {
 	position: fixed;

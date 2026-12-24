@@ -51,10 +51,8 @@ class UserController extends Controller
     {
         $user = $this->userService->getUserById($id);
 
-        // Relaciones públicas (Partidas y Logros)
+        // Relaciones públicas. El historial de partidas va aparte (/users/{id}/games)
         $relationsToLoad = [
-            'games.participants',
-            'games.cardUsages',
             'achievements',
             'friendsOfMine',
             'friendOf',

@@ -1,5 +1,5 @@
 // src/components/profile/graphs/DoughnutChart.tsx
-import ReactECharts from "echarts-for-react";
+import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
 
@@ -117,7 +117,7 @@ export default function DoughnutChart({
 				{doughnutDescription(roleDistribution, totalGames)}
 			</div>
 			<div aria-hidden="true">
-				<ReactECharts
+				<Chart
 					option={option}
 					style={{ height: 300 }}
 					opts={{ renderer: "svg" }}

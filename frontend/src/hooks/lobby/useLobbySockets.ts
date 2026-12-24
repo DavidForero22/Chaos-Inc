@@ -1,6 +1,6 @@
 // src/hooks/useLobbySockets.ts
 import { useEffect, useRef } from "react";
-import echo from "../../echo";
+import { logWithTime } from "../../utils/logger";
 
 interface UseLobbySocketProps {
 	onRoomListUpdated: () => void;
@@ -14,17 +14,28 @@ export function useLobbySocket({ onRoomListUpdated }: UseLobbySocketProps) {
 	}, [onRoomListUpdated]);
 
 	useEffect(() => {
-		const channel = echo.channel("lobby");
+		let left = false;
+		let leave = () => {};
 
-		const handler = () => {
-			callbackRef.current();
-		};
+		// La conexión en directo se descarga aparte para no retrasar la lista de salas
+		import("../../echo").then(({ default: echo }) => {
+			if (left) return;
 
-		channel.listen(".RoomListUpdated", handler);
+			const handler = () => {
+				callbackRef.current();
+			};
+			const channel = echo.channel("lobby");
+			channel.listen(".RoomListUpdated", handler);
+
+			leave = () => {
+				channel.stopListening(".RoomListUpdated", handler);
+				echo.leaveChannel("lobby");
+			};
+		}).catch((error) => logWithTime("useLobbySockets.ts - No se pudo cargar la conexión en directo", error, "error"));
 
 		return () => {
-			channel.stopListening(".RoomListUpdated", handler);
-			echo.leaveChannel("lobby");
+			left = true;
+			leave();
 		};
 	}, []);
 }

@@ -24,10 +24,10 @@ const ARTISTS = [
 		avatar: "/acknowledgments/isa.png",
 		link: { href: "https://vgen.co/unapayasy", label: "Comisiones de Payasy" },
 		works: [
-			{ src: "/achievements/ach_6_big.png", alt: "Logro «Heredero del Poder»" },
-			{ src: "/achievements/ach_4_big.png", alt: "Logro «Abajo con el Trabajo»" },
-			{ src: "/achievements/ach_5_big.png", alt: "Logro «Solo ante el Peligro»" },
-			{ src: "/achievements/ach_7_big.png", alt: "Logro «Sin Bolsillos»" },
+			{ src: "/achievements/ach_6_big.webp", alt: "Logro «Heredero del Poder»" },
+			{ src: "/achievements/ach_4_big.webp", alt: "Logro «Abajo con el Trabajo»" },
+			{ src: "/achievements/ach_5_big.webp", alt: "Logro «Solo ante el Peligro»" },
+			{ src: "/achievements/ach_7_big.webp", alt: "Logro «Sin Bolsillos»" },
 		],
 	},
 ];

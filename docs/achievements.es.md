@@ -298,10 +298,10 @@ Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. 
 ---
 
 <p align="center">
-  <img src="../frontend/public/achievements/ach_1.jpg" alt="Logro 1" width="110">
-  <img src="../frontend/public/achievements/ach_2.jpg" alt="Logro 2" width="110">
-  <img src="../frontend/public/achievements/ach_3.jpg" alt="Logro 3" width="110">
-  <img src="../frontend/public/achievements/ach_4.jpg" alt="Logro 4" width="110">
+  <img src="../frontend/public/achievements/ach_1.webp" alt="Logro 1" width="110">
+  <img src="../frontend/public/achievements/ach_2.webp" alt="Logro 2" width="110">
+  <img src="../frontend/public/achievements/ach_3.webp" alt="Logro 3" width="110">
+  <img src="../frontend/public/achievements/ach_4.webp" alt="Logro 4" width="110">
 </p>
 
 ## 7. Guía: crear un logro nuevo
@@ -364,7 +364,7 @@ En [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts), añad
     title: "BIG SHOT",
     technicalDescription: "Elimina a 3 jugadores en una misma partida.",
     lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
-    image: "/achievements/ach_11.jpg",
+    image: "/achievements/ach_11.webp",
     active: true,
 },
 ```
@@ -382,7 +382,7 @@ El **orden** del array es el orden de las pegatinas en el perfil.
 
 ### Paso 4: añadir la imagen
 
-Coloca la imagen en [`frontend/public/achievements/`](../frontend/public/achievements/). La que se usa es la indicada en `image` (los logros actuales siguen el patrón `ach_N.jpg`). Mientras no exista, se puede usar `ach_placeholder.jpg`. Los archivos `*_big.png` y `*_sketch.*` que hay en la carpeta no los referencia hoy ningún código.
+Coloca la imagen en [`frontend/public/achievements/`](../frontend/public/achievements/). La que se usa es la indicada en `image` (los logros actuales siguen el patrón `ach_N.webp`). Mientras no exista, se puede usar `ach_placeholder.webp`. Los archivos `*_big.png` y `*_sketch.*` que hay en la carpeta no los referencia hoy ningún código.
 
 ### Paso 5: probar
 

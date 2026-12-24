@@ -22,8 +22,50 @@ const preloadBoot = (): Plugin => ({
 	},
 });
 
+/** Páginas a las que se suele llegar desde fuera */
+const ENTRY_PAGES: Record<string, string> = {
+	"/": "MainMenuPage",
+	"/rooms": "RoomsPage",
+	"/leaderboard": "LeaderboardPage",
+	"/how-to-play": "HowToPlayPage",
+	"/know-more": "KnowMorePage",
+};
+
+/**
+ * Pide el código de la página de entrada a la vez que el de la web, sin ejecutarlo.
+ * Sin esto no se pide hasta que App.tsx arranca: otro viaje de red.
+ */
+const preloadPage = (): Plugin => ({
+	name: "preload-page",
+	transformIndexHtml: {
+		order: "post",
+		handler(html, { bundle }) {
+			if (!bundle) return;
+			const filesOf = (page: string) => {
+				const files = new Set<string>();
+				const visit = (fileName: string) => {
+					const chunk = bundle[fileName];
+					if (chunk?.type !== "chunk" || files.has(fileName)) return;
+					files.add(fileName);
+					chunk.viteMetadata?.importedCss.forEach((css) => files.add(css));
+					chunk.imports.forEach(visit);
+				};
+				const entry = Object.values(bundle).find((file) => file.type === "chunk" && file.name === page);
+				if (entry) visit(entry.fileName);
+				return [...files].filter((file) => !html.includes(file));
+			};
+			const pages = Object.fromEntries(Object.entries(ENTRY_PAGES).map(([path, page]) => [path, filesOf(page)]));
+			return [{
+				tag: "script",
+				children: `for (const f of (${JSON.stringify(pages)})[location.pathname] || []) { const l = document.createElement("link"); l.crossOrigin = ""; if (f.endsWith(".css")) { l.rel = "preload"; l.as = "style"; } else l.rel = "modulepreload"; l.href = "/" + f; document.head.append(l); }`,
+				injectTo: "head",
+			}];
+		},
+	},
+});
+
 export default defineConfig({
-	plugins: [react(), tailwindcss(), preloadBoot()],
+	plugins: [react(), tailwindcss(), preloadBoot(), preloadPage()],
 	server: {
 		watch: {
 			usePolling: true,
@@ -37,12 +79,16 @@ export default defineConfig({
 				// Dividir el código en archivos separados
 				manualChunks: (id) => {
 					if (id.includes("node_modules")) {
-						// zrender es el motor de dibujo de echarts: solo hace falta con las gráficas
-						if (id.includes("echarts") || id.includes("zrender")) {
+						// Lo que usan las gráficas (zrender es su motor de dibujo): solo hace falta con ellas
+						if (/echarts|zrender|tslib|size-sensor|fast-deep-equal/.test(id)) {
 							return "vendor-echarts"; 
 						}
 						if (id.includes("react-icons")) {
-							return "vendor-icons";
+							return; // cada página se lleva solo sus iconos
+						}
+						// La conexión en directo: solo en salas y partidas
+						if (id.includes("pusher-js") || id.includes("laravel-echo")) {
+							return "vendor-echo";
 						}
 						if (
 							id.includes("react") ||

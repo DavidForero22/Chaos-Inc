@@ -4,7 +4,7 @@
 import { useNavigate } from "react-router-dom";
 import type { RoomData } from "../../types/api";
 import { Character } from "../character/Character";
-import { MIN_PLAYERS } from "./WaitingRoom";
+import { MIN_PLAYERS } from "./minPlayers";
 import styles from "./RoomWidget.module.css";
 
 export default function RoomWidget({ room }: { room: RoomData }) {

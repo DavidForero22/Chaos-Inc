@@ -1,5 +1,5 @@
 // src/components/profile/graphs/TopCardsChart.tsx
-import ReactECharts from "echarts-for-react";
+import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
 
@@ -97,7 +97,7 @@ export default function TopCardsChart({ topCards }: TopCardsChartProps) {
 			<p className={styles.chartTitle}>— CARTAS MÁS USADAS —</p>
 			<div className="sr-only">{topCardsDescription(topCards)}</div>
 			<div aria-hidden="true">
-				<ReactECharts
+				<Chart
 					option={option}
 					style={{ height: Math.max(200, topCards.length * 42 + 60) }}
 					opts={{ renderer: "svg" }}

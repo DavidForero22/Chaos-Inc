@@ -1,5 +1,5 @@
 // src/components/profile/graphs/WinrateChart.tsx
-import ReactECharts from "echarts-for-react";
+import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
 
@@ -115,7 +115,7 @@ export default function WinrateChart({ winrateByRole }: WinrateChartProps) {
 			<p className={styles.chartTitle}>— EFICACIA POR ROL —</p>
 			<div className="sr-only">{winrateDescription(winrateByRole)}</div>
 			<div aria-hidden="true">
-				<ReactECharts
+				<Chart
 					option={option}
 					style={{ height: Math.max(180, winrateByRole.length * 38 + 60) }}
 					opts={{ renderer: "svg" }}

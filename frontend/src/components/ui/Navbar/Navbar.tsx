@@ -1,15 +1,18 @@
 // src/components/navbar/Navbar.tsx
 // Accesibilidad comprobada: SI
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
-import LoginModal from "../Modals/AuthModal/LoginModal.tsx";
-import RegisterModal from "../Modals/AuthModal/RegisterModal.tsx";
 import { SettingsButton } from "../SettingsButton";
 import { NavLinks } from "./NavLinks";
 import styles from "./Navbar.module.css";
 
 import { FaBars } from "react-icons/fa";
+
+const loadLogin = () => import("../Modals/AuthModal/LoginModal.tsx");
+const loadRegister = () => import("../Modals/AuthModal/RegisterModal.tsx");
+const LoginModal = lazy(loadLogin);
+const RegisterModal = lazy(loadRegister);
 
 export default function Navbar() {
 	const { id, user, isGuest, role } = useAuthStore();
@@ -28,6 +31,16 @@ export default function Navbar() {
 		setShowLogin,
 		setShowRegister,
 	};
+
+	// Las ventanas de entrar y registrarse se descargan con la página ya cargada, para que abran al instante
+	useEffect(() => {
+		if (user && !isGuest) return;
+		const timer = window.setTimeout(() => {
+			loadLogin().catch(() => {});
+			loadRegister().catch(() => {});
+		}, 4000);
+		return () => window.clearTimeout(timer);
+	}, [user, isGuest]);
 
 	// Asignar un listener para cuando se cambie la resolucion de la pantalla
 	useEffect(() => {
@@ -152,24 +165,26 @@ export default function Navbar() {
 			</nav>
 
 			{/* ── Modales ── */}
-			{showLogin && (
-				<LoginModal
-					onClose={() => setShowLogin(false)}
-					onSwitchToRegister={() => {
-						setShowLogin(false);
-						setShowRegister(true);
-					}}
-				/>
-			)}
-			{showRegister && (
-				<RegisterModal
-					onClose={() => setShowRegister(false)}
-					onSwitchToLogin={() => {
-						setShowRegister(false);
-						setShowLogin(true);
-					}}
-				/>
-			)}
+			<Suspense fallback={null}>
+				{showLogin && (
+					<LoginModal
+						onClose={() => setShowLogin(false)}
+						onSwitchToRegister={() => {
+							setShowLogin(false);
+							setShowRegister(true);
+						}}
+					/>
+				)}
+				{showRegister && (
+					<RegisterModal
+						onClose={() => setShowRegister(false)}
+						onSwitchToLogin={() => {
+							setShowRegister(false);
+							setShowLogin(true);
+						}}
+					/>
+				)}
+			</Suspense>
 		</>
 	);
 }

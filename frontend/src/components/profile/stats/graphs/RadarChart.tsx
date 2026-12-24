@@ -1,5 +1,5 @@
 // src/components/profile/graphs/RadarChart.tsx
-import ReactECharts from "echarts-for-react";
+import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
 
@@ -119,7 +119,7 @@ export default function RadarChart({
 			<p className={styles.chartTitle}>— PERFIL DE JUGADOR —</p>
 			<div className="sr-only">{radarDescription(basicStats)}</div>
 			<div aria-hidden="true">
-				<ReactECharts
+				<Chart
 					option={option}
 					style={{ height: 260 }}
 					opts={{ renderer: "svg" }}

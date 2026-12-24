@@ -14,7 +14,9 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3"> A. Jugadores</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-players.png"
+					src="/guide/ui-players.webp"
+					width={455}
+					height={368}
 					alt="Jugadores en el tablero mostrando distancia, cartas en mano, estrés, pasivas, jefe y turno actual"
 					className="w-100 h-auto object-cover"
 					loading="lazy"
@@ -31,7 +33,9 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3"> B. Información Personal</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-stats.png"
+					src="/guide/ui-stats.webp"
+					width={301}
+					height={315}
 					alt="Información personal del jugador: rol, estrés, alcance, pasivas y efectos de estado"
 					className="w-70 h-auto object-cover"
 					loading="lazy"
@@ -47,7 +51,9 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3"> C. Tu Mano</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-player-hand.png"
+					src="/guide/ui-player-hand.webp"
+					width={705}
+					height={277}
 					alt="Mano del jugador con cartas y botones de Inspeccionar, Descartar y Terminar Turno"
 					className="w-160 h-auto object-cover"
 					loading="lazy"
@@ -64,7 +70,9 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3"> D. Menú</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-buttons.png"
+					src="/guide/ui-buttons.webp"
+					width={188}
+					height={53}
 					alt="Botones de menú: salir, chat/historial y guía de iconos"
 					className="w-60 h-auto object-cover"
 					loading="lazy"
@@ -79,7 +87,9 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3"> E. Estado de la sala</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-room-status.png"
+					src="/guide/ui-room-status.webp"
+					width={158}
+					height={54}
 					alt="Estado de la sala: cartas restantes en mazo, ID de sala y número de ronda"
 					className="w-50 h-auto object-cover"
 					loading="lazy"

@@ -3,11 +3,13 @@
 
 namespace App\Providers;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 
@@ -26,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Relaciones que se consultan una a una dentro de un bucle: las pruebas fallan y en
+        // desarrollo queda un aviso en el log. En producción no se comprueba
+        Model::preventLazyLoading(!$this->app->isProduction());
+        if (!$this->app->runningUnitTests()) {
+            Model::handleLazyLoadingViolationUsing(fn(Model $model, string $relation) => Log::warning(
+                "Consulta repetida: falta cargar «{$relation}» de " . $model::class . ' con with() o load()'
+            ));
+        }
+
         Request::macro('shouldLog', function () {
             return !str_contains($this->path(), 'api/v1/rooms')
                 || $this->isMethod('POST');

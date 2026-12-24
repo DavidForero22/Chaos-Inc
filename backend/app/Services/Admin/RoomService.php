@@ -337,7 +337,7 @@ class RoomService
         }
 
         // Eliminar todas las llaves de la sala usando patrón
-        $keys = Redis::keys("room:{$roomId}*");
+        $keys = \App\Support\RoomKeys::matching("room:{$roomId}*");
         if (!empty($keys)) {
             Redis::del($keys);
         }

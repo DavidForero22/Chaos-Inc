@@ -44,10 +44,10 @@ function RoleCard({
 	};
 
 	const roleIcons: Record<string, string> = {
-		boss: "/roles/boss_icon.png",
-		intern: "/roles/intern_icon.png",
-		secretary: "/roles/secretary_icon.png",
-		union: "/roles/union_icon.png",
+		boss: "/roles/boss_icon.webp",
+		intern: "/roles/intern_icon.webp",
+		secretary: "/roles/secretary_icon.webp",
+		union: "/roles/union_icon.webp",
 	};
 
 	const currentTheme = themeStyles[colorTheme];
@@ -64,6 +64,8 @@ function RoleCard({
 				<img
 					src={roleIcons[iconName]}
 					alt={role}
+					width={128}
+					height={128}
 					loading="lazy"
 					className="absolute z-10 w-32 h-32 max-w-25 object-contain -top-6  drop-shadow-xl transition-transform duration-300"
 				/>

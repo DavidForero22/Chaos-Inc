@@ -1,16 +1,14 @@
 // src/components/profile/GraphsProfile.tsx
 // Accesibilidad comprobada: SI
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { GameRecord } from "../../../types/api.ts";
 import { useProfileStats } from "../../../hooks/profile/useProfileStats.ts";
 import styles from "./GraphsProfile.module.css";
 import viewStyles from "../RegisteredProfileView.module.css";
-import RadarChart from "./graphs/RadarChart";
-import DoughnutChart from "./graphs/DoughnutChart";
-import WinrateChart from "./graphs/WinrateChart";
-import TopCardsChart from "./graphs/TopCardsChart";
-import AliveDeadChart from "./graphs/AliveDeadChart";
+
+// Las gráficas pesan mucho: se descargan la primera vez que se abren
+const AdvancedCharts = lazy(() => import("./graphs/AdvancedCharts"));
 
 interface GraphsProfileProps {
 	games: GameRecord[];
@@ -19,16 +17,9 @@ interface GraphsProfileProps {
 
 export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 	const [isExpanded, setIsExpanded] = useState(false);
+	const [wasOpened, setWasOpened] = useState(false);
 	const stats = useProfileStats(games, user);
-	const {
-		basicStats,
-		radarData,
-		roleDistribution,
-		winrateByRole,
-		topCards,
-		aliveDeadData,
-		totalGames,
-	} = stats;
+	const { basicStats, totalGames } = stats;
 
 	return (
 		<section aria-labelledby="stats-title">
@@ -78,7 +69,10 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 				{/* ── Botón de expansión con aria ── */}
 				<button
 					className={styles.expandBtn}
-					onClick={() => setIsExpanded((v) => !v)}
+					onClick={() => {
+						setWasOpened(true);
+						setIsExpanded((v) => !v);
+					}}
 					aria-expanded={isExpanded}
 					aria-controls="advanced-stats"
 				>
@@ -110,33 +104,13 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 									</p>
 								</div>
 							) : (
-								<>
-									<div className={styles.chartsRow}>
-										<RadarChart
-											basicStats={basicStats}
-											radarData={radarData}
-											userName={user}
-										/>
-										<DoughnutChart
-											roleDistribution={roleDistribution}
-											totalGames={totalGames}
-										/>
-									</div>
-
-									<div className={styles.chartsRow}>
-										<WinrateChart winrateByRole={winrateByRole} />
-										<AliveDeadChart
-											aliveDeadData={aliveDeadData}
-											totalGames={totalGames}
-										/>
-									</div>
-
-									{topCards.length > 0 && (
-										<div className={`${styles.chartBlock} ${styles.chartFull}`}>
-											<TopCardsChart topCards={topCards} />
-										</div>
-									)}
-								</>
+								wasOpened && (
+									<Suspense
+										fallback={<p className={styles.noDataText} role="status">Cargando gráficas…</p>}
+									>
+										<AdvancedCharts stats={stats} user={user} />
+									</Suspense>
+								)
 							)}
 						</div>
 					</div>
