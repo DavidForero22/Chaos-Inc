@@ -45,6 +45,20 @@
 		box-shadow 0.15s;
 }
 
+/* Asoma cuando la hoja ya está quieta: mientras se mueve no puede quedar por detrás de ella */
+@media (min-width: 1361px) and (prefers-reduced-motion: no-preference) {
+	.flags ul {
+		animation: asomar 0.25s 0.3s ease-out backwards;
+	}
+}
+
+@keyframes asomar {
+	from {
+		translate: -60px 0;
+		opacity: 0;
+	}
+}
+
 /* Capítulo actual: la pestaña sale del todo y lleva el canto en tinta */
 .flags a[aria-current] {
 	font-size: 0.95rem;

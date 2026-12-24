@@ -15,8 +15,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { useFriends } from "../../hooks/auth/useFriends";
 
+/** Con key, al pasar de un perfil a otro no se ve el anterior mientras carga el nuevo */
 export default function PublicProfilePage() {
 	const { userId } = useParams<{ userId: string }>();
+	return <PublicProfile key={userId} userId={userId} />;
+}
+
+function PublicProfile({ userId }: { userId: string | undefined }) {
 	const { id: myId, logout, isGuest, setAuth } = useAuthStore();
 	const navigate = useNavigate();
 	const { updateProfile } = useAuth();

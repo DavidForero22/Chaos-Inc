@@ -1,29 +1,18 @@
 // src/components/rooms/RoomsSkeleton.tsx
-// El pasillo mientras se consultan las salas: siluetas a la mesa y luces que se van encendiendo.
+// Las salas mientras se consultan: bloques de papel con brillo, como en el perfil y la clasificación.
 
 import { Skel, SkeletonRegion } from "../ui/Skeleton/Skeleton";
 import page from "../../pages/rooms/RoomsPage.module.css";
 import styles from "./RoomList.module.css";
 
-const Silhouette = () => (
-	<svg className={styles.silhouette} viewBox="0 0 100 110" aria-hidden="true">
-		<circle cx="50" cy="36" r="25" />
-		<path d="M6 110Q6 66 50 66T94 110Z" />
-	</svg>
-);
-
 export function RoomsSkeleton() {
 	return (
 		<SkeletonRegion label="Consultando salas" className={`${styles.corridor} ${styles.loading}`}>
-			{[3, 2, 3].map((people, i) => (
-				<div key={i} className={styles.room} aria-hidden="true">
-					<div className={styles.window}>
-						{Array.from({ length: people }, (_, p) => (
-							<Silhouette key={p} />
-						))}
-					</div>
+			{[72, 64, 56].map((name) => (
+				<div key={name} className={styles.room} aria-hidden="true">
+					<Skel h="auto" className={styles.skelWindow} />
 					<div className={styles.info}>
-						<Skel w={`${72 - i * 8}%`} h={22} />
+						<Skel w={`${name}%`} h={22} />
 						<Skel w="88%" h={13} />
 						<Skel w="54%" h={13} />
 						<Skel h={46} className={styles.skelButton} />

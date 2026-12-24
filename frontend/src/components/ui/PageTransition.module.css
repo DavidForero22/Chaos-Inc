@@ -1,0 +1,16 @@
+.wrapper {
+	position: relative;
+}
+
+/* Copia de la página anterior mientras se apaga: no ocupa sitio ni alarga la hoja */
+.previous {
+	position: absolute;
+	inset: 0;
+	overflow-y: clip;
+	pointer-events: none;
+}
+
+/* La copia no vuelve a empezar las animaciones propias de la página */
+.previous * {
+	animation: none !important;
+}

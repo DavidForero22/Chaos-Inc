@@ -7,6 +7,7 @@ import Navbar from "../components/ui/Navbar/Navbar";
 import AnnouncementBanner from "../components/ui/Announcement/AnnouncementBanner";
 import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
+import PageTransition from "../components/ui/PageTransition";
 import { FaArrowUp } from "react-icons/fa";
 import { SkeletonPage, SkeletonProfile } from "../components/ui/Skeleton/Skeleton";
 import { RoomsPageSkeleton } from "../components/rooms/RoomsSkeleton";
@@ -29,6 +30,7 @@ function PageReady() {
 }
 
 export default function NotebookLayout() {
+	const { pathname } = useLocation();
 	const [showScrollTop, setShowScrollTop] = useState(false);
 
 	// Efecto para detectar el scroll del usuario
@@ -68,10 +70,12 @@ export default function NotebookLayout() {
 					{/* Aviso de la administración o mantenimiento */}
 					<AnnouncementBanner />
 					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
-					<Suspense fallback={<PageSkeleton />}>
-						<Outlet />
-						<PageReady />
-					</Suspense>
+					<PageTransition path={pathname}>
+						<Suspense fallback={<PageSkeleton />}>
+							<Outlet />
+							<PageReady />
+						</Suspense>
+					</PageTransition>
 				</div>
 
 				{/* ── Rótulo de la carpeta (decorativo) ── */}

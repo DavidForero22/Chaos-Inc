@@ -166,40 +166,15 @@
 	}
 }
 
-/* --- Cargando: el mismo pasillo en tonos suaves, con las luces encendiéndose por turnos --- */
-.loading {
-	--negro: #a1977f;
-	--madera: #c39a72;
-	background: linear-gradient(#ddd7c6 0 calc(100% - 74px), var(--negro) 0 calc(100% - 71px), #b98f68 0);
+/* --- Cargando: los mismos huecos sin pintar, para que nada salte al llegar las salas --- */
+.loading,
+.loading .room {
+	border-color: transparent;
+	background: none;
 }
 
-.loading .window {
-	background: #b9bdb4;
-}
-
-/* La luz va en una capa aparte: solo cambia su opacidad */
-.loading .window::before {
-	background: linear-gradient(#fff0b0, #f9d86c);
-	z-index: 0;
-	transform: none;
-	opacity: 0;
-	animation: lights 2.7s ease-in-out infinite;
-}
-
-.loading .room:nth-of-type(2) .window::before {
-	animation-delay: 0.45s;
-}
-
-.loading .room:nth-of-type(3) .window::before {
-	animation-delay: 0.9s;
-}
-
-.silhouette {
-	position: relative;
-	flex: 0 1 92px;
-	min-width: 0;
-	margin: 0 -4px;
-	fill: #8b8672;
+.skelWindow {
+	min-height: 150px;
 }
 
 .skelButton {
@@ -219,17 +194,6 @@
 	}
 }
 
-@keyframes lights {
-	0%,
-	100% {
-		opacity: 0;
-	}
-	35%,
-	65% {
-		opacity: 1;
-	}
-}
-
 @media (max-width: 768px) {
 	.corridor {
 		gap: 20px;
@@ -240,6 +204,10 @@
 		height: 128px;
 	}
 
+	.skelWindow {
+		min-height: 128px;
+	}
+
 	.person,
 	.chair {
 		flex-basis: 88px;
@@ -247,11 +215,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.loading .window::before {
-		animation: none;
-		opacity: 0.6;
-	}
-
 	.room,
 	.person,
 	.window::before {

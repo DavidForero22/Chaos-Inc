@@ -6,6 +6,7 @@ import { useAuthStore } from "../store/auth/useAuthStore.ts";
 import { useLoadingStore } from "../store/ui/useLoadingStore.ts";
 import { logWithTime } from "../utils/logger.ts";
 import { useToastStore } from "../store/ui/useToastStore.ts";
+import { pageEntered } from "../utils/pageEntrance.ts";
 
 const sanitizeUrl = (url: string) => url.replace(/\/$/, "");
 
@@ -144,6 +145,19 @@ api.interceptors.response.use(
 		logWithTime("axios.ts - Error en la API", error.response, "error");
 
 		return Promise.reject(error);
+	},
+);
+
+// ─── CAMBIO DE PÁGINA: los datos se entregan cuando la página ya está colocada ───
+// La petición sale en cuanto se pide; solo se retiene la respuesta, y solo en lecturas.
+api.interceptors.response.use(
+	async (response) => {
+		if (response?.config?.method === "get") await pageEntered();
+		return response;
+	},
+	async (error) => {
+		if (error.config?.method === "get") await pageEntered();
+		throw error;
 	},
 );
 

@@ -5,7 +5,7 @@ import api from "../../api/axios";
 
 export function useLeaderboard() {
 	const { users, setUsers } = useLeaderboardStore();
-	const [isLoading, setIsLoading] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
 	const showToast = useToastStore((state) => state.showToast);
 
 	useEffect(() => {
@@ -31,5 +31,6 @@ export function useLeaderboard() {
 		fetchLeaderboard();
 	}, [setUsers, showToast]);
 
-	return { users, isLoading };
+	// Si ya hay una clasificación de antes, se ve esa mientras llega la nueva
+	return { users, isLoading: isLoading && users.length === 0 };
 }
