@@ -26,7 +26,7 @@ const TABS: { name: string; rows: { piece: Piece; label: string; view?: Characte
 	{ name: "Ropa", rows: [{ piece: "outfit", label: "Ropa", view: "outfit" }, { piece: "color", label: "Color" }] },
 	{ name: "Gafas", rows: [{ piece: "glasses", label: "Gafas", view: "face" }] },
 	{ name: "Gorro", rows: [{ piece: "hat", label: "Gorro", view: "hat" }] },
-	{ name: "Gesto", rows: [{ piece: "mood", label: "Gesto", view: "face" }] },
+	{ name: "Cara", rows: [{ piece: "mood", label: "Cara", view: "face" }] },
 ];
 
 /** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */

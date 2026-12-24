@@ -54,7 +54,7 @@ export function labelOf(piece: Piece, value: string, gender: CharacterLook["gend
 }
 
 /** Pestaña del editor donde está cada pieza que se puede desbloquear */
-const PLACES: Partial<Record<Piece, string>> = { head: "cabeza", facial: "vello", outfit: "ropa", glasses: "gafas", hat: "gorro", mood: "gesto" };
+const PLACES: Partial<Record<Piece, string>> = { head: "cabeza", facial: "vello", outfit: "ropa", glasses: "gafas", hat: "gorro", mood: "cara" };
 
 /** Piezas que abre un logro, para contarlo en el aviso: «Hawaiana (ropa)» */
 export function piecesOf(achievementId: string) {

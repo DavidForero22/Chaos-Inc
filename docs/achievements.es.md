@@ -141,11 +141,11 @@ Están en `evaluateLoginAchievements`, `evaluateProgressAchievements` y `enterSe
 | Gafas de pez gordo | `ach_triple_kill` |
 | Gafas de empollón y cabeza con papada | `ach_library_rat` |
 | Camisa hawaiana | `ach_open_bar` |
-| Gesto codicioso | `ach_luck` |
-| Gesto herido | `ach_one_hp` |
-| Gesto triste | `ach_fired_by_boss` |
-| Gesto traumatizado | `ach_failed_mass_attack` |
-| Gesto empanado | `ach_no_defense` |
+| Cara codiciosa | `ach_luck` |
+| Cara herida | `ach_one_hp` |
+| Cara triste | `ach_fired_by_boss` |
+| Cara traumatizada | `ach_failed_mass_attack` |
+| Cara empanada | `ach_no_defense` |
 | Pasamontañas | `ach_clean_hands` |
 | Puro | `ach_win_boss` |
 | Parche | `ach_sold_world` |
