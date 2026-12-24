@@ -6,8 +6,7 @@ export type ActiveModalType =
 	| "none"
 	| "log"
 	| "guide"
-	| "card_detail"
-	| "debug";
+	| "card_detail";
 
 interface GameUIState {
 	selectedCardId: string | null;

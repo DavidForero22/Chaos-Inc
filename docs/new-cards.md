@@ -283,7 +283,7 @@ Windows and timings are described in [`rooms.md`](rooms.md#64-reactions).
 </p>
 
 1. As admin, create a debug room and start with 3 players.
-2. Open the board's debug tools: the card picker reads `GET /api/v1/cards`, so **your new card appears automatically** and can be added to any hand (`player_modifications.add_cards`).
+2. Open the board's debug tools: the card picker reads `GET /api/v1/cards`, so **your new card appears automatically** and can be added to any hand (`changes[].add_cards`).
 3. You can also set stress, kill a player or force a victory.
 4. In debug rooms `RoomLogger` writes to the Laravel log.
 

@@ -1,2 +1,31 @@
 @import "tailwindcss";
 @import "./styles/archivo.css";
+
+/* Hueco del panel de pruebas de la partida. Registrado para que se pueda animar:
+   la mesa y sus ventanas se apartan poco a poco */
+@property --panel {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+:root {
+	--ancho-pruebas: 350px;
+	transition: --panel 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		transition: none;
+	}
+}
+
+:root[data-pruebas] {
+	--panel: var(--ancho-pruebas);
+}
+
+@media (max-width: 1099px), (max-height: 619px) {
+	:root {
+		--ancho-pruebas: 300px;
+	}
+}

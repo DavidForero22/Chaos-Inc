@@ -497,6 +497,11 @@ Un jugador **bloqueado** (carta 6) no juega su turno automáticamente: debe supe
 
 `POST /rooms/{id}/debug` está protegido por los *middlewares* `IsAdmin` e `IsDebugRoom`: solo lo puede usar un administrador, en una sala creada con `is_debug`. Permite modificar jugadores y la partida para probar el juego (ver [`DebugService`](../backend/app/Services/Game/DebugService.php)).
 
+- `changes`: lista de cambios que se aplican juntos y en orden. Cada uno lleva `player_id` (cualquier jugador de la sala) y lo que se quiera cambiar: `set_stress`, `set_is_dead`, `add_cards` (identificadores del catálogo) o `remove_cards` (identificadores de cartas concretas de la mano).
+- `room_actions.force_win`: termina la partida (`boss`, `intern`, `union` o `cancelled`).
+
+La respuesta trae en `results` los identificadores de las cartas creadas por cada cambio (`added_cards`), con los que el panel puede deshacerlas, y en `game_state` la mesa ya actualizada.
+
 ---
 
 ## 7. Fin de la partida

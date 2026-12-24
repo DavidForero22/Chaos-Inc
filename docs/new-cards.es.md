@@ -308,7 +308,7 @@ Las ventanas de respuesta y sus tiempos se describen en [`rooms.md`](rooms.es.md
 Las **salas de depuración** (`is_debug`, solo administradores) permiten probar sin esperar a que la carta salga en el mazo:
 
 1. Como administrador, crea una sala marcando la opción de depuración e inicia la partida con 3 jugadores (puedes usar varios navegadores o ventanas de incógnito con invitados).
-2. Abre las herramientas de depuración del tablero: el selector de cartas se alimenta de `GET /api/v1/cards`, así que **tu carta nueva aparece automáticamente** y puedes añadirla a la mano de cualquier jugador (`player_modifications.add_cards` en `POST /rooms/{id}/debug`).
+2. Abre las herramientas de depuración del tablero: el selector de cartas se alimenta de `GET /api/v1/cards`, así que **tu carta nueva aparece automáticamente** y puedes añadirla a la mano de cualquier jugador (`changes[].add_cards` en `POST /rooms/{id}/debug`).
 3. También puedes fijar el estrés de un jugador, matarlo o forzar una victoria para probar casos límite (objetivo muerto, estrés 0…).
 4. En las salas de depuración, `RoomLogger` escribe en el log de Laravel (`storage/logs`) lo que ocurre durante la partida.
 

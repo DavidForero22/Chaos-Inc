@@ -462,6 +462,11 @@ The server secretly picks one of four colours (`red`, `blue`, `green`, `yellow`)
 
 `POST /rooms/{id}/debug` is protected by `IsAdmin` and `IsDebugRoom` (see [`DebugService`](../backend/app/Services/Game/DebugService.php)).
 
+- `changes`: list of changes applied together and in order. Each has a `player_id` (any player in the room) plus `set_stress`, `set_is_dead`, `add_cards` (catalogue ids) or `remove_cards` (ids of specific cards in the hand).
+- `room_actions.force_win`: ends the match (`boss`, `intern`, `union` or `cancelled`).
+
+The response returns the ids of the cards each change created (`results[].added_cards`), which the panel uses to undo them, and the updated table in `game_state`.
+
 ---
 
 ## 7. Match end

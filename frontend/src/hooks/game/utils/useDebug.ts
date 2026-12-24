@@ -1,202 +1,179 @@
-// src/hooks/game/useDebug.ts
+// src/hooks/game/utils/useDebug.ts
+// Cambios de prueba en la partida: se ven al momento, se envían en orden y se pueden deshacer.
 
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useRef, useState } from "react";
 import api from "../../../api/axios";
 import type { CardCatalogItem } from "../../../types/api";
-import { useToastStore } from "../../../store/ui/useToastStore"; 
+import type { BasePlayer, GameData } from "../../../types/live-game";
+import { postAction, requestSync } from "../../../store/game/liveSync";
+import { useGameStore } from "../../../store/game/useGameStore";
+import { useToastStore } from "../../../store/ui/useToastStore";
 
-interface DebugState {
-	playerModifications: {
-		set_stress?: number;
-		add_cards?: Record<number, number>;
-		set_is_dead?: boolean;
-	};
-	roomActions: {
-		force_win?: string;
-	};
+export interface DebugChange {
+	player_id: string;
+	set_stress?: number;
+	set_is_dead?: boolean;
+	/** Del catálogo: cada una se añade a la mano */
+	add_cards?: number[];
+	/** Cartas concretas de la mano */
+	remove_cards?: string[];
 }
 
-const initialState: DebugState = {
-	playerModifications: {},
-	roomActions: {},
-};
+export type Outcome = "boss" | "intern" | "union" | "cancelled";
 
-export function useDebug(roomId: string, myPlayerId?: string) {
-	const [debugState, setDebugState] = useState<DebugState>(initialState);
-	const [isSubmitting, setIsSubmitting] = useState(false);
+interface Step {
+	text: string;
+	changes: DebugChange[];
+	/** Cómo estaba cada jugador antes */
+	before: DebugChange[];
+	/** Identificadores de las cartas creadas por cada cambio; llegan con la respuesta */
+	added: string[][];
+}
+
+interface Job {
+	changes: DebugChange[];
+	step?: Step;
+}
+
+/** Tú primero y después los rivales, de los que el servidor no manda la energía máxima */
+export const allPlayers = (data: GameData): BasePlayer[] =>
+	[data.me, ...data.game.opponents].map((p) => ({ ...p, max_stress: p.max_stress ?? (p.role === "boss" ? 5 : 4) }));
+
+/** Clave de «cartas dadas a este jugador en esta sesión de pruebas» */
+export const givenKey = (playerId: string, cardId: number) => `${playerId}:${cardId}`;
+
+const reason = (error: any, fallback: string): string =>
+	error.response?.status === 429
+		? "Demasiados cambios seguidos: espera un momento."
+		: error.response?.data?.message || fallback;
+
+/** Aplica los cambios en pantalla sin esperar al servidor */
+function preview(changes: DebugChange[]) {
+	const data = useGameStore.getState().gameData;
+	if (!data) return;
+	const patch = <T extends BasePlayer>(player: T): T =>
+		changes
+			.filter((c) => c.player_id === player.id)
+			.reduce((p, c) => ({ ...p, stress: c.set_stress ?? p.stress, is_dead: c.set_is_dead ?? p.is_dead }), player);
+	useGameStore.setState({
+		gameData: { ...data, me: patch(data.me), game: { ...data.game, opponents: data.game.opponents.map(patch) } },
+	});
+}
+
+export function useDebug(roomId: string) {
 	const showToast = useToastStore((state) => state.showToast);
+	const [history, setHistory] = useState<Step[]>([]);
+	const [notice, setNotice] = useState("");
+	const [given, setGiven] = useState<Record<string, number>>({});
+	const [isBusy, setIsBusy] = useState(false);
+	const [catalog, setCatalog] = useState<CardCatalogItem[] | null>(null);
+	const [catalogFailed, setCatalogFailed] = useState(false);
 
-	const [cardCatalog, setCardCatalog] = useState<CardCatalogItem[]>([]);
-	const [isLoadingCatalog, setIsLoadingCatalog] = useState(false);
+	const queue = useRef<Job[]>([]);
+	const sending = useRef(false);
 
-	useEffect(() => {
-		const fetchCatalog = async () => {
-			setIsLoadingCatalog(true);
-			try {
-				const response = await api.get("/cards");
-				setCardCatalog(response.data.data);
-			} catch (error) {
-				console.error("Error cargando el catálogo de cartas:", error);
-			} finally {
-				setIsLoadingCatalog(false);
-			}
-		};
-		fetchCatalog();
-	}, []);
+	const url = `/rooms/${encodeURIComponent(roomId)}/debug`;
 
-	const updateModification = useCallback(
-		(key: keyof DebugState["playerModifications"], value: any) => {
-			setDebugState((prev) => ({
-				...prev,
-				playerModifications: {
-					...prev.playerModifications,
-					[key]: value,
-				},
-			}));
-		},
-		[],
-	);
-
-	// Helper específico para actualizar la cantidad de una carta concreta
-	const updateCardQuantity = useCallback((cardId: number, change: number) => {
-		setDebugState((prev) => {
-			const currentCards = prev.playerModifications.add_cards || {};
-			const currentQty = currentCards[cardId] || 0;
-			const newQty = Math.max(0, currentQty + change);
-
-			const newCards = { ...currentCards, [cardId]: newQty };
-
-			if (newQty === 0) {
-				delete newCards[cardId];
-			}
-
-			return {
-				...prev,
-				playerModifications: {
-					...prev.playerModifications,
-					add_cards: newCards,
-				},
-			};
-		});
-	}, []);
-
-	const updateIsDead = useCallback((isDead: boolean | undefined) => {
-		setDebugState((prev) => ({
-			...prev,
-			playerModifications: {
-				...prev.playerModifications,
-				set_is_dead: isDead,
-			},
-		}));
-	}, []);
-
-	const updateRoomAction = useCallback(
-		(key: keyof DebugState["roomActions"], value: any) => {
-			setDebugState((prev) => ({
-				...prev,
-				roomActions: {
-					...prev.roomActions,
-					[key]: value,
-				},
-			}));
-		},
-		[],
-	);
-
-	const handleSubmit = async (action: string) => {
-		if (!myPlayerId) {
-			showToast("No se pudo identificar al jugador local.", "danger");
-			return;
-		}
-
-		setIsSubmitting(true);
-
+	const loadCatalog = useCallback(async () => {
+		setCatalogFailed(false);
 		try {
-			const payload: any = {
-				player_id: myPlayerId,
-			};
+			const res = await api.get("/cards", { hideLoader: true } as any);
+			setCatalog(res.data.data);
+		} catch {
+			setCatalogFailed(true);
+		}
+	}, []);
 
-			if (action === "modify_player") {
-				payload.player_modifications = { ...debugState.playerModifications };
-
-				if (payload.player_modifications.add_cards) {
-					const flatCardsArray: number[] = [];
-					Object.entries(payload.player_modifications.add_cards).forEach(
-						([idStr, qty]) => {
-							const id = Number(idStr);
-							for (let i = 0; i < (qty as number); i++) {
-								flatCardsArray.push(id);
-							}
-						},
-					);
-
-					if (flatCardsArray.length > 0) {
-						payload.player_modifications.add_cards = flatCardsArray;
-					} else {
-						delete payload.player_modifications.add_cards;
-					}
+	const count = (changes: DebugChange[], sign: 1 | -1) =>
+		setGiven((prev) => {
+			const next = { ...prev };
+			for (const c of changes)
+				for (const id of c.add_cards ?? []) {
+					const key = givenKey(c.player_id, id);
+					next[key] = Math.max(0, (next[key] ?? 0) + sign);
 				}
+			return next;
+		});
 
-				Object.keys(payload.player_modifications).forEach((key) => {
-					if (
-						payload.player_modifications[key] === undefined ||
-						payload.player_modifications[key] === "" ||
-						(Array.isArray(payload.player_modifications[key]) &&
-							payload.player_modifications[key].length === 0)
-					) {
-						delete payload.player_modifications[key];
-					}
-				});
+	/** Lo que se pulse mientras hay un envío en curso sale junto en el siguiente */
+	const flush = async () => {
+		if (sending.current) return;
+		sending.current = true;
+		setIsBusy(true);
 
-				if (Object.keys(payload.player_modifications).length === 0) {
-					showToast("Selecciona al menos una modificación", "warn");
-					setIsSubmitting(false);
-					return;
+		while (queue.current.length) {
+			const jobs = queue.current.splice(0);
+			try {
+				const res = await postAction(url, { changes: jobs.flatMap((job) => job.changes) }, { hideLoader: true } as any);
+				let i = 0;
+				for (const job of jobs) {
+					const added = job.changes.map(() => res.data.results[i++].added_cards as string[]);
+					if (job.step) job.step.added = added;
 				}
-			} else if (action === "room_action") {
-				if (!debugState.roomActions.force_win) {
-					showToast("Selecciona una acción de sala", "warn");
-					setIsSubmitting(false);
-					return;
-				}
-
-				payload.room_actions = { ...debugState.roomActions };
-
-				Object.keys(payload.room_actions).forEach((key) => {
-					if (
-						!payload.room_actions[key] ||
-						(Array.isArray(payload.room_actions[key]) &&
-							payload.room_actions[key].length === 0)
-					) {
-						delete payload.room_actions[key];
-					}
-				});
+				// Si queda algo por enviar, esta mesa ya es antigua: vale la de la última respuesta
+				if (!queue.current.length) useGameStore.getState().applyGameData(res.data.game_state);
+				if (res.data.game_state?.game?.game_over) setHistory([]);
+			} catch (error: any) {
+				const lost = [...jobs, ...queue.current.splice(0)];
+				for (const job of lost) if (job.step) count(job.changes, -1);
+				setHistory((prev) => prev.filter((step) => !lost.some((job) => job.step === step)));
+				setNotice("");
+				showToast(reason(error, "No se ha podido aplicar el cambio."), "danger");
+				requestSync();
 			}
+		}
 
-			await api.post(`/rooms/${roomId}/debug`, payload);
+		sending.current = false;
+		setIsBusy(false);
+	};
 
-			// Éxito:
-			showToast("Acción ejecutada correctamente", "success");
-			setDebugState(initialState);
+	const send = (job: Job) => {
+		queue.current.push(job);
+		preview(job.changes);
+		void flush();
+	};
+
+	const apply = (text: string, changes: DebugChange[]) => {
+		const data = useGameStore.getState().gameData;
+		if (!data || !changes.length) return;
+		const before = allPlayers(data)
+			.filter((p) => changes.some((c) => c.player_id === p.id && (c.set_stress !== undefined || c.set_is_dead !== undefined)))
+			.map((p) => ({ player_id: p.id, set_stress: p.stress, set_is_dead: p.is_dead }));
+		const step: Step = { text, changes, before, added: [] };
+		setHistory((prev) => [...prev, step]);
+		setNotice(text);
+		count(changes, 1);
+		send({ changes, step });
+	};
+
+	/** Se espera a que no quede nada en camino: hacen falta los identificadores de las cartas */
+	const undo = () => {
+		const step = history[history.length - 1];
+		if (!step || isBusy) return;
+		const removed = step.changes
+			.map((c, i) => ({ player_id: c.player_id, remove_cards: step.added[i] ?? [] }))
+			.filter((c) => c.remove_cards.length);
+		setHistory((prev) => prev.slice(0, -1));
+		setNotice(`Deshecho: ${step.text}`);
+		count(step.changes, -1);
+		send({ changes: [...step.before, ...removed] });
+	};
+
+	/** Termina la partida para toda la sala. El resultado llega por el socket, como en cualquier final */
+	const finish = async (outcome: Outcome) => {
+		setIsBusy(true);
+		try {
+			await api.post(url, { room_actions: { force_win: outcome } }, { hideLoader: true } as any);
+			setHistory([]);
+			setNotice("");
+			return true;
 		} catch (error: any) {
-			// Error:
-			const errorMsg =
-				error.response?.data?.message || error.message || "Error desconocido";
-			showToast(errorMsg, "danger");
+			showToast(reason(error, "No se ha podido terminar la partida."), "danger");
+			return false;
 		} finally {
-			setIsSubmitting(false);
+			setIsBusy(false);
 		}
 	};
 
-	return {
-		debugState,
-		isSubmitting,
-		cardCatalog,
-		isLoadingCatalog,
-		updateIsDead,
-		updateModification,
-		updateCardQuantity,
-		updateRoomAction,
-		handleSubmit,
-	};
+	return { catalog, catalogFailed, loadCatalog, given, notice, isBusy, canUndo: history.length > 0 && !isBusy, apply, undo, finish };
 }

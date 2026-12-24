@@ -1,7 +1,9 @@
 /* El despacho donde se juega. Todo se mide en «u»: una unidad de dibujo que crece y
    mengua con la pantalla, así la mesa conserva sus proporciones en cualquier tamaño. */
 .office {
-	--u: min(100vw / 1366, 100dvh / 768);
+	/* Ancho de la mesa: toda la pantalla menos el panel de pruebas, si está abierto */
+	--ancho: calc(100vw - var(--panel));
+	--u: min(var(--ancho) / 1366, 100dvh / 768);
 	--alto: 768;
 	/* Hueco que sobra a lo alto: baja un poco la mesa en pantallas muy altas */
 	--y0: calc((100dvh - var(--alto) * var(--u)) * 0.45);
@@ -19,7 +21,8 @@
 	--amarillo: #ffd935;
 
 	position: relative;
-	width: 100%;
+	width: calc(100% - var(--panel));
+	margin-left: var(--panel);
 	height: 100dvh;
 	overflow: hidden;
 	background: var(--ar-grano), #a5b9c1;
@@ -117,6 +120,10 @@
 	outline-offset: 2px;
 }
 
+.tools > [aria-controls="panel-pruebas"][aria-expanded="true"] {
+	background: var(--amarillo);
+}
+
 .tools > :first-child {
 	background: var(--rojo);
 	color: #fff;
@@ -143,7 +150,7 @@
 /* --- Pantalla baja o estrecha: móvil apaisado y tableta --- */
 @media (max-width: 1099px), (max-height: 619px) {
 	.office {
-		--u: min(100vw / 844, 100dvh / 390);
+		--u: min(var(--ancho) / 844, 100dvh / 390);
 		--alto: 390;
 		--suelo: 128;
 		--mesa: 122;
@@ -206,7 +213,7 @@
 
 @media (max-width: 759px) {
 	.office {
-		--u: min(100vw / 667, 100dvh / 375);
+		--u: min(var(--ancho) / 667, 100dvh / 375);
 		--alto: 375;
 	}
 }

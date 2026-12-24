@@ -50,14 +50,19 @@ export function GameOverlayManager({
 
 	const [showDeathModal, setShowDeathModal] = useState(false);
 	useEffect(() => {
+		const deathModalKey = `death_modal_shown:${roomId}`;
+
 		if (me.is_dead) {
-			const deathModalKey = `death_modal_shown:${roomId}`;
 			const hasShownDeathModal = localStorage.getItem(deathModalKey);
 
 			if (!hasShownDeathModal) {
 				setShowDeathModal(true);
 				localStorage.setItem(deathModalKey, "1");
 			}
+		} else {
+			// En una sala de pruebas se puede volver, y que te eliminen otra vez
+			setShowDeathModal(false);
+			localStorage.removeItem(deathModalKey);
 		}
 	}, [me.is_dead, roomId]);
 

@@ -74,5 +74,5 @@ export interface CardCatalogItem {
 	description: string;
 	lore: string;
 	icons: string[];
-	image_url: string | null;
+	image_path: string | null;
 }

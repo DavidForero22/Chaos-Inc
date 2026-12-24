@@ -66,6 +66,12 @@
 		box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 rgba(0, 0, 0, 0.4);
 		font-size: max(15px, calc(19 * var(--u)));
 	}
+
+	/* Con el panel de pruebas abierto no cabe el texto en una línea */
+	:global([data-pruebas]) .button {
+		padding: 0 2px;
+		white-space: normal;
+	}
 }
 
 @media (max-width: 759px) {
