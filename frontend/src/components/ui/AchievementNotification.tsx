@@ -1,76 +1,103 @@
+// src/components/ui/AchievementNotification.tsx
+// Aviso de logro: una carta que cae desde arriba. Si hay varios, salen de uno en uno.
 // Accesibilidad comprobada: SI
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ACHIEVEMENTS } from "../../data/app/achievements";
+import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useAchievementNotificationStore } from "../../store/ui/useAchievementNotificationStore";
+import { piecesOf } from "../character/pieces";
 import styles from "./AchievementNotification.module.css";
 
-function AchievementNotificationItem({
-	achievementId,
-}: {
-	achievementId: string;
-}) {
-	const [isExiting, setIsExiting] = useState(false);
+/** Lo que se queda cada carta: menos si hay más esperando */
+const LAST_MS = 6000;
+const QUEUED_MS = 3000;
+/** Lo que tarda en subir; coincide con el CSS */
+const EXIT_MS = 250;
+
+function useAchievementInfo(achievementId?: string) {
+	const isGuest = useAuthStore((s) => s.isGuest);
+	if (!achievementId) return null;
+
+	const achievement = ACHIEVEMENTS.find((a) => a.id === achievementId);
+	// Los invitados no guardan logros, así que no desbloquean piezas
+	const pieces = isGuest ? [] : piecesOf(achievementId);
+
+	return {
+		title: achievement?.title ?? achievementId,
+		description: achievement?.technicalDescription ?? "",
+		image: achievement?.image ?? "/achievements/ach_placeholder.jpg",
+		reward: pieces.length ? `${pieces.length > 1 ? "Nuevas piezas" : "Nueva pieza"}: ${pieces.join(" y ")}` : "",
+	};
+}
+
+type Info = NonNullable<ReturnType<typeof useAchievementInfo>>;
+
+function AchievementCard({ info, waiting }: { info: Info; waiting: number }) {
+	const next = useAchievementNotificationStore((s) => s.nextAchievementNotification);
+	const [isPaused, setIsPaused] = useState(false);
+	const [isLeaving, setIsLeaving] = useState(false);
+	const shown = useRef(0);
+	const total = waiting > 0 ? QUEUED_MS : LAST_MS;
+
+	// Cuenta atrás: se para con el ratón o el foco encima y sigue por donde iba
+	useEffect(() => {
+		if (isPaused || isLeaving) return;
+		const start = performance.now();
+		const timer = setTimeout(() => setIsLeaving(true), Math.max(0, total - shown.current));
+		return () => {
+			clearTimeout(timer);
+			shown.current += performance.now() - start;
+		};
+	}, [isPaused, isLeaving, total]);
 
 	useEffect(() => {
-		const timer = setTimeout(() => {
-			setIsExiting(true);
-		}, 4700);
-
+		if (!isLeaving) return;
+		const timer = setTimeout(next, EXIT_MS);
 		return () => clearTimeout(timer);
-	}, []);
-
-	const achievement = useMemo(
-		() => ACHIEVEMENTS.find((a) => a.id === achievementId),
-		[achievementId],
-	);
-
-	const title = achievement?.title ?? achievementId;
-	const description = achievement?.technicalDescription ?? "";
-	const image = achievement?.image ?? "/achievements/ach_placeholder.jpg";
+	}, [isLeaving, next]);
 
 	return (
 		<div
-			className={`pointer-events-auto w-80 rounded-xl border-2 border-amber-400 bg-amber-50/95 px-4 py-3 shadow-lg ${
-				isExiting ? styles.toastExit : styles.toastEnter
-			}`}
-			role="status"
-			aria-live="polite"
-			aria-atomic="true"
+			className={`${styles.card} ${isLeaving ? styles.leaving : ""}`}
+			onPointerEnter={(e) => e.pointerType === "mouse" && setIsPaused(true)}
+			onPointerLeave={() => setIsPaused(false)}
+			onFocus={() => setIsPaused(true)}
+			onBlur={() => setIsPaused(false)}
 		>
-			<h4 className="text-xs font-black uppercase tracking-wide text-amber-700">
-				¡Logro desbloqueado!
-			</h4>
-
-			<div className="mt-2 flex items-center gap-3">
-				<img src={image} alt="" className="h-12 w-12 shrink-0 object-contain" />
-				<div className="min-w-0">
-					<p className="text-sm font-bold text-stone-900">{title}</p>
-					<p className="text-xs text-stone-600">{description}</p>
+			<p className={styles.head}>Logro desbloqueado</p>
+			<button type="button" className={styles.close} onClick={() => setIsLeaving(true)} aria-label="Cerrar aviso de logro">
+				<span aria-hidden="true">×</span>
+			</button>
+			<div className={styles.body}>
+				<img src={info.image} alt="" />
+				<div>
+					<strong>{info.title}</strong>
+					<p className={styles.description}>{info.description}</p>
+					{info.reward && <p className={styles.reward}>{info.reward}</p>}
 				</div>
 			</div>
+			{waiting > 0 && (
+				<span className={styles.waiting} aria-hidden="true">
+					+{waiting}
+				</span>
+			)}
 		</div>
 	);
 }
 
 export function AchievementNotification() {
-	const notifications = useAchievementNotificationStore(
-		(state) => state.notifications,
-	);
-
+	const notifications = useAchievementNotificationStore((s) => s.notifications);
+	const current = notifications[0];
+	const info = useAchievementInfo(current?.achievementId);
 
 	return (
-		<div
-			className="fixed bottom-4 right-4 z-101 flex flex-col items-end gap-3 pointer-events-none"
-			role="region" 
-			aria-label="Notificaciones de logros"
-		>
-			{notifications.map((notif) => (
-				<AchievementNotificationItem
-					key={notif.id}
-					achievementId={notif.achievementId}
-				/>
-			))}
+		<div className={styles.place} role="region" aria-label="Notificaciones de logros">
+			{/* Siempre presente: los lectores de pantalla solo leen los cambios de una región que ya existía */}
+			<p className="sr-only" role="status">
+				{info && `Logro desbloqueado: ${info.title}. ${info.description} ${info.reward}`}
+			</p>
+			{info && <AchievementCard key={current.id} info={info} waiting={notifications.length - 1} />}
 		</div>
 	);
 }

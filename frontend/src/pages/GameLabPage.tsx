@@ -18,6 +18,7 @@ import { GameLog } from "../components/game/board/GameLog.tsx";
 import { Office, OfficeInfo, OfficeTools } from "../components/game/board/Office.tsx";
 import { TurnSign } from "../components/game/board/TurnSign.tsx";
 import { IconGuide } from "../components/game/board/IconGuide.tsx";
+import { SettingsButton } from "../components/ui/SettingsButton.tsx";
 import { NotificationStack } from "../components/game/ui/NotificationStack.tsx";
 import { OrientationWarning } from "../components/game/ui/OrientationWarning.tsx";
 
@@ -134,6 +135,7 @@ export default function GameLabPage() {
 					</Link>
 					<GameLog />
 					<IconGuide />
+					<SettingsButton />
 				</OfficeTools>
 
 				<NotificationStack />

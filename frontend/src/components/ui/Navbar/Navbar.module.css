@@ -149,6 +149,14 @@
 	--tab: #9fb3bd;
 }
 
+/* La tuerca: siempre al final, también con el menú plegado */
+.settingsTab {
+	--tab: #d9d5cc;
+	margin-left: auto;
+	padding: 13px 16px 30px;
+	color: var(--ar-tinta);
+}
+
 /* El desplegable móvil estilo papel */
 .dropdownMenu {
 	position: absolute;

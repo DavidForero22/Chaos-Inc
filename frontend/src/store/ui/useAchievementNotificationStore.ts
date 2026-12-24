@@ -1,40 +1,41 @@
 import { create } from "zustand";
 import { afterIntro } from "../../intro/afterIntro";
+import { playAchievementSound } from "../../utils/achievementSound";
 
 export interface AchievementNotification {
-	id: string;
+	id: number;
 	achievementId: string;
 }
 
 interface AchievementNotificationState {
+	/** Cola de avisos: solo se ve el primero */
 	notifications: AchievementNotification[];
+	/** Puesto en la tanda del que se ve, desde 0 */
+	step: number;
 	addAchievementNotification: (achievementId: string) => void;
-	removeAchievementNotification: (id: string) => void;
+	/** Quita el que se ve y enseña el siguiente */
+	nextAchievementNotification: () => void;
 }
 
+let lastId = 0;
+
 export const useAchievementNotificationStore =
-	create<AchievementNotificationState>((set) => ({
+	create<AchievementNotificationState>((set, get) => ({
 		notifications: [],
+		step: 0,
 		addAchievementNotification: (achievementId) => {
-			const id =
-				typeof crypto !== "undefined" && "randomUUID" in crypto
-					? crypto.randomUUID()
-					: Math.random().toString(36).substring(2, 9);
-
+			const isFirst = get().notifications.length === 0;
 			set((state) => ({
-				notifications: [...state.notifications, { id, achievementId }],
+				notifications: [...state.notifications, { id: ++lastId, achievementId }],
 			}));
-
-			setTimeout(() => {
-				set((state) => ({
-					notifications: state.notifications.filter((n) => n.id !== id),
-				}));
-			}, 5200);
+			if (isFirst) void playAchievementSound(0);
 		},
-		removeAchievementNotification: (id) =>
-			set((state) => ({
-				notifications: state.notifications.filter((n) => n.id !== id),
-			})),
+		nextAchievementNotification: () => {
+			const notifications = get().notifications.slice(1);
+			const step = notifications.length ? get().step + 1 : 0;
+			set({ notifications, step });
+			if (notifications.length) void playAchievementSound(step);
+		},
 	}));
 
 /** Avisa de los logros conseguidos fuera de la partida, cuando la animación de inicio ya no los tapa */

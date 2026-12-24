@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
 import LoginModal from "../Modals/AuthModal/LoginModal.tsx";
 import RegisterModal from "../Modals/AuthModal/RegisterModal.tsx";
+import { SettingsButton } from "../SettingsButton";
 import { NavLinks } from "./NavLinks";
 import styles from "./Navbar.module.css";
 
@@ -149,6 +150,8 @@ export default function Navbar() {
 						/>
 					</div>
 				</div>
+
+				<SettingsButton className={`${styles.bookmark} ${styles.settingsTab}`} />
 			</nav>
 
 			{/* ── Modales ── */}

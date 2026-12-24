@@ -13,6 +13,7 @@ import { TurnSign } from "../components/game/board/TurnSign.tsx";
 import { GameOverlayManager } from "../components/game/overlays/GameOverlayManager.tsx";
 import { OrientationWarning } from "../components/game/ui/OrientationWarning.tsx";
 import { IconGuide } from "../components/game/board/IconGuide.tsx";
+import { SettingsButton } from "../components/ui/SettingsButton.tsx";
 import { LeaveMatch } from "../components/game/board/LeaveMatch.tsx";
 import { NotificationStack } from "../components/game/ui/NotificationStack.tsx";
 import { DebugTools } from "../components/game/overlays/debug/DebugTools.tsx";
@@ -71,6 +72,7 @@ export default function GameBoardPage() {
 				<LeaveMatch />
 				<GameLog />
 				<IconGuide />
+				<SettingsButton />
 				<DebugTools roomId={roomId} />
 			</OfficeTools>
 

@@ -53,6 +53,18 @@ export function labelOf(piece: Piece, value: string, gender: CharacterLook["gend
 	return piece === "mood" && gender === "mujer" ? label.replace(/o$/, "a") : label;
 }
 
+/** Pestaña del editor donde está cada pieza que se puede desbloquear */
+const PLACES: Partial<Record<Piece, string>> = { head: "cabeza", facial: "vello", outfit: "ropa", glasses: "gafas", hat: "gorro", mood: "gesto" };
+
+/** Piezas que abre un logro, para contarlo en el aviso: «Hawaiana (ropa)» */
+export function piecesOf(achievementId: string) {
+	return PIECE_KEYS.flatMap((piece) =>
+		optionsOf(piece)
+			.filter((value) => lockOf(piece, value) === achievementId)
+			.map((value) => `${labelOf(piece, value, "hombre")} (${PLACES[piece]})`),
+	);
+}
+
 export const DEFAULT_LOOK: CharacterLook = {
 	gender: "hombre",
 	head: "cuadrada",
