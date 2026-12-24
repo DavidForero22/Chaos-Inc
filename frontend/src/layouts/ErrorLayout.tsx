@@ -12,6 +12,8 @@ interface ErrorLayoutProps {
 	subtitle: string;
 	buttonText?: string;
 	returnPath?: string;
+	/** Si se pasa, el botón ejecuta esto en vez de llevar a returnPath */
+	onButtonClick?: () => void;
 	/** Código del error (404, 403, AUTH-409…), se muestra en el sello */
 	code?: string;
 	/** Palabra del sello: «No consta», «Denegado», «Completo»… */
@@ -26,6 +28,7 @@ export default function ErrorLayout({
 	subtitle,
 	buttonText = "Volver al inicio",
 	returnPath = "/",
+	onButtonClick,
 	code,
 	stamp = "Error",
 	note,
@@ -40,9 +43,15 @@ export default function ErrorLayout({
 					<p className={styles.description}>{description}</p>
 					<p className={styles.subtitle}>{subtitle}</p>
 				</div>
-				<Link to={returnPath} className="ar-btn">
-					{buttonText}
-				</Link>
+				{onButtonClick ? (
+					<button type="button" className="ar-btn" onClick={onButtonClick}>
+						{buttonText}
+					</button>
+				) : (
+					<Link to={returnPath} className="ar-btn">
+						{buttonText}
+					</Link>
+				)}
 			</div>
 
 			<div className={styles.side} aria-hidden="true">

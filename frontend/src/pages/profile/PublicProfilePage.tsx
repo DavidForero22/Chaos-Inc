@@ -7,7 +7,7 @@ import { useUserProfileData } from "../../hooks/profile/useUserProfileData";
 import RegisteredProfileView from "../../components/profile/RegisteredProfileView";
 import GuestProfileView from "../../components/profile/GuestProfileView";
 import GuestNotAvailableView from "../../components/profile/GuestNotAvailableView";
-import styles from "../../components/profile/Profile.module.css";
+import AccountRequiredPage from "../errors/AccountRequiredPage";
 import api from "../../api/axios";
 import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
 import { ProfileProvider } from "../../store/profile/useProfileStore";
@@ -75,16 +75,7 @@ export default function PublicProfilePage() {
 	};
 
 	if (myId == null) {
-		return (
-			<main
-				className={styles.loadingWrapper}
-				role="status"
-				aria-live="polite"
-				aria-label="Estado de autenticación"
-			>
-				<span>Debes tener una cuenta activa para consultar perfiles.</span>
-			</main>
-		);
+		return <AccountRequiredPage />;
 	}
 
 	if (isGuest && isMe) {

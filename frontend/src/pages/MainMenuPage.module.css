@@ -95,15 +95,9 @@
 
 .caption {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 6px 18px;
+	justify-content: flex-end;
 	padding: 14px 34px 0 8px;
 	color: var(--ar-boli-azul);
-}
-
-.dedication {
-	font: 400 1.35rem / 1.15 var(--ar-boli);
 }
 
 .signature {
@@ -270,17 +264,10 @@
 	}
 
 	.caption {
-		flex-direction: column;
-		align-items: flex-start;
 		padding: 12px 6px 0;
 	}
 
-	.dedication {
-		font-size: 1.15rem;
-	}
-
 	.signature {
-		align-self: flex-end;
 		margin-right: 26px;
 		font-size: 2.7rem;
 	}

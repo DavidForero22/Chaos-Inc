@@ -96,9 +96,6 @@ export default function MainMenuPage() {
 						<img src="/home/beso.svg" alt="" className={styles.kiss} />
 					</div>
 					<figcaption className={styles.caption}>
-						<span className={styles.dedication}>
-							A mis empleados: os quiero más que a vuestros sueldos.
-						</span>
 						<span className={styles.signature}>
 							Oswaldo Calzas
 							<svg viewBox="0 0 300 30" aria-hidden="true">
@@ -112,7 +109,7 @@ export default function MainMenuPage() {
 			{/* Personajes, cada uno con su rol */}
 			<section className={styles.staff} aria-label="Personajes">
 				<p className={`ar-boli ${styles.note}`}>
-					Uno de estos miente... ¿O los tres?
+					Uno de estos miente...
 				</p>
 				<ul className={styles.badges}>
 					{STAFF.map((person) => (

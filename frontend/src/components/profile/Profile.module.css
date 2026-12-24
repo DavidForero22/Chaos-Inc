@@ -9,18 +9,3 @@
 .actionBtnLogout:hover {
 	background-color: rgba(57, 62, 66, 0.08);
 }
-
-/* ========================================
-   ESTADO DE CARGA
-   ======================================== */
-.loadingWrapper {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	height: 200px;
-	gap: 12px;
-	font-family: "Courier New", Courier, monospace;
-}
-
-

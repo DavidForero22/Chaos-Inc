@@ -7,7 +7,7 @@ import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import GuestProfileView from "../../components/profile/GuestProfileView";
 import api from "../../api/axios";
 import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
-import styles from "../../components/profile/Profile.module.css";
+import AccountRequiredPage from "../errors/AccountRequiredPage";
 
 export default function ProfilePage() {
 	const { isGuest, id, logout } = useAuthStore();
@@ -32,18 +32,7 @@ export default function ProfilePage() {
 	};
 
 	if (!id) {
-		return (
-			<div
-				className={styles.loadingWrapper}
-				role="status"
-				aria-live="polite"
-				aria-label="Estado de autenticación"
-			>
-				<span aria-live="polite">
-					Debes tener una cuenta activa para acceder al perfil.
-				</span>
-			</div>
-		);
+		return <AccountRequiredPage />;
 	}
 
 	// Los invitados se quedan en /profile porque no tienen un ID real persistente
