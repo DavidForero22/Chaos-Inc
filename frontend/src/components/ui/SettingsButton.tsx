@@ -71,6 +71,30 @@ function SoundsSetting() {
 	);
 }
 
+// TODO: idioma y tema todavía no hacen nada; están a la vista, apagados, para no olvidarlos
+const COMING_SOON = [
+	{ id: "idioma", name: "Idioma", options: ["Español", "Francés"] },
+	{ id: "tema", name: "Tema", options: ["Claro", "Oscuro"] },
+];
+
+function ComingSoonSettings() {
+	return COMING_SOON.map(({ id, name, options }) => (
+		<fieldset key={id} className={styles.soon} disabled>
+			<legend>
+				{name} <small>Próximamente</small>
+			</legend>
+			<div className={styles.segments}>
+				{options.map((option, i) => (
+					<label key={option}>
+						<input type="radio" name={`ajuste-${id}`} defaultChecked={i === 0} />
+						{option}
+					</label>
+				))}
+			</div>
+		</fieldset>
+	));
+}
+
 export function SettingsButton({ className }: { className?: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const handleClose = useCallback(() => setIsOpen(false), []);
@@ -98,6 +122,7 @@ export function SettingsButton({ className }: { className?: string }) {
 					<div className={styles.options}>
 						<VolumeSetting />
 						<SoundsSetting />
+						<ComingSoonSettings />
 					</div>
 				</MatchDialog>
 			)}

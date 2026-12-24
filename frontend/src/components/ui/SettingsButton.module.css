@@ -88,3 +88,50 @@
 	opacity: 0.55;
 	cursor: not-allowed;
 }
+
+/* --- Idioma y tema: todavía sin función --- */
+.soon {
+	min-width: 0;
+	padding: 0 1.4rem 1.3rem;
+}
+
+.soon legend {
+	padding-bottom: 0.5rem;
+	font-weight: 700;
+}
+
+.soon small {
+	margin-left: 0.4rem;
+	font-size: 0.875rem;
+	font-weight: 400;
+	color: var(--ar-tinta-2);
+}
+
+.segments {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	border: 2px solid var(--ar-tinta-2);
+	border-radius: 3px;
+}
+
+.segments label {
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: 44px;
+	font-weight: 700;
+	color: var(--ar-tinta-2);
+	cursor: not-allowed;
+}
+
+.segments input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.segments label:has(:checked) {
+	background: var(--ar-tinta-2);
+	color: #fff;
+}
