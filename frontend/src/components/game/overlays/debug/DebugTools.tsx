@@ -25,7 +25,7 @@ function Tools({ roomId }: { roomId: string }) {
 	// Con la partida terminada ya no hay nada que cambiar
 	const isOpen = useGameStore((state) => !state.gameOver) && wantsOpen;
 	const debug = useDebug(roomId);
-	const { catalog, loadCatalog } = debug;
+	const { loadCatalog } = debug;
 
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const closeRef = useRef<HTMLButtonElement>(null);
@@ -37,12 +37,13 @@ function Tools({ roomId }: { roomId: string }) {
 	}, [isOpen]);
 
 	useEffect(() => {
-		if (!isOpen) return;
-		closeRef.current?.focus();
-		if (!catalog) void loadCatalog();
-		// Solo al abrir
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		if (isOpen) closeRef.current?.focus();
 	}, [isOpen]);
+
+	// Antes de abrir: si las cartas llegaran a mitad de la entrada, la animación daría un tirón
+	useEffect(() => {
+		void loadCatalog();
+	}, [loadCatalog]);
 
 	const close = () => {
 		setWantsOpen(false);

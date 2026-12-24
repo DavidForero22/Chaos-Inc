@@ -187,7 +187,7 @@ export function DebugPanel({ data, debug, open, onClose, closeRef }: DebugPanelP
 										return (
 											<li key={card.id}>
 												<button type="button" data-type={card.type} title={card.description} onClick={() => giveCard(card)}>
-													{card.image_path && <img src={`/cards/${card.image_path}`} alt="" loading="lazy" />}
+													{card.image_path && <img src={`/cards/${card.image_path}`} alt="" />}
 													<span>{card.base_name}</span>
 													{times > 0 && (
 														<em>

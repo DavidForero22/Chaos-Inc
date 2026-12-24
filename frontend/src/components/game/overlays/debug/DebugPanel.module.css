@@ -35,10 +35,62 @@
 	background: #fff;
 	color: var(--negro);
 	cursor: pointer;
+	transition: background-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, translate 0.1s ease;
 }
 
-.panel button:hover:not(:disabled) {
-	background: #fff3b8;
+/* Lo que ya está elegido no hace nada al pulsarlo: ni cambia ni pone la mano */
+.panel button[aria-pressed="true"]:not(.out) {
+	cursor: default;
+}
+
+/* Al pasar por encima se levanta del papel y al pulsar se hunde, como los botones de la mesa.
+   Solo con ratón: en el móvil el efecto se quedaría puesto después de tocar */
+@media (hover: hover) {
+	.panel button:hover:not(:disabled, [aria-pressed="true"]) {
+		background-color: #fff3b8;
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+	}
+
+	.panel .tabs button:hover,
+	.panel .close:hover {
+		box-shadow: none;
+	}
+
+	/* Los que tienen color propio lo conservan, más vivo */
+	.panel .energy .full:hover:not([aria-pressed="true"]) {
+		background-color: #5db846;
+		filter: brightness(1.12);
+	}
+
+	.panel .energy .out[aria-pressed="true"]:hover,
+	.panel .confirm:hover:not(:disabled) {
+		background-color: var(--rojo);
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+		filter: brightness(1.15);
+	}
+
+	.panel .notice button:hover:not(:disabled) {
+		box-shadow: none;
+	}
+
+	/* La energía que se va a dar se ve antes de pulsar */
+	.panel .energy button:not(.full, .low, .out):is(:hover, :has(~ button:hover:not(.out))) {
+		background-color: #c9e8bf;
+	}
+
+	.cards button:hover img {
+		scale: 1.14;
+	}
+
+	.search:hover {
+		background-color: #fffbe6;
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+	}
+}
+
+.panel button:active:not(:disabled, [aria-pressed="true"]) {
+	box-shadow: none;
+	translate: 1px 2px;
 }
 
 .panel button:disabled {
@@ -175,13 +227,11 @@
 	font: 900 1.2rem / 1 var(--rotulo);
 }
 
-.energy .full,
-.energy .full:hover:not(:disabled) {
+.energy .full {
 	background: #5db846;
 }
 
-.energy .low,
-.energy .low:hover:not(:disabled) {
+.energy .low {
 	background: #f0776d;
 }
 
@@ -192,8 +242,7 @@
 	font-weight: 400;
 }
 
-.energy .out[aria-pressed="true"],
-.energy .out[aria-pressed="true"]:hover {
+.energy .out[aria-pressed="true"] {
 	background: var(--rojo);
 	color: #fff;
 }
@@ -208,6 +257,7 @@
 	border-radius: 0;
 	background: #fff;
 	font-size: 1rem;
+	transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cards {
@@ -246,6 +296,7 @@
 	width: 42px;
 	height: 42px;
 	object-fit: contain;
+	transition: scale 0.15s ease;
 }
 
 .cards button > span {
@@ -316,8 +367,7 @@
 	font: 400 1.15rem / 1 var(--rotulo);
 }
 
-.panel .confirm,
-.panel .confirm:hover:not(:disabled) {
+.panel .confirm {
 	background: var(--rojo);
 	color: #fff;
 }
@@ -388,7 +438,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.panel {
+	.panel,
+	.panel button,
+	.panel img,
+	.search {
 		transition: none;
 	}
 }
