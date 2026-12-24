@@ -58,9 +58,7 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>2.</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} id="privacy-label">
-						Privacidad
-					</label>
+					<span className={styles.label}>Privacidad</span>
 
 					<div
 						style={{
@@ -85,8 +83,7 @@ export default function CreateRoomFormFields({
 								onChange={(e) =>
 									setFormData({ ...formData, is_private: e.target.checked })
 								}
-								style={{ cursor: "pointer" }}
-								aria-labelledby="privacy-label"
+								style={{ cursor: "pointer", width: "24px", height: "24px" }}
 							/>
 							<span
 								style={{
@@ -118,7 +115,7 @@ export default function CreateRoomFormFields({
 											password: e.target.checked ? "" : formData.password,
 										});
 									}}
-									style={{ cursor: "pointer" }}
+									style={{ cursor: "pointer", width: "24px", height: "24px" }}
 								/>
 								<span
 									style={{
@@ -138,6 +135,7 @@ export default function CreateRoomFormFields({
 						<div>
 							<input
 								id="room-password"
+								autoComplete="new-password"
 								className={styles.input}
 								style={{
 									marginTop: "8px",
@@ -227,9 +225,7 @@ export default function CreateRoomFormFields({
 				<div className={styles.fieldRow}>
 					<span className={styles.annexNum}>5.</span>
 					<div className={styles.fieldWrap}>
-						<label className={styles.label} id="debug-label">
-							Opciones de Administrador
-						</label>
+						<span className={styles.label}>Opciones de Administrador</span>
 						<label
 							style={{
 								display: "flex",
@@ -245,8 +241,7 @@ export default function CreateRoomFormFields({
 								onChange={(e) =>
 									setFormData({ ...formData, is_debug: e.target.checked })
 								}
-								style={{ cursor: "pointer", accentColor: "#b45309" }}
-								aria-labelledby="debug-label"
+								style={{ cursor: "pointer", width: "24px", height: "24px", accentColor: "#b45309" }}
 							/>
 							<span
 								style={{

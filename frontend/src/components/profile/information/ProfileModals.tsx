@@ -95,6 +95,7 @@ export default function ProfileModals() {
 							</label>
 							<input
 								id="security-password"
+								autoComplete="new-password"
 								type="password"
 								className={`${styles.input} ${unlinkPasswordError ? "border-[#d32f2f]" : ""}`}
 								value={unlinkPassword}

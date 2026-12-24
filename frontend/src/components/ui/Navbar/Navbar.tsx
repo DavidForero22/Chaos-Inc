@@ -116,10 +116,8 @@ export default function Navbar() {
 					<button
 						className={`${styles.bookmark} ${styles.mobileMenuTab}`}
 						onClick={() => setIsMenuOpen(!isMenuOpen)}
-						title="Abrir Menú"
-						aria-label="Abrir menú de navegación"
 						aria-expanded={isMenuOpen}
-						aria-haspopup="menu"
+						aria-controls="menu-movil"
 					>
 						<span className={styles.label}><FaBars data-intro-logo="menu" aria-hidden="true" /> Menú</span>
 					</button>
@@ -129,8 +127,7 @@ export default function Navbar() {
 						className={`${styles.dropdownMenu} ${
 							isMenuOpen ? styles.dropdownMenuOpen : ""
 						} ${disableMenuTransition ? styles.dropdownMenuNoTransition : ""}`}
-						role="menu"
-						aria-label="Menú de navegación móvil"
+						id="menu-movil"
 						aria-hidden={!isMenuOpen}
 						inert={!isMenuOpen ? true : undefined}
 					>

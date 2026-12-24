@@ -8,6 +8,12 @@
 }
 
 .gameRow {
+	width: 100%;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	color: inherit;
+	text-align: left;
 	display: grid;
 	grid-template-columns: 1.5fr 1.5fr 2fr 1fr 1fr;
 	padding: 12px 15px;
@@ -20,6 +26,11 @@
 
 .gameRow:hover {
 	background-color: rgba(0, 0, 0, 0.05);
+}
+
+.gameRow:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: -3px;
 }
 
 .gameRowWin {
@@ -62,17 +73,17 @@
 
 @media (max-width: 600px) {
 	.gameRow {
-		grid-template-columns: 1fr 1fr 1fr;
+		grid-template-columns: 1.2fr 1fr 1.2fr auto;
+		gap: 6px;
 	}
-	.gameRow span:nth-child(2),
-	.gameRow span:nth-child(4) {
+	.gameRow > span:nth-child(4) {
 		display: none;
 	}
 }
 
 @media (max-width: 340px) {
 	.gameRow {
-		grid-template-columns: 74px minmax(0, 1fr) auto;
+		grid-template-columns: 68px auto minmax(0, 1fr) auto;
 		gap: 6px;
 		padding-inline: 6px;
 		font-size: 0.76rem;

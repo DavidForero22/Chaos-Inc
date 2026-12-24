@@ -15,7 +15,7 @@ export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
 	const { user, look } = useAuthStore();
 
 	return (
-		<main
+		<div
 			className={styles.wrapper}
 			role="region"
 			aria-labelledby="guest-profile-title"
@@ -64,6 +64,6 @@ export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
 					[ CERRAR SESIÓN ]
 				</button>
 			</div>
-		</main>
+		</div>
 	);
 }

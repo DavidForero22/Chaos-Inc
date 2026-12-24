@@ -198,6 +198,9 @@
 }
 
 .name {
+	display: inline-block;
+	min-width: 24px;
+	min-height: 24px;
 	font-weight: 700;
 	color: var(--ar-tinta);
 	text-decoration: none;
@@ -235,7 +238,11 @@
 .remove:focus-visible {
 	border-color: var(--ar-sello);
 	background: #fff;
-	outline: none;
+}
+
+.remove:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 1px;
 }
 
 .removing {

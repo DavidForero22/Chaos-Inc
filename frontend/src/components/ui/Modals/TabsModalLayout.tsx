@@ -1,7 +1,7 @@
 // src/components/ui/Modals/TabsModalLayout.tsx
 // Igual que ModalLayout (carpeta con folio), con pestañas de separador dentro del folio.
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay.tsx";
 import { useModalOverlay } from "../../../hooks/ui/useModalOverlay.ts";
 import { ModalShellHeader } from "./ModalLayout.tsx";
@@ -45,6 +45,7 @@ export default function TabsModalLayout({
 	disableBackdropClick = false,
 	tab = "Chaos Resources",
 }: TabsModalLayoutProps) {
+	const id = useId();
 	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(onClose, disableBackdropClick);
 
 	return (
@@ -52,15 +53,15 @@ export default function TabsModalLayout({
 			isClosing={isClosing}
 			onBackdropClick={handleBackdropClick}
 			sheetOnMobile
-			ariaLabelledby="modal-title"
-			ariaDescribedby={subtitle ? "modal-description" : undefined}
+			ariaLabelledby={`${id}-title`}
+			ariaDescribedby={subtitle ? `${id}-description` : undefined}
 		>
 			<div className={`${base.card} ${styles.wide}`}>
 				<div className={base.tab} aria-hidden="true">
 					{tab}
 				</div>
 				<div className={base.sheet}>
-					<ModalShellHeader title={title} subtitle={subtitle} onClose={closeAnimated} />
+					<ModalShellHeader id={id} title={title} subtitle={subtitle} onClose={closeAnimated} />
 
 					{/* ── Separadores ── */}
 					<div className={styles.tabList} role="tablist">

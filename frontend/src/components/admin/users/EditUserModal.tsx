@@ -2,7 +2,7 @@
 // Edición de una cuenta en una sola hoja: datos, accesos y experiencia a un lado y el álbum
 // de logros al otro. Nada se aplica hasta confirmar el resumen de cambios.
 
-import { useCallback, useEffect, useState } from "react";
+import { useId, useCallback, useEffect, useState } from "react";
 import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay";
 import { useModalOverlay } from "../../../hooks/ui/useModalOverlay";
 import { useUsersData } from "../../../hooks/admin/useUsersData";
@@ -36,6 +36,7 @@ interface EditUserModalProps {
 }
 
 export default function EditUserModal({ user, onClose, onSave }: EditUserModalProps) {
+	const id = useId();
 	const { getUserById } = useUsersData();
 	const [saved, setSaved] = useState<{ user: UserRecord; draft: UserDraft } | null>(null);
 	const [draft, setDraft] = useState<UserDraft | null>(null);
@@ -157,15 +158,15 @@ export default function EditUserModal({ user, onClose, onSave }: EditUserModalPr
 				isClosing={isClosing}
 				onBackdropClick={(e) => e.target === e.currentTarget && requestClose()}
 				sheetOnMobile
-				ariaLabelledby="modal-title"
-				ariaDescribedby="modal-description"
+				ariaLabelledby={`${id}-title`}
+				ariaDescribedby={`${id}-description`}
 			>
 				<div className={`${base.card} ${s.wide}`}>
 					<div className={base.tab} aria-hidden="true">
 						Editar datos
 					</div>
 					<div className={base.sheet}>
-						<ModalShellHeader title={saved?.user.username ?? user.username} subtitle={`Expediente nº ${user.id}`} onClose={requestClose} />
+						<ModalShellHeader id={id} title={saved?.user.username ?? user.username} subtitle={`Expediente nº ${user.id}`} onClose={requestClose} />
 
 						<form className={base.formWrapper} onSubmit={submit} aria-label="Editar datos">
 							{saved && draft ? (

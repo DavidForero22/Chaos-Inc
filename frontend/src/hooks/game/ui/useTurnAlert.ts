@@ -3,6 +3,7 @@
 // pestaña, el icono alterna con la C explotando y el título lo dice. Al volver, todo como estaba.
 
 import { useEffect } from "react";
+import { pageTitle } from "../../../utils/pageTitle.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 
@@ -25,7 +26,6 @@ export function useTurnAlert() {
 	useEffect(() => {
 		if (!alert) return;
 
-		const title = document.title;
 		const icons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => ({
 			link,
 			href: link.href,
@@ -42,7 +42,7 @@ export function useTurnAlert() {
 			window.clearInterval(timer);
 			timer = undefined;
 			paint(false);
-			document.title = title;
+			document.title = pageTitle(window.location.pathname);
 		};
 		const update = () => {
 			if (!document.hidden) return stop();

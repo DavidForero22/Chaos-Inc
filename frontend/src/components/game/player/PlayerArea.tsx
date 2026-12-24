@@ -22,7 +22,7 @@ export function PlayerArea() {
 	if (!me) return null;
 
 	return (
-		<section aria-label="Área del Jugador" className={styles.area}>
+		<section id="mi-lado" tabIndex={-1} aria-label="Área del Jugador" className={styles.area}>
 			<PlayerStats me={me} />
 			<PlayerHand />
 			<PlayerActions />

@@ -89,6 +89,7 @@ export default function EditProfileModal({
 				</label>
 				<input
 					id="username-input"
+					autoComplete="nickname"
 					type="text"
 					className={`${styles.input} ${fieldErrors.username ? styles.inputError : ""}`}
 					value={username}
@@ -112,6 +113,7 @@ export default function EditProfileModal({
 				</label>
 				<input
 					id="email-input"
+					autoComplete="email"
 					type="email"
 					className={`${styles.input} ${isOAuthUser ? styles.inputDisabled : ""} ${fieldErrors.email ? styles.inputError : ""}`}
 					value={email}
@@ -141,6 +143,7 @@ export default function EditProfileModal({
 				</label>
 				<input
 					id="password-input"
+					autoComplete="new-password"
 					type="password"
 					className={`${styles.input} ${fieldErrors.password ? styles.inputError : ""}`}
 					value={password}

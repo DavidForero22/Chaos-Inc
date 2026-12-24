@@ -20,7 +20,7 @@ export default function LeaderboardPage() {
 	const myId = useAuthStore((state) => state.id);
 
 	return (
-		<main className="pb-6">
+		<div className="pb-6">
 			<PageTitle
 				title="Los que más tragan"
 				kicker="Cuadro de méritos · Los invitados no constan"
@@ -114,6 +114,6 @@ export default function LeaderboardPage() {
 					</div>
 				)}
 			</section>
-		</main>
+		</div>
 	);
 }

@@ -70,11 +70,11 @@ function RoleCard({
 			</div>
 
 			<div className="flex-1 text-center sm:text-left">
-				<h4
+				<h3
 					className={`text-2xl font-black ${currentTheme.textTitle} mb-2 uppercase tracking-wide drop-shadow-sm`}
 				>
 					{role}
-				</h4>
+				</h3>
 				<p className="text-gray-900 font-bold mb-2 text-lg leading-tight">
 					Objetivo: {objective}
 				</p>
@@ -87,9 +87,9 @@ function RoleCard({
 export default function RolesAndObjectives() {
 	return (
 		<section aria-labelledby="roles-title">
-			<h3 id="roles-title" className="text-2xl font-bold mb-4 text-gray-800">
+			<h2 id="roles-title" className="text-2xl font-bold mb-4 text-gray-800">
 				2. Roles y Objetivos
-			</h3>
+			</h2>
 			<p className="mb-8 text-gray-700">
 				La partida se basa en la desconfianza. Excepto el <strong>Jefe</strong>,
 				cuya identidad es pública desde el inicio, el resto de empleados

@@ -236,3 +236,10 @@
 		height: calc(21 * var(--u));
 	}
 }
+
+/* En vertical, que quepa el nombre del rol */
+@media (max-width: 759px) and (orientation: portrait) {
+	.sheet {
+		width: 92px;
+	}
+}

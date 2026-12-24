@@ -12,4 +12,5 @@ export const LEGAL_LINKS = [
 	{ to: "/legal", label: "Aviso legal" },
 	{ to: "/privacy", label: "Privacidad y cookies" },
 	{ to: "/rules", label: "Normas de uso" },
+	{ to: "/accessibility", label: "Accesibilidad" },
 ];

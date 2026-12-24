@@ -54,8 +54,8 @@ export function SuspicionNote({ player }: { player: Opponent }) {
 				aria-expanded={open}
 				aria-label={
 					option
-						? `Tu nota sobre ${player.name}: ${option.label}. Cambiar nota`
-						: `Apuntar una sospecha sobre ${player.name}`
+						? `${option.label}: tu nota sobre ${player.name}`
+						: `+ nota sobre ${player.name}`
 				}
 			>
 				{option ? option.label : "+ nota"}

@@ -4,6 +4,7 @@
 import { useCallback, useEffect } from "react";
 import { usePlayerActions } from "../../../hooks/game/players/usePlayerActions.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
+import { returnFocusToHand } from "../../../utils/gameFocus.ts";
 import styles from "./PlayerActions.module.css";
 
 export function PlayerActions() {
@@ -72,10 +73,11 @@ export function PlayerActions() {
 				<button
 					type="button"
 					className={`${styles.button} ${styles.danger}`}
-					onClick={() => {
-						if (me.combat_state.is_defending_single || !hasPendingMultiAttack) reactToAttack("accept");
-						else reactToMultiAttack("accept");
+					onClick={async () => {
 						setIsInfoMode(false);
+						if (me.combat_state.is_defending_single || !hasPendingMultiAttack) await reactToAttack("accept");
+						else await reactToMultiAttack("accept");
+						returnFocusToHand();
 					}}
 					disabled={isGlobalLoading}
 					aria-busy={isGlobalLoading}
@@ -89,14 +91,17 @@ export function PlayerActions() {
 			return (
 				<>
 					{!me.conditions.must_discard && (
-						<button type="button" className={styles.button} onClick={clearDiscardSelection} disabled={isGlobalLoading}>
+						<button type="button" className={styles.button} onClick={() => {
+								clearDiscardSelection();
+								returnFocusToHand();
+							}} disabled={isGlobalLoading}>
 							Cancelar
 						</button>
 					)}
 					<button
 						type="button"
 						className={`${styles.button} ${styles.danger}`}
-						onClick={handleConfirmDiscard}
+						onClick={() => handleConfirmDiscard().then(returnFocusToHand)}
 						disabled={isConfirmDisabled}
 						aria-busy={isGlobalLoading}
 					>
@@ -113,7 +118,7 @@ export function PlayerActions() {
 						Cancelar
 					</button>
 					{selectedCard.target !== "opponent" && (
-						<button type="button" className={`${styles.button} ${styles.main}`} onClick={handleUseCard} disabled={!canUseCard}>
+						<button type="button" className={`${styles.button} ${styles.main}`} onClick={() => handleUseCard().then(returnFocusToHand)} disabled={!canUseCard}>
 							Usar carta
 						</button>
 					)}
@@ -135,7 +140,10 @@ export function PlayerActions() {
 				<button
 					type="button"
 					className={`${styles.button} ${spare > 0 ? styles.main : ""}`}
-					onClick={() => setIsDiscardMode(true)}
+					onClick={() => {
+						setIsDiscardMode(true);
+						returnFocusToHand();
+					}}
 					disabled={!canDiscard || isInfoMode || isDead}
 				>
 					Descartar
@@ -144,7 +152,12 @@ export function PlayerActions() {
 				<button
 					type="button"
 					className={`${styles.button} ${styles.main}`}
-					onClick={endTurn}
+					data-end-turn
+					onClick={() => {
+						// Al pulsarlo se desactiva, antes de que conteste el servidor
+						returnFocusToHand();
+						void endTurn().then(returnFocusToHand);
+					}}
 					disabled={!canEndTurn || isInfoMode || isDead}
 					title={isOverLimit ? "Debes descartar cartas antes de terminar tu turno" : undefined}
 				>

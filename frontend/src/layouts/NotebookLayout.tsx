@@ -5,6 +5,8 @@ import { useState, useEffect, Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/ui/Navbar/Navbar";
 import AnnouncementBanner from "../components/ui/Announcement/AnnouncementBanner";
+import { focusContent } from "../utils/focusContent";
+import { pageName } from "../utils/pageTitle";
 import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
 import PageTransition from "../components/ui/PageTransition";
@@ -52,18 +54,29 @@ export default function NotebookLayout() {
 	const scrollToTop = () => {
 		window.scrollTo({
 			top: 0,
-			behavior: "smooth",
+			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
 		});
 	};
 
 	return (
 		<div className={styles.pageWrapper} data-archivo>
-			<main className={styles.notebookContainer}>
+			<a
+				href="#contenido"
+				className={styles.skipLink}
+				onClick={(e) => {
+					e.preventDefault();
+					focusContent();
+				}}
+			>
+				Saltar al contenido
+			</a>
+
+			<div className={styles.notebookContainer}>
 				{/* ── Pestañas + auth (gestionado en Navbar) ── */}
 				<Navbar />
 
 				{/* ── Hoja de papel dentro de la carpeta ── */}
-				<div className={styles.notebookPaper}>
+				<main id="contenido" tabIndex={-1} aria-label={pageName(pathname)} className={styles.notebookPaper}>
 					<span className={styles.punch} style={{ top: 130 }} aria-hidden="true" />
 					<span className={styles.punch} style={{ top: 300 }} aria-hidden="true" />
 					{/* Contenido principal */}
@@ -76,13 +89,13 @@ export default function NotebookLayout() {
 							<PageReady />
 						</Suspense>
 					</PageTransition>
-				</div>
+				</main>
 
 				{/* ── Rótulo de la carpeta (decorativo) ── */}
 				<span className={styles.folderLabel} aria-hidden="true">
 					Archivo general · No sacar de la oficina
 				</span>
-			</main>
+			</div>
 
 			<Footer />
 

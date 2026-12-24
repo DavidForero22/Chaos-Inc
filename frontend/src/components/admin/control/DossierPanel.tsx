@@ -12,6 +12,7 @@ import { useAdminUsersStore } from "../../../store/admin/useAdminUsersStore";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import type { Dossier, RoleKey } from "../../../types/admin";
 import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
+import { useDialogFocus } from "../../../hooks/ui/useDialogFocus";
 import EditUserModal from "../users/EditUserModal";
 import { useControlRoom } from "./context";
 import { ConfirmDialog, RenameDialog, SuspendDialog, TempPasswordDialog } from "./dialogs";
@@ -57,6 +58,8 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const [tempPassword, setTempPassword] = useState<string | null>(null);
 	const closeRef = useRef<HTMLButtonElement>(null);
+	const drawerRef = useRef<HTMLElement>(null);
+	useDialogFocus(drawerRef);
 
 	// Foco al abrir, Escape para cerrar (si no hay un diálogo encima) y bloqueo del scroll de fondo
 	useEffect(() => {
@@ -94,7 +97,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 	return (
 		<>
 			<div className={s.drawerBackdrop} onClick={onClose} aria-hidden="true" />
-			<aside className={s.drawer} role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+			<aside ref={drawerRef} tabIndex={-1} className={s.drawer} role="dialog" aria-modal="true" aria-labelledby="dossier-title">
 				<header className={s.drawerHead}>
 					{data ? <Avatar name={data.username} look={data.look} size={56} /> : <Skel w={56} h={56} />}
 					<div style={{ flex: 1, minWidth: 0 }}>

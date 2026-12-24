@@ -134,7 +134,7 @@ export default function AdminPage() {
 
 	return (
 		<ControlRoomCtx.Provider value={ctx}>
-			<main className="pb-10">
+			<div className="pb-10">
 				<PageTitle title="Sala de control" kicker="Administración · Solo personal autorizado" />
 
 				<div className={s.layout}>
@@ -182,7 +182,7 @@ export default function AdminPage() {
 				</div>
 
 				{dossierId !== null && <DossierPanel userId={dossierId} onClose={() => setDossierId(null)} />}
-			</main>
+			</div>
 		</ControlRoomCtx.Provider>
 	);
 }

@@ -51,7 +51,7 @@ const STAFF: Person[] = [
 
 export default function MainMenuPage() {
 	return (
-		<main className={styles.page}>
+		<div className={styles.page}>
 			<p className={styles.intro}>
 				De los creadores de... Uhmm... La verdad es que soy programador
 				backend, no game designer (?)
@@ -137,6 +137,6 @@ export default function MainMenuPage() {
 				Agradecería que se me comunicasen estos fallos o cualquier sugerencia
 				en lugar de maldecir a mis ancestros :).
 			</p>
-		</main>
+		</div>
 	);
 }

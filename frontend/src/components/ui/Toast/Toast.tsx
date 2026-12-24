@@ -77,7 +77,7 @@ export function Toast() {
 				{/* Botón de cerrar */}
 				<button
 					onClick={hideToast}
-					className="text-black/40 hover:text-black/80 transition-colors p-1 rounded"
+					className="text-black/60 hover:text-black/80 transition-colors p-1 rounded"
 					title="Cerrar notificación"
 					tabIndex={isVisible ? 0 : -1}
 					disabled={!isVisible}

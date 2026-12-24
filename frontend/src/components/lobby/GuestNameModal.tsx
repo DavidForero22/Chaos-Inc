@@ -109,6 +109,7 @@ export default function GuestNameModal({
 						</label>
 						<input
 							id="guest-username"
+							autoComplete="nickname"
 							className={styles.input}
 							type="text"
 							placeholder="Ingresa tu nombre..."
@@ -155,7 +156,6 @@ export default function GuestNameModal({
 					<button
 						type="button"
 						onClick={() => setView("login")}
-						aria-label="Iniciar sesión con cuenta existente"
 						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
 					>
 						Iniciar Sesión
@@ -163,7 +163,6 @@ export default function GuestNameModal({
 					<button
 						type="button"
 						onClick={() => setView("register")}
-						aria-label="Crear nueva cuenta"
 						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
 					>
 						Crear Cuenta
@@ -214,7 +213,6 @@ export default function GuestNameModal({
 				<button
 					type="button"
 					onClick={() => setView("guest_input")}
-					aria-label="Entrar como invitado temporal sin crear cuenta"
 					className="px-6 py-3 bg-transparent border-2 border-[#8f9e9b] text-[#8f9e9b] hover:border-[#393e42] hover:text-[#393e42] font-bold uppercase text-sm transition-all rounded-sm w-full"
 				>
 					Entrar como Invitado Temporal

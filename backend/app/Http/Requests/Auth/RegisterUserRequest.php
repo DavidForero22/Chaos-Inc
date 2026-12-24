@@ -40,7 +40,7 @@ class RegisterUserRequest extends FormRequest
             'password.required' => 'La contraseña es obligatoria.',
             'password.string' => 'La contraseña no tiene un formato válido.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'password.max' => 'El correo electrónico no puede superar 128 caracteres.',
+            'password.max' => 'La contraseña no puede superar 128 caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
         ];
     }

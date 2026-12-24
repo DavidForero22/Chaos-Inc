@@ -11,7 +11,8 @@ interface OfficeProps {
 
 export function Office({ label, children }: OfficeProps) {
 	return (
-		<main className={styles.office} aria-label={label}>
+		<main id="contenido" tabIndex={-1} className={styles.office} aria-label={label}>
+			<h1 className="sr-only">{label}</h1>
 			<div aria-hidden="true">
 				<svg className={styles.window} viewBox="0 0 150 116" stroke="#12100f" strokeWidth="5" strokeLinejoin="round">
 					<path d="M4 4h142v102H4z" fill="#d6e6ea" />

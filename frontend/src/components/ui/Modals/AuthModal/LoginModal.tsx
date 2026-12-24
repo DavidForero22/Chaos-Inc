@@ -79,13 +79,15 @@ export default function LoginModal({
 				<div className={styles.fieldWrap}>
 					<label
 						className={`${styles.label} ${styles.labelFirst}`}
-						id="login-label"
+						htmlFor="login-email"
 					>
 						Correo electrónico
 					</label>
 					<input
 						className={styles.input}
+						id="login-email"
 						type="text"
+						autoComplete="username"
 						placeholder="Tu correo..."
 						required
 						autoFocus
@@ -93,7 +95,6 @@ export default function LoginModal({
 						onChange={(e) =>
 							setCredentials((prev) => ({ ...prev, email: e.target.value }))
 						}
-						aria-labelledby="login-label"
 						aria-required="true"
 					/>
 				</div>
@@ -105,12 +106,14 @@ export default function LoginModal({
 					2.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} id="password-label">
+					<label className={styles.label} htmlFor="login-password">
 						Contraseña
 					</label>
 					<input
 						className={styles.input}
+						id="login-password"
 						type="password"
+						autoComplete="current-password"
 						placeholder="••••••••"
 						minLength={8}
 						maxLength={128}
@@ -119,7 +122,6 @@ export default function LoginModal({
 						onChange={(e) =>
 							setCredentials((prev) => ({ ...prev, password: e.target.value }))
 						}
-						aria-labelledby="password-label"
 						aria-required="true"
 					/>
 				</div>
@@ -148,7 +150,7 @@ export default function LoginModal({
 								remember: e.target.checked,
 							}))
 						}
-						style={{ cursor: "pointer", width: "16px", height: "16px" }}
+						style={{ cursor: "pointer", width: "24px", height: "24px" }}
 					/>
 					<label
 						htmlFor="remember-me"

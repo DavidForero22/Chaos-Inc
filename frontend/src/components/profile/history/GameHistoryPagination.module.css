@@ -10,6 +10,7 @@
 }
 
 .pageBtn {
+	min-height: 24px;
 	background: transparent;
 	border: none;
 	font-family: "Courier New", Courier, monospace;

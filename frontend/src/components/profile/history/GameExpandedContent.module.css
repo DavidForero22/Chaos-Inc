@@ -10,8 +10,15 @@
 	grid-template-rows: 1fr;
 }
 
+/* Plegado, sus enlaces no reciben el foco ni se leen */
 .expandedContentInner {
 	overflow: hidden;
+	visibility: hidden;
+	transition: visibility 0.3s;
+}
+
+.expandableWrapper.open .expandedContentInner {
+	visibility: visible;
 }
 
 .expandedContentInner > * {
@@ -70,7 +77,7 @@
 	grid-template-columns: 3fr 2fr 1fr 1fr;
 	font-size: 0.65rem;
 	font-weight: 900;
-	color: #777;
+	color: #5f5f5f;
 	border-bottom: 1px solid #ccc;
 	padding-bottom: 4px;
 	margin-bottom: 6px;

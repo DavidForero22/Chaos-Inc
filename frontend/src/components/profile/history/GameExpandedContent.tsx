@@ -4,23 +4,22 @@ import styles from "./GameExpandedContent.module.css";
 import { PlayerRow } from "./PlayerRow";
 
 interface GameExpandedContentProps {
+	id: string;
 	game: GameRecord;
 	me: GameParticipant;
 	isExpanded: boolean;
 }
 
 export function GameExpandedContent({
+	id,
 	game,
 	me,
 	isExpanded,
 }: GameExpandedContentProps) {
-	const gameDate = new Date(game.playedAt).toLocaleDateString("es-ES");
-
 	return (
 		<div
 			className={`${styles.expandableWrapper} ${isExpanded ? styles.open : ""}`}
-			role="region"
-			aria-label={`Detalles de la partida del ${gameDate}`}
+			id={id}
 		>
 			<div className={styles.expandedContentInner}>
 				<div className={styles.expandedContent}>

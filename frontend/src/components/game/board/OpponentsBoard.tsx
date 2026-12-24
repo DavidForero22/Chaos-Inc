@@ -8,6 +8,7 @@ import { useAuth } from "../../../hooks/auth/useAuth.ts";
 import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
+import { returnFocusToHand } from "../../../utils/gameFocus.ts";
 import { OpponentCard } from "./OpponentCard.tsx";
 import styles from "./OpponentsBoard.module.css";
 
@@ -51,6 +52,7 @@ export function OpponentsBoard() {
 		if (success) {
 			setSelectedCardId(null);
 			clearSacrifice();
+			returnFocusToHand();
 		}
 	};
 

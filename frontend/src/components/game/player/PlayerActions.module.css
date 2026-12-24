@@ -86,3 +86,10 @@
 		font-size: max(14px, calc(17 * var(--u)));
 	}
 }
+
+/* En vertical la columna es muy estrecha: el texto pasa a dos líneas */
+@media (max-width: 759px) and (orientation: portrait) {
+	.button {
+		white-space: normal;
+	}
+}

@@ -3,16 +3,16 @@
 export default function CoreMechanics() {
 	return (
 		<section aria-labelledby="mechanics-title">
-			<h3
+			<h2
 				id="mechanics-title"
 				className="text-2xl font-bold mb-4 text-gray-800"
 			>
 				3. Mecánicas Principales
-			</h3>
+			</h2>
 
 			<div className="space-y-6 text-gray-700">
 				<div>
-					<h4 className="font-bold text-lg text-gray-900 mb-2">A. Estrés</h4>
+					<h3 className="font-bold text-lg text-gray-900 mb-2">A. Estrés</h3>
 					<p>
 						En lugar de puntos de vida tradicionales, los jugadores cuentan con
 						una barra de <strong>Estrés</strong>. Si el nivel alcanza el límite
@@ -78,7 +78,7 @@ export default function CoreMechanics() {
 					</div>
 				</div>
 				<div>
-					<h4 className="font-bold text-lg text-gray-900 mb-2">B. Alcance</h4>
+					<h3 className="font-bold text-lg text-gray-900 mb-2">B. Alcance</h3>
 					<p>
 						No todos los empleados pueden atacarse directamente. El{" "}
 						<strong>Alcance</strong> define a cuántos puestos de distancia
@@ -135,7 +135,7 @@ export default function CoreMechanics() {
 					</div>
 				</div>
 				<div>
-					<h4 className="font-bold text-lg text-gray-900 mb-4">C. Cartas</h4>
+					<h3 className="font-bold text-lg text-gray-900 mb-4">C. Cartas</h3>
 					<p>
 						Los jugadores contarán con diferentes cartas para atacar, defenderse
 						y planear sus estrategias. Se pueden clasificar las cartas en 4
@@ -180,9 +180,9 @@ export default function CoreMechanics() {
 				</div>
 				{/* Cartas Caóticas */}
 				<div className="bg-purple-50 p-6 rounded-xl border border-purple-200">
-					<h4 className="font-bold text-lg text-purple-900 mb-2">
+					<h3 className="font-bold text-lg text-purple-900 mb-2">
 						Cartas Caóticas
-					</h4>
+					</h3>
 					<p className="text-purple-800">
 						Son cartas extremadamente poderosas y raras. Debido a su poder,{" "}
 						<strong>exigen sacrificar otra carta de tu mano</strong> para poder

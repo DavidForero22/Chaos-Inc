@@ -249,6 +249,10 @@
 .input:focus {
 	border-bottom-color: #295c60;
 }
+.input:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 1px;
+}
 
 /* ---------------------------------------------------
    MEDIA QUERIES (RESPONSIVE DESIGN)

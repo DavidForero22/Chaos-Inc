@@ -10,6 +10,7 @@
 	justify-content: center;
 	padding: 1rem;
 	z-index: 1000;
+	outline: none; /* Recibe el foco al abrir, pero no es un control */
 }
 
 /* El contenedor interno aísla la animación de deslizamiento del fondo */

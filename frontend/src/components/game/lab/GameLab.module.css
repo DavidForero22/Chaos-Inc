@@ -137,7 +137,6 @@
 .notePadItem:hover,
 .notePadItem:focus-visible {
 	background: rgba(0, 0, 0, 0.06);
-	outline: none;
 }
 
 /* La opción elegida, rodeada con boli */

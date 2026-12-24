@@ -95,12 +95,14 @@ export default function RegisterModal({
 				<div className={styles.fieldWrap}>
 					<label
 						className={`${styles.label} ${styles.labelFirst}`}
-						id="username-label"
+						htmlFor="register-username"
 					>
 						Nombre de Usuario *
 					</label>
 					<input
 						className={styles.input}
+						id="register-username"
+						autoComplete="nickname"
 						type="text"
 						placeholder="Escribe tu nombre..."
 						required
@@ -111,11 +113,10 @@ export default function RegisterModal({
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, username: e.target.value }))
 						}
-						aria-labelledby="username-label"
 						aria-required="true"
 						aria-describedby="username-hint"
 					/>
-					<p id="username-hint" className={styles.hint} aria-live="polite">
+					<p id="username-hint" className={styles.hint}>
 						3-30 caracteres.
 					</p>
 				</div>
@@ -127,11 +128,13 @@ export default function RegisterModal({
 					2.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} id="email-label">
+					<label className={styles.label} htmlFor="register-email">
 						Correo Electrónico *
 					</label>
 					<input
 						className={styles.input}
+						id="register-email"
+						autoComplete="email"
 						type="email"
 						placeholder="Escribe tu correo..."
 						minLength={3}
@@ -141,7 +144,6 @@ export default function RegisterModal({
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, email: e.target.value }))
 						}
-						aria-labelledby="email-label"
 						aria-required="true"
 					/>
 				</div>
@@ -153,11 +155,13 @@ export default function RegisterModal({
 					3.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} id="password-label">
+					<label className={styles.label} htmlFor="register-password">
 						Contraseña *
 					</label>
 					<input
 						className={styles.input}
+						id="register-password"
+						autoComplete="new-password"
 						type="password"
 						placeholder="••••••••"
 						required
@@ -167,11 +171,10 @@ export default function RegisterModal({
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, password: e.target.value }))
 						}
-						aria-labelledby="password-label"
 						aria-required="true"
 						aria-describedby="password-hint"
 					/>
-					<p id="password-hint" className={styles.hint} aria-live="polite">
+					<p id="password-hint" className={styles.hint}>
 						Mínimo 8 caracteres.
 					</p>
 				</div>
@@ -183,11 +186,13 @@ export default function RegisterModal({
 					4.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} id="confirm-password-label">
+					<label className={styles.label} htmlFor="register-confirm-password">
 						Confirmar Contraseña *
 					</label>
 					<input
 						className={styles.input}
+						id="register-confirm-password"
+						autoComplete="new-password"
 						type="password"
 						placeholder="••••••••"
 						required
@@ -197,7 +202,6 @@ export default function RegisterModal({
 						onChange={(e) =>
 							setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
 						}
-						aria-labelledby="confirm-password-label"
 						aria-required="true"
 					/>
 				</div>

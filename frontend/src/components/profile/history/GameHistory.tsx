@@ -186,8 +186,8 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 				className={styles.historySection}
 				ref={historyTopRef}
 				tabIndex={-1}
-				role="region"
-				aria-label="Historial de partidas"
+				aria-labelledby="game-history-title"
+				role="group"
 			>
 				{filteredGames.length === 0 ? (
 					<p className={styles.emptyHistory} role="status" aria-live="polite">
@@ -198,19 +198,19 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 				) : (
 					<>
 						<div className={styles.gameList}>
-							<div className={styles.tableHeader} role="row" aria-hidden="true">
-								<span role="columnheader">FECHA</span>
-								<span role="columnheader">RESULTADO</span>
-								<span role="columnheader">ROL ASIGNADO</span>
-								<span className={styles.textRight} role="columnheader">
+							<div className={styles.tableHeader} aria-hidden="true">
+								<span>FECHA</span>
+								<span>RESULTADO</span>
+								<span>ROL ASIGNADO</span>
+								<span className={styles.textRight}>
 									RONDAS
 								</span>
-								<span className={styles.textRight} role="columnheader">
+								<span className={styles.textRight}>
 									DETALLES
 								</span>
 							</div>
 
-							<div role="table" aria-label="Registros de partidas">
+							<ul aria-label="Registros de partidas">
 								{visibleGames.map((game) => (
 									<GameHistoryRow
 										key={game.id}
@@ -220,7 +220,7 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 										onToggle={toggleExpand}
 									/>
 								))}
-							</div>
+							</ul>
 						</div>
 
 						<GameHistoryPagination

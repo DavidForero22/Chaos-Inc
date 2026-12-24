@@ -115,9 +115,9 @@
 
 @media (max-width: 600px) {
 	.tableHeader {
-		grid-template-columns: 1fr 1fr 1fr;
+		grid-template-columns: 1.2fr 1fr 1.2fr auto;
+		gap: 6px;
 	}
-	.tableHeader span:nth-child(2),
 	.tableHeader span:nth-child(4) {
 		display: none;
 	}
@@ -125,7 +125,7 @@
 
 @media (max-width: 340px) {
 	.tableHeader {
-		grid-template-columns: 74px minmax(0, 1fr) auto;
+		grid-template-columns: 68px auto minmax(0, 1fr) auto;
 		gap: 6px;
 		padding-inline: 11px 6px;
 		letter-spacing: 0;

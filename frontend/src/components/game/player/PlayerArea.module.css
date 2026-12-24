@@ -8,6 +8,7 @@
 	gap: calc(18 * var(--u));
 	/* Los huecos entre piezas no tapan la mesa */
 	pointer-events: none;
+	outline: none;
 }
 
 .area > * {

@@ -1,7 +1,7 @@
 // src/components/ui/Modals/ModalLayout.tsx
 // Ventana emergente del archivo: carpeta de cartón con pestaña y un folio dentro.
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { FaTimes } from "react-icons/fa";
 import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay.tsx";
 import { useModalOverlay } from "../../../hooks/ui/useModalOverlay.ts";
@@ -29,11 +29,14 @@ interface ModalLayoutProps {
 
 /** Cabecera común: pestaña, botón de cerrar, cinta de peligro, título y subtítulo */
 export function ModalShellHeader({
+	id,
 	title,
 	subtitle,
 	danger,
 	onClose,
 }: {
+	/** Único por ventana: puede haber dos abiertas a la vez */
+	id: string;
 	title: string;
 	subtitle: string;
 	danger?: boolean | string;
@@ -50,11 +53,11 @@ export function ModalShellHeader({
 				</div>
 			)}
 			<header className={styles.header}>
-				<h2 id="modal-title" className={styles.headerTitle}>
+				<h2 id={`${id}-title`} className={styles.headerTitle}>
 					{title}
 				</h2>
 				{subtitle && (
-					<p id="modal-description" className={styles.headerSub}>
+					<p id={`${id}-description`} className={styles.headerSub}>
 						{subtitle}
 					</p>
 				)}
@@ -80,6 +83,7 @@ export default function ModalLayout({
 	tab = "Chaos Resources",
 	danger = false,
 }: ModalLayoutProps) {
+	const id = useId();
 	// Animación de cierre, Escape y clic fuera
 	const { isClosing, closeAnimated, handleBackdropClick } = useModalOverlay(onClose, disableBackdropClick);
 
@@ -91,15 +95,15 @@ export default function ModalLayout({
 			isClosing={isClosing}
 			onBackdropClick={handleBackdropClick}
 			sheetOnMobile
-			ariaLabelledby="modal-title"
-			ariaDescribedby={subtitle ? "modal-description" : undefined}
+			ariaLabelledby={`${id}-title`}
+			ariaDescribedby={subtitle ? `${id}-description` : undefined}
 		>
 			<div className={`${styles.card} ${danger ? styles.danger : ""}`}>
 				<div className={styles.tab} aria-hidden="true">
 					{tab}
 				</div>
 				<div className={styles.sheet}>
-					<ModalShellHeader title={title} subtitle={subtitle} danger={danger} onClose={closeAnimated} />
+					<ModalShellHeader id={id} title={title} subtitle={subtitle} danger={danger} onClose={closeAnimated} />
 
 					<ContentWrapper className={styles.formWrapper} {...wrapperProps}>
 						<div className={styles.body}>{children}</div>

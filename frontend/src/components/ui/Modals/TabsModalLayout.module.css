@@ -81,6 +81,11 @@
 	box-shadow: 4px 4px 0 rgba(31, 90, 94, 0.35);
 }
 
+.input:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 1px;
+}
+
 @media (max-width: 560px) {
 	.tabList {
 		margin: 8px 18px 0;

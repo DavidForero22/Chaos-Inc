@@ -3,9 +3,9 @@
 export default function GameTheme() {
 	return (
 		<section aria-labelledby="theme-title">
-			<h3 id="theme-title" className="text-2xl font-bold mb-4 text-gray-800">
+			<h2 id="theme-title" className="text-2xl font-bold mb-4 text-gray-800">
 				1. Descripción
-			</h3>
+			</h2>
 			<div className="space-y-3 text-gray-700 leading-relaxed">
 				<p>
 					<strong>Chaos Resources</strong> es un juego de cartas de engaño, astucia y

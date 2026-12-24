@@ -1,6 +1,7 @@
 // src/components/ui/AnimatedOverlay.tsx
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useDialogFocus } from "../../hooks/ui/useDialogFocus.ts";
 import styles from "./AnimatedOverlay.module.css";
 
 interface AnimatedOverlayProps {
@@ -25,8 +26,13 @@ export default function AnimatedOverlay({
 	ariaDescribedby,
 	sheetOnMobile = false,
 }: AnimatedOverlayProps) {
+	const boxRef = useRef<HTMLDivElement>(null);
+	useDialogFocus(boxRef);
+
 	return (
 		<div
+			ref={boxRef}
+			tabIndex={-1}
 			className={`${styles.overlay} ${sheetOnMobile ? styles.sheetOnMobile : ""} ${isClosing ? styles.fadeOut : styles.fadeIn}`}
 			onClick={onBackdropClick}
 			role={role}

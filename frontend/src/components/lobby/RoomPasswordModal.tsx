@@ -39,6 +39,7 @@ export default function RoomPasswordBoard({
 				</label>
 				<input
 					id="room-password"
+					autoComplete="off"
 					type="password"
 					className="w-full p-3 border-2 border-gray-400 rounded outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-400 font-mono text-center text-xl bg-transparent"
 					placeholder="••••••••"

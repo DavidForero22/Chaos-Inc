@@ -50,7 +50,7 @@ export default function CreateUserModal({
     >
       <div className="flex flex-col gap-4 py-2">
         {error && (
-          <div className="border-2 border-[#d32f2f] bg-[#d32f2f]/10 p-3">
+          <div className="border-2 border-[#d32f2f] bg-[#d32f2f]/10 p-3" role="alert">
             <p className="text-sm font-bold text-[#b71c1c] font-mono">{error}</p>
           </div>
         )}
@@ -63,8 +63,9 @@ export default function CreateUserModal({
           </label>
           <input
             id="create-username"
+            autoComplete="off"
             type="text"
-            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 outline-none focus:border-[#295c60]"
+            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[#1f5a5e]"
             value={createData.username}
             onChange={(e) =>
               setCreateData({ ...createData, username: e.target.value })
@@ -82,8 +83,9 @@ export default function CreateUserModal({
           </label>
           <input
             id="create-email"
+            autoComplete="off"
             type="email"
-            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 outline-none focus:border-[#295c60]"
+            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[#1f5a5e]"
             value={createData.email}
             onChange={(e) =>
               setCreateData({ ...createData, email: e.target.value })
@@ -101,8 +103,9 @@ export default function CreateUserModal({
           </label>
           <input
             id="create-password"
+            autoComplete="new-password"
             type="password"
-            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 outline-none focus:border-[#295c60]"
+            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[#1f5a5e]"
             value={createData.password}
             onChange={(e) =>
               setCreateData({ ...createData, password: e.target.value })
@@ -121,7 +124,7 @@ export default function CreateUserModal({
           </label>
           <select
             id="create-role"
-            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 outline-none cursor-pointer"
+            className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-1 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[#1f5a5e] cursor-pointer"
             value={createData.role}
             onChange={(e) =>
               setCreateData({ ...createData, role: e.target.value })

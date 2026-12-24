@@ -191,7 +191,7 @@ export default function RoomsPage() {
 	}
 
 	return (
-		<main className="pb-6">
+		<div className="pb-6">
 			<header className={styles.top}>
 				<h1 className={`ar-titulo ${styles.title}`}>Salas</h1>
 				<input
@@ -274,6 +274,6 @@ export default function RoomsPage() {
 					onSubmit={(password) => join(target, password)}
 				/>
 			)}
-		</main>
+		</div>
 	);
 }

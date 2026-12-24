@@ -1,33 +1,52 @@
-// src/components/ui/OrientationWarning.tsx
+// src/components/game/ui/OrientationWarning.tsx
+// En vertical, recomienda girar el móvil. Es un consejo: se puede seguir jugando sin girarlo.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
+
+/** Se recuerda mientras no se recargue la web, también entre partidas */
+let dismissed = false;
 
 export function OrientationWarning() {
 	const [isPortrait, setIsPortrait] = useState(false);
+	const [isDismissed, setIsDismissed] = useState(dismissed);
 
 	useEffect(() => {
-		const checkOrientation = () => {
-			// Consideramos portrait si el alto es mayor que el ancho
-			setIsPortrait(window.innerHeight > window.innerWidth);
-		};
-
-		window.addEventListener("resize", checkOrientation);
-		checkOrientation(); // Comprobación inicial
-
-		return () => window.removeEventListener("resize", checkOrientation);
+		const query = window.matchMedia("(orientation: portrait)");
+		const update = () => setIsPortrait(query.matches);
+		query.addEventListener("change", update);
+		update();
+		return () => query.removeEventListener("change", update);
 	}, []);
 
-	if (!isPortrait) return null;
+	if (!isPortrait || isDismissed) return null;
+
+	return (
+		<RotateDialog
+			onDismiss={() => {
+				dismissed = true;
+				setIsDismissed(true);
+			}}
+		/>
+	);
+}
+
+function RotateDialog({ onDismiss }: { onDismiss: () => void }) {
+	const boxRef = useRef<HTMLDivElement>(null);
+	useDialogFocus(boxRef);
 
 	return (
 		<div
-			className="fixed inset-0 z-9999 bg-[#2c1a12] text-[#d2d4d1] flex flex-col items-center justify-center p-8 text-center"
-			role="alert"
-			aria-live="assertive"
-			aria-atomic="true"
+			ref={boxRef}
+			tabIndex={-1}
+			className="fixed inset-0 z-9999 bg-[#2c1a12] text-[#d2d4d1] flex flex-col items-center justify-center p-8 text-center outline-none"
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="rotate-title"
+			aria-describedby="rotate-text"
 		>
 			<svg
-				className="w-24 h-24 mb-8 animate-pulse text-[#c19a6b]"
+				className="w-24 h-24 mb-8 animate-pulse motion-reduce:animate-none text-[#c19a6b]"
 				fill="none"
 				stroke="currentColor"
 				viewBox="0 0 24 24"
@@ -40,12 +59,19 @@ export function OrientationWarning() {
 					d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
 				/>
 			</svg>
-			<h1 className="text-2xl font-black uppercase tracking-widest mb-4">
-				Rotación Requerida
-			</h1>
-			<p className="text-lg opacity-80">
-				Por favor, gira tu dispositivo para entrar a la oficina.
+			<h2 id="rotate-title" className="text-2xl font-black uppercase tracking-widest mb-4">
+				Mejor en horizontal
+			</h2>
+			<p id="rotate-text" className="text-lg opacity-80">
+				Gira tu dispositivo para ver la mesa entera.
 			</p>
+			<button
+				type="button"
+				onClick={onDismiss}
+				className="mt-8 px-5 py-3 border-2 border-[#d2d4d1] font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+			>
+				Seguir en vertical
+			</button>
 		</div>
 	);
 }

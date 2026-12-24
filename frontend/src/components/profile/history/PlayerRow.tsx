@@ -26,7 +26,6 @@ export function PlayerRow({ player }: PlayerRowProps) {
 						<Link
 							to={`/profile/${player.userId}`}
 							className={styles.profileLink}
-							aria-label={`Ver perfil de ${player.displayName}${isUser ? " (TÚ)" : ""}`}
 						>
 							{player.displayName}
 						</Link>

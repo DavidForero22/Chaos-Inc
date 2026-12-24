@@ -3,15 +3,15 @@
 export default function BoardLayout() {
 	return (
 		<section aria-labelledby="board-title">
-			<h3 id="board-title" className="text-2xl font-bold mb-4 text-gray-800">
+			<h2 id="board-title" className="text-2xl font-bold mb-4 text-gray-800">
 				5. El Tablero de Juego
-			</h3>
+			</h2>
 			<p className="mb-6 text-gray-700">
 				Todo buen empleado debe conocer su puesto de trabajo. Durante la
 				partida, esta será tu interfaz:
 			</p>
 
-			<h4 className="font-bold mt-7 mb-3"> A. Jugadores</h4>
+			<h3 className="font-bold mt-7 mb-3"> A. Jugadores</h3>
 			<div className="mb-8 flex justify-center">
 				<img
 					src="/guide/ui-players.png"
@@ -28,7 +28,7 @@ export default function BoardLayout() {
 				(el temporizador amarillo).
 			</p>
 
-			<h4 className="font-bold mt-7 mb-3"> B. Información Personal</h4>
+			<h3 className="font-bold mt-7 mb-3"> B. Información Personal</h3>
 			<div className="mb-8 flex justify-center">
 				<img
 					src="/guide/ui-stats.png"
@@ -44,7 +44,7 @@ export default function BoardLayout() {
 				equipadas y los efectos de estado que te afecten.
 			</p>
 
-			<h4 className="font-bold mt-7 mb-3"> C. Tu Mano</h4>
+			<h3 className="font-bold mt-7 mb-3"> C. Tu Mano</h3>
 			<div className="mb-8 flex justify-center">
 				<img
 					src="/guide/ui-player-hand.png"
@@ -61,7 +61,7 @@ export default function BoardLayout() {
 				descarte) y <strong>Terminar Turno</strong>.
 			</p>
 
-			<h4 className="font-bold mt-7 mb-3"> D. Menú</h4>
+			<h3 className="font-bold mt-7 mb-3"> D. Menú</h3>
 			<div className="mb-8 flex justify-center">
 				<img
 					src="/guide/ui-buttons.png"
@@ -76,7 +76,7 @@ export default function BoardLayout() {
 				consultar la guía de iconos.
 			</p>
 
-			<h4 className="font-bold mt-7 mb-3"> E. Estado de la sala</h4>
+			<h3 className="font-bold mt-7 mb-3"> E. Estado de la sala</h3>
 			<div className="mb-8 flex justify-center">
 				<img
 					src="/guide/ui-room-status.png"

@@ -17,7 +17,7 @@ import { Toast } from "./components/ui/Toast/Toast.tsx";
 import { GlobalRoomManager } from "./components/lobby/GlobalRoomManager.tsx";
 import RoomJoinInterceptor from "./components/lobby/RoomJoinInterceptor.tsx";
 import LeaderboardPage from "./pages/leaderboard/LeaderboardPage.tsx";
-import ScrollToTop from "./components/ui/ScrollToTop.tsx";
+import RouteChange from "./components/ui/RouteChange.tsx";
 
 // -- IMPORTACIONES PEREZOSAS --
 // Solo se descargarán cuando el usuario intente acceder a esa ruta
@@ -38,6 +38,7 @@ const SecretRoomPage = lazy(() => import("./pages/info/SecretRoomPage.tsx"));
 const LegalNoticePage = lazy(() => import("./pages/legal/LegalNoticePage.tsx"));
 const PrivacyPage = lazy(() => import("./pages/legal/PrivacyPage.tsx"));
 const RulesPage = lazy(() => import("./pages/legal/RulesPage.tsx"));
+const AccessibilityPage = lazy(() => import("./pages/legal/AccessibilityPage.tsx"));
 
 // Páginas de Error (Lazy)
 const RoomNotFoundPage = lazy(
@@ -76,7 +77,7 @@ function App() {
 
 	return (
 		<Router>
-			<ScrollToTop />
+			<RouteChange />
 
 			{/* Suspense muestra el GlobalLoader mientras se descarga el JS de la página destino */}
 			<Suspense fallback={<PageTransitionLoader />}>
@@ -94,6 +95,7 @@ function App() {
 						<Route path="/legal" element={<LegalNoticePage />} />
 						<Route path="/privacy" element={<PrivacyPage />} />
 						<Route path="/rules" element={<RulesPage />} />
+						<Route path="/accessibility" element={<AccessibilityPage />} />
 
 						{/* ── Páginas de Error Explícitas ── */}
 						<Route path="/room-not-found" element={<RoomNotFoundPage />} />

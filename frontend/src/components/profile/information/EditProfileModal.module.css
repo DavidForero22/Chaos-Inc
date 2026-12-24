@@ -34,6 +34,11 @@
 	background-color: #fff;
 }
 
+.input:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 1px;
+}
+
 .inputDisabled {
 	background-color: #eaddc5;
 	color: #888;

@@ -3,9 +3,9 @@
 export default function TurnFlow() {
 	return (
 		<section aria-labelledby="flow-title">
-			<h3 id="flow-title" className="text-2xl font-bold mb-4 text-gray-800">
+			<h2 id="flow-title" className="text-2xl font-bold mb-4 text-gray-800">
 				4. Flujo de Turnos
-			</h3>
+			</h2>
 			<p className="mb-4 text-gray-700">
 				Cada turno se divide en tres fases. Los turnos tienen un tiempo límite,
 				no puedes quedarte decidiendo por mucho tiempo.

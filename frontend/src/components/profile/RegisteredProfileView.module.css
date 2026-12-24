@@ -26,7 +26,7 @@
 	letter-spacing: 0.05em;
 	border-radius: 8px 8px 0 0;
 	background: var(--cartulina-2);
-	color: var(--ar-tinta-2);
+	color: #3f464a; /* 4,5:1 sobre la cartulina oscura */
 	transform: translateY(4px);
 	transition: transform 0.12s;
 }

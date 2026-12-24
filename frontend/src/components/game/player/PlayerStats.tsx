@@ -85,7 +85,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 			<div className={styles.head}>
 				<Character look={me.look} mood={mood} className={styles.face} />
 				<div className={styles.who}>
-					<h3 className={styles.name}>{me.name}</h3>
+					<h2 className={styles.name}>{me.name}</h2>
 					<p className={styles.role} style={{ color: ROLE_INK[me.role] }}>
 						<span className="sr-only">Rol: </span>
 						{roleConfig.label}

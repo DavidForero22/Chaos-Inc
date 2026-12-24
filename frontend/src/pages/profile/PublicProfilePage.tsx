@@ -115,7 +115,7 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 	};
 
 	return (
-		<main>
+		<div>
 			<ProfileProvider
 				userId={Number(userId)}
 				notMyProfile={!isMe}
@@ -132,6 +132,6 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 			>
 				<RegisteredProfileView />
 			</ProfileProvider>
-		</main>
+		</div>
 	);
 }

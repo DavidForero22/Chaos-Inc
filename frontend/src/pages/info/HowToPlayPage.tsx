@@ -95,7 +95,7 @@ export default function HowToPlayPage() {
 	}, [current]);
 
 	return (
-		<main className={styles.manual}>
+		<div className={styles.manual}>
 			<PageTitle
 				title="Cómo jugar"
 				kicker="Manual del empleado · Prohibido leerlo en horario laboral"
@@ -129,6 +129,6 @@ export default function HowToPlayPage() {
 				<hr />
 				<BoardLayout />
 			</div>
-		</main>
+		</div>
 	);
 }

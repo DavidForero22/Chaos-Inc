@@ -129,7 +129,7 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 
 			<div className={styles.plate}>
 				<div className={styles.row}>
-					<h3 className={styles.name}>{player.name}</h3>
+					<h2 className={styles.name}>{player.name}</h2>
 					{player.role === "boss" && <span className={styles.boss}>Jefe</span>}
 				</div>
 

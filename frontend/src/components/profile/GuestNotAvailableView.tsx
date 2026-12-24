@@ -11,7 +11,7 @@ export default function GuestNotAvailableView({
 	username,
 }: GuestNotAvailableViewProps) {
 	return (
-		<main
+		<div
 			className={styles.wrapper}
 			role="alert"
 			aria-live="assertive"
@@ -37,6 +37,6 @@ export default function GuestNotAvailableView({
 				partidas ni estadísticas permanentes. Estos perfiles son eliminados
 				automáticamente y no pueden ser consultados por otros usuarios.
 			</div>
-		</main>
+		</div>
 	);
 }

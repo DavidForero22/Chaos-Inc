@@ -210,7 +210,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const canStart = isOwner && missing === 0;
 
 	return (
-		<main className="pb-6">
+		<div className="pb-6">
 			<div className={styles.room}>
 				<MeetingRoomScene className={styles.scene} />
 
@@ -319,6 +319,6 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 			</div>
 
 			{showSettings && <EditRoomModal room={room} onClose={() => setShowSettings(false)} />}
-		</main>
+		</div>
 	);
 }
