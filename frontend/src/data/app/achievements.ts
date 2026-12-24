@@ -158,7 +158,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Despido Improcedente",
 		technicalDescription:
 			"Gana estando eliminado, habiendo eliminado antes a alguien.",
-		lore: "Hoy me han despedido. O quizá ayer. No lo sé. Recibí un aviso por Slack... Pero no quiere decir nada. Quizá haya sido ayer.",
+		lore: "Hoy me han despedido. O quizá ayer. No lo sé.",
 		image: "/achievements/provisional/ach_ghost_hours.svg",
 		active: true,
 	},
@@ -238,7 +238,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Una de los Nuestros",
 		technicalDescription:
 			"Gana como Becaria dando el golpe final al Jefe y sin haber eliminado a nadie más.",
-		lore: "¡Podría ser cualquiera de nosotros! ¡Podrías ser tú! ¡Podría ser yo! Incluso podría ser... *le lanzan una taza a la cara*",
+		lore: "¡Podría ser cualquiera de nosotros! ¡Podrías ser tú! ¡Podría ser yo! Incluso podría ser...",
 		image: "/achievements/provisional/ach_clean_hands.svg",
 		active: true,
 	},
