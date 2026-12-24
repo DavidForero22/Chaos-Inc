@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { useAuthStore } from "../../store/auth/useAuthStore";
+import { announceAchievements } from "../../store/ui/useAchievementNotificationStore";
 import { ROLE_CONFIG, type DisplayableRole } from "../../data/game/roles";
 import {
 	RESULT_CONFIG,
@@ -112,6 +113,7 @@ export function useGalleryData() {
 			.then((res) => {
 				const next = buildAlbum(res.data.data || res.data);
 				cache = { userId, album: next };
+				announceAchievements(res.data.newAchievements);
 				if (active) {
 					setAlbum(next);
 					setError(null);

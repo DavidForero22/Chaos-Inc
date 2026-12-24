@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Redis;
 
 class CardEffectService
 {
-    public function applyAttack(string $roomId, int $playerId, int $targetId, bool $ownStapler = false): void
+    public function applyAttack(string $roomId, int $playerId, int $targetId): void
     {
         $playerTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
         $targetHandKey      = "room:{$roomId}:player:{$targetId}:hand";
@@ -45,7 +45,6 @@ class CardEffectService
                 'attack_token' => $attackToken,
                 'attacker'     => $playerId,
                 'target'       => $targetId,
-                'own_stapler'  => $ownStapler ? 1 : 0,
             ]);
 
             ResolveSingleAttackJob::dispatch(
@@ -59,8 +58,7 @@ class CardEffectService
             app(CombatService::class)->applyDamageAndCheck(
                 $roomId,
                 $playerId,
-                $targetId,
-                ownStapler: $ownStapler
+                $targetId
             );
         }
     }
@@ -106,10 +104,6 @@ class CardEffectService
         array_splice($targetCards, $randomIndex, 1);
 
         Redis::set($targetHandKey, json_encode($targetCards));
-
-        // Recordar a quién se le quitó (logro «Con tu Propia Grapadora»)
-        $stolenCard['stolen_by']   = $playerId;
-        $stolenCard['stolen_from'] = $targetId;
 
         $myCards = json_decode(
             Redis::get($playerHandKey) ?: '[]',
@@ -459,9 +453,6 @@ class CardEffectService
 
                 // Eliminar del objetivo
                 array_splice($hand, $randomIndex, 1);
-
-                // Este robo no es un «Robo»: la carta deja de recordar un robo anterior
-                unset($stolenCard['stolen_by'], $stolenCard['stolen_from']);
 
                 // Añadir al botín general
                 $stolenCards[] = $stolenCard;

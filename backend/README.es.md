@@ -242,7 +242,7 @@ Todas las rutas cuelgan de `/api/v1` (excepto las de OAuth y `sanctum/csrf-cooki
 | **Salas** | `POST /rooms`, `PUT /rooms/{id}`, `POST /rooms/{id}/join`, `/leave`, `/kick`, `/report-disconnect` | Autenticado (límite `game-actions`) |
 | **Partida** | `POST /rooms/{id}/start`, `/sync`, `/action`, `/end-turn`, `/react`, `/react-multi`, `/react-discard`, `/discard`, `/discard-perks`, `/luck-challenge` | Autenticado + *game token* |
 | **Depuración** | `POST /rooms/{id}/debug` | Autenticado + sala de depuración |
-| **Sesión y perfil** | `GET /me`, `GET /me/games`, `POST /logout`, `/logout-all`, `GET/PUT /users/{user}`, `PUT /users/{user}/look`, `DELETE /users/{user}` | Autenticado |
+| **Sesión y perfil** | `GET /me`, `GET /me/games`, `GET /me/pieces`, `POST /logout`, `/logout-all`, `GET/PUT /users/{user}`, `PUT /users/{user}/look`, `DELETE /users/{user}` | Autenticado |
 | **Autenticación social** | `DELETE /users/{user}/social/{provider}` (más las rutas `/auth/{provider}/…` de `web.php`) | Autenticado |
 | **Amistades** | `GET /friends`, `/friends/pending`, `/friends/sent`, `POST /friends/{user}/request\|accept\|reject\|cancel`, `DELETE /friends/{user}` | Autenticado |
 | **Partidas e historial** | `GET /games`, `/games/{game}`, `/users/{user}/games` | Autenticado |

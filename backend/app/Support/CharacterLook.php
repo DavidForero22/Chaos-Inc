@@ -3,6 +3,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Validation\Rule;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -16,16 +17,32 @@ final class CharacterLook
 {
     public const PIECES = [
         'gender'  => ['hombre', 'mujer'],
-        'head'    => ['cuadrada', 'larga', 'ancha', 'pera'],
+        'head'    => ['cuadrada', 'larga', 'ancha', 'pera', 'chad'],
         'skin'    => ['#f0c9a8', '#d99a86', '#c98a5a', '#8a5a3c', '#5e3c2b', '#a98bb0', '#86a69c', '#e2c25a'],
-        'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'larga', 'media', 'mono', 'coleta'],
+        'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'larga', 'media', 'mono', 'coleta', 'chad'],
         'tint'    => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
         'facial'  => ['nada', 'bigote', 'perilla', 'barba'],
-        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco'],
+        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'hawaiana'],
         'color'   => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
-        'glasses' => ['nada', 'pasta', 'monoculo', 'sol'],
-        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'corona', 'fiesta'],
-        'mood'    => ['neutral', 'enfadado', 'distraido', 'tonto'],
+        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'bigshot', 'empollon', 'pasamontanas', 'puro'],
+        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'corona', 'fiesta', 'sheriff'],
+        'mood'    => ['neutral', 'enfadado', 'distraido', 'tonto', 'codicioso', 'herido', 'triste', 'empanado', 'traumatizado'],
+    ];
+
+    /** Requisito que no es un logro: haber ganado alguna partida, con el rol que sea */
+    private const ANY_WIN = 'win';
+
+    /** Requisito del platino: tener todos los logros publicados */
+    private const PLATINUM = 'platinum';
+
+    /** Piezas que hay que ganarse y el logro que las abre. La misma lista está en pieces.ts */
+    public const LOCKED = [
+        'head'    => ['chad' => self::PLATINUM],
+        'hair'    => ['chad' => self::PLATINUM],
+        'outfit'  => ['hawaiana' => 'ach_open_bar'],
+        'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss'],
+        'hat'     => ['corona' => self::ANY_WIN, 'fiesta' => 'ach_company_birthday', 'sheriff' => 'ach_last_unionist'],
+        'mood'    => ['codicioso' => 'ach_luck', 'herido' => 'ach_one_hp', 'triste' => 'ach_fired_by_boss', 'empanado' => 'ach_no_defense', 'traumatizado' => 'ach_failed_mass_attack'],
     ];
 
     /** Reglas para guardar un personaje entero, sin piezas de más ni de menos */
@@ -49,16 +66,81 @@ final class CharacterLook
         $pick   = fn(array $options) => $options[$random->getInt(0, count($options) - 1)];
         $chance = fn(int $percent) => $random->getInt(1, 100) <= $percent;
 
-        $look = array_map($pick, self::PIECES);
+        // Las piezas que hay que ganarse no le tocan a nadie. «corona» y «fiesta» siguen en el
+        // sorteo porque antes eran libres: quitarlas le cambiaría la figura a quien ya tiene la suya
+        $look = [];
+        foreach (self::PIECES as $piece => $options) {
+            $locked       = array_diff(array_keys(self::LOCKED[$piece] ?? []), ['corona', 'fiesta']);
+            $look[$piece] = $pick(array_values(array_diff($options, $locked)));
+        }
         $man  = $look['gender'] === 'hombre';
 
         $look['mood'] = 'neutral';
         $look['hair'] = $pick(array_slice(self::PIECES['hair'], $man ? 0 : 4, 4));
         if (!$man || $chance(50)) $look['facial'] = 'nada';
         if ($chance(60)) $look['glasses'] = 'nada';
-        if ($chance(75)) $look['hat'] = 'nada';
+        if ($chance(75) || isset(self::LOCKED['hat'][$look['hat']])) $look['hat'] = 'nada';
 
         return $look;
+    }
+
+    /**
+     * Piezas especiales que el jugador ya se ha ganado, como «hat.corona».
+     * Los invitados no guardan progreso, así que no tienen ninguna.
+     *
+     * @return string[]
+     */
+    public static function unlockedBy(User $user): array
+    {
+        if ($user->is_guest) {
+            return [];
+        }
+
+        $met = $user->achievements()->pluck('achievements.id')->all();
+
+        if ($user->games()->wherePivot('is_guest', false)->wherePivot('has_won', true)->exists()) {
+            $met[] = self::ANY_WIN;
+        }
+
+        // Los retirados no están en la lista, así que no hacen falta
+        $published = array_diff(config('game.achievements.all'), config('game.achievements.pending', []));
+        if (!array_diff($published, $met)) {
+            $met[] = self::PLATINUM;
+        }
+
+        $unlocked = [];
+        foreach (self::LOCKED as $piece => $options) {
+            foreach ($options as $value => $requirement) {
+                if (in_array($requirement, $met, true)) $unlocked[] = "{$piece}.{$value}";
+            }
+        }
+
+        return $unlocked;
+    }
+
+    /**
+     * Piezas del personaje que el jugador todavía no se ha ganado (pieza => valor).
+     */
+    public static function missing(array $look, User $user): array
+    {
+        $special = array_filter(
+            $look,
+            fn($value, $piece) => isset(self::LOCKED[$piece][$value]),
+            ARRAY_FILTER_USE_BOTH
+        );
+
+        // Casi nadie lleva piezas especiales: sin ellas no hace falta consultar nada
+        if (!$special) {
+            return [];
+        }
+
+        $unlocked = self::unlockedBy($user);
+
+        return array_filter(
+            $special,
+            fn($value, $piece) => !in_array("{$piece}.{$value}", $unlocked, true),
+            ARRAY_FILTER_USE_BOTH
+        );
     }
 
     /** Lee un personaje guardado como texto en Redis. Null si no lo hay o no es válido */

@@ -9,18 +9,18 @@ Todos están publicados con un [icono provisional](achievements.es.md#iconos-pro
 | Hecho | ID | Logro | Qué dibujar |
 | :-: | --- | --- | --- |
 | ☐ | `ach_open_bar` | Barra Libre | Un grifo de cerveza instalado en la fotocopiadora y una cola de empleados agotados y magullados con sus tazas. |
-| ☐ | `ach_employee_manual` | Se Leyó el Manual | Un empleado sepultado bajo un manual gigante lleno de pósits de colores, con un objeto distinto asomando entre las páginas. |
+| ☐ | `ach_library_rat` | Ratón de Biblioteca | Un ratón con gafas de empollón enormes, pálido y rodeado de álbumes, mirando con desconfianza un trozo de césped por la ventana. |
 | ☐ | `ach_ghost_hours` | Despido Improcedente | Un empleado en la playa a pleno sol, con corbata y la caja de sus cosas, mirando sin emoción un aviso de despido en el móvil. (*El extranjero*) |
 | ☐ | `ach_grudge` | Rencor Laboral | Una libreta titulada «Lista» con un único nombre rodeado cien veces. |
 | ☐ | `ach_bodyguard` | Lamebotas con Dientes | Un perrito faldero con traje sirviéndole una caña a un Jefe cubierto de tiritas, mientras enseña los dientes a quien mira. |
-| ☐ | `ach_own_stapler` | Con tu Propia Grapadora | Alguien recibiendo un grapazo mientras señala indignado la etiqueta con su propio nombre. |
+| ☐ | `ach_company_birthday` | Aniversario de la Empresa | La oficina con gorros de fiesta alrededor de una tarta con una sola vela, mientras alguien les pasa la factura. |
 | ☐ | `ach_empty_desk` | Política de Mesas Limpias | Dos escritorios completamente pelados, con sus dueños mirando el hueco donde estaba la silla. |
 | ☐ | `ach_no_confidence` | Moción de Censura | Una vecina con bata y bolso increpando al Jefe con el dedo en alto mientras él se marcha con su caja y su puro. (*Aquí no hay quien viva*) |
 | ☐ | `ach_collective_agreement` | Rebelión en la empresa | Tres huelguistas brindando en la mesa del Jefe con hocico de cerdo y corbata, mientras el resto mira por la ventana. (*Rebelión en la granja*) |
 | ☐ | `ach_bathroom_layoff` | Finiquito en el Retrete | La puerta de un baño con unos pies asomando y un sobre de finiquito deslizándose por debajo. |
 | ☐ | `ach_burnout_back` | Alta Voluntaria | Un empleado saliendo en bata de la enfermería, radiante, arrastrando un gotero lleno de té. |
 | ☐ | `ach_clean_hands` | Una de los Nuestros | La Becaria con pasamontañas dando una charla ante la oficina, justo cuando una taza le vuela hacia la cara. (*Meet the Spy*) |
-| ☐ | `ach_boss_instinct` | A los Pelotas no se les Toca | El Jefe con los ojos vendados repartiendo grapazos que rodean perfectamente a su adulador. |
+| ☐ | `ach_fired_by_boss` | Así Me lo Pagas | El Secretario con ojos de cachorro y la taza de «Mejor jefe del mundo» rota en las manos, mientras el Jefe le grapa el despido en la corbata. |
 | ☐ | `ach_middle_manager` | Consecuencias imprevistas | Un hombre pálido de traje con maletín, ajustándose la corbata en un pasillo mientras la oficina se ha quedado congelada detrás. (*Half-Life 2*) |
 | ☐ | `ach_group_raid` | Dos Expedientes, un Sello | Un sello enorme de «DESPEDIDO» aplastando dos expedientes, con dos pares de zapatos asomando. |
 | ☐ | `ach_triple_kill` | BIG SHOT | Un vendedor marioneta colgado de cables, con gafas de dos colores y alas, volando a carcajadas sobre tres empleados fulminados. (*Deltarune*) |

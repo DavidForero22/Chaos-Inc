@@ -64,6 +64,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 - Los logros de **fin de partida** solo se evalúan para quien **ha ganado** (el bloque está dentro de `if ($player['has_won'])`), salvo que el nuevo logro se coloque fuera de ese bloque.
 - Los logros **no son retroactivos**: se conceden al jugar a partir de que existan.
 - Las partidas **canceladas** no evalúan logros.
+- Dos logros se consiguen [fuera de la partida](#logros-fuera-de-la-partida): el del cumpleaños y el de la galería.
 
 ---
 
@@ -95,25 +96,53 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | ID | Título | Condición |
 | --- | --- | --- |
 | `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con un solo Viernes de Cañas. |
-| `ach_employee_manual` | Se Leyó el Manual | Jugar al menos una vez las 14 cartas del mazo base, sumando partidas. |
 | `ach_ghost_hours` | Despido Improcedente | Ganar estando eliminado, habiendo eliminado antes a alguien. |
 | `ach_grudge` | Rencor Laboral | Eliminar al primer jugador que te causó estrés (se gane o no). |
 | `ach_bodyguard` | Lamebotas con Dientes | Quitar 99 puntos de estrés en total a Jefes siendo Secretario. |
-| `ach_own_stapler` | Con tu Propia Grapadora | Causar estrés a un rival con un Ataque que le robaste con Robo. |
 | `ach_empty_desk` | Política de Mesas Limpias | En un mismo turno, dejar sin cartas a 2 jugadores con Robo, Monos Locos o Sabotaje. |
 | `ach_no_confidence` | Moción de Censura | Dar el golpe final al Jefe siendo Sindicalista. |
 | `ach_collective_agreement` | Rebelión en la empresa | Ganar como Sindicalista en mesa de 6 con los tres vivos y conectados. |
 | `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminar a quien ha perdido el turno por tu Laxante, antes de que vuelva a jugar. |
 | `ach_burnout_back` | Alta Voluntaria | Quedarse con 1 punto de vida y ganar terminando con 3 o más. |
 | `ach_clean_hands` | Una de los Nuestros | Ganar como Becaria eliminando al Jefe y a nadie más. |
-| `ach_boss_instinct` | A los Pelotas no se les Toca | Ganar como Jefe, en mesa de 4 o más, sin estresar al Secretario. |
+| `ach_fired_by_boss` | Así Me lo Pagas | Que el Jefe (o el jefe interino) te elimine siendo Secretario (se gane o no). |
 | `ach_middle_manager` | Consecuencias imprevistas | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Viernes de Cañas y después Inspección Sorpresa en el mismo turno (se gane o no). |
 
+### Logros fuera de la partida
+
+| ID | Título | Condición | Cuándo se evalúa |
+| --- | --- | --- | --- |
+| `ach_company_birthday` | Aniversario de la Empresa | Conectarse el 19 de febrero (hora de Madrid), el día del primer commit del proyecto en 2026. | Al iniciar sesión y al cargar la web (`GET /me`) |
+| `ach_library_rat` | Ratón de Biblioteca | Tener toda la galería: 17 cartas, 4 roles, 7 extras y 3 finales. El de partida cancelada no se exige, para que nadie cancele partidas a propósito. | Fin de partida, ya guardada, y al abrir la galería |
+
+Están en `evaluateLoginAchievements` y `evaluateGalleryAchievements`, y llegan al navegador en el campo `newAchievements` de la respuesta.
+
+### Piezas del personaje que se desbloquean
+
+| Pieza | Se consigue con |
+| --- | --- |
+| Corona | Ganar una partida con cualquier rol (no es un logro) |
+| Gorro de fiesta | `ach_company_birthday` |
+| Sombrero de sheriff | `ach_last_unionist` |
+| Gafas de pez gordo | `ach_triple_kill` |
+| Gafas de empollón | `ach_library_rat` |
+| Camisa hawaiana | `ach_open_bar` |
+| Gesto codicioso | `ach_luck` |
+| Gesto herido | `ach_one_hp` |
+| Gesto triste | `ach_fired_by_boss` |
+| Gesto traumatizado | `ach_failed_mass_attack` |
+| Gesto empanado | `ach_no_defense` |
+| Pasamontañas | `ach_clean_hands` |
+| Puro | `ach_win_boss` |
+| Cabeza y pelo de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya las llevaba las conserva |
+
+La lista que manda es `LOCKED`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php): el servidor rechaza guardar una pieza sin ganar. `LOCKS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. Si la administración retira un logro, su pieza vuelve a la básica.
+
 Las marcas que se anotan durante la partida las escribe [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-**Logros retirados:** `ach_dodge_master` (Eso No es de mi Departamento) y `ach_advance_booking` (Reserva Anticipada). Ya no se conceden ni se muestran, pero sus filas siguen en la base de datos de las instalaciones anteriores: quien los tuviera no pierde *extras* de la galería. No reutilices esos IDs.
+**Logros retirados:** `ach_dodge_master` (Eso No es de mi Departamento), `ach_advance_booking` (Reserva Anticipada), `ach_employee_manual` (Se Leyó el Manual), `ach_own_stapler` (Con tu Propia Grapadora) y `ach_boss_instinct` (A los Pelotas no se les Toca). Ya no se conceden ni se muestran, pero sus filas siguen en la base de datos de las instalaciones anteriores: quien los tuviera no pierde *extras* de la galería. No reutilices esos IDs.
 
 ### Iconos provisionales
 
@@ -264,14 +293,14 @@ Ejemplo guía: desbloquear *BIG SHOT* (`ach_triple_kill`, «Elimina a 3 jugadore
 
 El ID es una cadena en minúsculas con prefijo `ach_` (por ejemplo `ach_triple_kill`). **Una vez publicado, no se cambia** (queda guardado en `achievement_user`).
 
-Añádelo a [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php):
+Añádelo a la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), que es la que guarda `AchievementSeeder` y la que pide el platino:
 
 ```php
-$achievements = [
+'all' => [
     // …
-    ['id' => 'ach_one_hp'],
-    ['id' => 'ach_mi_nuevo_logro'],   // ← nuevo
-];
+    'ach_one_hp',
+    'ach_mi_nuevo_logro',   // ← nuevo
+],
 ```
 
 Y ejecútalo (usa `insertOrIgnore`, por lo que es seguro repetirlo):
@@ -416,7 +445,7 @@ Siguiendo el ejemplo de *Suerte*:
 ## 9. Lista de comprobación final
 
 - [ ] ID `ach_…` único y en minúsculas.
-- [ ] Añadido a `AchievementSeeder` y *seeder* ejecutado.
+- [ ] Añadido a la lista `all` de `config/game/achievements.php` y *seeder* ejecutado.
 - [ ] Condición escrita en `evaluateEndGameAchievements` o `evaluateMidGameAchievements`.
 - [ ] Si necesita datos nuevos: estadística inicializada, incrementada e incluida en `$playersData`.
 - [ ] Si es a mitad de partida: se emite `RoomStateUpdated` con `achievementsUnlocked`.

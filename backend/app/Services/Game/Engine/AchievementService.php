@@ -5,12 +5,70 @@ namespace App\Services\Game\Engine;
 
 use App\Models\GameUser;
 use App\Models\User;
+use App\Services\GalleryService;
 use Illuminate\Support\Facades\DB;
 
 class AchievementService
 {
     /** Estrés que hay que quitar a Jefes, sumando partidas, para «Lamebotas con Dientes» */
     private const BODYGUARD_HEALING = 99;
+
+    /** Cumpleaños del juego (mes-día): su primer commit es del 19 de febrero de 2026 */
+    private const BIRTHDAY = '02-19';
+
+    public function __construct(private readonly GalleryService $galleryService) {}
+
+    /**
+     * Concede un logro fuera de la partida. Devuelve true solo la primera vez, aunque
+     * lleguen dos peticiones a la vez.
+     */
+    private function grant(User $user, string $achievementId): bool
+    {
+        if ($user->is_guest || in_array($achievementId, config('game.achievements.pending', []), true)) {
+            return false;
+        }
+
+        $now = now();
+
+        return DB::table('achievement_user')->insertOrIgnore([
+            'user_id'        => $user->id,
+            'achievement_id' => $achievementId,
+            'unlocked_at'    => $now,
+            'created_at'     => $now,
+            'updated_at'     => $now,
+        ]) > 0;
+    }
+
+    /**
+     * Logros por conectarse. Devuelve los que acaba de conseguir.
+     *
+     * @return string[]
+     */
+    public function evaluateLoginAchievements(User $user): array
+    {
+        if (now('Europe/Madrid')->format('m-d') !== self::BIRTHDAY) {
+            return [];
+        }
+
+        return $this->grant($user, 'ach_company_birthday') ? ['ach_company_birthday'] : [];
+    }
+
+    /**
+     * Ratón de Biblioteca. Al terminar una partida hay que llamarlo cuando ya esté todo
+     * guardado: la galería se lee de la base de datos.
+     *
+     * @return string[]
+     */
+    public function evaluateGalleryAchievements(User $user): array
+    {
+        if ($user->is_guest || $user->achievements()->where('achievements.id', 'ach_library_rat')->exists()) {
+            return [];
+        }
+
+        return $this->galleryService->isComplete($user) && $this->grant($user, 'ach_library_rat')
+            ? ['ach_library_rat']
+            : [];
+    }
 
     /**
      * Evalúa los logros de final de partida para todos los jugadores.
@@ -137,12 +195,12 @@ class AchievementService
         $marks = [
             'open_bar'        => 'ach_open_bar',
             'grudge_settled'  => 'ach_grudge',
-            'own_stapler'     => 'ach_own_stapler',
             'empty_desk'      => 'ach_empty_desk',
             'bathroom_layoff' => 'ach_bathroom_layoff',
             'group_raid'      => 'ach_group_raid',
             'failed_mass_attack' => 'ach_failed_mass_attack',
             'cake_lie'        => 'ach_cake_lie',
+            'fired_by_boss'   => 'ach_fired_by_boss',
         ];
 
         $unlocked = array_values(array_filter(
@@ -205,13 +263,6 @@ class AchievementService
             $unlocked[] = 'ach_clean_hands';
         }
 
-        // A los Pelotas no se les Toca: tiene que haber un Secretario en la mesa
-        $hasSecretary = in_array('secretary', array_column($playersData, 'role'), true);
-
-        if ($role === 'boss' && $totalPlayers >= 4 && $hasSecretary && !$this->hasMark($player, 'hit_secretary')) {
-            $unlocked[] = 'ach_boss_instinct';
-        }
-
         // Consecuencias imprevistas: ganar sin estresar a nadie, a base de cartas de control
         $usage   = $player['card_details'] ?? [];
         $control = array_sum(array_map(
@@ -233,10 +284,6 @@ class AchievementService
     {
         $unlocked = [];
         $pending  = config('game.achievements.pending', []);
-
-        if (!in_array('ach_employee_manual', $pending, true) && $this->hasPlayedEveryCard($user, $player)) {
-            $unlocked[] = 'ach_employee_manual';
-        }
 
         // Partidas terminadas (las canceladas no cuentan), más la actual
         $gamesPlayed = 1 + DB::table('game_user')
@@ -263,27 +310,6 @@ class AchievementService
         }
 
         return $unlocked;
-    }
-
-    private function hasPlayedEveryCard(User $user, array $player): bool
-    {
-        // Las caóticas quedan fuera: no forman parte del mazo base
-        $required = array_column(array_filter(
-            config('game.cards.cards', []),
-            fn($card) => ($card['category'] ?? 'normal') !== 'chaotic'
-        ), 'id');
-
-        $played = DB::table('game_card_usage')
-            ->where('user_id', $user->id)
-            ->distinct()
-            ->pluck('card_id')
-            ->all();
-
-        foreach (array_keys($player['card_details'] ?? []) as $key) {
-            $played[] = (int) str_replace('card_', '', $key);
-        }
-
-        return empty(array_diff($required, $played));
     }
 
     private function hasMark(array $player, string $mark): bool

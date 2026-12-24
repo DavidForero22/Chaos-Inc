@@ -19,9 +19,8 @@ class CombatService
         int $attackerId,
         int $targetId,
         bool $massAttack = false,
-        bool $ownStapler = false,
     ): void {
-        if ($this->applyDamage($roomId, $attackerId, $targetId, $massAttack, $ownStapler)) {
+        if ($this->applyDamage($roomId, $attackerId, $targetId, $massAttack)) {
             $this->finalizationService->checkAndFinalizeVictory($roomId);
         }
     }
@@ -35,7 +34,6 @@ class CombatService
         int $attackerId,
         int $targetId,
         bool $massAttack = false,
-        bool $ownStapler = false,
     ): bool {
         // Una reacción que llega con la partida ya cerrada no hace nada
         if (Redis::hget("room:{$roomId}:state", 'game_over') == 1) {
@@ -63,7 +61,6 @@ class CombatService
             $newStress,
             $maxStress,
             $massAttack,
-            $ownStapler,
         );
 
         if ($newStress >= $maxStress) {

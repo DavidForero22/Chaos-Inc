@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { afterIntro } from "../../intro/afterIntro";
 
 export interface AchievementNotification {
 	id: string;
@@ -35,3 +36,9 @@ export const useAchievementNotificationStore =
 				notifications: state.notifications.filter((n) => n.id !== id),
 			})),
 	}));
+
+/** Avisa de los logros conseguidos fuera de la partida, cuando la animación de inicio ya no los tapa */
+export function announceAchievements(ids?: string[]) {
+	if (!ids?.length) return;
+	void afterIntro().then(() => ids.forEach((id) => useAchievementNotificationStore.getState().addAchievementNotification(id)));
+}

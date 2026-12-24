@@ -13,6 +13,12 @@ abstract class TestCase extends BaseTestCase
      */
     public function createApplication()
     {
+        // La caché, también en memoria. Con la de verdad, las pruebas gastan el límite de peticiones de
+        // los usuarios, y las que adelantan el reloj lo dejan agotado durante meses. Tiene que ir antes
+        // de arrancar: el limitador se queda con la caché que encuentra entonces
+        putenv('CACHE_STORE=array');
+        $_ENV['CACHE_STORE'] = $_SERVER['CACHE_STORE'] = 'array';
+
         $app = parent::createApplication();
         $db  = $app['config']['database.connections.' . $app['config']['database.default'] . '.database'];
 

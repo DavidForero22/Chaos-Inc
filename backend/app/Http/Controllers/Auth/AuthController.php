@@ -9,23 +9,36 @@ use App\Http\Requests\Auth\RegisterUserRequest;
 use Illuminate\Http\Request;
 use App\Http\Resources\UserResource;
 use App\Services\Auth\AuthService;
+use App\Services\Game\Engine\AchievementService;
+use App\Support\CharacterLook;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
     protected $authService;
+    protected AchievementService $achievementService;
 
-    public function __construct(AuthService $authService)
+    public function __construct(AuthService $authService, AchievementService $achievementService)
     {
         $this->authService = $authService;
+        $this->achievementService = $achievementService;
     }
 
     public function me(Request $request)
     {
         return response()->json([
-            'user' => new UserResource($request->user())
+            'user' => new UserResource($request->user()),
+            'newAchievements' => $this->achievementService->evaluateLoginAchievements($request->user()),
         ], 200);
+    }
+
+    /**
+     * Piezas especiales del personaje que ya ha desbloqueado.
+     */
+    public function pieces(Request $request)
+    {
+        return response()->json(['unlocked' => CharacterLook::unlockedBy($request->user())]);
     }
 
     public function register(RegisterUserRequest $request)
@@ -46,6 +59,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
+            'newAchievements' => $this->achievementService->evaluateLoginAchievements($user),
             'message' => 'Inicio de sesión correcto.'
         ], 200);
     }

@@ -70,8 +70,7 @@ class GameReactionService
             app(CombatService::class)->applyDamageAndCheck(
                 $roomId,
                 $attackerId,
-                $playerId,
-                ownStapler: ($pending['own_stapler'] ?? '0') === '1'
+                $playerId
             );
 
             Redis::del($pendingKey);

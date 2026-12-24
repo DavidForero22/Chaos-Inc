@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import api from "../api/axios";
 import { useAuthStore } from "../store/auth/useAuthStore.ts";
+import { announceAchievements } from "../store/ui/useAchievementNotificationStore.ts";
 
 export function useSessionGuard() {
 	const logout = useAuthStore((s) => s.logout);
@@ -55,6 +56,7 @@ export function useSessionGuard() {
 					me.joinedAt,
 					me.achievements,
 				);
+				announceAchievements(res.data.newAchievements);
 			} catch (err: any) {
 				const status = err?.response?.status;
 				// Si la cookie expiró o algo falló, limpiar y cerrar

@@ -102,13 +102,9 @@ class GameActionService
             Redis::hincrby($statsKey, 'passives_played', 1);
         }
 
-        // ¿Es un Ataque robado y va contra su antiguo dueño?
-        $ownStapler = (int) ($card['stolen_by'] ?? 0) === (int) $playerId
-            && (int) ($card['stolen_from'] ?? 0) === (int) $targetId;
-
         // Match de efecto
         match ($cardBaseId) {
-            1 => $this->cardEffectService->applyAttack($roomId, $playerId, $targetId, $ownStapler),
+            1 => $this->cardEffectService->applyAttack($roomId, $playerId, $targetId),
             2 => $this->cardEffectService->applyHeal($roomId, $playerId),
             4 => $this->cardEffectService->applySteal($roomId, $playerId, $targetId),
             5 => $this->cardEffectService->applyShield($roomId, $playerId),

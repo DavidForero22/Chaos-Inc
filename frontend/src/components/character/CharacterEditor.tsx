@@ -5,14 +5,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaArrowLeft, FaTimes } from "react-icons/fa";
+import { FaArrowLeft, FaLock, FaTimes } from "react-icons/fa";
 import api from "../../api/axios";
+import { ACHIEVEMENTS } from "../../data/app/achievements";
 import { useDialogFocus } from "../../hooks/ui/useDialogFocus";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useToastStore } from "../../store/ui/useToastStore";
 import { Character, type CharacterView } from "./Character";
-import { labelOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
+import { canWear, labelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
 import styles from "./CharacterEditor.module.css";
 
 /** Pestañas. Las piezas sin encuadre son muestras de color */
@@ -29,7 +30,7 @@ const TABS: { name: string; rows: { piece: Piece; label: string; view?: Characte
 
 /** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */
 function preview(look: CharacterLook, piece: Piece, value: string): CharacterLook {
-	const hidesGlasses = piece === "facial" || piece === "head" || piece === "mood";
+	const hidesGlasses = piece === "facial" || piece === "head" || piece === "mood" || (piece === "hair" && look.glasses === "pasamontanas");
 	return {
 		...look,
 		mood: "neutral",
@@ -37,6 +38,15 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 		glasses: hidesGlasses ? "nada" : look.glasses,
 		[piece]: value,
 	};
+}
+
+/** Cómo se consigue una pieza bloqueada */
+function howToUnlock(piece: Piece, value: string, isGuest: boolean) {
+	const lock = lockOf(piece, value);
+	const achievement = ACHIEVEMENTS.find((a) => a.id === lock);
+	const goals: Record<string, string> = { win: "Gana una partida con cualquier rol.", platinum: "Consigue el platino: todos los logros." };
+	const how = goals[lock ?? ""] ?? (achievement && `Logro «${achievement.title}»: ${achievement.technicalDescription}`);
+	return `${how ?? "Todavía no se puede conseguir."}${isGuest ? " Los invitados no guardan su progreso: necesitas una cuenta." : ""}`;
 }
 
 /** Lo que tarda la ventana en salir; coincide con la animación del CSS */
@@ -61,9 +71,25 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	const [status, setStatus] = useState<"editing" | "leaving" | "saving">("editing");
 	const [rolls, setRolls] = useState(0);
 	const [closing, setClosing] = useState(false);
+	const isGuest = useAuthStore((s) => s.isGuest);
+	/** Piezas especiales ganadas. Con null no se ha podido saber: no se bloquea nada y decide el servidor al guardar */
+	const [unlocked, setUnlocked] = useState<string[] | null>([]);
+	const [asked, setAsked] = useState<{ piece: Piece; value: string } | null>(null);
+	const isLocked = (piece: Piece, value: string) => unlocked !== null && saved[piece] !== value && !canWear(piece, value, unlocked);
 	const boxRef = useRef<HTMLDivElement>(null);
 	const askRef = useRef<HTMLDivElement>(null);
 	const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+	useEffect(() => {
+		let active = true;
+		api
+			.get("/me/pieces", { hideLoader: true } as any)
+			.then((res) => active && setUnlocked(res.data?.unlocked ?? null))
+			.catch(() => active && setUnlocked(null));
+		return () => {
+			active = false;
+		};
+	}, []);
 
 	const isAsking = status === "leaving";
 	useDialogFocus(boxRef, !isAsking);
@@ -140,6 +166,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	const goToTab = (index: number) => {
 		const next = (index + TABS.length) % TABS.length;
 		setTab(next);
+		setAsked(null);
 		tabRefs.current[next]?.focus();
 		tabRefs.current[next]?.scrollIntoView({ block: "nearest", inline: "center" });
 	};
@@ -163,7 +190,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 						type="button"
 						className={styles.random}
 						onClick={() => {
-							change(randomLook());
+							change(randomLook(undefined, unlocked ?? []));
 							setRolls(rolls + 1);
 						}}
 					>
@@ -203,15 +230,21 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 								<div className={view ? styles.grid : styles.colors}>
 									{optionsOf(piece).map((value) => {
 										const name = labelOf(piece, value, look.gender);
+										const locked = isLocked(piece, value);
 										const props = {
 											type: "button" as const,
 											"aria-pressed": look[piece] === value,
-											onClick: () => look[piece] !== value && change({ ...look, [piece]: value }),
+											onClick: () => {
+												setAsked(locked ? { piece, value } : null);
+												if (!locked && look[piece] !== value) change({ ...look, [piece]: value });
+											},
 										};
 										return view ? (
-											<button key={value} {...props}>
+											<button key={value} {...props} className={lockOf(piece, value) && `${styles.special} ${locked ? styles.locked : ""}`}>
 												<Character look={preview(look, piece, value)} view={view} />
+												{locked && <FaLock className={styles.lock} aria-hidden="true" />}
 												{name}
+												{locked && <span className="sr-only">, sin desbloquear</span>}
 											</button>
 										) : (
 											<button key={value} {...props} aria-label={name} title={name}>
@@ -222,6 +255,17 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 								</div>
 							</div>
 						))}
+					</div>
+
+					<div role="status">
+						{asked && (
+							<p key={`${asked.piece}.${asked.value}`} className={styles.how}>
+								<FaLock aria-hidden="true" />
+								<span>
+									<strong>{labelOf(asked.piece, asked.value, look.gender)}.</strong> {howToUnlock(asked.piece, asked.value, isGuest)}
+								</span>
+							</p>
+						)}
 					</div>
 
 					<footer className={styles.foot}>

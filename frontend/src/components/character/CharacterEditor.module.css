@@ -208,6 +208,49 @@
 	box-shadow: inset 0 0 0 3px var(--ar-sello);
 }
 
+/* Piezas que hay que ganarse: en morado, y con candado y apagadas hasta conseguirlas */
+.grid .special {
+	position: relative;
+	background: #ebe0f7;
+}
+
+.grid .locked {
+	background: #dccfea;
+	color: var(--ar-tinta-2);
+}
+
+.grid .locked > svg:first-child {
+	filter: grayscale(0.85);
+	opacity: 0.5;
+}
+
+.grid .lock {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 26px;
+	height: 26px;
+	padding: 6px;
+	border-radius: 50%;
+	background: var(--ar-tinta);
+	color: #fff;
+}
+
+.how {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	border-top: 2px solid var(--ar-tinta);
+	background: var(--ar-marca);
+	line-height: 1.35;
+	animation: fade 0.2s ease-out;
+}
+
+.how svg {
+	flex: none;
+}
+
 .label {
 	margin: 14px 0 4px;
 	font: 700 1rem / 1.2 var(--ar-titulo);

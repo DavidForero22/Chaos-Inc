@@ -25,7 +25,6 @@ class AchievementTracker
         int $newStress,
         int $maxStress,
         bool $massAttack,
-        bool $ownStapler,
     ): void {
         $attackerStats = $this->statsKey($roomId, $attackerId);
         $targetStats   = $this->statsKey($roomId, $targetId);
@@ -33,14 +32,6 @@ class AchievementTracker
 
         // Quién fue el primero en estresarle (Rencor Laboral)
         Redis::hsetnx($targetStats, 'first_aggressor', $attackerId);
-
-        if (($targetInfo['role'] ?? '') === 'secretary') {
-            Redis::hset($attackerStats, 'hit_secretary', 1);
-        }
-
-        if ($ownStapler) {
-            Redis::hset($attackerStats, 'own_stapler', 1);
-        }
 
         // A un punto de la eliminación
         if ($newStress === $maxStress - 1) {
@@ -57,6 +48,12 @@ class AchievementTracker
 
         if ($this->isBoss($targetInfo)) {
             Redis::hset($attackerStats, 'killed_boss', 1);
+        }
+
+        // Así Me lo Pagas: vale también el jefe interino, pero no un Secretario ya ascendido
+        if (($targetInfo['role'] ?? '') === 'secretary' && !$this->isBoss($targetInfo)
+            && $this->isBoss(Redis::hgetall("room:{$roomId}:player:{$attackerId}:info"))) {
+            Redis::hset($targetStats, 'fired_by_boss', 1);
         }
 
         if ((string) Redis::hget($targetStats, 'lost_turn_to') === (string) $attackerId) {

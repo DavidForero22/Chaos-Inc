@@ -16,6 +16,7 @@ class UserException extends Exception
     public const GENERAL_ERROR = 'GENERAL_ERROR';
     public const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED';
     public const LOOK_LOCKED = 'LOOK_LOCKED';
+    public const PIECE_LOCKED = 'PIECE_LOCKED';
 
     protected string $errorType;
 

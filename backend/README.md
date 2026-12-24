@@ -224,7 +224,7 @@ Every route hangs from `/api/v1` (except OAuth and `sanctum/csrf-cookie`). Defin
 | **Rooms** | `POST /rooms`, `PUT /rooms/{id}`, `/join`, `/leave`, `/kick`, `/report-disconnect` | Authenticated |
 | **Match** | `/start`, `/sync`, `/action`, `/end-turn`, `/react`, `/react-multi`, `/react-discard`, `/discard`, `/discard-perks`, `/luck-challenge` | Authenticated + game token |
 | **Debug** | `POST /rooms/{id}/debug` | Admin + debug room |
-| **Session and profile** | `GET /me`, `/me/games`, `POST /logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `PUT /users/{user}/look` | Authenticated |
+| **Session and profile** | `GET /me`, `/me/games`, `/me/pieces`, `POST /logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `PUT /users/{user}/look` | Authenticated |
 | **Social sign-in** | `DELETE /users/{user}/social/{provider}` (plus `/auth/{provider}/…` in `web.php`) | Authenticated |
 | **Friends** | `GET /friends`, `/pending`, `/sent`, `POST /friends/{user}/request\|accept\|reject\|cancel`, `DELETE /friends/{user}` | Authenticated |
 | **Matches and history** | `GET /games`, `/games/{game}`, `/users/{user}/games` | Authenticated |

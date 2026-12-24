@@ -7,6 +7,7 @@ use App\Events\GameFinalized;
 use App\Events\RoomStateUpdated;
 use App\Jobs\CheckVictoryJob;
 use App\Jobs\CleanupRoomJob;
+use App\Models\User;
 use App\Models\UserDiscoveredCard;
 use App\Services\Admin\GameService;
 use App\Services\Game\Engine\AchievementService;
@@ -183,6 +184,15 @@ class GameFinalizationService
             // Guests no tienen canal privado donde recibir el evento
             if (!$player['is_guest']) {
                 event(new GameFinalized((int) $player['user_id'], $xpSummary));
+            }
+        }
+
+        // Ratón de Biblioteca: la galería ya cuenta esta partida, sus cartas y sus logros
+        $registered = array_filter($playersData, fn($p) => !$p['is_guest'] && !empty($p['user_id']));
+        foreach ($registered as $player) {
+            $user = User::find($player['user_id']);
+            foreach ($user ? $this->achievementService->evaluateGalleryAchievements($user) : [] as $achievementId) {
+                $achievementsUnlocked[] = ['playerId' => $player['player_id'], 'achievementId' => $achievementId];
             }
         }
 

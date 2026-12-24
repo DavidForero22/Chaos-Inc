@@ -95,4 +95,18 @@ class GalleryService
             'achievements_count' => $totalAchievements,
         ];
     }
+
+    /**
+     * Si ya tiene todos los elementos. El final de partida cancelada no se exige:
+     * nadie debería tener que estropear una partida para completar el álbum.
+     */
+    public function isComplete(User $user): bool
+    {
+        $gallery = $this->getUserGalleryData($user);
+
+        return !in_array(false, array_column($gallery['cards'], 'is_discovered'), true)
+            && !in_array(false, array_column($gallery['extras'], 'is_unlocked'), true)
+            && !array_diff(['boss', 'secretary', 'intern', 'union'], $gallery['roles']->all())
+            && !array_diff(['boss', 'union', 'intern'], $gallery['endings']->all());
+    }
 }

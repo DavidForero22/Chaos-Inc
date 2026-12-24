@@ -6,6 +6,7 @@ namespace App\Services\Admin;
 use App\Events\RoomStateUpdated;
 use App\Exceptions\UserException;
 use App\Models\User;
+use App\Support\CharacterLook;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -99,6 +100,13 @@ class UserService
             }
 
             $user->achievements()->sync($syncData);
+
+            // Al retirar un logro, su pieza deja de estar disponible
+            $missing = CharacterLook::missing($user->look, $user);
+            if ($missing) {
+                $basic = array_map(fn($options) => $options[0], array_intersect_key(CharacterLook::PIECES, $missing));
+                $data['look'] = [...$user->look, ...$basic];
+            }
         }
 
         // PROCESAR ACCIONES DE SEGURIDAD Y PROGRESO
@@ -148,6 +156,11 @@ class UserService
 
         if ($status === 'in_game') {
             throw new UserException(UserException::LOOK_LOCKED, 'No puedes cambiar de personaje durante la partida.', 409);
+        }
+
+        // Lo que ya llevaba se queda: un logro nuevo no le quita la cabeza a quien tenía el platino
+        if (CharacterLook::missing(array_diff_assoc($look, $user->look), $user)) {
+            throw new UserException(UserException::PIECE_LOCKED, 'Tu personaje lleva alguna pieza que todavía no has desbloqueado.', 403);
         }
 
         $user->update(['look' => $look]);

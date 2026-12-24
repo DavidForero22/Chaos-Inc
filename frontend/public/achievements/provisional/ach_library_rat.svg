@@ -3,6 +3,6 @@
   <rect width="128" height="128" fill="#f4f0e4"/>
   <rect x="6" y="6" width="116" height="116" fill="none" stroke="#a89c7c" stroke-width="3" stroke-dasharray="9 7"/>
   <g fill="none" stroke="#2f2a24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="64" cy="66" r="40" fill="#fff"/><path d="M24 52h80v18H24z" fill="#3d8b85"/><path d="M104 58l12-8M104 66l14 6"/><path d="M48 88c10 8 22 8 32 0"/>
+    <circle cx="40" cy="38" r="15" fill="#fff"/><circle cx="88" cy="38" r="15" fill="#fff"/><path d="M38 52c0-14 52-14 52 0 0 16-14 34-26 34S38 68 38 52z" fill="#fff"/><circle cx="53" cy="56" r="8"/><circle cx="75" cy="56" r="8"/><path d="M61 56h6M60 74h8"/><path d="M64 86c-12-8-28-8-40-3v24c12-5 28-5 40 3 12-8 28-8 40-3V83c-12-5-28-5-40 3zM64 86v24" fill="#3d8b85"/>
   </g>
 </svg>

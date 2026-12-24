@@ -145,12 +145,12 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
-		id: "ach_employee_manual",
-		title: "Se Leyó el Manual",
+		id: "ach_library_rat",
+		title: "Ratón de Biblioteca",
 		technicalDescription:
-			"Juega al menos una vez todas las cartas, sumando tus partidas.",
-		lore: "Un poco de esto, un poquito de aquello...",
-		image: "/achievements/provisional/ach_employee_manual.svg",
+			"Desbloquea todos los elementos de la galería. El final de partida cancelada no hace falta.",
+		lore: "Ya no te queda nada por leer. Sal a tocar el césped: es verde, está fuera y no da logros.",
+		image: "/achievements/provisional/ach_library_rat.svg",
 		active: true,
 	},
 	{
@@ -181,12 +181,12 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
-		id: "ach_own_stapler",
-		title: "Con tu Propia Grapadora",
+		id: "ach_company_birthday",
+		title: "Aniversario de la Empresa",
 		technicalDescription:
-			"Roba un Ataque con Robo y causa estrés con él a su antiguo dueño.",
-		lore: "Tenía su nombre escrito con rotulador.",
-		image: "/achievements/provisional/ach_own_stapler.svg",
+			"Conéctate el 19 de febrero, el cumpleaños de Chaos Resources.",
+		lore: "El 19 de febrero de 2026 alguien subió el primer archivo. La tarta te la descuentan de la nómina.",
+		image: "/achievements/provisional/ach_company_birthday.svg",
 		active: true,
 	},
 	{
@@ -243,12 +243,11 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
-		id: "ach_boss_instinct",
-		title: "A los Pelotas no se les Toca",
-		technicalDescription:
-			"Gana como Jefe, en una mesa de 4 o más, sin haber causado estrés al Secretario.",
-		lore: "Reconoces a tu pelota por el olor.",
-		image: "/achievements/provisional/ach_boss_instinct.svg",
+		id: "ach_fired_by_boss",
+		title: "Así Me lo Pagas",
+		technicalDescription: "Que el Jefe te elimine siendo Secretario.",
+		lore: "Le llevabas el café, la agenda y las culpas. Al menos ha firmado él mismo tu despido.",
+		image: "/achievements/provisional/ach_fired_by_boss.svg",
 		active: true,
 	},
 	{

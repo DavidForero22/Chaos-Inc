@@ -3,6 +3,7 @@
 import { useState } from "react";
 import api, { getCsrfCookie } from "../../api/axios";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
+import { announceAchievements } from "../../store/ui/useAchievementNotificationStore.ts";
 
 type RegisterInput = {
 	username: string;
@@ -77,6 +78,7 @@ export function useAuth() {
 				res.data.user.joinedAt,
 				res.data.user.achievements,
 			);
+			announceAchievements(res.data.newAchievements);
 			return true;
 		} catch (err: any) {
 			setError(err.response?.data?.message || err.response?.data?.error || "Credenciales incorrectas.");

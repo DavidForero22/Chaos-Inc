@@ -58,6 +58,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 - **End-of-match** achievements are only evaluated for **winners** (inside `if ($player['has_won'])`), unless placed outside that block.
 - They are **not retroactive**.
 - **Cancelled** matches evaluate nothing.
+- Two achievements are earned [outside a match](#achievements-outside-a-match): the birthday one and the gallery one.
 
 ---
 
@@ -89,25 +90,53 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | ID | Title | Condition | Based on |
 | --- | --- | --- | --- |
 | `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. | `open_bar` mark |
-| `ach_employee_manual` | Se Leyó el Manual | Play each of the 14 base deck cards at least once, across games. | `game_card_usage` + this match |
 | `ach_ghost_hours` | Despido Improcedente | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
 | `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). | `grudge_settled` mark |
 | `ach_bodyguard` | Lamebotas con Dientes | Remove 99 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
-| `ach_own_stapler` | Con tu Propia Grapadora | Stress a player with an Ataque you took from them with Robo. | `own_stapler` mark |
 | `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. | `empty_desk` mark |
 | `ach_no_confidence` | Moción de Censura | Deal the final blow to the Boss as Unionist. | `killed_boss` mark, `role` |
 | `ach_collective_agreement` | Rebelión en la empresa | Win as Unionist at a table of 6 with all three alive and connected. | `role`, `is_dead`, `is_online` |
 | `ach_bathroom_layoff` | Finiquito en el Retrete | Eliminate someone who lost their turn to your Laxante, before they play again. | `bathroom_layoff` mark |
 | `ach_burnout_back` | Alta Voluntaria | Drop to 1 life point and win finishing with 3 or more. | `critical_reached` mark, `remaining_hp` |
 | `ach_clean_hands` | Una de los Nuestros | Win as Intern eliminating the Boss and nobody else. | `killed_boss` mark, `eliminations` |
-| `ach_boss_instinct` | A los Pelotas no se les Toca | Win as Boss, at a table of 4 or more, without stressing the Secretary. | `hit_secretary` mark |
+| `ach_fired_by_boss` | Así Me lo Pagas | Be eliminated by the Boss (or the acting boss) as Secretary (win or lose). | `fired_by_boss` mark |
 | `ach_middle_manager` | Consecuencias imprevistas | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
 | `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
 | `ach_cake_lie` | ¡El pastel es una mentira! | Play Viernes de Cañas and then Inspección Sorpresa in the same turn (win or lose). | `cake_lie` mark |
 
+### Achievements outside a match
+
+| ID | Title | Condition | Evaluated |
+| --- | --- | --- | --- |
+| `ach_company_birthday` | Aniversario de la Empresa | Connect on 19 February (Madrid time), the day of the project's first commit in 2026. | On login and on page load (`GET /me`) |
+| `ach_library_rat` | Ratón de Biblioteca | Own the whole gallery: 17 cards, 4 roles, 7 extras and 3 endings. The cancelled-match ending is not required, so nobody cancels matches on purpose. | Match end, once saved, and when opening the gallery |
+
+They live in `evaluateLoginAchievements` and `evaluateGalleryAchievements`, and reach the browser in the response's `newAchievements` field.
+
+### Unlockable character pieces
+
+| Piece | Unlocked by |
+| --- | --- |
+| Crown | Winning a match with any role (not an achievement) |
+| Party hat | `ach_company_birthday` |
+| Sheriff hat | `ach_last_unionist` |
+| Big shot glasses | `ach_triple_kill` |
+| Nerd glasses | `ach_library_rat` |
+| Hawaiian shirt | `ach_open_bar` |
+| Greedy expression | `ach_luck` |
+| Wounded expression | `ach_one_hp` |
+| Sad expression | `ach_fired_by_boss` |
+| Traumatised expression | `ach_failed_mass_attack` |
+| Dazed expression | `ach_no_defense` |
+| Balaclava | `ach_clean_hands` |
+| Cigar | `ach_win_boss` |
+| Chad head and hair | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing them keep them |
+
+The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.
+
 The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).
 
-**Retired achievements:** `ach_dodge_master` (Eso No es de mi Departamento) and `ach_advance_booking` (Reserva Anticipada). They are no longer granted or shown, but their rows remain in the database of earlier installations, so players who had them keep their gallery extras. Do not reuse those IDs.
+**Retired achievements:** `ach_dodge_master` (Eso No es de mi Departamento), `ach_advance_booking` (Reserva Anticipada), `ach_employee_manual` (Se Leyó el Manual), `ach_own_stapler` (Con tu Propia Grapadora) and `ach_boss_instinct` (A los Pelotas no se les Toca). They are no longer granted or shown, but their rows remain in the database of earlier installations, so players who had them keep their gallery extras. Do not reuse those IDs.
 
 ### Placeholder icons
 
@@ -233,14 +262,14 @@ Example: unlock *BIG SHOT* (`ach_triple_kill`, "eliminate 3 players in one match
 
 ### Step 1: pick the ID and register it
 
-Lowercase with the `ach_` prefix. **Never change it once published.** Add it to [`AchievementSeeder`](../backend/database/seeders/AchievementSeeder.php):
+Lowercase with the `ach_` prefix. **Never change it once published.** Add it to the `all` list in [`config/game/achievements.php`](../backend/config/game/achievements.php), which `AchievementSeeder` saves and platinum requires:
 
 ```php
-$achievements = [
+'all' => [
     // …
-    ['id' => 'ach_one_hp'],
-    ['id' => 'ach_my_new_one'],   // ← new
-];
+    'ach_one_hp',
+    'ach_my_new_one',   // ← new
+],
 ```
 
 ```bash
@@ -364,7 +393,7 @@ if ($gamesPlayed >= 10) {
 ## 9. Final checklist
 
 - [ ] Unique lowercase `ach_…` ID.
-- [ ] Added to `AchievementSeeder` and seeder run.
+- [ ] Added to the `all` list in `config/game/achievements.php` and seeder run.
 - [ ] Condition written.
 - [ ] New data: statistic initialised, incremented and in `$playersData`.
 - [ ] Mid-match: `RoomStateUpdated` emitted with `achievementsUnlocked`.
