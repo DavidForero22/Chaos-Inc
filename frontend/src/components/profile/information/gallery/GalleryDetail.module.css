@@ -138,6 +138,10 @@
 	border-top: 1.5px solid #d9ccb2;
 }
 
+.nav > span {
+	white-space: nowrap;
+}
+
 .nav button,
 .back {
 	min-height: 44px;
@@ -184,6 +188,28 @@
 		width: 100%;
 		height: auto;
 		aspect-ratio: 16 / 9;
+	}
+}
+
+@media (max-width: 310px) {
+	.nav {
+		gap: 0;
+	}
+
+	.nav button {
+		gap: 4px;
+		padding: 0 2px;
+		font-size: 0.9rem;
+	}
+}
+
+/* Móvil pequeño tumbado: la foto más baja, para que asome el texto */
+@media (max-width: 767px) and (max-height: 480px) {
+	.photo,
+	.wide {
+		width: 168px;
+		height: 112px;
+		aspect-ratio: auto;
 	}
 }
 

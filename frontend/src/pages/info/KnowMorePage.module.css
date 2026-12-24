@@ -130,3 +130,10 @@
 		height: 150px;
 	}
 }
+
+@media (max-width: 340px) {
+	.section h2 {
+		font-size: 1.6rem;
+		overflow-wrap: anywhere;
+	}
+}

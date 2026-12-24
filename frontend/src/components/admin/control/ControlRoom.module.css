@@ -607,9 +607,14 @@
 	font-size: 0.86rem;
 }
 
+.feed li > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 .feed li {
 	display: grid;
-	grid-template-columns: 46px 1fr;
+	grid-template-columns: 46px minmax(0, 1fr);
 	gap: 8px;
 	padding: 7px 0;
 	border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
@@ -670,6 +675,12 @@
 
 .roomWaiting {
 	border-left-color: var(--ar-jefe);
+}
+
+.roomName,
+.roomMeta,
+.linkBtn {
+	overflow-wrap: anywhere;
 }
 
 .roomName {
@@ -795,7 +806,12 @@
 	}
 
 	.room {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.room .chip {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 
 	.room .actions {
@@ -1040,6 +1056,12 @@
 @media (max-width: 560px) {
 	.facts {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 310px) {
+	.fact b {
+		font-size: 1.05rem;
 	}
 }
 

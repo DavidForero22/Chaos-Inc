@@ -75,3 +75,13 @@
 	padding-bottom: 4px;
 	margin-bottom: 6px;
 }
+
+@media (max-width: 340px) {
+	.expandedContent {
+		padding: 1rem 0.75rem;
+	}
+
+	.playersTable {
+		padding-left: 0.5rem;
+	}
+}

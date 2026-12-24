@@ -134,6 +134,12 @@
 	}
 }
 
+@media (max-width: 310px) {
+	.grid:not(.wide) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.chaotic .picture {
 		transition: none;

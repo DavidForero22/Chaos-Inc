@@ -241,7 +241,7 @@
 
 	.title {
 		margin-top: 16px;
-		font-size: clamp(2.2rem, 11vw, 3.4rem);
+		font-size: clamp(1.6rem, 12.7vw - 8px, 3.4rem);
 		line-height: 0.92;
 	}
 
@@ -306,5 +306,19 @@
 
 	.badgeDesk {
 		display: none;
+	}
+}
+
+@media (max-width: 340px) {
+	.role {
+		padding: 6px 5px;
+		letter-spacing: 0;
+	}
+}
+
+/* Pantallas diminutas: las chapas, de una en una */
+@media (max-width: 310px) {
+	.badges {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

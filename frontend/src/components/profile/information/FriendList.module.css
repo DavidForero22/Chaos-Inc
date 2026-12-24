@@ -52,11 +52,16 @@
 
 .request {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
 	padding: 5px 0;
 	border-bottom: 1px dashed rgba(0, 0, 0, 0.2);
 	font-size: 0.9rem;
+}
+
+.request .name {
+	flex: 1 1 100px;
 }
 
 .requestActions {
@@ -102,6 +107,11 @@
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: var(--ar-tinta-2);
+}
+
+.field,
+.field input {
+	min-width: 0;
 }
 
 .grow {
@@ -287,6 +297,6 @@
 @media (max-width: 640px) {
 	.requests,
 	.list {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

@@ -192,7 +192,7 @@
 
 	.polaroid {
 		display: grid;
-		grid-template-columns: 110px 1fr;
+		grid-template-columns: 110px minmax(0, 1fr);
 		gap: 0 14px;
 		align-items: center;
 		margin: 16px 20px 2.5rem -4px;
@@ -239,5 +239,32 @@
 
 	.num {
 		font-size: 0.95rem;
+	}
+}
+
+/* Pantallas diminutas: sin retrato en la lista, para que quepa el nombre */
+@media (max-width: 340px) {
+	.polaroid {
+		grid-template-columns: 76px minmax(0, 1fr);
+		gap: 0 10px;
+	}
+
+	.polaroidName {
+		font-size: 1.4rem;
+	}
+
+	.ledgerHead,
+	.row {
+		grid-template-columns: 24px minmax(0, 1fr) 34px 56px;
+		padding-inline: 0;
+	}
+
+	.ledgerHead {
+		font-size: 0.68rem;
+		letter-spacing: 0;
+	}
+
+	.face {
+		display: none;
 	}
 }

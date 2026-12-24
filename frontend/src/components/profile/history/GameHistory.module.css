@@ -35,6 +35,11 @@
 	color: var(--ar-tinta-2);
 }
 
+.field,
+.field input {
+	min-width: 0;
+}
+
 .grow {
 	flex: 1 1 180px;
 }
@@ -115,5 +120,14 @@
 	.tableHeader span:nth-child(2),
 	.tableHeader span:nth-child(4) {
 		display: none;
+	}
+}
+
+@media (max-width: 340px) {
+	.tableHeader {
+		grid-template-columns: 74px minmax(0, 1fr) auto;
+		gap: 6px;
+		padding-inline: 11px 6px;
+		letter-spacing: 0;
 	}
 }

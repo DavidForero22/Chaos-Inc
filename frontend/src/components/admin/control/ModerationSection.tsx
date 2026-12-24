@@ -99,7 +99,7 @@ function ReportsPanel() {
 						<article key={r.id} className={s.card} style={{ borderLeft: `5px solid ${r.status === "pending" ? "var(--ar-sello)" : "#b9bec2"}` }}>
 							<div style={{ display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
 								<Avatar name={r.reportedName} look={r.reportedLook} size={42} />
-								<div style={{ flex: 1, minWidth: 200 }}>
+								<div style={{ flex: 1, minWidth: "min(200px, 100%)" }}>
 									<div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
 										{r.reportedId ? (
 											<button type="button" className={s.linkBtn} style={{ fontSize: "1.02rem" }} onClick={() => openDossier(r.reportedId!)}>

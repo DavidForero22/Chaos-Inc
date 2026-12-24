@@ -145,6 +145,7 @@
 .headerSub {
 	margin: 8px 0 0;
 	font-size: 0.95rem;
+	overflow-wrap: anywhere;
 	color: var(--ar-tinta-2);
 }
 
@@ -452,5 +453,66 @@
 
 	.actions > * {
 		flex: 1;
+	}
+}
+
+/* --- Pantallas muy bajas (móvil tumbado): se desplaza el folio entero ---
+   Con el título y los botones fijos no quedaría sitio ni para un campo. */
+@media (max-height: 500px) {
+	.card {
+		max-height: calc(100dvh - 1rem);
+		margin-block: -0.5rem;
+		padding: 8px 8px 10px;
+	}
+
+	.card::before {
+		inset: 8px 8px 10px;
+	}
+
+	.tab {
+		display: none;
+	}
+
+	.sheet {
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(31, 35, 38, 0.35) transparent;
+	}
+
+	/* La X acompaña al desplazarse */
+	.closeBtn,
+	.danger .closeBtn {
+		position: sticky;
+		top: 8px;
+		right: auto;
+		flex: none;
+		align-self: flex-end;
+		margin: 8px 8px -50px 0;
+		background: var(--ar-papel);
+	}
+
+	.header {
+		padding-top: 14px;
+	}
+
+	.headerTitle {
+		font-size: 1.6rem;
+	}
+
+	.headerSub {
+		margin-top: 4px;
+	}
+
+	.formWrapper,
+	.body {
+		flex: none;
+	}
+
+	.body {
+		overflow: visible;
+	}
+
+	.footer {
+		padding-block: 10px 14px;
 	}
 }

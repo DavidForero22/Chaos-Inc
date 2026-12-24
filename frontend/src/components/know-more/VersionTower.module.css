@@ -332,6 +332,28 @@
 	}
 }
 
+@media (max-width: 340px) {
+	.sign {
+		padding-inline: 10px;
+		font-size: 1.05rem;
+	}
+
+	.building {
+		grid-template-columns: 28px minmax(0, 1fr);
+	}
+
+	.floor {
+		gap: 4px 6px;
+		padding-inline: 10px;
+	}
+
+	.title {
+		font-size: 0.95rem;
+		hyphens: auto;
+		overflow-wrap: anywhere;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.cabin,
 	.cabin i,

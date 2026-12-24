@@ -125,7 +125,7 @@
 /* Móvil tumbado: el pasillo ocupa toda la pantalla */
 @media (max-width: 1023px), (max-height: 700px) {
 	.hall {
-		width: 100vw;
+		width: min(100vw, 1180px);
 		height: 100dvh;
 	}
 

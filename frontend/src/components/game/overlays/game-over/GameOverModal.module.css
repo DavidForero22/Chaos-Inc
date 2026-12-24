@@ -421,6 +421,10 @@
 
 /* Móvil tumbado: foto baja para que el resultado se vea al abrir */
 @media (max-height: 559px) {
+	.paper {
+		max-width: 1100px;
+	}
+
 	.name {
 		font-size: 1.2rem;
 	}
@@ -440,7 +444,7 @@
 }
 
 /* --- Periódico abierto sobre la mesa --- */
-@media (min-width: 1000px) and (min-height: 560px) {
+@media (min-width: 1000px) and (min-height: 440px) {
 	.paper {
 		display: grid;
 		grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 470px;

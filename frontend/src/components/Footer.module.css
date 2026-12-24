@@ -146,3 +146,9 @@
 		min-height: 40px;
 	}
 }
+
+@container (max-width: 270px) {
+	.name {
+		font-size: 1.75rem;
+	}
+}

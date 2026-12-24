@@ -35,6 +35,7 @@
 
 .provider {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 10px 0;
@@ -105,6 +106,6 @@
 
 @media (max-width: 760px) {
 	.account {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }

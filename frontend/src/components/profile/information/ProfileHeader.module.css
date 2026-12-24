@@ -211,3 +211,18 @@
 		font-size: 1.1rem;
 	}
 }
+
+/* Pantallas diminutas: la foto encima y los datos debajo, a todo el ancho */
+@media (max-width: 340px) {
+	.header {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.withTrophy .data {
+		grid-area: auto;
+	}
+
+	.polaroid {
+		width: 112px;
+	}
+}

@@ -419,6 +419,21 @@ button.seat {
 	}
 }
 
+/* Pantallas diminutas: cartel, ajustes y pizarra, uno debajo de otro */
+@media (max-width: 310px) {
+	.header {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.settings {
+		grid-row: 1;
+	}
+
+	.board {
+		grid-row: auto;
+	}
+}
+
 @media (max-width: 360px) {
 	.extra {
 		display: none;

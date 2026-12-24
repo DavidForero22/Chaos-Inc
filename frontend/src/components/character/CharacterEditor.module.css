@@ -464,3 +464,20 @@
 		height: 104px;
 	}
 }
+
+@media (max-width: 340px) {
+	.top h2 {
+		font-size: 1rem;
+	}
+
+	.top button {
+		gap: 6px;
+		padding: 0 8px;
+		font-size: 0.95rem;
+	}
+
+	.random svg {
+		width: 22px;
+		height: 22px;
+	}
+}

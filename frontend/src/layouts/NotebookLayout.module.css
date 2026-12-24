@@ -36,6 +36,8 @@
 		radial-gradient(ellipse 60% 45% at 32% 4%, rgba(255, 226, 160, 0.32), transparent 70%),
 		radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(20, 10, 0, 0.55)),
 		url("/background_1.webp");
+	/* En pantallas ultraanchas la madera se estira: repetida se vería la junta */
+	background-size: auto, auto, max(100%, 1920px);
 	overflow-x: clip;
 }
 
