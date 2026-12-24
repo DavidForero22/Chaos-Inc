@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ROLE_CONFIG } from "../../../data/game/roles.ts";
 import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
+import { playSound } from "../../../utils/sounds.ts";
 import type { GameData, MyData } from "../../../types/live-game.ts";
 import { formatClock } from "../lab/GameLabContext.ts";
 import styles from "./RoleRevealModal.module.css";
@@ -30,6 +31,11 @@ export function RoleRevealModal({
 	const dialogRef = useRef<HTMLDivElement>(null);
 
 	useDialogFocus(dialogRef);
+
+	const isHidden = role === "hidden";
+	useEffect(() => {
+		if (!isHidden) void playSound("folder");
+	}, [isHidden]);
 
 	// Al abrir la carpeta desaparece su botón: el foco pasa al informe
 	useEffect(() => {

@@ -2,10 +2,11 @@
 // Aviso de eliminación: una carta de despido.
 // Accesibilidad comprobada: SI
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
 import { useRoomStore } from "../../../store/room/useRoomStore.ts";
+import { playSound } from "../../../utils/sounds.ts";
 import styles from "./DeathModal.module.css";
 
 interface DeathModalProps {
@@ -21,6 +22,7 @@ export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
 	const [deathRound] = useState(round);
 
 	useDialogFocus(letterRef);
+	useEffect(() => void playSound("dismissed"), []);
 
 	const handleLeaveGame = () => {
 		// Limpiar la partida y salir usando useRoomStore

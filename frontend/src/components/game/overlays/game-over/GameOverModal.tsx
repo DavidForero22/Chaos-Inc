@@ -2,7 +2,7 @@
 // Portada de cierre: la noticia a un lado y tu resultado al otro.
 // Accesibilidad comprobada: SI
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaRegFlag, FaRegNewspaper } from "react-icons/fa";
 import styles from "./GameOverModal.module.css";
@@ -13,6 +13,7 @@ import { useDialogFocus } from "../../../../hooks/ui/useDialogFocus.ts";
 import { useGameUIStore } from "../../../../store/game/useGameUIStore.ts";
 import { useGameStore } from "../../../../store/game/useGameStore.ts";
 import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
+import { playSound } from "../../../../utils/sounds.ts";
 import type { GameData, MyData, Opponent } from "../../../../types/live-game.ts";
 import { Character } from "../../../character/Character.tsx";
 import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
@@ -70,6 +71,12 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 
 	const hasWon = (p: Player) => config.winners.includes(sideOf(p));
 	const iWon = hasWon(me);
+	// La partida anulada no suena: ni ganas ni pierdes
+	const sound = result === "canceled" ? null : iWon ? "won" : "lost";
+	useEffect(() => {
+		if (sound) void playSound(sound);
+	}, [sound]);
+
 	const verdict = result === "canceled" ? "Anulada" : iWon ? "Has ganado" : "Has perdido";
 	const tone = result === "canceled" ? styles.void : iWon ? styles.won : styles.lost;
 	const reason =

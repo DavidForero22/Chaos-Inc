@@ -6,17 +6,17 @@
 import { useCallback, useState } from "react";
 import { FaCog, FaVolumeMute, FaVolumeUp } from "react-icons/fa";
 import { useSettingsStore } from "../../store/ui/useSettingsStore";
-import { playAchievementSound } from "../../utils/achievementSound";
+import { playSound } from "../../utils/sounds";
 import { CloseButton, MatchDialog } from "../game/overlays/MatchDialog";
 import styles from "./SettingsButton.module.css";
 
 function VolumeSetting() {
 	const volume = useSettingsStore((s) => s.volume);
-	const setVolume = useSettingsStore((s) => s.setVolume);
+	const setSettings = useSettingsStore((s) => s.setSettings);
 	const Icon = volume === 0 ? FaVolumeMute : FaVolumeUp;
 	const text = volume === 0 ? "Silencio" : `${volume} %`;
-	// Al soltar suena una muestra
-	const preview = () => void playAchievementSound();
+	// Al soltar suena una muestra: el aviso que más se repite
+	const preview = () => void playSound("turn");
 
 	return (
 		<div className={styles.row}>
@@ -32,11 +32,42 @@ function VolumeSetting() {
 				step={5}
 				value={volume}
 				aria-valuetext={text}
-				onChange={(e) => setVolume(Number(e.target.value))}
+				onChange={(e) => setSettings({ volume: Number(e.target.value) })}
 				onPointerUp={preview}
 				onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && preview()}
 			/>
 		</div>
+	);
+}
+
+const SOUND_CHOICES = [
+	{ onlyAlerts: false, name: "Todos los sonidos", detail: "Los avisos, los logros y los grandes momentos: cuando empieza, te despiden, ganas…" },
+	{ onlyAlerts: true, name: "Solo los avisos", detail: "Cuando te toca, te atacan o se acaba el tiempo." },
+];
+
+function SoundsSetting() {
+	const onlyAlerts = useSettingsStore((s) => s.onlyAlerts);
+	const isSilent = useSettingsStore((s) => s.volume === 0);
+	const setSettings = useSettingsStore((s) => s.setSettings);
+
+	return (
+		<fieldset className={styles.choices} disabled={isSilent}>
+			<legend>Qué suena en la partida</legend>
+			{SOUND_CHOICES.map((choice) => (
+				<label key={choice.name}>
+					<input
+						type="radio"
+						name="ajuste-sonidos"
+						checked={onlyAlerts === choice.onlyAlerts}
+						onChange={() => setSettings({ onlyAlerts: choice.onlyAlerts })}
+					/>
+					<span>
+						<strong>{choice.name}</strong>
+						{choice.detail}
+					</span>
+				</label>
+			))}
+		</fieldset>
 	);
 }
 
@@ -64,7 +95,10 @@ export function SettingsButton({ className }: { className?: string }) {
 						<h2 id="ajustes-titulo">Configuración</h2>
 						<CloseButton onClick={handleClose} />
 					</div>
-					<VolumeSetting />
+					<div className={styles.options}>
+						<VolumeSetting />
+						<SoundsSetting />
+					</div>
 				</MatchDialog>
 			)}
 		</>

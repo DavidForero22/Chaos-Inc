@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { afterIntro } from "../../intro/afterIntro";
-import { playAchievementSound } from "../../utils/achievementSound";
+import { playSound, soundEndsIn } from "../../utils/sounds";
 
 export interface AchievementNotification {
 	id: number;
@@ -24,17 +24,24 @@ export const useAchievementNotificationStore =
 		notifications: [],
 		step: 0,
 		addAchievementNotification: (achievementId) => {
+			// No tapa lo que esté sonando (el final de la partida, por ejemplo)
+			const wait = soundEndsIn();
+			if (wait > 0) {
+				window.setTimeout(() => get().addAchievementNotification(achievementId), wait + 100);
+				return;
+			}
+
 			const isFirst = get().notifications.length === 0;
 			set((state) => ({
 				notifications: [...state.notifications, { id: ++lastId, achievementId }],
 			}));
-			if (isFirst) void playAchievementSound(0);
+			if (isFirst) void playSound("achievement");
 		},
 		nextAchievementNotification: () => {
 			const notifications = get().notifications.slice(1);
 			const step = notifications.length ? get().step + 1 : 0;
 			set({ notifications, step });
-			if (notifications.length) void playAchievementSound(step);
+			if (notifications.length) void playSound("achievement", step);
 		},
 	}));
 

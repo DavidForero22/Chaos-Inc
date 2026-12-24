@@ -10,6 +10,7 @@ import { useAuthStore } from "../store/auth/useAuthStore.ts";
 import { useGameBoard } from "../hooks/game/core/useGameBoard.ts";
 import { useGameTimers } from "../hooks/game/core/useGameTimers.ts";
 import { useTurnAlert } from "../hooks/game/ui/useTurnAlert.ts";
+import { useGameSounds } from "../hooks/game/ui/useGameSounds.ts";
 import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
 
 import { OpponentsBoard } from "../components/game/board/OpponentsBoard.tsx";
@@ -101,6 +102,7 @@ export default function GameLabPage() {
 	const board = useGameBoard();
 	useInfoModeGuard();
 	useTurnAlert();
+	useGameSounds(timers.turnTimeLeft);
 
 	const lab = useMemo(
 		() => ({

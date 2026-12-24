@@ -18,6 +18,7 @@ import { LeaveMatch } from "../components/game/board/LeaveMatch.tsx";
 import { NotificationStack } from "../components/game/ui/NotificationStack.tsx";
 import { DebugTools } from "../components/game/overlays/debug/DebugTools.tsx";
 import { useTurnAlert } from "../hooks/game/ui/useTurnAlert.ts";
+import { useGameSounds } from "../hooks/game/ui/useGameSounds.ts";
 import { LogoLoader } from "../components/ui/Logo.tsx";
 import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
 
@@ -31,6 +32,7 @@ export default function GameBoardPage() {
 
 	useInfoModeGuard();
 	useTurnAlert();
+	useGameSounds(timers.turnTimeLeft);
 
 	if (isConnecting || !board.gameData || !board.me || !board.game) {
 		return (

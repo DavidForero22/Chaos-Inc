@@ -94,9 +94,14 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 							const isMe = String(myPlayerId) === String(achievementOwnerId);
 
 							if (isMe) {
-								useAchievementNotificationStore
-									.getState()
-									.addAchievementNotification(achievementId);
+								// Llega justo antes que el final de la partida: que suene primero el final
+								window.setTimeout(
+									() =>
+										useAchievementNotificationStore
+											.getState()
+											.addAchievementNotification(achievementId),
+									1000,
+								);
 								useGameUIStore.getState().addMatchAchievement(achievementId);
 							} else {
 								const achievement = ACHIEVEMENTS.find(

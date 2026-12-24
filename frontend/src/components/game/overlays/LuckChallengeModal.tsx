@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import api from "../../../api/axios.ts";
 import { useTimerStore } from "../../../store/game/useTimerStore.ts";
+import { playSound } from "../../../utils/sounds.ts";
 import { MatchDialog } from "./MatchDialog.tsx";
 import styles from "./LuckChallengeModal.module.css";
 
@@ -75,6 +76,7 @@ export function LuckChallengeModal({
 			const res = await api.post(`/rooms/${roomId}/luck-challenge`, { color });
 			const success = res.data._luck_result === "success";
 			setResult(success ? "success" : "fail");
+			void playSound(success ? "toilet" : "brooms");
 			onResult(success);
 		} catch {
 			// Sin respuesta no se sabe si era el baño: se puede volver a intentar,

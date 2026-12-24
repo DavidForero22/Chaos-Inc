@@ -2,6 +2,8 @@
 // Heredas el cargo de Jefe: un nombramiento interino que cuenta qué cambia.
 // Accesibilidad comprobada: SI
 
+import { useEffect } from "react";
+import { playSound } from "../../../utils/sounds.ts";
 import { MatchDialog } from "./MatchDialog.tsx";
 import styles from "./ActingBossModal.module.css";
 
@@ -10,6 +12,8 @@ interface ActingBossModalProps {
 }
 
 export function ActingBossModal({ onClose }: ActingBossModalProps) {
+	useEffect(() => void playSound("boss"), []);
+
 	return (
 		<MatchDialog
 			onClose={onClose}

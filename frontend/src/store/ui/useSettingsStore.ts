@@ -4,29 +4,34 @@
 import { create } from "zustand";
 
 const KEY = "ajustes";
-const DEFAULTS = { volume: 60 };
+const DEFAULTS = { volume: 60, onlyAlerts: false };
 
-function load(): typeof DEFAULTS {
+type Settings = typeof DEFAULTS;
+
+function load(): Settings {
 	try {
-		const volume = JSON.parse(localStorage.getItem(KEY) ?? "{}")?.volume;
-		return { volume: typeof volume === "number" && volume >= 0 && volume <= 100 ? volume : DEFAULTS.volume };
+		const { volume, onlyAlerts } = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
+		return {
+			volume: typeof volume === "number" && volume >= 0 && volume <= 100 ? volume : DEFAULTS.volume,
+			onlyAlerts: onlyAlerts === true,
+		};
 	} catch {
 		return DEFAULTS;
 	}
 }
 
-interface SettingsState {
-	/** De 0 (silencio) a 100 */
-	volume: number;
-	setVolume: (volume: number) => void;
+interface SettingsState extends Settings {
+	/** `volume` va de 0 (silencio) a 100; con `onlyAlerts` solo suena lo que pide hacer algo */
+	setSettings: (changes: Partial<Settings>) => void;
 }
 
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
 	...load(),
-	setVolume: (volume) => {
-		set({ volume });
+	setSettings: (changes) => {
+		set(changes);
 		try {
-			localStorage.setItem(KEY, JSON.stringify({ volume }));
+			const { volume, onlyAlerts } = get();
+			localStorage.setItem(KEY, JSON.stringify({ volume, onlyAlerts }));
 		} catch {
 			// Sin almacenamiento, dura hasta recargar
 		}

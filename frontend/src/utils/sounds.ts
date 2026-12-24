@@ -1,0 +1,275 @@
+// src/utils/sounds.ts
+// Los sonidos del juego, creados con Web Audio: cosas de oficina que se oyen a la vez que se ven.
+// Reglas: suena uno a la vez, y nada se cuenta solo con sonido (siempre está también en pantalla).
+
+import { useSettingsStore } from "../store/ui/useSettingsStore";
+
+type Draw = (ctx: AudioContext, out: AudioNode, at: number, pitch: number) => void;
+
+interface Sound {
+	draw: Draw;
+	/** Lo que dura, en segundos */
+	length: number;
+	/** Iguala el volumen de todos, medidos uno a uno */
+	gain: number;
+	/** Pide hacer algo: suena también con «Solo los avisos» */
+	isAlert?: boolean;
+	/** Corta al que esté sonando en vez de esperar a que acabe */
+	cuts?: boolean;
+}
+
+interface NoteOptions {
+	volume?: number;
+	type?: OscillatorType;
+	/** Tono al que resbala */
+	to?: number;
+}
+
+function note(ctx: AudioContext, out: AudioNode, start: number, hz: number, length: number, { volume = 0.3, type = "triangle", to }: NoteOptions = {}) {
+	const wave = ctx.createOscillator();
+	const gain = ctx.createGain();
+	wave.type = type;
+	wave.frequency.setValueAtTime(hz, start);
+	if (to) wave.frequency.exponentialRampToValueAtTime(to, start + length);
+	gain.gain.setValueAtTime(0.0001, start);
+	gain.gain.linearRampToValueAtTime(volume, start + 0.006);
+	gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+	wave.connect(gain).connect(out);
+	wave.start(start);
+	wave.stop(start + length + 0.02);
+}
+
+function noise(ctx: AudioContext, out: AudioNode, start: number, length: number, volume: number, from: number, to = from, focus = 1) {
+	const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
+	const data = buffer.getChannelData(0);
+	for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+	const source = ctx.createBufferSource();
+	const filter = ctx.createBiquadFilter();
+	const gain = ctx.createGain();
+	source.buffer = buffer;
+	filter.type = "bandpass";
+	filter.Q.value = focus;
+	filter.frequency.setValueAtTime(from, start);
+	filter.frequency.exponentialRampToValueAtTime(to, start + length);
+	gain.gain.setValueAtTime(volume, start);
+	gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+	source.connect(filter).connect(gain).connect(out);
+	source.start(start);
+}
+
+/** Campana de mostrador: la nota y los brillos del metal */
+function bell(ctx: AudioContext, out: AudioNode, start: number, hz: number, length: number, volume: number) {
+	[1, 2.76, 5.4].forEach((ratio, i) =>
+		note(ctx, out, start, hz * ratio, length / (i + 1), { volume: volume / (i * 2 + 1), type: "sine" }),
+	);
+}
+
+/** Dos timbrazos cortos de teléfono */
+function ring(ctx: AudioContext, out: AudioNode, start: number) {
+	for (const burst of [0, 0.42]) {
+		for (let i = 0; i < 7; i++) note(ctx, out, start + burst + i * 0.04, i % 2 ? 1480 : 1175, 0.07, { volume: 0.4 });
+	}
+}
+
+/** Un papel que cae y el tampón que lo sella cuando el sello toca el papel en pantalla */
+function stampedPaper(ctx: AudioContext, out: AudioNode, start: number, stampAt: number) {
+	noise(ctx, out, start, 0.24, 0.4, 2600, 800);
+	note(ctx, out, start + stampAt, 150, 0.16, { volume: 1, type: "sine", to: 50 });
+	noise(ctx, out, start + stampAt, 0.06, 0.6, 500);
+}
+
+const SOUNDS = {
+	// --- Avisos: tienes que hacer algo ---
+	/** «Tu turno»: la campana del mostrador, siguiente */
+	turn: {
+		isAlert: true,
+		length: 0.6,
+		gain: 0.57,
+		draw: (ctx, out, at) => bell(ctx, out, at, 1318, 0.9, 0.4),
+	},
+	/** «¡X te ataca!»: la grapadora de la carta y el teléfono, que pide respuesta */
+	attack: {
+		isAlert: true,
+		cuts: true,
+		length: 0.95,
+		gain: 1.32,
+		draw: (ctx, out, at) => {
+			for (const clack of [0, 0.09]) {
+				noise(ctx, out, at + clack, 0.035, 1, clack ? 1500 : 2600, undefined, 1.5);
+				note(ctx, out, at + clack, clack ? 170 : 240, 0.06, { volume: 0.5, to: 90 });
+			}
+			ring(ctx, out, at + 0.22);
+		},
+	},
+	/** Ataque masivo o sabotaje: solo el teléfono */
+	respond: { isAlert: true, cuts: true, length: 0.75, gain: 1.3, draw: ring },
+	/** Queda poco: cuatro tictacs del reloj */
+	hurry: {
+		isAlert: true,
+		length: 0.85,
+		gain: 1.24,
+		draw: (ctx, out, at) => {
+			for (let i = 0; i < 4; i++) {
+				noise(ctx, out, at + i * 0.25, 0.03, 0.4, i % 2 ? 1500 : 2300, undefined, 3);
+				note(ctx, out, at + i * 0.25, i % 2 ? 760 : 1020, 0.1, { volume: 0.6 });
+			}
+		},
+	},
+
+	// --- Grandes momentos: una ventana importante ---
+	/** La carpeta de tu rol cae en la mesa */
+	folder: {
+		length: 0.5,
+		gain: 0.49,
+		draw: (ctx, out, at) => {
+			noise(ctx, out, at, 0.24, 0.35, 700, 2400);
+			note(ctx, out, at + 0.24, 130, 0.18, { volume: 1, type: "sine", to: 55 });
+			noise(ctx, out, at + 0.24, 0.09, 0.8, 900, 400, 0.7);
+			noise(ctx, out, at + 0.31, 0.12, 0.2, 2400, 1200);
+		},
+	},
+	/** Era el baño: se abre la puerta y suena la cisterna */
+	toilet: {
+		length: 1.25,
+		gain: 1.4,
+		draw: (ctx, out, at) => {
+			noise(ctx, out, at, 0.03, 0.8, 1900, undefined, 2);
+			noise(ctx, out, at + 0.2, 1, 0.7, 1300, 260, 0.8);
+			[0.75, 0.9, 1.03].forEach((d, i) => note(ctx, out, at + d, 300 + i * 60, 0.1, { volume: 0.18, type: "sine", to: 480 + i * 80 }));
+		},
+	},
+	/** Era el cuarto de las escobas: se abre la puerta y se cae todo */
+	brooms: {
+		length: 0.75,
+		gain: 0.8,
+		draw: (ctx, out, at) => {
+			noise(ctx, out, at, 0.03, 0.8, 1900, undefined, 2);
+			[0.24, 0.38, 0.47, 0.53].forEach((d, i) => {
+				note(ctx, out, at + d, 420 - i * 45, 0.08, { volume: 0.8 - i * 0.16 });
+				noise(ctx, out, at + d, 0.05, 0.6 - i * 0.12, 1500 - i * 200, undefined, 2);
+			});
+		},
+	},
+	/** «Ahora eres el Jefe»: el papel y la megafonía, que no se confunde con la campana del turno */
+	boss: {
+		length: 1.1,
+		gain: 0.74,
+		draw: (ctx, out, at) => {
+			noise(ctx, out, at, 0.16, 0.25, 1400, 3000);
+			[523, 659, 784].forEach((hz, i) => {
+				note(ctx, out, at + 0.14 + i * 0.2, hz, 0.6, { volume: 0.4, type: "sine" });
+				note(ctx, out, at + 0.14 + i * 0.2, hz * 2, 0.35, { volume: 0.07, type: "sine" });
+			});
+		},
+	},
+	/** Carta de despido: el sello «Despedido» */
+	dismissed: { cuts: true, length: 0.7, gain: 0.62, draw: (ctx, out, at) => stampedPaper(ctx, out, at, 0.42) },
+	/** El periódico con el sello «Has ganado» */
+	won: {
+		cuts: true,
+		length: 1.5,
+		gain: 0.6,
+		draw: (ctx, out, at) => {
+			stampedPaper(ctx, out, at, 0.57);
+			[1047, 1318, 1568].forEach((hz, i) => bell(ctx, out, at + 0.72 + i * 0.13, hz, 0.8, 0.26));
+		},
+	},
+	/** El periódico con el sello «Has perdido» */
+	lost: {
+		cuts: true,
+		length: 1.4,
+		gain: 0.54,
+		draw: (ctx, out, at) => {
+			stampedPaper(ctx, out, at, 0.57);
+			note(ctx, out, at + 0.76, 330, 0.3, { volume: 0.4 });
+			note(ctx, out, at + 0.98, 262, 0.55, { volume: 0.4, to: 233 });
+		},
+	},
+	/** La carta de logro: un naipe que cae y dos notas */
+	achievement: {
+		length: 0.9,
+		gain: 0.93,
+		draw: (ctx, out, at, pitch) => {
+			noise(ctx, out, at, 0.2, 0.5, 700, 3800);
+			noise(ctx, out, at + 0.2, 0.03, 0.6, 2500);
+			note(ctx, out, at + 0.26, 659 * pitch, 0.35);
+			note(ctx, out, at + 0.36, 988 * pitch, 0.6);
+		},
+	},
+} satisfies Record<string, Sound>;
+
+export type SoundId = keyof typeof SOUNDS;
+
+/** Semitonos que sube cada logro seguido: la escala mayor, hasta una octava */
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+
+let context: AudioContext | null = null;
+
+/** El navegador no deja sonar nada hasta que se toca la página */
+async function wakeUp() {
+	if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+	try {
+		context ??= new AudioContext();
+		if (context.state !== "running") await context.resume();
+		return context;
+	} catch {
+		return null;
+	}
+}
+
+// Safari solo lo permite dentro de una pulsación, así que se deja listo en cada una
+if (typeof window !== "undefined") {
+	for (const type of ["click", "keydown"]) {
+		window.addEventListener(type, () => {
+			if (context?.state !== "running" && useSettingsStore.getState().volume > 0) void wakeUp();
+		});
+	}
+}
+
+const isMuted = (sound: Sound) => {
+	const { volume, onlyAlerts } = useSettingsStore.getState();
+	return volume === 0 || (onlyAlerts && !sound.isAlert);
+};
+
+/** El que suena ahora y el que espera */
+let current: { id: SoundId; startedAt: number; endsAt: number; out?: GainNode } | null = null;
+let waiting: number | undefined;
+
+/** `step` es el puesto del logro en la tanda, desde 0: cuanto más alto, más agudo */
+export async function playSound(id: SoundId, step = 0) {
+	const sound: Sound = SOUNDS[id];
+	if (isMuted(sound)) return;
+
+	const now = performance.now();
+	if (current && now < current.endsAt) {
+		if (current.id === id && now - current.startedAt < 400) return;
+		window.clearTimeout(waiting);
+		if (!sound.cuts) {
+			waiting = window.setTimeout(() => void playSound(id, step), current.endsAt - now);
+			return;
+		}
+		if (context) current.out?.gain.setTargetAtTime(0, context.currentTime, 0.02);
+	}
+	const mine: NonNullable<typeof current> = { id, startedAt: now, endsAt: now + sound.length * 1000 };
+	current = mine;
+
+	const ctx = await wakeUp();
+	// Si el permiso ha tardado en llegar, lo que sonaba ya no está pasando
+	if (!ctx || performance.now() - now > 500) {
+		if (current === mine) current = null;
+		return;
+	}
+	if (current !== mine) return;
+
+	const out = ctx.createGain();
+	out.gain.value = (useSettingsStore.getState().volume / 100) * sound.gain;
+	out.connect(ctx.destination);
+	mine.out = out;
+	sound.draw(ctx, out, ctx.currentTime + 0.02, 2 ** (SCALE[Math.min(step, SCALE.length - 1)] / 12));
+}
+
+/** Milisegundos que le quedan a lo que está sonando, sin contar las cartas de logro */
+export function soundEndsIn() {
+	return current && current.id !== "achievement" ? Math.max(0, current.endsAt - performance.now()) : 0;
+}

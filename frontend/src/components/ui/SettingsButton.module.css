@@ -14,6 +14,12 @@
 	font: 700 1.6rem / 1.1 var(--ar-titulo);
 }
 
+/* En un móvil tumbado no cabe todo: se desplaza por dentro */
+.options {
+	max-height: calc(100dvh - 4.5rem);
+	overflow-y: auto;
+}
+
 .row {
 	display: grid;
 	grid-template-columns: 1fr auto;
@@ -39,4 +45,46 @@
 .row input:focus-visible {
 	outline: 3px solid var(--ar-boli-azul);
 	outline-offset: 2px;
+}
+
+.choices {
+	min-width: 0;
+	padding: 0 1.4rem 1.3rem;
+}
+
+.choices legend {
+	padding-bottom: 0.3rem;
+	font-weight: 700;
+}
+
+.choices label {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	min-height: 44px;
+	padding: 0.5rem 0;
+	line-height: 1.35;
+	cursor: pointer;
+}
+
+.choices strong {
+	display: block;
+}
+
+.choices input {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	margin-top: 0.1rem;
+	accent-color: var(--ar-teal);
+}
+
+.choices input:focus-visible {
+	outline: 3px solid var(--ar-boli-azul);
+	outline-offset: 2px;
+}
+
+.choices:disabled label {
+	opacity: 0.55;
+	cursor: not-allowed;
 }
