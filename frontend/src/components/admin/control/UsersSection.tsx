@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FaFileCsv, FaSync, FaUserPlus } from "react-icons/fa";
 import api from "../../../api/axios";
 import { apiError, downloadFile, useAdminResource } from "../../../hooks/admin/useAdminResource";
+import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useAdminUsersStore } from "../../../store/admin/useAdminUsersStore";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import type { Paginated } from "../../../types/admin";
@@ -22,6 +23,7 @@ type SortField = "username" | "joinedAt" | "lastSeenAt" | "totalXp";
 
 export default function UsersSection() {
 	const { openDossier, version } = useControlRoom();
+	const myId = useAuthStore((st) => st.id);
 	const showToast = useToastStore((st) => st.showToast);
 	const invalidate = useAdminUsersStore((st) => st.invalidateCache);
 
@@ -177,21 +179,27 @@ export default function UsersSection() {
 											Alta{arrow("joinedAt")}
 										</button>
 									</th>
-									<th>
-										<span className="sr-only">Acciones</span>
-									</th>
 								</tr>
 							</thead>
 							<tbody>
 								{users.map((u) => (
-									<tr key={u.id}>
+									// Se abre pulsando en cualquier parte de la fila. Con teclado, desde el botón del nombre
+									<tr
+										key={u.id}
+										className={`${s.rowLink} ${String(u.id) === String(myId) ? s.rowMe : ""}`}
+										onClick={() => {
+											// Si se estaba seleccionando texto (por ejemplo, el correo), no se abre
+											if (!window.getSelection()?.toString()) openDossier(u.id);
+										}}
+									>
 										<td>
 											<span className={s.who}>
 												<Avatar name={u.username} look={u.look} />
 												<span style={{ minWidth: 0 }}>
-													<button type="button" className={s.linkBtn} onClick={() => openDossier(u.id)}>
+													<button type="button" className={s.linkBtn} aria-label={`Abrir el expediente de ${u.username}`}>
 														{u.username}
 													</button>
+													{String(u.id) === String(myId) && <span className={s.meTag}>Eres tú</span>}
 													<span className={s.muted} style={{ display: "block", fontWeight: 400, fontSize: ".78rem", overflow: "hidden", textOverflow: "ellipsis" }}>
 														{u.isGuest ? "Invitado" : u.email}
 													</span>
@@ -219,11 +227,6 @@ export default function UsersSection() {
 										</td>
 										<td className={`${s.num} ${s.hideSm}`} style={{ textAlign: "left" }}>
 											{formatDate(u.joinedAt)}
-										</td>
-										<td style={{ textAlign: "right" }}>
-											<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => openDossier(u.id)}>
-												Expediente
-											</button>
 										</td>
 									</tr>
 								))}

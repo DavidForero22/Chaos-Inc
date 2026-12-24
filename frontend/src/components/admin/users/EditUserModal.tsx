@@ -1,369 +1,276 @@
-import { useEffect, useState } from "react";
-import TabsModalLayout from "../../ui/Modals/TabsModalLayout";
-import type { TabDefinition } from "../../ui/Modals/TabsModalLayout";
-import type { UserRecord } from "../../../types/user";
-import { ACHIEVEMENTS } from "../../../data/app/achievements";
+// src/components/admin/users/EditUserModal.tsx
+// Edición de una cuenta en una sola hoja: datos, accesos y experiencia a un lado y el álbum
+// de logros al otro. Nada se aplica hasta confirmar el resumen de cambios.
+
+import { useCallback, useEffect, useState } from "react";
+import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay";
+import { useModalOverlay } from "../../../hooks/ui/useModalOverlay";
 import { useUsersData } from "../../../hooks/admin/useUsersData";
-import { useToastStore } from "../../../store/ui/useToastStore";
+import type { UserRecord } from "../../../types/user";
+import { levelFromXp } from "../../../utils/experience";
+import { ConfirmDialog } from "../control/dialogs";
+import { ModalShellHeader } from "../../ui/Modals/ModalLayout";
 import { Skel, SkeletonRegion } from "../../ui/Skeleton/Skeleton";
+import AchievementAlbum from "./AchievementAlbum";
+import ReviewChangesDialog from "./ReviewChangesDialog";
+import {
+	PROVIDERS,
+	ROLE_NAMES,
+	countLabel,
+	draftFrom,
+	fieldValue,
+	getChanges,
+	toPayload,
+	type FieldKey,
+	type Provider,
+	type UserDraft,
+} from "./userChanges";
+import base from "../../ui/Modals/ModalLayout.module.css";
+import s from "./EditUserModal.module.css";
 
 interface EditUserModalProps {
 	user: UserRecord;
 	onClose: () => void;
+	/** Recibe solo los campos que han cambiado */
 	onSave: (id: number, data: any) => Promise<void>;
 }
 
-const TABS: TabDefinition[] = [
-	{ id: "profile", label: "Perfil" },
-	{ id: "security", label: "Seguridad" },
-	{ id: "progress", label: "Progreso" },
-];
-
-export default function EditUserModal({
-	user,
-	onClose,
-	onSave,
-}: EditUserModalProps) {
+export default function EditUserModal({ user, onClose, onSave }: EditUserModalProps) {
 	const { getUserById } = useUsersData();
-	const [activeTab, setActiveTab] = useState<string>("profile");
+	const [saved, setSaved] = useState<{ user: UserRecord; draft: UserDraft } | null>(null);
+	const [draft, setDraft] = useState<UserDraft | null>(null);
+	const [failed, setFailed] = useState(false);
+	const [step, setStep] = useState<"edit" | "review" | "discard">("edit");
 
-	// ── ESTADOS DE CARGA Y DATOS COMPLETOS ──
-	const [isSaving, setIsSaving] = useState(false);
-	const [isLoadingData, setIsLoadingData] = useState(true);
-	const [fullUser, setFullUser] = useState<UserRecord | null>(null);
-
-	const showToast = useToastStore((state) => state.showToast);
-
-	// ── ESTADO DEL FORMULARIO ──
-	const [formData, setFormData] = useState({
-		username: user.username,
-		email: user.email || "",
-		role: user.role,
-		unlinkGoogle: false,
-		unlinkDiscord: false,
-		resetXp: false,
-		activeAchievements: [] as string[],
-	});
-
-	// ── EFECTO: CARGAR DATOS DEL SERVIDOR AL ABRIR EL MODAL ──
-	useEffect(() => {
-		let isMounted = true;
-
-		const fetchDetails = async () => {
-			try {
-				const detailedUser = await getUserById(user.id);
-				if (isMounted) {
-					setFullUser(detailedUser);
-					setFormData((prev) => ({
-						...prev,
-						email: detailedUser.email || prev.email,
-						activeAchievements:
-							detailedUser.achievements?.map((a: any) => a.id) || [],
-					}));
-					setIsLoadingData(false);
-				}
-			} catch (error) {
-				console.error("Error al cargar los detalles del usuario:", error);
-				if (isMounted) setIsLoadingData(false);
-			}
-		};
-
-		fetchDetails();
-
-		return () => {
-			isMounted = false;
-		};
-	}, [user.id]); // Solo se ejecuta una vez al montar
-
-	// ── HELPERS DINÁMICOS ──
-	const hasGoogle = fullUser?.socialAccounts?.some(
-		(acc) => acc.provider === "google",
-	);
-	const hasDiscord = fullUser?.socialAccounts?.some(
-		(acc) => acc.provider === "discord",
-	);
-	const hasPassword = fullUser?.hasPassword ?? false;
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		setIsSaving(true);
+	const load = useCallback(async () => {
+		setFailed(false);
 		try {
-			await onSave(user.id, formData);
-		} catch (error) {
-			console.error("Error al guardar:", error);
-			setIsSaving(false);
+			const full: UserRecord = await getUserById(user.id);
+			const initial = draftFrom(full);
+			setSaved({ user: full, draft: initial });
+			setDraft(initial);
+		} catch {
+			// Sin los datos reales no se deja editar: se podrían quitar logros sin querer
+			setFailed(true);
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [user.id]);
+
+	useEffect(() => {
+		load();
+	}, [load]);
+
+	const total = saved && draft ? getChanges(saved.draft, draft).total : 0;
+	const dirty = total > 0;
+
+	// Con cambios sin guardar, Escape y el clic fuera preguntan antes de cerrar
+	const { isClosing, closeAnimated } = useModalOverlay(onClose, dirty || step !== "edit");
+	const requestClose = () => (dirty ? setStep("discard") : closeAnimated());
+
+	useEffect(() => {
+		if (!dirty || step !== "edit") return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setStep("discard");
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [dirty, step]);
+
+	// Si en el resumen se deshace todo, no queda nada que confirmar
+	useEffect(() => {
+		if (step === "review" && !dirty) setStep("edit");
+	}, [step, dirty]);
+
+	const change = (patch: Partial<UserDraft>) => setDraft((d) => d && { ...d, ...patch });
+
+	/** Pone o quita un valor de la lista, siempre sobre el último estado */
+	const flip = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+	const toggleAchievement = (id: string) => setDraft((d) => d && { ...d, achievements: flip(d.achievements, id) });
+	const toggleUnlink = (p: Provider) => setDraft((d) => d && { ...d, unlink: flip(d.unlink, p) });
+
+	const submit = (e: React.FormEvent) => {
+		e.preventDefault();
+		if (dirty) setStep("review");
 	};
 
-	// ── INTERCEPTOR DE SEGURIDAD ──
-	const handleUnlinkToggle = (
-		provider: "google" | "discord",
-		checked: boolean,
-	) => {
-		// Solo verificar si está intentando marcar la desvinculación
-		if (checked && !hasPassword) {
-			showToast(
-				"El usuario no tiene una contraseña. Antes de desvincular todas sus redes sociales, genera una contraseña temporal.",
-				"warn",
-			);
-			return;
-		}
-
-		if (provider === "google")
-			setFormData((prev) => ({ ...prev, unlinkGoogle: checked }));
-		if (provider === "discord")
-			setFormData((prev) => ({ ...prev, unlinkDiscord: checked }));
-	};
-
-	const toggleAchievement = (achId: string) => {
-		setFormData((prev) => {
-			const isActive = prev.activeAchievements.includes(achId);
-			if (isActive) {
-				return {
-					...prev,
-					activeAchievements: prev.activeAchievements.filter(
-						(id) => id !== achId,
-					),
-				};
-			}
-			return {
-				...prev,
-				activeAchievements: [...prev.activeAchievements, achId],
-			};
-		});
-	};
-
-	// ── RENDERIZADO DEL SPINNER DE CARGA INICIAL ──
-	if (isLoadingData) {
+	const renderField = (k: FieldKey, label: string) => {
+		if (!saved || !draft) return null;
+		const before = saved.draft[k];
+		const changed = fieldValue(draft, k) !== before;
 		return (
-			<TabsModalLayout
-				title={`EXPEDIENTE #${user.id}`}
-				subtitle={`Cargando a: ${user.username}...`}
-				tabs={TABS}
-				activeTab={activeTab}
-				onTabChange={() => {}}
-				onClose={onClose}
-				onSubmit={(e) => e.preventDefault()}
-			>
-				<SkeletonRegion label={`Cargando a ${user.username}`}>
-					<Skel w={120} h={12} />
-					<Skel h={40} />
-					<Skel w={120} h={12} />
-					<Skel h={40} />
-					<Skel w={120} h={12} />
-					<Skel h={40} />
-				</SkeletonRegion>
-			</TabsModalLayout>
+			<div className={`${s.field} ${changed ? s.changed : ""}`}>
+				<label htmlFor={`edit-${k}`}>{label}</label>
+				{k === "role" ? (
+					<select id="edit-role" value={draft.role} onChange={(e) => change({ role: e.target.value })}>
+						<option value="user">{ROLE_NAMES.user}</option>
+						<option value="admin">{ROLE_NAMES.admin}</option>
+						{(saved.user.isGuest || before === "guest") && <option value="guest">{ROLE_NAMES.guest}</option>}
+					</select>
+				) : (
+					<input
+						id={`edit-${k}`}
+						type={k === "email" ? "email" : "text"}
+						value={draft[k]}
+						onChange={(e) => change({ [k]: e.target.value })}
+						// El servidor no admite dejar vacío un dato que ya existe
+						required={before !== ""}
+						maxLength={255}
+						autoComplete="off"
+					/>
+				)}
+				{changed && <span className={s.before}>Antes: {(k === "role" ? ROLE_NAMES[before] : before) || "vacío"}</span>}
+			</div>
 		);
-	}
+	};
+
+	const renderAccess = (p: { id: Provider; label: string }) => {
+		if (!saved || !draft) return null;
+		const linked = saved.user.socialAccounts?.some((a) => a.provider === p.id);
+		const marked = draft.unlink.includes(p.id);
+		const locked = linked && !saved.user.hasPassword;
+		return (
+			<div key={p.id} className={`${s.access} ${marked ? s.marked : ""}`}>
+				<span>
+					<b>{p.label}</b>
+					<small>{!linked ? "Sin vincular" : marked ? "Se desvinculará" : locked ? "Vinculado. Para quitarlo necesita antes una contraseña temporal" : "Vinculado"}</small>
+				</span>
+				{linked && (
+					<button
+						type="button"
+						className={s.small}
+						disabled={locked}
+						aria-label={marked ? `No desvincular ${p.label}` : `Desvincular ${p.label}`}
+						onClick={() => toggleUnlink(p.id)}
+					>
+						{marked ? "Deshacer" : "Desvincular"}
+					</button>
+				)}
+			</div>
+		);
+	};
+
+	const xp = saved?.user.totalXp ?? 0;
 
 	return (
-		<TabsModalLayout
-			title={`EXPEDIENTE #${user.id}`}
-			subtitle={`Editando a: ${user.username}`}
-			tabs={TABS}
-			activeTab={activeTab}
-			onTabChange={setActiveTab}
-			onClose={onClose}
-			onSubmit={handleSubmit}
-			isLoading={isSaving}
-			submitText="Guardar Cambios"
-		>
-			{/* ── PESTAÑA 1: PERFIL ── */}
-			{activeTab === "profile" && (
-				<div className="space-y-4">
-					{/* Campos de texto */}
-					<div>
-						<label
-							htmlFor="edit-username"
-							className="block text-xs font-bold uppercase opacity-70 mb-1 text-[#4a5553] tracking-widest"
-						>
-							Nombre de usuario
-						</label>
-						<input
-							id="edit-username"
-							className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-2 outline-none focus:border-[#295c60] text-lg font-bold text-[#393e42]"
-							value={formData.username}
-							onChange={(e) =>
-								setFormData({ ...formData, username: e.target.value })
-							}
-							required
-						/>
+		<>
+			<AnimatedOverlay
+				isClosing={isClosing}
+				onBackdropClick={(e) => e.target === e.currentTarget && requestClose()}
+				sheetOnMobile
+				ariaLabelledby="modal-title"
+				ariaDescribedby="modal-description"
+			>
+				<div className={`${base.card} ${s.wide}`}>
+					<div className={base.tab} aria-hidden="true">
+						Editar datos
 					</div>
-					<div>
-						<label
-							htmlFor="edit-email"
-							className="block text-xs font-bold uppercase opacity-70 mb-1 text-[#4a5553] tracking-widest mt-6"
-						>
-							Correo Electrónico
-						</label>
-						<input
-							id="edit-email"
-							type="email"
-							className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-2 outline-none focus:border-[#295c60] text-[#393e42]"
-							value={formData.email}
-							onChange={(e) =>
-								setFormData({ ...formData, email: e.target.value })
-							}
-						/>
-					</div>
-					<div>
-						<label
-							htmlFor="edit-role"
-							className="block text-xs font-bold uppercase opacity-70 mb-1 text-[#4a5553] tracking-widest mt-6"
-						>
-							Rol del usuario
-						</label>
-						<select
-							id="edit-role"
-							className="w-full bg-transparent border-b-2 border-gray-400 px-2 py-2 outline-none cursor-pointer text-[#393e42] font-bold uppercase"
-							value={formData.role}
-							onChange={(e) =>
-								setFormData({ ...formData, role: e.target.value })
-							}
-						>
-							<option value="user">Usuario Estándar</option>
-							<option value="admin">Administrador</option>
-							{user.isGuest && <option value="guest">Invitado</option>}
-						</select>
-					</div>
-				</div>
-			)}
+					<div className={base.sheet}>
+						<ModalShellHeader title={saved?.user.username ?? user.username} subtitle={`Expediente nº ${user.id}`} onClose={requestClose} />
 
-			{/* ── PESTAÑA 2: SEGURIDAD ── */}
-			{activeTab === "security" && (
-				<div className="space-y-4">
-					<p className="text-sm opacity-70 italic border-b border-dashed border-gray-400 pb-2 mb-4">
-						Opciones para revocar accesos externos del usuario.
-					</p>
+						<form className={base.formWrapper} onSubmit={submit} aria-label="Editar datos">
+							{saved && draft ? (
+								<div className={s.columns}>
+									<div className={s.side}>
+										<h3 className={s.heading}>Datos</h3>
+										{renderField("username", "Nombre de usuario")}
+										{renderField("email", "Correo")}
+										{renderField("role", "Tipo de cuenta")}
 
-					<label
-						className={`flex items-center justify-between p-3 bg-red-900/5 border border-red-900/20 rounded-sm ${!hasGoogle ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-					>
-						<div>
-							<span className="block font-bold text-[#8b2c2c] uppercase text-sm">
-								Desvincular Google
-							</span>
-							<span className="text-xs opacity-70">
-								{!hasGoogle
-									? "No hay cuenta vinculada."
-									: "Rompe la conexión con Google OAuth."}
-							</span>
-						</div>
-						<div
-							className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${formData.unlinkGoogle ? "bg-[#8b2c2c]" : "bg-gray-400"}`}
-						>
-							<span
-								className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${formData.unlinkGoogle ? "translate-x-5" : "translate-x-1"}`}
-							/>
-						</div>
-						<input
-							type="checkbox"
-							className="sr-only"
-							checked={formData.unlinkGoogle}
-							onChange={(e) => handleUnlinkToggle("google", e.target.checked)}
-							disabled={!hasGoogle}
-						/>
-					</label>
+										<h3 className={s.heading}>Accesos</h3>
+										{PROVIDERS.map(renderAccess)}
+										<div className={s.access}>
+											<span>
+												<b>Contraseña</b>
+												<small>{saved.user.hasPassword ? "Tiene contraseña" : "No tiene"}</small>
+											</span>
+										</div>
 
-					<label
-						className={`flex items-center justify-between p-3 bg-red-900/5 border border-red-900/20 rounded-sm ${!hasDiscord ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-					>
-						<div>
-							<span className="block font-bold text-[#8b2c2c] uppercase text-sm">
-								Desvincular Discord
-							</span>
-							<span className="text-xs opacity-70">
-								{!hasDiscord
-									? "No hay cuenta vinculada."
-									: "Rompe la conexión con Discord OAuth."}
-							</span>
-						</div>
-						<div
-							className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${formData.unlinkDiscord ? "bg-[#8b2c2c]" : "bg-gray-400"}`}
-						>
-							<span
-								className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${formData.unlinkDiscord ? "translate-x-5" : "translate-x-1"}`}
-							/>
-						</div>
-						<input
-							type="checkbox"
-							className="sr-only"
-							checked={formData.unlinkDiscord}
-							onChange={(e) => handleUnlinkToggle("discord", e.target.checked)}
-							disabled={!hasDiscord}
-						/>
-					</label>
-				</div>
-			)}
-
-			{/* ── PESTAÑA 3: PROGRESO ── */}
-			{activeTab === "progress" && (
-				<div className="space-y-6">
-					{/* Controles de Reset XP */}
-					<label className="flex items-center justify-between p-3 bg-[#295c60]/5 border border-[#295c60]/20 rounded-sm cursor-pointer">
-						<div>
-							<span className="block font-bold text-[#295c60] text-sm uppercase">
-								Resetear Experiencia
-							</span>
-							<span className="text-xs opacity-70">
-								Devuelve la cuenta a 0 XP. Se aplicará al guardar.
-							</span>
-						</div>
-						<div
-							className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${formData.resetXp ? "bg-[#295c60]" : "bg-gray-400"}`}
-						>
-							<span
-								className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${formData.resetXp ? "translate-x-5" : "translate-x-1"}`}
-							/>
-						</div>
-						<input
-							type="checkbox"
-							className="sr-only"
-							checked={formData.resetXp}
-							onChange={(e) =>
-								setFormData({ ...formData, resetXp: e.target.checked })
-							}
-						/>
-					</label>
-
-					{/* Gestión de Logros sin el div que rompía el max-height */}
-					<div>
-						<h3 className="font-bold uppercase text-sm border-b border-dashed border-gray-400 pb-1 mb-3">
-							Catálogo de Logros
-						</h3>
-						<div className="space-y-2">
-							{ACHIEVEMENTS.filter(ach => ach.active).map((ach) => (
-								<label
-									key={ach.id}
-									className="flex items-center justify-between p-2 hover:bg-black/5 cursor-pointer rounded transition-colors"
-								>
-									<span className="text-sm font-bold opacity-80">
-										{ach.title}
-									</span>
-
-									{/* Toggle visual */}
-									<div
-										className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${formData.activeAchievements.includes(ach.id) ? "bg-[#295c60]" : "bg-gray-400"}`}
-									>
-										<span
-											className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${formData.activeAchievements.includes(ach.id) ? "translate-x-5" : "translate-x-1"}`}
+										<h3 className={s.heading}>Experiencia</h3>
+										<div className={`${s.access} ${draft.resetXp ? s.marked : ""}`}>
+											<span>
+												<b>{xp} XP</b>
+												<small>{draft.resetXp ? "Se pondrá a cero" : `Nivel ${levelFromXp(xp)}`}</small>
+											</span>
+											{xp > 0 && (
+												<button type="button" className={s.small} onClick={() => change({ resetXp: !draft.resetXp })}>
+													{draft.resetXp ? "Deshacer" : "Poner a cero"}
+												</button>
+											)}
+										</div>
+									</div>
+									<div className={s.main}>
+										<h3 className={s.heading}>Logros</h3>
+										<AchievementAlbum
+											base={saved.draft}
+											draft={draft}
+											onToggle={toggleAchievement}
 										/>
 									</div>
+								</div>
+							) : failed ? (
+								<div className={s.failed} role="alert">
+									<p>No se han podido cargar los datos de esta cuenta.</p>
+									<button type="button" className="ar-btn ar-btn--sm" onClick={load}>
+										Reintentar
+									</button>
+								</div>
+							) : (
+								<SkeletonRegion label={`Cargando a ${user.username}`}>
+									<div className={s.columns}>
+										<div className={`${s.side} ${s.loading}`}>
+											{[0, 1, 2, 3, 4].map((i) => (
+												<Skel key={i} h={44} />
+											))}
+										</div>
+										<div className={s.main}>
+											<div className={s.grid}>
+												{Array.from({ length: 10 }, (_, i) => (
+													<Skel key={i} h={104} />
+												))}
+											</div>
+										</div>
+									</div>
+								</SkeletonRegion>
+							)}
 
-									{/* Input real oculto */}
-									<input
-										type="checkbox"
-										className="sr-only"
-										checked={formData.activeAchievements.includes(ach.id)}
-										onChange={() => toggleAchievement(ach.id)}
-									/>
-								</label>
-							))}
-						</div>
+							<div className={`${base.footer} ${s.footer}`}>
+								<span className={dirty ? s.count : s.countNone} role="status">
+									{dirty ? `${countLabel(total)} sin guardar` : "Sin cambios"}
+								</span>
+								<div className={base.actions}>
+									<button type="button" className={base.btnSecondary} onClick={requestClose}>
+										Cancelar
+									</button>
+									<button type="submit" className={base.btnPrimary} disabled={!dirty}>
+										Guardar cambios
+									</button>
+								</div>
+							</div>
+						</form>
 					</div>
 				</div>
+			</AnimatedOverlay>
+
+			{step === "review" && saved && draft && dirty && (
+				<ReviewChangesDialog
+					base={saved.draft}
+					draft={draft}
+					totalXp={xp}
+					onChange={change}
+					onClose={() => setStep("edit")}
+					onConfirm={() => onSave(user.id, toPayload(saved.draft, draft))}
+				/>
 			)}
-		</TabsModalLayout>
+			{step === "discard" && (
+				<ConfirmDialog
+					title="¿Descartar los cambios?"
+					subtitle={user.username}
+					text={`Tienes ${countLabel(total)} sin guardar. Si cierras ahora, se perderán.`}
+					confirmText="Descartar"
+					onClose={() => setStep("edit")}
+					onConfirm={async () => onClose()}
+				/>
+			)}
+		</>
 	);
 }

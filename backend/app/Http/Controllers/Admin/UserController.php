@@ -77,6 +77,11 @@ class UserController extends Controller
             return response()->json(['message' => 'No tienes permiso para editar este perfil.'], 403);
         }
 
+        // Estos campos solo sirven para administrar cuentas ajenas, nunca la propia
+        if ($authUser->id === $targetUser->id && $request->hasAny(['role', 'unlinkGoogle', 'unlinkDiscord', 'resetXp', 'activeAchievements'])) {
+            return response()->json(['message' => 'No puedes administrar tu propia cuenta. Cambia tus datos desde tu perfil.'], 403);
+        }
+
         $validated = $request->validated();
 
         // Eliminar del array cualquier campo que esté vacío o sea nulo
@@ -116,6 +121,10 @@ class UserController extends Controller
 
         if ($authUser->role !== 'admin') {
             return response()->json(['message' => 'Acceso denegado. Solo administradores.'], 403);
+        }
+
+        if ((int) $id === $authUser->id) {
+            return response()->json(['message' => 'No puedes generar una contraseña temporal para tu propia cuenta.'], 403);
         }
 
         $rawPassword = $this->userService->generateTempPassword($id);

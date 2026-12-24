@@ -1,6 +1,7 @@
 // src/hooks/useModalOverlay.ts
 
 import { useState, useEffect } from "react";
+import { lockScroll } from "./scrollLock";
 
 export function useModalOverlay(
 	onClose: () => void,
@@ -28,11 +29,11 @@ export function useModalOverlay(
 		};
 
 		window.addEventListener("keydown", handleKeyDown);
-		document.body.style.overflow = "hidden"; // Prevenir scroll de fondo
+		const unlock = lockScroll(); // Prevenir scroll de fondo
 
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
-			document.body.style.overflow = "unset";
+			unlock();
 		};
 	}, [disableBackdropClick, isClosing, onClose]);
 

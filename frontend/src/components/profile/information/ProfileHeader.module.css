@@ -162,6 +162,17 @@
 	margin-top: 16px;
 }
 
+/* Todos ocupan 47px: el principal mide 44 más los 3 de su canto inferior */
+.actions > * {
+	box-sizing: border-box;
+	min-height: 47px;
+}
+
+.actions > :global(.ar-btn):not(:global(.ar-btn--sec), :global(.ar-btn--peligro), :disabled) {
+	min-height: 44px;
+	margin-bottom: 3px;
+}
+
 @media (max-width: 640px) {
 	.header {
 		grid-template-columns: 112px 1fr;

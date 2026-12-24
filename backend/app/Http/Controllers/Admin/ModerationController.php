@@ -46,6 +46,10 @@ class ModerationController extends Controller
             'username' => ['nullable', 'string', 'min:3', 'max:20', 'regex:/^[a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ]+$/u'],
         ]);
 
+        if ($user->id === $request->user()->id) {
+            return response()->json(['message' => 'No puedes cambiar tu propio nombre desde la administración. Hazlo desde tu perfil.'], 403);
+        }
+
         $old = $user->username;
         $new = $this->moderation->rename($user, $data['username'] ?? null);
 

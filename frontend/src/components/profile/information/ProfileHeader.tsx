@@ -1,8 +1,9 @@
 // src/components/profile/information/ProfileHeader.tsx
 // Cabecera del perfil: polaroid, nombre, nivel y acciones principales.
 
-import { useState } from "react";
-import { FaFlag, FaPen, FaRegImage } from "react-icons/fa";
+import { lazy, Suspense, useState } from "react";
+import { createPortal } from "react-dom";
+import { FaFlag, FaFolderOpen, FaPen, FaRegImage } from "react-icons/fa";
 import { IoPersonAddSharp, IoPersonRemove } from "react-icons/io5";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
@@ -11,6 +12,10 @@ import styles from "./ProfileHeader.module.css";
 import { Character } from "../../character/Character";
 import { EditCharacterButton } from "../../character/EditCharacterButton";
 import ReportPlayerDialog from "../../report/ReportPlayerDialog";
+import { ControlRoomCtx } from "../../admin/control/context";
+
+// Solo se descarga cuando un administrador lo abre
+const DossierPanel = lazy(() => import("../../admin/control/DossierPanel"));
 
 function formatJoinedAt(date?: string | null) {
 	if (!date) return null;
@@ -42,7 +47,9 @@ export default function ProfileHeader() {
 	} = useAuthStore();
 
 	const myId = useAuthStore((s) => s.id);
+	const refreshProfile = useProfileStore((s) => s.refreshProfile);
 	const [reporting, setReporting] = useState(false);
+	const [dossierOpen, setDossierOpen] = useState(false);
 
 	// ── Datos derivados ──
 	const displayUser = (notMyProfile ? userRecord?.username : myUser) ?? "";
@@ -143,7 +150,7 @@ export default function ProfileHeader() {
 								onClick={sendFriendRequest}
 								disabled={isSendingRequest}
 							>
-								<IoPersonAddSharp aria-hidden="true" /> Añadir a amigos
+								<IoPersonAddSharp aria-hidden="true" /> Añadir amigo
 							</button>
 						)
 					) : (
@@ -165,6 +172,16 @@ export default function ProfileHeader() {
 							<FaFlag aria-hidden="true" /> Denunciar
 						</button>
 					)}
+					{notMyProfile && myRole === "admin" && userRecord && (
+						<button
+							type="button"
+							className="ar-btn ar-btn--sm ar-btn--sec"
+							onClick={() => setDossierOpen(true)}
+							aria-haspopup="dialog"
+						>
+							<FaFolderOpen aria-hidden="true" /> Expediente
+						</button>
+					)}
 				</div>
 				{reporting && userRecord && (
 					<ReportPlayerDialog
@@ -173,6 +190,19 @@ export default function ProfileHeader() {
 						onClose={() => setReporting(false)}
 					/>
 				)}
+				{dossierOpen &&
+					userRecord &&
+					createPortal(
+						// Lo que se cambie en el expediente se ve al momento en el perfil
+						<ControlRoomCtx.Provider
+							value={{ openDossier: () => {}, goTo: () => {}, refreshBadges: () => {}, changed: refreshProfile, version: 0 }}
+						>
+							<Suspense fallback={null}>
+								<DossierPanel userId={userRecord.id} onClose={() => setDossierOpen(false)} />
+							</Suspense>
+						</ControlRoomCtx.Provider>,
+						document.body,
+					)}
 			</div>
 		</header>
 	);

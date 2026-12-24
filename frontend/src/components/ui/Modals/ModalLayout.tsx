@@ -14,6 +14,7 @@ interface ModalLayoutProps {
 	onSubmit?: (e: React.FormEvent) => void;
 	isLoading?: boolean;
 	submitText?: string;
+	cancelText?: string;
 	loadingText?: string;
 	switchButton?: ReactNode;
 	children: ReactNode;
@@ -69,6 +70,7 @@ export default function ModalLayout({
 	onSubmit = (e) => e.preventDefault(),
 	isLoading = false,
 	submitText = "Aceptar",
+	cancelText = "Cancelar",
 	loadingText = "Procesando...",
 	switchButton,
 	children,
@@ -111,7 +113,7 @@ export default function ModalLayout({
 								) : !hideSubmit ? (
 									<>
 										<button type="button" className={styles.btnSecondary} onClick={closeAnimated} disabled={isLoading}>
-											Cancelar
+											{cancelText}
 										</button>
 										<button
 											type="submit"

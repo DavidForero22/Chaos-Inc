@@ -1,11 +1,12 @@
 // src/components/admin/control/DossierPanel.tsx
 // Expediente de un usuario: datos, estadísticas, denuncias, historial y acciones.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { FaTimes } from "react-icons/fa";
+import { FaBan, FaEye, FaIdBadge, FaKey, FaPen, FaTimes, FaTrashAlt, FaUnlock } from "react-icons/fa";
 import api from "../../../api/axios";
-import { apiError, useAdminResource } from "../../../hooks/admin/useAdminResource";
+import { useAdminResource } from "../../../hooks/admin/useAdminResource";
+import { lockScroll } from "../../../hooks/ui/scrollLock";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useAdminUsersStore } from "../../../store/admin/useAdminUsersStore";
 import { useToastStore } from "../../../store/ui/useToastStore";
@@ -21,7 +22,31 @@ import s from "./ControlRoom.module.css";
 const PROVIDER_LABELS: Record<string, string> = { google: "Google", discord: "Discord" };
 const ROLE_LETTER: Record<RoleKey, string> = { boss: "J", secretary: "S", union: "U", intern: "B" };
 
-type Dialog = "edit" | "suspend" | "unsuspend" | "rename" | "delete" | "temp" | null;
+type Dialog = "edit" | "suspend" | "unsuspend" | "rename" | "delete" | "temp-confirm" | "temp" | null;
+
+/** Acción del expediente: qué hace y una línea que lo explica. Con `to`, es un enlace */
+function ActionRow({ icon, title, note, onClick, to }: { icon: ReactNode; title: string; note: string; onClick?: () => void; to?: string }) {
+	const content = (
+		<>
+			<span className={s.actionIcon} aria-hidden="true">
+				{icon}
+			</span>
+			<span>
+				<b>{title}</b>
+				<small>{note}</small>
+			</span>
+		</>
+	);
+	return to ? (
+		<Link to={to} className={s.actionRow} onClick={onClick}>
+			{content}
+		</Link>
+	) : (
+		<button type="button" className={s.actionRow} onClick={onClick}>
+			{content}
+		</button>
+	);
+}
 
 export default function DossierPanel({ userId, onClose }: { userId: number; onClose: () => void }) {
 	const { data, loading, error, reload } = useAdminResource<Dossier>(`/admin/users/${userId}/dossier`);
@@ -36,11 +61,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 	// Foco al abrir, Escape para cerrar (si no hay un diálogo encima) y bloqueo del scroll de fondo
 	useEffect(() => {
 		closeRef.current?.focus();
-		const prev = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		return () => {
-			document.body.style.overflow = prev;
-		};
+		return lockScroll();
 	}, []);
 
 	useEffect(() => {
@@ -60,17 +81,14 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 	};
 
 	const isMe = data != null && String(data.id) === String(myId);
-	const canModerate = data && !isMe && data.role !== "admin";
+	const canModerate = data && data.role !== "admin";
 
+	// Si falla, el error se ve en el propio diálogo de confirmación
 	const generateTemp = async () => {
-		try {
-			const res = await api.post(`/users/${userId}/temp-password`, {}, { hideLoader: true } as any);
-			setTempPassword(res.data.temp_password);
-			setDialog("temp");
-			reload(true);
-		} catch (e) {
-			showToast(apiError(e), "danger");
-		}
+		const res = await api.post(`/users/${userId}/temp-password`, {}, { hideLoader: true } as any);
+		setTempPassword(res.data.temp_password);
+		setDialog("temp");
+		reload(true);
 	};
 
 	return (
@@ -213,40 +231,46 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 
 							<section>
 								<h3 className={s.subTitle}>Acciones</h3>
-								<div className={s.actions}>
-									<button type="button" className="ar-btn ar-btn--sm" onClick={() => setDialog("edit")}>
-										Editar datos
-									</button>
-									{!data.isGuest && (
-										<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={generateTemp}>
-											Contraseña temporal
-										</button>
-									)}
-									<Link to={`/profile/${data.id}`} className="ar-btn ar-btn--sm ar-btn--sec">
-										Ver perfil público
-									</Link>
-								</div>
-								{canModerate && (
-									<div className={s.actions} style={{ marginTop: 8 }}>
-										<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setDialog("rename")}>
-											Cambiar nombre
-										</button>
-										{data.suspension ? (
-											<button type="button" className="ar-btn ar-btn--sm" onClick={() => setDialog("unsuspend")}>
-												Levantar suspensión
-											</button>
-										) : (
-											<button type="button" className="ar-btn ar-btn--sm ar-btn--peligro" onClick={() => setDialog("suspend")}>
-												Suspender
-											</button>
-										)}
+								{isMe ? (
+									<div className={s.selfNote}>
+										<p>
+											<b>Esta es tu cuenta.</b> Desde la administración no puedes cambiar tus propios datos: hazlo desde tu perfil.
+										</p>
+										<Link to={`/profile/${data.id}`} className="ar-btn ar-btn--sm">
+											Ir a mi perfil
+										</Link>
 									</div>
-								)}
-								{!isMe && (
-									<div className={s.dangerZone} style={{ marginTop: 12 }}>
-										<button type="button" className="ar-btn ar-btn--sm ar-btn--peligro" onClick={() => setDialog("delete")}>
-											Borrar cuenta
-										</button>
+								) : (
+									<div className={s.actionGroups}>
+										<div>
+											<h4 className={s.actionGroup}>Cuenta</h4>
+											<div className={s.actionList}>
+												<ActionRow icon={<FaPen />} title="Editar datos" note="Nombre, correo, accesos y logros" onClick={() => setDialog("edit")} />
+												{!data.isGuest && (
+													<ActionRow icon={<FaKey />} title="Contraseña temporal" note="Sustituye a la que tenga" onClick={() => setDialog("temp-confirm")} />
+												)}
+												<ActionRow icon={<FaEye />} title="Ver perfil público" note="Como lo ven los demás" to={`/profile/${data.id}`} onClick={onClose} />
+											</div>
+										</div>
+										{canModerate && (
+											<div>
+												<h4 className={s.actionGroup}>Moderación</h4>
+												<div className={s.actionList}>
+													<ActionRow icon={<FaIdBadge />} title="Cambiar nombre" note="Si el que tiene no es adecuado" onClick={() => setDialog("rename")} />
+													{data.suspension ? (
+														<ActionRow icon={<FaUnlock />} title="Levantar suspensión" note="Podrá volver a entrar ya" onClick={() => setDialog("unsuspend")} />
+													) : (
+														<ActionRow icon={<FaBan />} title="Suspender" note="Le impide entrar y jugar un tiempo" onClick={() => setDialog("suspend")} />
+													)}
+												</div>
+											</div>
+										)}
+										<div>
+											<h4 className={s.actionGroup}>Zona de peligro</h4>
+											<div className={`${s.actionList} ${s.actionDanger}`}>
+												<ActionRow icon={<FaTrashAlt />} title="Borrar cuenta" note="No se puede deshacer" onClick={() => setDialog("delete")} />
+											</div>
+										</div>
 									</div>
 								)}
 							</section>
@@ -319,6 +343,21 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 						showToast(`Cuenta de ${data.username} borrada.`, "success");
 						onClose();
 					}}
+				/>
+			)}
+			{data && dialog === "temp-confirm" && (
+				<ConfirmDialog
+					title="Contraseña temporal"
+					danger="Precaución · Cambia su contraseña"
+					subtitle={data.username}
+					text={
+						data.hasPassword
+							? `La contraseña actual de ${data.username} dejará de funcionar y se creará otra al azar. La verás una sola vez: tendrás que pasársela para que pueda entrar.`
+							: `${data.username} no tiene contraseña: entra con ${data.providers.map((p) => PROVIDER_LABELS[p] ?? p).join(" o ") || "otra cuenta"}. Se le creará una al azar, que verás una sola vez, y podrá seguir entrando como hasta ahora.`
+					}
+					confirmText="Crear contraseña"
+					onClose={() => setDialog(null)}
+					onConfirm={generateTemp}
 				/>
 			)}
 			{data && dialog === "temp" && tempPassword && (
