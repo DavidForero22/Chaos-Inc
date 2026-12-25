@@ -42,7 +42,7 @@ Para una visión general del proyecto, consulta el [README principal](../README.
 | **ECharts** (`echarts-for-react`) | Gráficas del perfil y del panel de administración. |
 | **react-icons** | Iconografía. |
 | **Bun** | Gestor de paquetes y *runtime* (`bun.lock`). |
-| **ESLint** (`typescript-eslint`, `react-hooks`, `react-refresh`) | Análisis estático. |
+| **ESLint** (`typescript-eslint`, `react-hooks`, `react-refresh`, `jsx-a11y`) | Análisis estático. |
 
 ---
 

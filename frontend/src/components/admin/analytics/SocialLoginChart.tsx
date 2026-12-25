@@ -33,7 +33,7 @@ export default function SocialLoginChart({ data }: Props) {
 	// Detectar ancho del contenedor
 	useEffect(() => {
 		const observer = new ResizeObserver((entries) => {
-			for (let entry of entries) {
+			for (const entry of entries) {
 				setContainerWidth(entry.contentRect.width);
 			}
 		});

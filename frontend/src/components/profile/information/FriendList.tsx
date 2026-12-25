@@ -160,14 +160,14 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 								<button
 									type="button"
 									className={`${styles.smallBtn} ${styles.smallBtnOk}`}
-									onClick={() => acceptRequest(request.id)}
+									onClick={() => acceptRequest(request.user.id)}
 								>
 									Aceptar<span className="sr-only"> a {request.user.username}</span>
 								</button>
 								<button
 									type="button"
 									className={styles.smallBtn}
-									onClick={() => rejectRequest(request.id)}
+									onClick={() => rejectRequest(request.user.id)}
 								>
 									Rechazar
 									<span className="sr-only"> a {request.user.username}</span>
@@ -180,7 +180,7 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 							<button
 								type="button"
 								className={styles.smallBtn}
-								onClick={() => cancelRequest(request.id)}
+								onClick={() => cancelRequest(request.user.id)}
 							>
 								Cancelar
 								<span className="sr-only"> solicitud a {request.user.username}</span>

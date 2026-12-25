@@ -141,9 +141,9 @@ export const createProfileActions = (
 		}
 	},
 
-	acceptRequest: async (requestId) => {
+	acceptRequest: async (otherUserId) => {
 		try {
-			const res = await api.post(`/friends/${requestId}/accept`);
+			const res = await api.post(`/friends/${otherUserId}/accept`);
 			announceAchievements(res.data?.newAchievements);
 			get().loadFriendRequests();
 			get().refreshProfile();
@@ -155,9 +155,9 @@ export const createProfileActions = (
 		}
 	},
 
-	rejectRequest: async (requestId) => {
+	rejectRequest: async (otherUserId) => {
 		try {
-			await api.post(`/friends/${requestId}/reject`);
+			await api.post(`/friends/${otherUserId}/reject`);
 			get().loadFriendRequests();
 			useToastStore.getState().showToast("Solicitud rechazada", "info");
 		} catch (err: any) {
@@ -170,9 +170,9 @@ export const createProfileActions = (
 		}
 	},
 
-	cancelRequest: async (requestId) => {
+	cancelRequest: async (otherUserId) => {
 		try {
-			await api.post(`/friends/${requestId}/cancel`);
+			await api.post(`/friends/${otherUserId}/cancel`);
 			get().loadFriendRequests();
 			useToastStore.getState().showToast("Solicitud cancelada", "info");
 		} catch (err: any) {

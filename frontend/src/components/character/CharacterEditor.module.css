@@ -399,7 +399,7 @@
 	text-wrap: balance;
 }
 
-.ask footer {
+.askActions {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
@@ -407,7 +407,7 @@
 	border-top: 1px solid rgba(31, 35, 38, 0.18);
 }
 
-.ask footer button {
+.askActions button {
 	min-height: 46px;
 }
 

@@ -49,7 +49,7 @@ function RoomRow({ room, now, onClose }: { room: LiveRoom; now: number; onClose:
 			</div>
 
 			<div className={s.actions}>
-				<span className={s.seats} title={`${room.players.length} de ${room.maxPlayers} plazas`} aria-label={`${room.players.length} de ${room.maxPlayers} plazas${playing ? `, ${alive} en pie` : ""}`}>
+				<span className={s.seats} role="img" title={`${room.players.length} de ${room.maxPlayers} plazas`} aria-label={`${room.players.length} de ${room.maxPlayers} plazas${playing ? `, ${alive} en pie` : ""}`}>
 					{Array.from({ length: room.maxPlayers }, (_, i) => {
 						const p = room.players[i];
 						return <i key={i} className={!p ? s.seatEmpty : p.isDead ? s.seatDead : ""} />;

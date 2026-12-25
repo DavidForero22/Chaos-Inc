@@ -87,12 +87,15 @@ export function Card({
 
 	return (
 		<>
+			{/* Es un botón cuando se puede usar, y solo entonces responde y recibe el foco */}
+			{/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
 			<div
 				data-card={card.id}
 				className={`${styles.card} ${toneOf(card)} ${isInteractive ? styles.interactable : styles.off} ${stateClass}`}
 				onClick={isInteractive ? handleCardClick : undefined}
 				onKeyDown={handleKeyDown}
 				role={isInteractive ? "button" : "article"}
+				// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
 				tabIndex={isInteractive ? 0 : undefined}
 				aria-label={ariaLabel}
 				aria-pressed={isSelectable ? isSelected : undefined}

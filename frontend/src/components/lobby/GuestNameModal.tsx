@@ -31,7 +31,10 @@ export default function GuestNameModal({
 
 	const handleGuestSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!username.trim()) return;
+		if (username.trim().length < 2) {
+			setError("Escribe un nombre de al menos 2 caracteres.");
+			return;
+		}
 
 		setLoading(true);
 		setError("");

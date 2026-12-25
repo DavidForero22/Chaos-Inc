@@ -350,4 +350,51 @@ Una fila por medida auditada. Estado: ✅ Cumple · ⚠️ Cumple en parte · �
 
 **Total estimado:** 8–11 días de trabajo para cubrir todas las medidas aplicables, con las de prioridad Alta resueltas en la primera semana.
 
+---
+
+## 8. Resultado (25 de diciembre de 2026)
+
+Las siete fases están hechas sobre las imágenes de producción, en una copia local. No hay servidor: lo que depende de él está en la sección 9.
+
+| Qué | Antes | Ahora |
+|---|---|---|
+| Accesibilidad automática (axe, 44 pantallas en ordenador y móvil) | — | 0 fallos |
+| Lighthouse: accesibilidad, buenas prácticas y SEO (4 páginas) | — | 100 en las tres |
+| Peso de la portada en el móvil | 930 KB | 523 KB |
+| LCP de la portada, con red y procesador frenados | 3,1-3,6 s | 2,6 s |
+| Páginas inexistentes | Respondían 200 | Responden 404 |
+| Pruebas automáticas del backend | — | 89 (1 se omite) |
+| Lint del frontend | No arrancaba | Sin errores, con reglas de accesibilidad |
+
+Las cifras de velocidad están en [rendimiento.es.md](rendimiento.es.md). La nota de Lighthouse en rendimiento va de 88 a 92.
+
+**Encontrado y corregido en la verificación final**
+
+- Aceptar, rechazar y cancelar solicitudes de amistad fallaba siempre desde la lista de amigos: se enviaba el número de la solicitud en lugar del número del jugador.
+- El perfil de otro jugador ofrecía «Añadir amigo» aunque ya hubiera una solicitud. Ahora dice «Solicitud enviada» o deja aceptarla.
+- Los avisos de «no encontrado» de la API salían en inglés y nombraban clases internas.
+- Un nombre de invitado en blanco no daba ningún aviso.
+
+**Queda pendiente en el código**
+
+- 148 usos de `any` en el frontend: el lint avisa de ellos, pero no da error.
+- El frontend no tiene pruebas automáticas propias.
+- El correo no se verifica al registrarse ([known-issues.md](known-issues.md)).
+
+---
+
+## 9. Lista para el día que se publique
+
+- [ ] Rellenar el proveedor de alojamiento (`HOSTING`) en los textos legales y poner un correo de contacto
+- [ ] Tener por escrito el permiso de Danitron y de Payasy para usar sus ilustraciones
+- [ ] Definir `QUEUE_CONNECTION` y `BROADCAST_CONNECTION` en el despliegue con Coolify
+- [ ] Probar la entrada con Google y Discord con sus claves reales
+- [ ] Repetir los formularios principales y una partida completa en el dominio definitivo
+- [ ] Pasar securityheaders.com y, si no hay avisos, cambiar la CSP de solo informar a obligatoria
+- [ ] Pasar PageSpeed Insights y comparar con la tabla de la sección 8
+- [ ] Dar de alta el sitio en Search Console y enviar el sitemap
+- [ ] Comprobar la vista previa al compartir un enlace
+- [ ] Guardar las copias de seguridad fuera del servidor y probar una restauración
+- [ ] Activar un monitor de disponibilidad
+
 > Esta guía y este plan son técnicos y no sustituyen asesoramiento jurídico: los textos legales conviene revisarlos con un profesional si el proyecto pasa a tener actividad económica.

@@ -77,7 +77,15 @@ export function useCardPlayability(
 			anyOpponentHasPerks,
 			myActivePerksCount,
 		};
-	}, [me, opponents, current_turn, myPlayerId]);
+	}, [
+		me,
+		opponents,
+		current_turn,
+		myPlayerId,
+		game.pending_single_attack_target,
+		game.pending_multi_attack_targets,
+		game.player_pending_sabotage,
+	]);
 
 	// --- FUNCIÓN EVALUADORA POR CARTA ---
 	const evaluateCard = (card: CardInstance) => {

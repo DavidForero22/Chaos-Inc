@@ -33,13 +33,13 @@ export const logWithTime = (
 
 	switch (type) {
 		case "warn":
-			data ? console.warn(fullMessage, data) : console.warn(fullMessage);
+			console.warn(...(data ? [fullMessage, data] : [fullMessage]));
 			break;
 		case "error":
-			data ? console.error(fullMessage, data) : console.error(fullMessage);
+			console.error(...(data ? [fullMessage, data] : [fullMessage]));
 			break;
 		case "info":
-			data ? console.info(fullMessage, data) : console.info(fullMessage);
+			console.info(...(data ? [fullMessage, data] : [fullMessage]));
 			break;
 		default:
 			console.error("Estás usando un caso de log en logger.ts no válido.");

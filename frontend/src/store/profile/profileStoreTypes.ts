@@ -56,9 +56,10 @@ export interface ProfilePageActions {
 
 	loadFriendRequests: () => Promise<void>;
 	sendFriendRequest: () => Promise<void>;
-	acceptRequest: (requestId: number) => Promise<void>;
-	rejectRequest: (requestId: number) => Promise<void>;
-	cancelRequest: (requestId: number) => Promise<void>;
+	/** Las tres piden el número del otro jugador, no el de la solicitud */
+	acceptRequest: (otherUserId: number) => Promise<void>;
+	rejectRequest: (otherUserId: number) => Promise<void>;
+	cancelRequest: (otherUserId: number) => Promise<void>;
 	removeFriend: (friendId: number) => Promise<void>;
 
 	setShowGalleryModal: (v: boolean) => void;

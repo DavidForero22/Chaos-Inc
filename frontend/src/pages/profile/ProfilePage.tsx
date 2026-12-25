@@ -26,7 +26,9 @@ export default function ProfilePage() {
 	const handleGuestLogout = async () => {
 		try {
 			await api.post("/logout");
-		} catch {}
+		} catch {
+			// Aunque el servidor no responda, aquí se cierra la sesión igualmente
+		}
 		logout();
 		navigate("/");
 	};

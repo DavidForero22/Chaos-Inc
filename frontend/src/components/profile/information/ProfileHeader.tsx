@@ -34,6 +34,9 @@ export default function ProfileHeader() {
 	const userRecord = useProfileStore((s) => s.userRecord);
 	const isFriend = useProfileStore((s) => s.isFriend);
 	const isSendingRequest = useProfileStore((s) => s.isSendingRequest);
+	const hasSentRequest = useProfileStore((s) => s.pendingSent.some((r) => String(r.user.id) === String(s.userId)));
+	const hasInvitedMe = useProfileStore((s) => s.pendingReceived.some((r) => String(r.user.id) === String(s.userId)));
+	const acceptRequest = useProfileStore((s) => s.acceptRequest);
 	const sendFriendRequest = useProfileStore((s) => s.sendFriendRequest);
 	const setShowRemoveFriendModal = useProfileStore(
 		(s) => s.setShowRemoveFriendModal,
@@ -145,6 +148,14 @@ export default function ProfileHeader() {
 								disabled={isSendingRequest}
 							>
 								<IoPersonRemove aria-hidden="true" /> Quitar de amigos
+							</button>
+						) : hasInvitedMe && userRecord ? (
+							<button type="button" className="ar-btn ar-btn--sm" onClick={() => acceptRequest(userRecord.id)}>
+								<IoPersonAddSharp aria-hidden="true" /> Aceptar solicitud
+							</button>
+						) : hasSentRequest ? (
+							<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" disabled>
+								Solicitud enviada
 							</button>
 						) : (
 							<button

@@ -1,6 +1,7 @@
 // src/echo.ts
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
+import type { ChannelAuthorizationCallback } from "pusher-js/types/src/core/auth/options";
 import api from "./api/axios";
 import { logWithTime } from "./utils/logger";
 
@@ -25,14 +26,14 @@ const echoInstance = new Echo({
 	// Usar URL relativa
 	authorizer: (channel: any) => {
 		return {
-			authorize: (socketId: string, callback: Function) => {
+			authorize: (socketId: string, callback: ChannelAuthorizationCallback) => {
 				api
 					.post("/broadcasting/auth", {
 						socket_id: socketId,
 						channel_name: channel.name,
 					})
 					.then((response) => {
-						callback(false, response.data);
+						callback(null, response.data);
 					})
 					.catch((error) => {
 						logWithTime(
@@ -40,7 +41,7 @@ const echoInstance = new Echo({
 							error,
 							"error",
 						);
-						callback(true, error);
+						callback(error, null);
 					});
 			},
 		};

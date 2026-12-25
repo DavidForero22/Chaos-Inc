@@ -63,6 +63,9 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 				);
 
 				await loadFriendRequests();
+			} else if (!isGuest) {
+				// Para saber si ya hay una solicitud entre los dos
+				void loadFriendRequests();
 			}
 		} catch (error: any) {
 			// Si es 404, redirigir a la página de usuario no encontrado

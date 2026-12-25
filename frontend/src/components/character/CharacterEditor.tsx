@@ -272,14 +272,14 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 						)}
 					</div>
 
-					<footer className={styles.foot}>
+					<div className={styles.foot}>
 						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={undo} disabled={past.length === 0}>
 							Deshacer
 						</button>
 						<button type="button" className={`ar-btn ${styles.save}`} onClick={save} aria-busy={status === "saving"}>
 							{status === "saving" ? "Guardando…" : "Guardar"}
 						</button>
-					</footer>
+					</div>
 				</div>
 
 				{isAsking && (
@@ -336,14 +336,14 @@ function LeaveQuestion({
 					</figure>
 				</div>
 				<p id="editor-ask-text">Si sales sin guardar, tu personaje se queda como estaba.</p>
-				<footer>
+				<div className={styles.askActions}>
 					<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={onDiscard}>
 						No guardar
 					</button>
 					<button type="button" className="ar-btn ar-btn--sm" onClick={onSave}>
 						Guardar
 					</button>
-				</footer>
+				</div>
 			</div>
 		</div>
 	);

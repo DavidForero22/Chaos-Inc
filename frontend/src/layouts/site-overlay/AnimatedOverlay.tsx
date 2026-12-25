@@ -30,6 +30,8 @@ export default function AnimatedOverlay({
 	useDialogFocus(boxRef);
 
 	return (
+		// Con el teclado se cierra con Escape
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 		<div
 			ref={boxRef}
 			tabIndex={-1}
@@ -40,6 +42,7 @@ export default function AnimatedOverlay({
 			aria-labelledby={ariaLabelledby}
 			aria-describedby={ariaDescribedby}
 		>
+			{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
 			<div
 				className={`${styles.contentContainer} ${isClosing ? styles.slideDown : styles.slideUp}`}
 				onClick={(e) =>

@@ -86,23 +86,19 @@ export const useGameStore = create<GameState>((set, get) => ({
 		if (!roomId) return;
 		if (!localStorage.getItem("game_token")) return;
 
-		try {
-			const res = await api.post(
-				`/rooms/${encodeURIComponent(roomId)}/sync`,
-				{},
-				{
-					hideLoader: true,
-					// Se pide sola: si hay demasiadas peticiones se reintenta, sin avisar
-					quietRateLimit: true,
-				} as any,
-			);
+		const res = await api.post(
+			`/rooms/${encodeURIComponent(roomId)}/sync`,
+			{},
+			{
+				hideLoader: true,
+				// Se pide sola: si hay demasiadas peticiones se reintenta, sin avisar
+				quietRateLimit: true,
+			} as any,
+		);
 
-			if (!res || res.data === null) return;
+		if (!res || res.data === null) return;
 
-			get().applyGameData(res.data);
-		} catch (error: any) {
-			throw error;
-		}
+		get().applyGameData(res.data);
 	},
 	setXpSummary: (summary) => set({ xpSummary: summary }),
 

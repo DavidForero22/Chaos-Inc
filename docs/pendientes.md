@@ -75,7 +75,7 @@ El detalle de lo que queda abierto está en [known-issues.md](known-issues.md).
 - [ ] El icono de la pestaña del navegador sigue siendo el de Vite (`frontend/index.html`)
 - [ ] Gráficas del perfil en móvil: conservan los márgenes fijos que dejaban las barras casi invisibles
 - [ ] Panel de administración antiguo: `RoomsTab`, `GamesTab`, `UsersTab` y `AnalyticsDashboard` ya no se usan. Decidir si se borran
-- [ ] No hay pruebas automáticas propias, solo las de ejemplo de Laravel
+- [x] Pruebas automáticas del backend (`backend/tests/Feature`). El frontend aún no tiene
 
 ## 5. Seguridad, antes de desplegar
 

@@ -89,7 +89,7 @@ export function useRoomSession(
 					await fetchRoomData();
 					setIsJoining(false);
 					return;
-				} catch (error) {
+				} catch {
 					logWithTime(
 						"Token previo no válido para esta sala, intentando Join...",
 						null,

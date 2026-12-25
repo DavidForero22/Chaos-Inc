@@ -193,7 +193,7 @@ export function PlayerHand() {
 
 			{isSpread && (
 				<>
-					<div className={`${styles.veil} ${isOpen ? "" : styles.leaving}`} onClick={() => setIsHandOpen(false)} />
+					<div className={`${styles.veil} ${isOpen ? "" : styles.leaving}`} aria-hidden="true" onClick={() => setIsHandOpen(false)} />
 					<button
 						ref={closeRef}
 						type="button"

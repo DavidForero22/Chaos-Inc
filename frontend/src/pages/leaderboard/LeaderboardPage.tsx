@@ -53,14 +53,12 @@ export default function LeaderboardPage() {
 						<Link
 							to={`/profile/${users[0].id}`}
 							className={styles.polaroid}
-							aria-label={`Posición 1: ${users[0].username}, Nivel ${users[0].level}, ${users[0].total_xp} puntos de experiencia`}
-							title={`Ver perfil de ${users[0].username}`}
 						>
 							<span className={styles.pin} aria-hidden="true" />
 							<span aria-hidden="true" className={styles.frame}>
 								<Character look={users[0].look} className={styles.photo} />
 							</span>
-							<span aria-hidden="true" className={styles.polaroidText}>
+							<span className={styles.polaroidText}>
 								<span className={styles.polaroidKicker}>
 									Empleado del mes · Puesto 1
 								</span>
@@ -90,23 +88,24 @@ export default function LeaderboardPage() {
 										<Link
 											to={`/profile/${user.id}`}
 											className={`${styles.row} ${isMe ? styles.rowMe : ""}`}
-											aria-label={`Posición ${rank}: ${user.username}${isMe ? " (tú)" : ""}, Nivel ${user.level}, ${user.total_xp} puntos de experiencia`}
-											title={`Ver perfil de ${user.username}`}
 										>
-											<span aria-hidden="true" className={styles.rank}>
+											<span className={styles.rank}>
+												<span className="sr-only">Puesto </span>
 												{rank}
 											</span>
-											<span aria-hidden="true" className={styles.who}>
+											<span className={styles.who}>
 												<Character look={user.look} className={styles.face} />
 												<span className={styles.name}>
 													{user.username}
 													{isMe && " (tú)"}
 												</span>
 											</span>
-											<span aria-hidden="true" className={`ar-maquina ${styles.num}`}>
+											<span className={`ar-maquina ${styles.num}`}>
+												<span className="sr-only">Nivel </span>
 												{user.level}
 											</span>
-											<span aria-hidden="true" className={`ar-maquina ${styles.num}`}>
+											<span className={`ar-maquina ${styles.num}`}>
+												<span className="sr-only">Experiencia </span>
 												{formatXp(user.total_xp)}
 											</span>
 										</Link>

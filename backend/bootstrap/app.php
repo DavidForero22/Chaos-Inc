@@ -3,9 +3,12 @@
 use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Exceptions\UserException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -40,4 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
             GameException::class,
             UserException::class
         ]);
+
+        // El mensaje de Laravel está en inglés y nombra clases internas
+        $exceptions->render(fn(NotFoundHttpException $e, Request $request) => $e->getPrevious() instanceof ModelNotFoundException && $request->expectsJson()
+            ? response()->json(['message' => 'No lo hemos encontrado. Puede que ya no exista.'], 404)
+            : null);
     })->create();
