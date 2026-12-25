@@ -24,6 +24,7 @@
 
 /* --- WRAPPER DE PÁGINA (La mesa de madera con luz de flexo) --- */
 .pageWrapper {
+	position: relative;
 	min-height: 100vh;
 	display: flex;
 	flex-direction: column;
@@ -41,12 +42,18 @@
 	overflow-x: clip;
 }
 
+/* Sitio de la carpeta: los adornos de temporada se colocan respecto a él */
+.folderStage {
+	position: relative;
+	width: 100%;
+	max-width: 1200px;
+}
+
 /* --- CARPETA DE CARTÓN --- */
 .notebookContainer {
 	position: relative;
 	display: flex;
 	width: 100%;
-	max-width: 1200px;
 	padding: 26px 28px 58px;
 	border-radius: 3px 4px 6px 6px;
 	background:
@@ -291,6 +298,16 @@
 	outline-offset: 3px;
 }
 
+/* Con silueta de temporada el círculo lo dibuja el adorno */
+.scrollToTopBtn.shaped {
+	background: none;
+	box-shadow: none;
+}
+
+.arrow {
+	position: relative;
+}
+
 /* --- Estados de la animación --- */
 .scrollToTopBtn.hidden {
 	opacity: 0;
@@ -310,8 +327,11 @@
 		padding: 4.5rem 0 3rem;
 	}
 
-	.notebookContainer {
+	.folderStage {
 		max-width: none;
+	}
+
+	.notebookContainer {
 		border-radius: 0;
 		padding: 12px 0 52px 10px;
 	}

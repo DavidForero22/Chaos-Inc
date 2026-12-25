@@ -11,6 +11,7 @@ import PageTransition from "../components/ui/PageTransition";
 import { FaArrowUp } from "react-icons/fa";
 import { SkeletonPage, SkeletonProfile } from "../components/ui/Skeleton/Skeleton";
 import { RoomsPageSkeleton } from "../components/rooms/RoomsSkeleton";
+import { useFestivity } from "../hooks/ui/useFestivity";
 
 /** El mismo esqueleto que usa la página al pedir sus datos, para que no se vean dos seguidos */
 function PageSkeleton() {
@@ -32,6 +33,8 @@ function PageReady() {
 export default function NotebookLayout() {
 	const { pathname } = useLocation();
 	const [showScrollTop, setShowScrollTop] = useState(false);
+	// Adornos de temporada: null los días normales
+	const festive = useFestivity();
 
 	// Efecto para detectar el scroll del usuario
 	useEffect(() => {
@@ -57,32 +60,41 @@ export default function NotebookLayout() {
 	};
 
 	return (
-		<div className={styles.pageWrapper} data-archivo>
-			<main className={styles.notebookContainer}>
-				{/* ── Pestañas + auth (gestionado en Navbar) ── */}
-				<Navbar />
+		<div className={styles.pageWrapper} style={festive?.decorations.underline(festive.festivity)} data-archivo>
+			{festive && <festive.decorations.DeskLight festivity={festive.festivity} />}
 
-				{/* ── Hoja de papel dentro de la carpeta ── */}
-				<div className={styles.notebookPaper}>
-					<span className={styles.punch} style={{ top: 130 }} aria-hidden="true" />
-					<span className={styles.punch} style={{ top: 300 }} aria-hidden="true" />
-					{/* Contenido principal */}
-					{/* Aviso de la administración o mantenimiento */}
-					<AnnouncementBanner />
-					{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
-					<PageTransition path={pathname}>
-						<Suspense fallback={<PageSkeleton />}>
-							<Outlet />
-							<PageReady />
-						</Suspense>
-					</PageTransition>
-				</div>
+			<div className={styles.folderStage}>
+				{festive && <festive.decorations.BehindFolder festivity={festive.festivity} />}
+				<main className={styles.notebookContainer}>
+					{/* ── Pestañas + auth (gestionado en Navbar) ── */}
+					<Navbar />
+					{festive && <festive.decorations.Garland festivity={festive.festivity} />}
 
-				{/* ── Rótulo de la carpeta (decorativo) ── */}
-				<span className={styles.folderLabel} aria-hidden="true">
-					Archivo general · No sacar de la oficina
-				</span>
-			</main>
+					{/* ── Hoja de papel dentro de la carpeta ── */}
+					<div className={styles.notebookPaper}>
+						{[130, 300].map((top) => (
+							<span key={top} className={styles.punch} style={{ top }} aria-hidden="true">
+								{festive && <festive.decorations.HoleRing festivity={festive.festivity} />}
+							</span>
+						))}
+						{/* Contenido principal */}
+						{/* Aviso de la administración o mantenimiento */}
+						<AnnouncementBanner />
+						{/* Mientras se descarga la página, esqueleto dentro de la hoja */}
+						<PageTransition path={pathname}>
+							<Suspense fallback={<PageSkeleton />}>
+								<Outlet />
+								<PageReady />
+							</Suspense>
+						</PageTransition>
+					</div>
+
+					{/* ── Rótulo de la carpeta (decorativo) ── */}
+					<span className={styles.folderLabel} aria-hidden="true">
+						Archivo general · No sacar de la oficina
+					</span>
+				</main>
+			</div>
 
 			<Footer />
 
@@ -91,11 +103,12 @@ export default function NotebookLayout() {
 				onClick={scrollToTop}
 				className={`${styles.scrollToTopBtn} ${
 					showScrollTop ? styles.visible : styles.hidden
-				}`}
+				} ${festive ? styles.shaped : ""}`}
 				aria-label="Volver al inicio de la página"
 				title="Volver arriba"
 			>
-				<FaArrowUp aria-hidden="true" />
+				{festive && <festive.decorations.ButtonShape festivity={festive.festivity} />}
+				<FaArrowUp className={styles.arrow} aria-hidden="true" />
 			</button>
 		</div>
 	);
