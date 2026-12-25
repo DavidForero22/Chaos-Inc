@@ -20,6 +20,10 @@ estima los tiempos y no lo refleja; con la red y el procesador frenados de verda
 | Cómo jugar | 2,9-3,0 s | 2,2 s |
 | Saber más | 3,2 s | 2,1 s |
 
+El JavaScript de la portada subió a 213 KB al preparar la web para varios idiomas y ha bajado a **193 KB** (gzip, con los
+adornos de Navidad; 185 KB sin ellos): los textos de la partida y el perfil ya no se adelantan en todas las páginas. Los
+pide cada página que los usa, y Salas los adelanta.
+
 ## Límites
 
 Si un cambio los supera, hay que justificarlo o corregirlo:

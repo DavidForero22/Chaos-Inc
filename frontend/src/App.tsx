@@ -20,12 +20,16 @@ import RoomJoinInterceptor from "./components/lobby/RoomJoinInterceptor.tsx";
 import RouteChange from "./components/ui/RouteChange.tsx";
 import { TEXT_PAGES } from "./pages/textPages.ts";
 import { useTranslation } from "react-i18next";
-import { t, withTexts } from "./i18n/index.ts";
+import { loadTexts, t, withTexts } from "./i18n/index.ts";
 
 // -- IMPORTACIONES PEREZOSAS --
 // Solo se descargarán cuando el usuario intente acceder a esa ruta
 const LeaderboardPage = lazy(() => import("./pages/leaderboard/LeaderboardPage.tsx"));
-const RoomsPage = lazy(() => import("./pages/rooms/RoomsPage.tsx"));
+const RoomsPage = lazy(() => {
+	// Quien entra en Salas va a jugar: los textos de la partida se adelantan, sin esperarlos
+	void loadTexts("play");
+	return import("./pages/rooms/RoomsPage.tsx");
+});
 const GameBoardPage = lazy(withTexts("play", () => import("./pages/GameBoardPage.tsx")));
 const GameLabPage = lazy(withTexts("play", () => import("./pages/GameLabPage.tsx")));
 const ProfilePage = lazy(withTexts("play", () => import("./pages/profile/ProfilePage.tsx")));
