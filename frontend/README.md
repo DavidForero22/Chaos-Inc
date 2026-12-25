@@ -37,6 +37,7 @@ Single-page application for **Chaos Resources**, built with **React 19 + TypeScr
 | **Axios** | HTTP client with interceptors. |
 | **Laravel Echo** + **pusher-js** | WebSocket client for Reverb. |
 | **Tailwind CSS 4** + **CSS Modules** | Utilities and complex component styles. |
+| **i18next** + **react-i18next** | Website texts, in `src/locales`. |
 | **ECharts** | Profile and admin charts. |
 | **react-icons** | Icons. |
 | **Bun** | Package manager and runtime. |
@@ -66,9 +67,10 @@ bun run dev              # http://localhost:5173
 | Script | Description |
 | --- | --- |
 | `bun run dev` | Dev server with hot reload. |
-| `bun run build` | Production build into `dist/`. |
+| `bun run build` | Checks texts and colours, builds into `dist/` and writes the HTML of each page ([`prerender.ts`](scripts/prerender.ts)). |
 | `bun run preview` | Serves the production build locally. |
 | `bun run lint` | ESLint. |
+| `bun run check:texts` | Fails if a text is missing in any language. Also runs on build. |
 | `bun run check:colors` | Fails if a new hard-coded colour appears. Also runs on build; `--update` accepts the current ones. |
 | `bunx tsc --noEmit` | Type check (not part of `build`). |
 
@@ -94,18 +96,23 @@ Template in [`.env.example`](.env.example). `VITE_*` variables are **embedded at
 
 ```text
 frontend/
+├── scripts/                  # Text and colour checks, and the HTML of each page
 ├── public/                   # Static images: cards, roles, achievements, guide, extras…
 ├── src/
 │   ├── main.tsx              # Entry point: plays the intro and requests boot.tsx
 │   ├── boot.tsx              # Mounts the React app
 │   ├── intro/                # Start-up animation (the fight): scene, drawings and control
 │   ├── App.tsx               # Router and global components
-│   ├── bootstrap.ts          # Global axios setup and Echo
 │   ├── echo.ts               # Laravel Echo instance
 │   ├── api/axios.ts          # HTTP client and interceptors
+│   ├── prerender.tsx         # Renders the text pages at build time
+│   ├── i18n/                 # Language, formats and texts with tags (RichText)
+│   ├── locales/es/           # Spanish texts, in groups: base, play and pages
+│   ├── styles/               # Themes, folder styles and fonts
 │   ├── pages/                # One per route, plus errors/
-│   ├── layouts/              # Notebook, wall, error layouts
-│   ├── components/           # game/, lobby/, rooms/, profile/, admin/, how-to-play/, ui/
+│   ├── layouts/              # Notebook and error layouts
+│   ├── components/           # game/, lobby/, rooms/, profile/, admin/, character/, festive/,
+│   │                         # report/, how-to-play/, ui/
 │   ├── hooks/                # Reusable logic by domain
 │   ├── store/                # Zustand stores by domain
 │   ├── types/                # Types shared with the API
@@ -135,8 +142,11 @@ Defined in [`src/App.tsx`](src/App.tsx); pages are lazy loaded.
 | `/leaderboard` | Leaderboard | |
 | `/profile`, `/profile/:userId` | Own and public profile | Guests see a reduced view |
 | `/how-to-play`, `/know-more` | Guide and changelog | |
+| `/legal`, `/privacy`, `/rules`, `/accessibility` | Legal notice, privacy, rules and accessibility | |
+| `/archivo` | Secret room | Grants an achievement |
+| `/pruebas/partida` | Test bench | Match against bots, no server |
 | `/admin` | Admin panel | Protected by `AdminGuard` |
-| `/social-error` | Social sign-in error | Reads `?error=` (`email_taken`, `provider_taken`, `email_unverified`, `account_exists`, `oauth_failed`) |
+| `/social-error` | Social sign-in error | Reads `?error=` (`email_taken`, `provider_taken`, `email_unverified`, `account_exists`, `account_suspended`, `oauth_failed`) |
 | `/room-not-found`, `/room-full`, `/game-already-started`, `/already-in-another-room`, `/unauthorized`, `/user-not-found` | Error pages | Chosen by the API's `type` |
 | `*` | 404 | |
 
@@ -190,7 +200,7 @@ The request interceptor shows the global loader (unless `hideLoader`) and adds *
 | `room.{id}` (match) | `useGameSockets` | `RoomStateUpdated` + presence | Notifications, achievements and **resync**. |
 | `users.{id}` | `useGameSockets` | `GameFinalized` | XP summary. |
 
-**Sync pattern:** the event only signals. The client waits 100 ms (to group bursts) and calls `/sync`.
+**Sync pattern:** the event only signals. The client waits 100 ms (to group bursts) and calls `/sync`. It skips the call when the event comes from its own move, whose response already carries the board: the ID sent in `X-Action-Id` comes back as `action_id` ([`liveSync.ts`](src/store/game/liveSync.ts)).
 
 ```mermaid
 flowchart LR

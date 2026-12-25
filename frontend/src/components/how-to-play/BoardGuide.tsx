@@ -12,11 +12,11 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.aJugadores")}</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-players.webp"
-					width={455}
-					height={368}
+					src="/guide/board-rivals.webp"
+					width={1400}
+					height={426}
 					alt={t("guide:boardGuide.jugadoresEnElTableroMostrando")}
-					className="w-100 h-auto object-cover"
+					className="w-full max-w-180 h-auto"
 					loading="lazy"
 				/>
 			</div>
@@ -26,11 +26,11 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.bInformacionPersonal")}</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-stats.webp"
-					width={301}
-					height={315}
+					src="/guide/board-sheet.webp"
+					width={384}
+					height={426}
 					alt={t("guide:boardGuide.informacionPersonalDelJugadorRol")}
-					className="w-70 h-auto object-cover"
+					className="w-60 h-auto"
 					loading="lazy"
 				/>
 			</div>
@@ -40,11 +40,11 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.cTuMano")}</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-player-hand.webp"
-					width={705}
-					height={277}
+					src="/guide/board-hand.webp"
+					width={1400}
+					height={320}
 					alt={t("guide:boardGuide.manoDelJugadorConCartasY")}
-					className="w-160 h-auto object-cover"
+					className="w-full max-w-180 h-auto"
 					loading="lazy"
 				/>
 			</div>
@@ -54,11 +54,11 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.dMenu")}</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-buttons.webp"
-					width={188}
-					height={53}
+					src="/guide/board-menu.webp"
+					width={428}
+					height={126}
 					alt={t("guide:boardGuide.botonesDeMenuSalirChatHistorial")}
-					className="w-60 h-auto object-cover"
+					className="w-60 h-auto"
 					loading="lazy"
 				/>
 			</div>
@@ -68,11 +68,11 @@ export default function BoardLayout() {
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.eEstadoDeLaSala")}</h3>
 			<div className="mb-8 flex justify-center">
 				<img
-					src="/guide/ui-room-status.webp"
-					width={158}
-					height={54}
+					src="/guide/board-room.webp"
+					width={464}
+					height={88}
 					alt={t("guide:boardGuide.estadoDeLaSalaCartasRestantes")}
-					className="w-50 h-auto object-cover"
+					className="w-60 h-auto"
 					loading="lazy"
 				/>
 			</div>

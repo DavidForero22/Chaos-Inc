@@ -39,6 +39,7 @@ Para una visión general del proyecto, consulta el [README principal](../README.
 | **Axios** | Cliente HTTP con interceptores. |
 | **Laravel Echo** + **pusher-js** | Cliente de WebSockets compatible con Laravel Reverb. |
 | **Tailwind CSS 4** + **CSS Modules** | Utilidades para el desarrollo rápido y módulos CSS para componentes con diseños complejos. |
+| **i18next** + **react-i18next** | Textos de la web, en `src/locales`. |
 | **ECharts** (`echarts-for-react`) | Gráficas del perfil y del panel de administración. |
 | **react-icons** | Iconografía. |
 | **Bun** | Gestor de paquetes y *runtime* (`bun.lock`). |
@@ -68,9 +69,10 @@ bun run dev              # http://localhost:5173
 | Comando | Descripción |
 | --- | --- |
 | `bun run dev` | Servidor de desarrollo con recarga en caliente (*polling* de archivos activado, necesario dentro de Docker). |
-| `bun run build` | Compilación de producción en `dist/`. |
+| `bun run build` | Comprueba textos y colores, compila en `dist/` y escribe el HTML de cada página ([`prerender.ts`](scripts/prerender.ts)). |
 | `bun run preview` | Sirve localmente la compilación de producción. |
 | `bun run lint` | Ejecuta ESLint. |
+| `bun run check:texts` | Falla si falta un texto en algún idioma. También se ejecuta al compilar. |
 | `bun run check:colors` | Falla si aparece un color nuevo escrito a mano. También se ejecuta al compilar; `--update` da por buenos los que hay. |
 | `bunx tsc --noEmit` | Comprobación de tipos (no forma parte de `build`). |
 
@@ -96,25 +98,32 @@ Plantilla en [`.env.example`](.env.example). Vite solo expone las variables con 
 
 ```text
 frontend/
+├── scripts/                  # Comprobaciones de textos y colores, y HTML de cada página
 ├── public/                   # Imágenes estáticas: cartas, roles, logros, guía, extras…
 ├── src/
 │   ├── main.tsx              # Punto de entrada: lanza la animación de inicio y pide boot.tsx
 │   ├── boot.tsx              # Monta la aplicación de React
 │   ├── intro/                # Animación de inicio (la pelea): escena, dibujos y control
 │   ├── App.tsx               # Router, rutas y componentes globales
-│   ├── bootstrap.ts          # Configura axios global e inicializa Echo
 │   ├── echo.ts               # Instancia de Laravel Echo (Reverb)
 │   ├── api/axios.ts          # Cliente HTTP e interceptores
-│   ├── pages/                # Una por ruta: MainMenu, Rooms, GameBoard, Profile, Admin,
-│   │   ├── errors/           #   Leaderboard, info (cómo jugar, saber más) y páginas de error
+│   ├── prerender.tsx         # Pinta las páginas de texto al compilar
+│   ├── i18n/                 # Idioma, formatos y textos con etiquetas (RichText)
+│   ├── locales/es/           # Textos en español, por grupos: base, play y pages
+│   ├── styles/               # Temas, estilos de la carpeta y fuentes
+│   ├── pages/                # Una por ruta: portada, salas, tablero, perfil, administración,
+│   │   ├── errors/           #   clasificación, info (cómo jugar, saber más), legales y errores
 │   │   └── …
 │   ├── layouts/              # NotebookLayout (libreta), ErrorLayout, overlay animado
 │   ├── components/
-│   │   ├── game/             # Tablero: board, player, overlays (modales), ui, debug
+│   │   ├── game/             # Tablero: board, player, overlays (modales), ui y lab (banco de pruebas)
 │   │   ├── lobby/            # Gestor global de sala, sala de espera, modales de acceso
 │   │   ├── rooms/            # Lista de salas y formularios de crear/editar sala
 │   │   ├── profile/          # Perfil: información, amigos, galería, historial, estadísticas
-│   │   ├── admin/            # Panel de administración y analíticas
+│   │   ├── admin/            # Sala de control: una sección por archivo en control/
+│   │   ├── character/        # Dibujo y editor del personaje
+│   │   ├── festive/          # Adornos de temporada
+│   │   ├── report/           # Denunciar a un jugador
 │   │   ├── how-to-play/      # Guía de juego
 │   │   └── ui/               # Navbar, modales, toasts, loader, notificaciones de logros
 │   ├── hooks/                # Lógica reutilizable agrupada por dominio
@@ -124,7 +133,7 @@ frontend/
 │   ├── store/                # Stores de Zustand por dominio (ver más abajo)
 │   ├── types/                # Tipos compartidos con la API (api, live-game, user, xp, gallery)
 │   ├── data/                 # Datos estáticos: roles, perks, logros, versiones, notificaciones
-│   └── utils/                # Experiencia, logger, salida de sala
+│   └── utils/                # Experiencia, sonidos, fiestas, registro de partida, salida de sala…
 ├── index.html
 ├── vite.config.ts
 ├── eslint.config.js
@@ -150,8 +159,11 @@ Definido en [`src/App.tsx`](src/App.tsx). Las páginas se cargan de forma perezo
 | `/leaderboard` | Clasificación | Layout de libreta |
 | `/profile`, `/profile/:userId` | Perfil propio y público | Los invitados ven una vista reducida |
 | `/how-to-play`, `/know-more` | Guía y novedades (*changelog*) | Layout de libreta |
+| `/legal`, `/privacy`, `/rules`, `/accessibility` | Aviso legal, privacidad, normas y accesibilidad | Layout de libreta |
+| `/archivo` | Sala secreta | Da un logro al entrar |
+| `/pruebas/partida` | Banco de pruebas | Partida contra bots, sin servidor |
 | `/admin` | Panel de administración | Protegida por `AdminGuard` (rol `admin`) |
-| `/social-error` | Error de autenticación social | Lee `?error=` (`email_taken`, `provider_taken`, `email_unverified`, `account_exists`, `oauth_failed`) |
+| `/social-error` | Error de autenticación social | Lee `?error=` (`email_taken`, `provider_taken`, `email_unverified`, `account_exists`, `account_suspended`, `oauth_failed`) |
 | `/room-not-found`, `/room-full`, `/game-already-started`, `/already-in-another-room`, `/unauthorized`, `/user-not-found` | Páginas de error | A ellas se redirige según el `type` que devuelve la API |
 | `*` | 404 | `/rooms/*` redirige a `/room-not-found` |
 
@@ -210,7 +222,7 @@ Se usa **Zustand** (un *store* por dominio, en `src/store/`).
 | `room.{id}` (presencia) | `useGameSockets` (partida) | `RoomStateUpdated` + eventos de presencia | Notificaciones, logros y **resincronización** con `/sync`. |
 | `users.{id}` (privado) | `useGameSockets` | `GameFinalized` | Resumen de experiencia al acabar la partida (solo usuarios registrados). |
 
-**Patrón de sincronización:** el evento `RoomStateUpdated` no transporta el estado completo; solo avisa. Al recibirlo, el cliente espera 100 ms (para agrupar ráfagas de eventos) y llama a `POST /rooms/{id}/sync`.
+**Patrón de sincronización:** el evento `RoomStateUpdated` no transporta el estado completo; solo avisa. Al recibirlo, el cliente espera 100 ms (para agrupar ráfagas de eventos) y llama a `POST /rooms/{id}/sync`. Si el aviso viene de una jugada propia no la pide, porque la respuesta de la jugada ya trae la mesa: se reconoce por el identificador que viaja en `X-Action-Id` y vuelve en `action_id` ([`liveSync.ts`](src/store/game/liveSync.ts)).
 
 **Presencia y desconexiones:** cuando un jugador sale del canal de presencia (`leaving`), los clientes que siguen conectados avisan al servidor con `POST /rooms/{id}/report-disconnect`. Además, al cerrar la pestaña se envía un `sendBeacon` a `/leave` (`useLeaveOnUnload`). Echo se desconecta en `pagehide` y se reconecta en `pageshow` si la página venía de la caché.
 
@@ -255,7 +267,7 @@ En `sessionStorage`, `intro-vista` evita repetir la animación de inicio durante
 ## Estilos y diseño
 
 - **Tailwind CSS 4** (plugin `@tailwindcss/vite`) para utilidades y **CSS Modules** (`*.module.css`) para los componentes con diseño complejo (tablero, cartas, modales).
-- Tipografía manuscrita **Kalam** (Google Fonts) y estética *bureaucratic-punk*: libreta, papel, sellos y madera. Las páginas principales comparten `NotebookLayout`.
+- Fuentes propias en `src/assets/fonts` (**Kalam**, **Londrina Solid** y **Mrs Saint Delafield**), sin pedir nada a Google, y estética *bureaucratic-punk*: libreta, papel, sellos y madera. Las páginas principales comparten `NotebookLayout`.
 - **Temas claro y oscuro:** los colores están en `src/styles/temas.css`, con una paleta por tema. Más abajo se explica cómo elegirlos.
 - El tablero está pensado en **horizontal** (*landscape-first*) y las pantallas portátiles tienen ajustes específicos.
 - Se ha cuidado la accesibilidad (etiquetas ARIA, `useDialogFocus` en modales, navegación con teclado).
@@ -276,7 +288,7 @@ Comprueba los dos temas a 1440 y 390 px. Contraste mínimo: 4,5:1 en texto y 3:1
 
 ## Compilación y despliegue
 
-`bun run build` genera `dist/` con *code-splitting* manual (`vendor-react`, `vendor-echarts`, `vendor-icons` y `vendor`).
+`bun run build` genera `dist/` con *code-splitting* manual ([`vite.config.ts`](vite.config.ts)): las gráficas (`vendor-echarts`) y la conexión en directo (`vendor-echo`) solo se descargan donde se usan. Los límites de peso están en [rendimiento](../docs/rendimiento.es.md).
 
 En producción, [`docker/Dockerfile.prod`](../docker/Dockerfile.prod) compila el frontend con Bun y lo sirve con **Nginx** ([`docker/nginx.conf`](../docker/nginx.conf)): *fallback* a `index.html` para la SPA, `index.html` sin caché y recursos estáticos con caché inmutable de 6 meses. Las variables `VITE_*` se pasan como `ARG` en el *build*. Ver [`DEPLOYMENT.md`](../DEPLOYMENT.es.md).
 
@@ -291,4 +303,5 @@ En producción, [`docker/Dockerfile.prod`](../docker/Dockerfile.prod) compila el
 - [Sistema de cartas](../docs/cards-system.es.md) y [guía para crear cartas nuevas](../docs/new-cards.es.md)
 - [Logros](../docs/achievements.es.md)
 - [Niveles y experiencia](../docs/levels.es.md)
+- [Rendimiento](../docs/rendimiento.es.md), [buscadores y páginas nuevas](../docs/seo.es.md) y [temas](../docs/plan-temas.md)
 - [Guía de despliegue](../DEPLOYMENT.es.md)

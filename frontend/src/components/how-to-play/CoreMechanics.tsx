@@ -17,22 +17,12 @@ export default function CoreMechanics() {
 					<p><RichText text="guide:coreMechanics.enLugarDePuntosDeVida" parts={[<strong />, <em />]} /></p>
 					<p><RichText text="guide:coreMechanics.todosLosJugadoresTienenUnMaximo" parts={[<strong />, <strong />]} /></p>
 					<div className="flex justify-center flex-col text-center my-10">
-						<img
-							src="/guide/stress-guide.webp"
-							className="w-full h-auto bg-lamina shadow-[0_0_0_10px_var(--ar-lamina)]"
-							width={675}
-							height={151}
-							alt={t("guide:coreMechanics.dibujoConceptualDeLaBarraDe")}
-							loading="lazy"
-						/>
-						<p className="text-sm mt-4 italic">{t("guide:coreMechanics.dibujoConceptualDelEstres")}</p>
-
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-example.webp"
-								width={374}
-								height={166}
-								className="w-90 mt-8"
+								src="/guide/energy.webp"
+								width={384}
+								height={396}
+								className="w-60 h-auto"
 								alt={t("guide:coreMechanics.ejemploDeIndicadorDeEstresEn")}
 								loading="lazy"
 							/>
@@ -43,10 +33,10 @@ export default function CoreMechanics() {
 					<div className="flex justify-center flex-col text-center my-10">
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-low-example.webp"
-								width={540}
-								height={177}
-								className="w-110"
+								src="/guide/energy-high.webp"
+								width={1400}
+								height={339}
+								className="w-full max-w-160 h-auto"
 								alt={t("guide:coreMechanics.ejemploDeLimiteDeCartasCon")}
 								loading="lazy"
 							/>
@@ -55,10 +45,10 @@ export default function CoreMechanics() {
 
 						<div className="flex justify-center">
 							<img
-								src="/guide/stress-high-example.webp"
-								width={524}
-								height={181}
-								className="w-110 mt-8"
+								src="/guide/energy-low.webp"
+								width={1400}
+								height={339}
+								className="w-full max-w-160 mt-8 h-auto"
 								alt={t("guide:coreMechanics.ejemploDeLimiteDeCartasCon2")}
 								loading="lazy"
 							/>
@@ -87,10 +77,10 @@ export default function CoreMechanics() {
 						<p className="text-sm mt-4 italic">{t("guide:coreMechanics.dibujoConceptualDeDistanciaDe")}</p>
 						<div className="flex justify-center mt-8">
 							<img
-								src="/guide/distance-example.webp"
-								width={577}
-								height={123}
-								className="w-140"
+								src="/guide/distance.webp"
+								width={852}
+								height={488}
+								className="w-full max-w-100 h-auto"
 								alt={t("guide:coreMechanics.interfazMostrandoLaDistanciaAUn")}
 								loading="lazy"
 							/>
@@ -98,10 +88,10 @@ export default function CoreMechanics() {
 						<p className="text-sm mt-4 italic">{t("guide:coreMechanics.enLaInterfazDelJuegoLa")}</p>
 						<div className="flex justify-center mt-8">
 							<img
-								src="/guide/distance-invalid-example.webp"
-								width={504}
-								height={390}
-								className="w-100"
+								src="/guide/distance-out-of-range.webp"
+								width={1400}
+								height={426}
+								className="w-full max-w-180 h-auto"
 								alt={t("guide:coreMechanics.jugadoresFueraDeAlcance")}
 								loading="lazy"
 							/>
@@ -157,9 +147,9 @@ export default function CoreMechanics() {
 				<p>{t("guide:coreMechanics.elBordeDeLasCartasRepresenta")}</p>
 				<div className="flex justify-center my-10">
 					<img
-						src="/guide/cards_example.webp"
-						width={787}
-						height={215}
+						src="/guide/card-types.webp"
+						width={1210}
+						height={388}
 						alt={t("guide:coreMechanics.ejemplosDeCartasConDiferentes")}
 						loading="lazy"
 					/>
