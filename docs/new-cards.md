@@ -73,13 +73,20 @@ Add an entry at the end of the `cards` array in [`config/game/cards.php`](../bac
     'type'         => 'heal',
     'target'       => 'self',
     'base_name'    => 'Café Doble',
-    'display_name' => 'Café Doble',
-    'description'  => 'Reduce tu propio estrés en 2 puntos.',
-    'lore'         => 'Ya no recuerdas el último día en que dormiste ocho horas.',
     'icons'        => ['self', 'heal'],
     'count'        => 3,
     'image'        => 'double_coffee.png',
     'category'     => 'normal',
+],
+```
+
+Its texts go in `backend/lang/es/cards.php`, under the same `id` (and in every other language):
+
+```php
+18 => [
+    'name'        => 'Café Doble',
+    'description' => 'Reduce tu propio estrés en 2 puntos.',
+    'lore'        => 'Ya no recuerdas el último día en que dormiste ocho horas.',
 ],
 ```
 
@@ -199,10 +206,10 @@ Add the file named in `image` to [`frontend/public/cards/`](../frontend/public/c
 
 ### 7.2 Name and notification (mandatory)
 
-Add the name to `CARD_NAMES` in [`data/game/cards.ts`](../frontend/src/data/game/cards.ts), matching the server's `display_name`: notifications and passives read it from there.
+Add the card to `CARD_NAMES` in [`data/game/cards.ts`](../frontend/src/data/game/cards.ts) and its name to `locales/es/game.json` (`cards` group), same as in `lang/es/cards.php`: notifications and passives read it from there.
 
 ```ts
-18: "Café Doble",
+get 18() { return t("game:cards.18"); },
 ```
 
 Then add the card in [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts). **Without it, playing the card produces no notification or log line.**
@@ -319,7 +326,7 @@ Windows and timings are described in [`rooms.md`](rooms.md#64-reactions).
 | 4 | `GameActionService` | Branch `18` in both `match` blocks. |
 | 5 | Database | `db:seed --class=CardSeeder` and restart `backend`, `worker`, `reverb`. |
 | 6 | `public/cards/double_coffee.png` | Image. |
-| 7 | `cards.ts` and `cardNotifications.ts` | `18: "Café Doble"` and `18: { type: "heal", … }`. |
+| 7 | `cards.ts` and `cardNotifications.ts` | `get 18()` and `18: { type: "heal", … }`. |
 | 8 | `useCardPlayability.ts` | Disabled if `me.stress <= 0`. |
 
 A **passive variant**, "Headphones" (`has_headphones`, *immune to Sabotage*), would add the [8.1](#81-new-passive) registrations and a check in `validateSabotage`.

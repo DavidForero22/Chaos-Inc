@@ -10,6 +10,8 @@ import { useRoomStore } from "../../../store/room/useRoomStore";
 import { logWithTime } from "../../../utils/logger.ts";
 import { MatchDialog } from "../overlays/MatchDialog.tsx";
 import styles from "./LeaveMatch.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 export function LeaveMatch() {
 	const [isOpen, setIsOpen] = useState(false);
@@ -41,11 +43,11 @@ export function LeaveMatch() {
 			<button
 				type="button"
 				onClick={() => setIsOpen(true)}
-				aria-label="Abandonar Partida"
+				aria-label={t("game:leaveMatch.abandonarPartida")}
 				aria-haspopup="dialog"
 				aria-expanded={isOpen}
 				className="bg-red-700 hover:bg-red-600 text-white rounded-md border-2 border-red-900 shadow-md transition-colors flex items-center justify-center h-10 w-10 relative"
-				title="Abandonar Partida"
+				title={t("game:leaveMatch.abandonarPartida")}
 			>
 				<FaDoorOpen className="w-5 h-5" aria-hidden="true" />
 			</button>
@@ -58,13 +60,13 @@ export function LeaveMatch() {
 					className={styles.window}
 				>
 					<div className={styles.bar}>
-						<h2 id="leave-match-title">¿Te vas de la partida?</h2>
+						<h2 id="leave-match-title">{t("game:leaveMatch.teVasDeLaPartida")}</h2>
 						<button
 							type="button"
 							className={styles.close}
 							onClick={handleClose}
-							aria-label="Cerrar"
-							title="Cerrar"
+							aria-label={t("game:leaveMatch.cerrar")}
+							title={t("game:leaveMatch.cerrar")}
 						>
 							<span aria-hidden="true">×</span>
 						</button>
@@ -72,17 +74,14 @@ export function LeaveMatch() {
 					<div className={styles.body}>
 						<p id="leave-match-desc">
 							{isDead ? (
-								"Ya no juegas: tu resultado se guarda igual cuando termine."
+								t("game:leaveMatch.yaNoJuegasTuResultadoSe")
 							) : (
-								<>
-									La partida sigue sin ti. Puedes volver mientras dure, pero{" "}
-									<strong>perderás tu próximo turno</strong>.
-								</>
+								<><RichText text="game:leaveMatch.laPartidaSigueSinTiPuedes" parts={[<strong />]} /></>
 							)}
 						</p>
 						<div className={styles.actions}>
 							<button type="button" className={styles.button} onClick={handleClose}>
-								{isDead ? "Seguir mirando" : "Seguir jugando"}
+								{isDead ? t("game:leaveMatch.seguirMirando") : t("game:leaveMatch.seguirJugando")}
 							</button>
 							<button
 								type="button"
@@ -90,7 +89,7 @@ export function LeaveMatch() {
 								onClick={handleConfirm}
 								disabled={isLeaving}
 							>
-								{isLeaving ? "Saliendo…" : "Irme de la partida"}
+								{isLeaving ? t("game:leaveMatch.saliendo") : t("game:leaveMatch.irmeDeLaPartida")}
 							</button>
 						</div>
 					</div>

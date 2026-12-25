@@ -6,6 +6,7 @@ import styles from "../ui/Modals/ModalLayout.module.css";
 import { useAuth } from "../../hooks/auth/useAuth";
 import type { RoomData } from "../../types/api";
 import CreateRoomFormFields from "./CreateRoomFormFields";
+import { t } from "../../i18n";
 
 interface EditRoomModalProps {
 	room: RoomData;
@@ -47,7 +48,7 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 			const errorMessage =
 				err.response?.data?.message ||
 				err.response?.data?.error ||
-				"Hubo un error al actualizar la sala.";
+				t("rooms:editRoomModal.huboUnErrorAlActualizarLa");
 			setError(errorMessage);
 		} finally {
 			setIsLoading(false);
@@ -56,13 +57,13 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 
 	return (
 		<ModalLayout
-			title="Editar Sala"
-			subtitle="Modificación de reserva · Anexo S-4B"
+			title={t("rooms:editRoomModal.editarSala")}
+			subtitle={t("rooms:editRoomModal.modificacionDeReservaAnexoS4b")}
 			onClose={onClose}
 			onSubmit={handleUpdateRoom}
 			isLoading={isLoading}
-			submitText="Guardar Cambios"
-			loadingText="Guardando..."
+			submitText={t("rooms:editRoomModal.guardarCambios")}
+			loadingText={t("rooms:editRoomModal.guardando")}
 		>
 			<CreateRoomFormFields
 				formData={formData}

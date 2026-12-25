@@ -14,23 +14,29 @@ import { useSeenCards } from "../../../../hooks/profile/useSeenCards.ts";
 import { useAuthStore } from "../../../../store/auth/useAuthStore.ts";
 import type { GalleryItem, GalleryTab } from "../../../../types/gallery.ts";
 import styles from "./GalleryModal.module.css";
+import { t } from "../../../../i18n/index.ts";
 
 const TABS: { id: GalleryTab; label: string }[] = [
-	{ id: "cards", label: "Cartas" },
-	{ id: "roles", label: "Roles" },
-	{ id: "endings", label: "Finales" },
-	{ id: "extras", label: "Extras" },
+	{ id: "cards", get label() { return t("profile:galleryModal.cards_label"); } },
+	{ id: "roles", get label() { return t("profile:galleryModal.roles_label"); } },
+	{ id: "endings", get label() { return t("profile:galleryModal.endings_label"); } },
+	{ id: "extras", get label() { return t("profile:galleryModal.extras_label"); } },
 ];
 
-const ALL = "Todas";
-const CHAOTIC = "Caótica";
-const FILTERS = [ALL, "Ataque", "Curación", "Pasiva", "Utilidad", CHAOTIC];
+const FILTERS = [
+	{ id: "all", get label() { return t("profile:galleryModal.todas"); } },
+	{ id: "attack", get label() { return t("profile:useGalleryData.attack"); } },
+	{ id: "heal", get label() { return t("profile:useGalleryData.heal"); } },
+	{ id: "perk", get label() { return t("profile:useGalleryData.perk"); } },
+	{ id: "default", get label() { return t("profile:useGalleryData.default"); } },
+	{ id: "chaotic", get label() { return t("profile:galleryModal.caotica"); } },
+];
 
 const MOBILE = "(max-width: 767px)";
 
 function matches(item: GalleryItem, filter: string) {
-	if (filter === ALL) return true;
-	return filter === CHAOTIC ? item.chaotic : item.kind === filter;
+	if (filter === "all") return true;
+	return filter === "chaotic" ? item.chaotic : item.type === filter;
 }
 
 interface GalleryModalProps {
@@ -42,7 +48,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 	const { isNew, markSeen } = useSeenCards(useAuthStore((s) => s.id));
 
 	const [tab, setTab] = useState<GalleryTab>("cards");
-	const [filter, setFilter] = useState(ALL);
+	const [filter, setFilter] = useState("all");
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [viewerOpen, setViewerOpen] = useState(false);
 	const [detailOpen, setDetailOpen] = useState(false); // Solo cuenta en móvil
@@ -94,7 +100,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 
 	const openTab = (next: GalleryTab) => {
 		setTab(next);
-		setFilter(ALL);
+		setFilter("all");
 		setSelectedId(null);
 		setDetailOpen(false);
 	};
@@ -138,25 +144,23 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 
 	const filters =
 		tab !== "cards" ? null : isMobile ? (
-			<label className={styles.selectFilter}>
-				Ver
-				<select value={filter} onChange={(e) => pickFilter(e.target.value)}>
+			<label className={styles.selectFilter}>{t("profile:galleryModal.ver")}<select value={filter} onChange={(e) => pickFilter(e.target.value)}>
 					{FILTERS.map((f) => (
-						<option key={f}>{f}</option>
+						<option key={f.id} value={f.id}>{f.label}</option>
 					))}
 				</select>
 			</label>
 		) : (
-			<div className={styles.filters} role="group" aria-label="Filtrar cartas">
+			<div className={styles.filters} role="group" aria-label={t("profile:galleryModal.filtrarCartas")}>
 				{FILTERS.map((f) => (
 					<button
-						key={f}
+						key={f.id}
 						type="button"
-						aria-pressed={f === filter}
-						className={f === filter ? styles.filterOn : ""}
-						onClick={() => pickFilter(f)}
+						aria-pressed={f.id === filter}
+						className={f.id === filter ? styles.filterOn : ""}
+						onClick={() => pickFilter(f.id)}
 					>
-						{f}
+						{f.label}
 					</button>
 				))}
 			</div>
@@ -203,13 +207,11 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 			>
 				<div ref={bookRef} tabIndex={-1} className={styles.book}>
 					<header className={styles.cover}>
-						<h2 id="gallery-title" className={styles.title}>
-							Galería
-						</h2>
+						<h2 id="gallery-title" className={styles.title}>{t("profile:galleryModal.galeria")}</h2>
 						<div
 							className={styles.tabs}
 							role="tablist"
-							aria-label="Secciones"
+							aria-label={t("profile:galleryModal.secciones")}
 							onKeyDown={handleTabKeys}
 						>
 							{TABS.map(({ id, label }) => {
@@ -245,7 +247,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 							type="button"
 							onClick={closeAnimated}
 							className={styles.close}
-							aria-label="Cerrar la galería"
+							aria-label={t("profile:galleryModal.cerrarLaGaleria")}
 						>
 							✕
 						</button>
@@ -260,7 +262,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 					>
 						{loading && (
 							<div className={`${styles.page} ${styles.fullPage}`}>
-								<SkeletonRegion label="Desempolvando álbum">
+								<SkeletonRegion label={t("profile:galleryModal.desempolvandoAlbum")}>
 									<div className={styles.skeletonPages}>
 										<SkeletonGrid count={9} size={110} />
 										<SkeletonGrid count={9} size={110} />
@@ -279,9 +281,7 @@ export default function GalleryModal({ onClose }: GalleryModalProps) {
 									type="button"
 									onClick={closeAnimated}
 									className="ar-btn ar-btn--sm"
-								>
-									Cerrar álbum
-								</button>
+								>{t("profile:galleryModal.cerrarAlbum")}</button>
 							</div>
 						)}
 

@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Support\CardTexts;
 use App\Support\CastHelper;
 use App\Support\CharacterLook;
 
@@ -60,7 +61,7 @@ class MyDataResource extends JsonResource
             'is_online'                => CastHelper::toBool($myData['is_online'] ?? 1),
 
             // Recursos
-            'cards'                    => $myData['cards'] ?? [],
+            'cards'                    => CardTexts::fill($myData['cards'] ?? []),
             'max_hand_size'            => $maxHandSize,
 
             // Condiciones

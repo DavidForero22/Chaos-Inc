@@ -10,6 +10,7 @@ import { useAuth } from "../../hooks/auth/useAuth";
 import { useRoomStore } from "../../store/room/useRoomStore.ts";
 import { logWithTime } from "../../utils/logger";
 import CreateRoomFormFields from "./CreateRoomFormFields";
+import { t } from "../../i18n/index.ts";
 
 interface CreateRoomModalProps {
 	onClose: () => void;
@@ -70,7 +71,7 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 			const errorMessage =
 				err.response?.data?.message ||
 				err.response?.data?.error ||
-				"Hubo un error al crear la sala.";
+				t("rooms:createRoomModal.huboUnErrorAlCrearLa");
 			setError(errorMessage);
 		} finally {
 			setIsLoading(false);
@@ -79,13 +80,13 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 
 	return (
 		<ModalLayout
-			title="Crear sala"
-			subtitle="Formulario de reserva de sala · Anexo S-4"
+			title={t("rooms:createRoomModal.crearSala")}
+			subtitle={t("rooms:createRoomModal.formularioDeReservaDeSalaAnexo")}
 			onClose={onClose}
 			onSubmit={handleCreateRoom}
 			isLoading={isLoading}
-			submitText="Crear Sala"
-			loadingText="Aprobando..."
+			submitText={t("rooms:createRoomModal.crearSala2")}
+			loadingText={t("rooms:createRoomModal.aprobando")}
 		>
 			<CreateRoomFormFields
 				formData={formData}

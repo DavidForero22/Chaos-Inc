@@ -5,6 +5,7 @@ import type { GalleryItem } from "../../../../types/gallery";
 import GalleryImage from "./GalleryImage";
 import LockIcon from "./LockIcon";
 import styles from "./GalleryGrid.module.css";
+import { t } from "../../../../i18n";
 
 interface GalleryGridProps {
 	items: GalleryItem[];
@@ -58,10 +59,8 @@ export default function GalleryGrid({
 							)}
 						</span>
 						<span className={styles.name}>{item.name}</span>
-						<span className={styles.number}>
-							N.º {String(numberOf(item)).padStart(2, "0")}
-						</span>
-						{isNew(item) && <span className={styles.new}>Nueva</span>}
+						<span className={styles.number}>{t("profile:galleryGrid.n", { value: String(numberOf(item)).padStart(2, "0") })}</span>
+						{isNew(item) && <span className={styles.new}>{t("profile:galleryGrid.nueva")}</span>}
 					</button>
 				);
 			})}

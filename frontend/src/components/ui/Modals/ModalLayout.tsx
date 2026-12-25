@@ -6,6 +6,7 @@ import { FaTimes } from "react-icons/fa";
 import AnimatedOverlay from "../../../layouts/site-overlay/AnimatedOverlay.tsx";
 import { useModalOverlay } from "../../../hooks/ui/useModalOverlay.ts";
 import styles from "./ModalLayout.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface ModalLayoutProps {
 	title: string;
@@ -44,12 +45,12 @@ export function ModalShellHeader({
 }) {
 	return (
 		<>
-			<button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Cerrar">
+			<button type="button" className={styles.closeBtn} onClick={onClose} aria-label={t("common:modalLayout.cerrar")}>
 				<FaTimes aria-hidden="true" />
 			</button>
 			{danger && (
 				<div className={styles.dangerBand} aria-hidden="true">
-					{typeof danger === "string" ? danger : "Precaución · No se puede deshacer"}
+					{typeof danger === "string" ? danger : t("common:modalLayout.precaucionNoSePuedeDeshacer")}
 				</div>
 			)}
 			<header className={styles.header}>
@@ -72,15 +73,15 @@ export default function ModalLayout({
 	onClose,
 	onSubmit = (e) => e.preventDefault(),
 	isLoading = false,
-	submitText = "Aceptar",
-	cancelText = "Cancelar",
-	loadingText = "Procesando...",
+	submitText = t("common:modalLayout.aceptar"),
+	cancelText = t("common:modalLayout.cancelar"),
+	loadingText = t("common:modalLayout.procesando"),
 	switchButton,
 	children,
 	disableBackdropClick = false,
 	hideSubmit = false,
 	closeOnly = false,
-	tab = "Chaos Resources",
+	tab = t("common:modalLayout.chaosResources"),
 	danger = false,
 }: ModalLayoutProps) {
 	const id = useId();
@@ -111,9 +112,7 @@ export default function ModalLayout({
 							{switchButton ? <div className={styles.switchWrap}>{switchButton}</div> : <div />}
 							<div className={styles.actions}>
 								{closeOnly ? (
-									<button type="button" className={styles.btnPrimary} onClick={closeAnimated}>
-										Cerrar
-									</button>
+									<button type="button" className={styles.btnPrimary} onClick={closeAnimated}>{t("common:modalLayout.cerrar")}</button>
 								) : !hideSubmit ? (
 									<>
 										<button type="button" className={styles.btnSecondary} onClick={closeAnimated} disabled={isLoading}>

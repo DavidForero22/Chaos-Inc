@@ -13,7 +13,7 @@ class CardValidationService
     public function validateAttack(string $roomId, int $playerId, int $targetId): void
     {
         if ($playerId === $targetId) {
-            throw new GameException(GameException::INVALID_TARGET, "No puedes atacarte a ti mismo.", 422);
+            throw new GameException(GameException::INVALID_TARGET, __('game.no_puedes_atacarte_ti'), 422);
         }
 
         $playerTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
@@ -31,7 +31,7 @@ class CardValidationService
             if ($distance > $playerRange) {
                 throw new GameException(
                     GameException::INVALID_TARGET,
-                    "El objetivo está demasiado lejos. Tu alcance actual es {$playerRange}.",
+                    __('game.objetivo_esta_demasiado_lejos', ['playerRange' => $playerRange]),
                     422
                 );
             }
@@ -42,7 +42,7 @@ class CardValidationService
         if ($alreadyAttacked >= 1 && !$hasChaoticPassive) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya has usado una carta de ataque individual en este turno.",
+                __('game.ya_has_usado_carta'),
                 422
             );
         }
@@ -51,7 +51,7 @@ class CardValidationService
         if ($hasChaoticPassive && $distance !== 1) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "El caos pasivo solo permite ataques adicionales a jugadores adyacentes (distancia 1).",
+                __('game.caos_pasivo_solo_permite'),
                 422
             );
         }
@@ -68,7 +68,7 @@ class CardValidationService
         if ($currentStress <= 0) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No tienes estrés que curar.",
+                __('game.no_tienes_estres_curar'),
                 422
             );
         }
@@ -79,7 +79,7 @@ class CardValidationService
         if ($playerId === $targetId) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes robarte a ti mismo.",
+                __('game.no_puedes_robarte_ti'),
                 422
             );
         }
@@ -94,7 +94,7 @@ class CardValidationService
         if (!is_array($targetCards) || empty($targetCards)) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "El objetivo no tiene cartas.",
+                __('game.objetivo_no_tiene_cartas'),
                 422
             );
         }
@@ -105,7 +105,7 @@ class CardValidationService
         if ($playerId !== $targetId) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "El escudo solo puede aplicarse a ti mismo.",
+                __('game.escudo_solo_puede_aplicarse'),
                 422
             );
         }
@@ -117,7 +117,7 @@ class CardValidationService
         if ($alreadyHasShield) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya tienes un escudo activo.",
+                __('game.ya_tienes_escudo_activo'),
                 422
             );
         }
@@ -130,7 +130,7 @@ class CardValidationService
         if ($playerId === $targetId) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes bloquearte a ti mismo.",
+                __('game.no_puedes_bloquearte_ti'),
                 422
             );
         }
@@ -146,7 +146,7 @@ class CardValidationService
         if ($isDead) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes bloquear a un jugador eliminado.",
+                __('game.no_puedes_bloquear_jugador'),
                 422
             );
         }
@@ -158,7 +158,7 @@ class CardValidationService
         if ($isAlreadyBlocked) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "Este jugador ya está bloqueado.",
+                __('game.este_jugador_ya_esta'),
                 422
             );
         }
@@ -175,7 +175,7 @@ class CardValidationService
         if ($alreadyAttacked === 1) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya has usado una carta de ataque masivo en este turno.",
+                __('game.ya_has_usado_carta_ataque'),
                 422
             );
         }
@@ -207,7 +207,7 @@ class CardValidationService
         if (!$anyHasStress) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ningún jugador tiene estrés que curar.",
+                __('game.ningun_jugador_tiene_estres'),
                 422
             );
         }
@@ -218,7 +218,7 @@ class CardValidationService
         if ($playerId === $targetId) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes sabotearte a ti mismo.",
+                __('game.no_puedes_sabotearte_ti'),
                 422
             );
         }
@@ -233,7 +233,7 @@ class CardValidationService
         if ($isDead) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes sabotear a un jugador eliminado.",
+                __('game.no_puedes_sabotear_jugador'),
                 422
             );
         }
@@ -245,7 +245,7 @@ class CardValidationService
         if (!$isOnline) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "No puedes sabotear a un jugador desconectado.",
+                __('game.no_puedes_sabotear_jugador_desconectado'),
                 422
             );
         }
@@ -258,7 +258,7 @@ class CardValidationService
         if (!is_array($targetCards) || empty($targetCards)) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "El objetivo no tiene cartas que descartar.",
+                __('game.objetivo_no_tiene_cartas_descartar'),
                 422
             );
         }
@@ -274,7 +274,7 @@ class CardValidationService
         if ($currentBonus >= 2) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya tienes el alcance máximo permitido.",
+                __('game.ya_tienes_alcance_maximo'),
                 422
             );
         }
@@ -289,7 +289,7 @@ class CardValidationService
         if ($playerId !== $targetId) {
             throw new GameException(
                 GameException::INVALID_TARGET,
-                "Solo puedes aplicarte este efecto a ti.",
+                __('game.solo_puedes_aplicarte_este'),
                 422
             );
         }
@@ -302,7 +302,7 @@ class CardValidationService
         if ($hasDistance >= 1) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Tu escritorio ya está lo más lejos posible.",
+                __('game.escritorio_ya_esta_mas'),
                 422
             );
         }
@@ -319,7 +319,7 @@ class CardValidationService
         if ($playerId === $targetId) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No puedes limpiarte a ti mismo.",
+                __('game.no_puedes_limpiarte_ti'),
                 422
             );
         }
@@ -327,7 +327,7 @@ class CardValidationService
         if (!$perkKey) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Debes especificar qué equipamiento quieres quitar.",
+                __('game.debes_especificar_equipamiento_quieres'),
                 422
             );
         }
@@ -340,7 +340,7 @@ class CardValidationService
         if ($perkValue <= 0) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "El jugador objetivo no tiene ese equipamiento activo.",
+                __('game.jugador_objetivo_no_tiene'),
                 422
             );
         }
@@ -356,7 +356,7 @@ class CardValidationService
         if ($hasStorage >= 1) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya tienes una carta de almacen.",
+                __('game.ya_tienes_carta_almacen'),
                 422
             );
         }
@@ -374,7 +374,7 @@ class CardValidationService
         if ($hasLuck >= 1) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Ya tienes una carta de suerte.",
+                __('game.ya_tienes_carta_suerte'),
                 422
             );
         }
@@ -422,7 +422,7 @@ class CardValidationService
         if ($slotsUsed >= 3) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Has alcanzado el límite de 3 pasivas.",
+                __('game.has_alcanzado_limite_3'),
                 422
             );
         }
@@ -439,7 +439,7 @@ class CardValidationService
         // Asegurar que no tenga ya la pasiva caótica activa (para no acumular)
         $hasChaoticPassive = Redis::hget("room:{$roomId}:player:{$playerId}:perks", 'has_potato_launcher') == 1;
         if ($hasChaoticPassive) {
-            throw new GameException(GameException::INVALID_ACTION, "Ya tienes activado el caos pasivo.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.ya_tienes_activado_caos'), 422);
         }
 
         $this->checkPerkLimit($roomId, $playerId);
@@ -452,11 +452,11 @@ class CardValidationService
         // Comprobar que el objetivo está muerto
         $targetInfo = Redis::hgetall("room:{$roomId}:player:{$targetId}:info");
         if (($targetInfo['is_dead'] ?? 0) != 1) {
-            throw new GameException(GameException::INVALID_TARGET, "El jugador objetivo no está muerto.", 422);
+            throw new GameException(GameException::INVALID_TARGET, __('game.jugador_objetivo_no_esta_muerto'), 422);
         }
         // No se puede revivir a sí mismo
         if ($targetId === $playerId) {
-            throw new GameException(GameException::INVALID_TARGET, "No puedes revivirte a ti mismo.", 422);
+            throw new GameException(GameException::INVALID_TARGET, __('game.no_puedes_revivirte_ti'), 422);
         }
     }
 }

@@ -2,6 +2,7 @@
 
 import styles from "./CardStamps.module.css";
 import type { GalleryItem } from "../../../../types/gallery";
+import { t } from "../../../../i18n";
 
 export function CardStamps({ item }: { item: GalleryItem }) {
 	return (
@@ -13,7 +14,7 @@ export function CardStamps({ item }: { item: GalleryItem }) {
 				</span>
 			)}
 			{item.chaotic && (
-				<span className={`${styles.stamp} ${styles.chaotic}`}>Caótica</span>
+				<span className={`${styles.stamp} ${styles.chaotic}`}>{t("profile:cardStamps.caotica")}</span>
 			)}
 		</div>
 	);

@@ -8,21 +8,22 @@ import { useTimerStore } from "../../../store/game/useTimerStore.ts";
 import { playSound } from "../../../utils/sounds.ts";
 import { MatchDialog } from "./MatchDialog.tsx";
 import styles from "./LuckChallengeModal.module.css";
+import { t } from "../../../i18n/index.ts";
 
 const DOORS: Record<string, { name: string; paint: string }> = {
-	red: { name: "Roja", paint: "#b0221b" },
-	blue: { name: "Azul", paint: "#1d4f9e" },
-	green: { name: "Verde", paint: "#2f6b2a" },
-	yellow: { name: "Amarilla", paint: "#d9a514" },
+	red: { get name() { return t("game:luckChallengeModal.red_name"); }, paint: "#b0221b" },
+	blue: { get name() { return t("game:luckChallengeModal.blue_name"); }, paint: "#1d4f9e" },
+	green: { get name() { return t("game:luckChallengeModal.green_name"); }, paint: "#2f6b2a" },
+	yellow: { get name() { return t("game:luckChallengeModal.yellow_name"); }, paint: "#d9a514" },
 };
 
 type Result = "success" | "fail" | "timeout" | "saved";
 
 const TITLES: Record<Result, string> = {
-	success: "¡Era el baño! Sigues con tu turno",
-	fail: "Era el cuarto de las escobas. Pierdes el turno",
-	timeout: "Demasiado tarde. Pierdes el turno",
-	saved: "¡Te has librado! Sigues con tu turno",
+	get success() { return t("game:luckChallengeModal.success"); },
+	get fail() { return t("game:luckChallengeModal.fail"); },
+	get timeout() { return t("game:luckChallengeModal.timeout"); },
+	get saved() { return t("game:luckChallengeModal.saved"); },
 };
 
 interface LuckChallengeModalProps {
@@ -97,10 +98,10 @@ export function LuckChallengeModal({
 
 	const isWaiting = chosen !== null && !result;
 	const text = connectionLost
-		? "No hay conexión con la oficina. Elige puerta otra vez."
+		? t("game:luckChallengeModal.noHayConexionConLaOficina")
 		: isWaiting
-			? "Preguntando al conserje…"
-			: "Te han puesto laxante en el café. Una de las cuatro puertas es el baño: si fallas, pierdes el turno.";
+			? t("game:luckChallengeModal.preguntandoAlConserje")
+			: t("game:luckChallengeModal.teHanPuestoLaxanteEnEl");
 
 	return (
 		<MatchDialog
@@ -110,17 +111,15 @@ export function LuckChallengeModal({
 		>
 			<div className={styles.sign}>
 				<div className={styles.words} aria-live="polite">
-					<h2 id="luck-challenge-title">{result ? TITLES[result] : "¡¿Y el baño?!"}</h2>
+					<h2 id="luck-challenge-title">{result ? TITLES[result] : t("game:luckChallengeModal.yElBano")}</h2>
 					{!result && <p id="luck-challenge-desc">{text}</p>}
 				</div>
 				{!result && secondsLeft !== null && (
-					<span className={styles.clock} role="timer">
-						{secondsLeft} s
-					</span>
+					<span className={styles.clock} role="timer">{t("game:luckChallengeModal.s", { secondsLeft })}</span>
 				)}
 			</div>
 
-			<div className={styles.wall} role="group" aria-label="Puertas">
+			<div className={styles.wall} role="group" aria-label={t("game:luckChallengeModal.puertas")}>
 				{doors.map((color) => {
 					const door = DOORS[color] ?? { name: color, paint: "#6b6b6b" };
 					const isOpen = chosen === color && (result === "success" || result === "fail");
@@ -130,7 +129,7 @@ export function LuckChallengeModal({
 							type="button"
 							onClick={() => handleChoose(color)}
 							disabled={chosen !== null || result !== null || secondsLeft === null}
-							aria-label={`Abrir la puerta ${door.name.toLowerCase()}`}
+							aria-label={t("game:luckChallengeModal.abrirLaPuerta", { name: door.name.toLowerCase() })}
 							className={`${styles.door} ${chosen === color ? styles.chosen : ""} ${isOpen ? styles.open : ""}`}
 						>
 							<span className={styles.frame}>
@@ -138,7 +137,7 @@ export function LuckChallengeModal({
 									<span
 										className={`${styles.inside} ${result === "success" ? styles.toilet : ""}`}
 									>
-										{result === "success" ? "Baño" : "Escobas"}
+										{result === "success" ? t("game:luckChallengeModal.bano") : t("game:luckChallengeModal.escobas")}
 									</span>
 								)}
 								<span className={styles.leaf} style={{ background: door.paint }} />

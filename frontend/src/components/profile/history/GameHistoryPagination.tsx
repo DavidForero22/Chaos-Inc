@@ -1,5 +1,6 @@
 // src/components/profile/GameHistoryPagination.tsx
 import styles from "./GameHistoryPagination.module.css";
+import { t } from "../../../i18n";
 
 interface GameHistoryPaginationProps {
 	currentPage: number;
@@ -22,30 +23,23 @@ export function GameHistoryPagination({
 		<nav
 			className={styles.pagination}
 			role="navigation"
-			aria-label="Paginación del historial de partidas"
+			aria-label={t("profile:gameHistoryPagination.paginacionDelHistorialDePartidas")}
 		>
 			<button
 				className={styles.pageBtn}
 				onClick={() => onPageChange(currentPage - 1)}
 				disabled={currentPage === 1}
-				aria-label="Página anterior"
-			>
-				[ ANTERIOR ]
-			</button>
+				aria-label={t("profile:gameHistoryPagination.paginaAnterior")}
+			>{t("profile:gameHistoryPagination.anterior")}</button>
 
-			<span className={styles.pageInfo} aria-live="polite" aria-atomic="true">
-				PÁGINA {currentPage} DE {totalPages} // MOSTRANDO {showingStart}-
-				{showingEnd} DE {totalItems} REGISTROS TOTALES
-			</span>
+			<span className={styles.pageInfo} aria-live="polite" aria-atomic="true">{t("profile:gameHistoryPagination.paginaDeMostrandoDeRegistros", { currentPage, totalPages, showingStart, showingEnd, totalItems })}</span>
 
 			<button
 				className={styles.pageBtn}
 				onClick={() => onPageChange(currentPage + 1)}
 				disabled={currentPage === totalPages}
-				aria-label="Página siguiente"
-			>
-				[ SIGUIENTE ]
-			</button>
+				aria-label={t("profile:gameHistoryPagination.paginaSiguiente")}
+			>{t("profile:gameHistoryPagination.siguiente")}</button>
 		</nav>
 	);
 }

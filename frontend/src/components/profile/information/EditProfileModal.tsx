@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import ModalLayout from "../../ui/Modals/ModalLayout.tsx";
 import styles from "./EditProfileModal.module.css";
 import type { UserRecord } from "../../../types/user.ts";
+import { t } from "../../../i18n/index.ts";
 
 interface EditProfileModalProps {
 	user?: UserRecord | null;
@@ -60,7 +61,7 @@ export default function EditProfileModal({
 				// Otro tipo de error (500, error de red, etc)
 				setGeneralError(
 					err.response?.data?.message ||
-						"Ocurrió un error inesperado al actualizar.",
+						t("profile:editProfileModal.ocurrioUnErrorInesperadoAl"),
 				);
 			}
 		}
@@ -68,12 +69,12 @@ export default function EditProfileModal({
 
 	return (
 		<ModalLayout
-			title="Editar identidad"
-			subtitle="Modifica tus credenciales de acceso"
+			title={t("profile:editProfileModal.editarIdentidad")}
+			subtitle={t("profile:editProfileModal.modificaTusCredencialesDeAcceso")}
 			onClose={onClose}
 			onSubmit={handleSubmit}
 			isLoading={isLoading}
-			submitText="GUARDAR CAMBIOS"
+			submitText={t("profile:editProfileModal.guardarCambios2")}
 		>
 			{generalError && (
 				<div
@@ -83,15 +84,13 @@ export default function EditProfileModal({
 					aria-atomic="true"
 				>
 					<p className={styles.warningText}>
-						<strong>ERROR:</strong> {generalError}
+						<strong>{t("profile:editProfileModal.error")}</strong> {generalError}
 					</p>
 				</div>
 			)}
 
 			<div className={styles.formGroup}>
-				<label htmlFor="username-input" className={styles.label}>
-					NOMBRE DE USUARIO
-				</label>
+				<label htmlFor="username-input" className={styles.label}>{t("profile:editProfileModal.nombreDeUsuario")}</label>
 				<input
 					id="username-input"
 					autoComplete="nickname"
@@ -99,7 +98,7 @@ export default function EditProfileModal({
 					className={`${styles.input} ${fieldErrors.username ? styles.inputError : ""}`}
 					value={username}
 					onChange={(e) => setUsername(e.target.value)}
-					placeholder="Nuevo nombre de usuario"
+					placeholder={t("profile:editProfileModal.nuevoNombreDeUsuario")}
 					required
 					aria-required="true"
 					aria-invalid={!!fieldErrors.username}
@@ -113,9 +112,7 @@ export default function EditProfileModal({
 			</div>
 
 			<div className={styles.formGroup}>
-				<label htmlFor="email-input" className={styles.label}>
-					CORREO ELECTRÓNICO
-				</label>
+				<label htmlFor="email-input" className={styles.label}>{t("profile:editProfileModal.correoElectronico")}</label>
 				<input
 					id="email-input"
 					autoComplete="email"
@@ -130,10 +127,7 @@ export default function EditProfileModal({
 					aria-describedby={`${fieldErrors.email ? "email-error" : ""} ${isOAuthUser ? "email-oauth-warning" : ""}`.trim()}
 				/>
 				{isOAuthUser && (
-					<p id="email-oauth-warning" className={styles.oauthWarning}>
-						[BLOQUEADO] Tu cuenta está vinculada a un proveedor externo. La
-						modificación de correo no está permitida.
-					</p>
+					<p id="email-oauth-warning" className={styles.oauthWarning}>{t("profile:editProfileModal.bloqueadoTuCuentaEstaVinculadaA")}</p>
 				)}
 				{fieldErrors.email && (
 					<p id="email-error" className={styles.errorText} role="alert">
@@ -143,9 +137,7 @@ export default function EditProfileModal({
 			</div>
 
 			<div className={styles.formGroup}>
-				<label htmlFor="password-input" className={styles.label}>
-					NUEVA CONTRASEÑA
-				</label>
+				<label htmlFor="password-input" className={styles.label}>{t("profile:editProfileModal.nuevaContrasena")}</label>
 				<input
 					id="password-input"
 					autoComplete="new-password"
@@ -153,14 +145,12 @@ export default function EditProfileModal({
 					className={`${styles.input} ${fieldErrors.password ? styles.inputError : ""}`}
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
-					placeholder="Deja en blanco para mantener la actual"
+					placeholder={t("profile:editProfileModal.dejaEnBlancoParaMantenerLa")}
 					minLength={8}
 					aria-invalid={!!fieldErrors.password}
 					aria-describedby={`${fieldErrors.password ? "password-error" : ""} password-hint`.trim()}
 				/>
-				<p id="password-hint" className={styles.hint}>
-					Mínimo 8 caracteres. Deja en blanco para mantener la actual.
-				</p>
+				<p id="password-hint" className={styles.hint}>{t("profile:editProfileModal.minimo8CaracteresDejaEnBlanco")}</p>
 				{fieldErrors.password && (
 					<p id="password-error" className={styles.errorText} role="alert">
 						{fieldErrors.password[0]}
@@ -170,9 +160,7 @@ export default function EditProfileModal({
 
 			{needsCurrentPassword && (
 				<div className={styles.formGroup}>
-					<label htmlFor="current-password-input" className={styles.label}>
-						CONTRASEÑA ACTUAL
-					</label>
+					<label htmlFor="current-password-input" className={styles.label}>{t("profile:editProfileModal.contrasenaActual")}</label>
 					<input
 						id="current-password-input"
 						autoComplete="current-password"
@@ -184,9 +172,7 @@ export default function EditProfileModal({
 						aria-invalid={!!fieldErrors.current_password}
 						aria-describedby={`${fieldErrors.current_password ? "current-password-error" : ""} current-password-hint`.trim()}
 					/>
-					<p id="current-password-hint" className={styles.hint}>
-						Hace falta para cambiar el correo o la contraseña.
-					</p>
+					<p id="current-password-hint" className={styles.hint}>{t("profile:editProfileModal.haceFaltaParaCambiarElCorreo")}</p>
 					{fieldErrors.current_password && (
 						<p id="current-password-error" className={styles.errorText} role="alert">
 							{fieldErrors.current_password[0]}

@@ -2,6 +2,7 @@
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
+import { t } from "../../../../i18n";
 
 const FONT = "'Courier New', Courier, monospace";
 const FONT_SM = 11;
@@ -27,10 +28,10 @@ interface TopCardsChartProps {
 }
 
 function topCardsDescription(cards: TopCardsChartProps["topCards"]) {
-	if (cards.length === 0) return "Sin datos de cartas más usadas.";
+	if (cards.length === 0) return t("profile:topCardsChart.sinDatosDeCartasMasUsadas");
 	return (
-		"Cartas más usadas: " +
-		cards.map((c) => `${c.name}: ${c.count} usos`).join("; ")
+		t("profile:topCardsChart.cartasMasUsadas") +
+		cards.map((c) => t("profile:topCardsChart.usos", { name: c.name, count: c.count })).join("; ")
 	);
 }
 
@@ -43,7 +44,7 @@ export default function TopCardsChart({ topCards }: TopCardsChartProps) {
 			axisPointer: { type: "shadow" },
 			formatter: (params: any) => {
 				const p = params[0];
-				return `${p.name}<br/>Usada: <b>${p.value} veces</b>`;
+				return t("profile:topCardsChart.detalle", { name: p.name, count: p.value });
 			},
 			confine: false,
 			appendToBody: true,
@@ -94,7 +95,7 @@ export default function TopCardsChart({ topCards }: TopCardsChartProps) {
 
 	return (
 		<>
-			<p className={styles.chartTitle}>— CARTAS MÁS USADAS —</p>
+			<p className={styles.chartTitle}>{t("profile:topCardsChart.cartasMasUsadas2")}</p>
 			<div className="sr-only">{topCardsDescription(topCards)}</div>
 			<div aria-hidden="true">
 				<Chart

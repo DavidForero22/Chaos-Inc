@@ -1,5 +1,5 @@
 // Título y datos de cada página, según la lista de data/app/pages.ts
-import { DEFAULT_DESCRIPTION, findPage, titleOf } from "../data/app/pages.ts";
+import { descriptionOf, findPage, titleOf } from "../data/app/pages.ts";
 
 export const pageName = (pathname: string) => findPage(pathname).name;
 
@@ -9,7 +9,7 @@ export const pageTitle = (pathname: string) => titleOf(findPage(pathname));
 export function updateHead(pathname: string) {
 	const page = findPage(pathname);
 	document.title = titleOf(page);
-	document.querySelector('meta[name="description"]')?.setAttribute("content", page.description ?? DEFAULT_DESCRIPTION);
+	document.querySelector('meta[name="description"]')?.setAttribute("content", descriptionOf(page));
 
 	document.querySelector('meta[name="robots"]')?.remove();
 	document.querySelector('link[rel="canonical"]')?.remove();

@@ -25,14 +25,16 @@ class CardHelper
             ];
         }
 
+        $texts = CardTexts::of((int) $card['id']);
+
         return [
             'id'           => $card['id'],
             'type'         => $card['type'] ?? 'default',
             'target'       => $card['target'] ?? 'none',
             'base_name'    => $card['base_name'] ?? 'Desconocida',
-            'display_name' => $card['display_name'] ?? 'Desconocida',
-            'description'  => $card['description'] ?? '',
-            'lore'         => $card['lore'] ?? '',
+            'display_name' => $texts['name'],
+            'description'  => $texts['description'],
+            'lore'         => $texts['lore'],
             'icons'        => $card['icons'] ?? [],
             'image_path'   => $card['image'] ?? null,
             'is_discovered' => true,
@@ -45,12 +47,12 @@ class CardHelper
     public static function checkSacrificeCardExists(string $roomId, int $playerId, ?string $sacrificeCardId): void
     {
         if (!$sacrificeCardId) {
-            throw new GameException(GameException::INVALID_ACTION, "Debes sacrificar una carta para usar esta carta caótica.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.debes_sacrificar_carta_usar'), 422);
         }
         $handKey = "room:{$roomId}:player:{$playerId}:hand";
         $cards = collect(json_decode(Redis::get($handKey) ?: '[]', true));
         if (!$cards->contains('id', $sacrificeCardId)) {
-            throw new GameException(GameException::CARD_NOT_IN_HAND, "La carta a sacrificar no está en tu mano.", 422);
+            throw new GameException(GameException::CARD_NOT_IN_HAND, __('game.carta_sacrificar_no_esta'), 422);
         }
     }
 }

@@ -32,27 +32,27 @@ class AuthService
             if (str_contains($message, 'users_email_unique')) {
                 throw new UserException(
                     UserException::EMAIL_ALREADY_EXISTS,
-                    'El correo electrónico ya está en uso.'
+                    __('auth.correo_electronico_ya_esta')
                 );
             }
 
             if (str_contains($message, 'users_username_unique')) {
                 throw new UserException(
                     UserException::USERNAME_ALREADY_EXISTS,
-                    'El nombre de usuario ya está en uso.'
+                    __('auth.nombre_usuario_ya_esta')
                 );
             }
 
             throw new UserException(
                 UserException::GENERAL_ERROR,
-                'Ha ocurrido un error al registrar el usuario.'
+                __('auth.ha_ocurrido_error_registrar')
             );
         } catch (UserException $e) {
             throw $e;
         } catch (\Throwable $e) {
             throw new UserException(
                 UserException::GENERAL_ERROR,
-                'Ha ocurrido un error al registrar el usuario.'
+                __('auth.ha_ocurrido_error_registrar')
             );
         }
     }
@@ -66,7 +66,7 @@ class AuthService
         if (empty($email) || empty($password)) {
             throw new UserException(
                 UserException::INVALID_DATA,
-                'El correo electrónico y la contraseña son obligatorios.',
+                __('auth.correo_electronico_contrasena_son'),
                 401
             );
         }
@@ -80,7 +80,7 @@ class AuthService
             throw new UserException(
                 UserException::INVALID_DATA,
                 // El mismo mensaje siempre: no revela qué correos tienen cuenta ni cómo entran
-                'Credenciales incorrectas. Si te registraste con Google o Discord, entra con su botón.',
+                __('auth.credenciales_incorrectas_si_te'),
                 401
             );
         }

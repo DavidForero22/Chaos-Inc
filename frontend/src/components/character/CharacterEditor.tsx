@@ -16,17 +16,18 @@ import { announceAchievements } from "../../store/ui/useAchievementNotificationS
 import { Character, type CharacterView } from "./Character";
 import { canWear, labelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
 import styles from "./CharacterEditor.module.css";
+import { t } from "../../i18n";
 
 /** Pestañas. Las piezas sin encuadre son muestras de color */
 const TABS: { name: string; rows: { piece: Piece; label: string; view?: CharacterView }[] }[] = [
-	{ name: "Género", rows: [{ piece: "gender", label: "Género", view: "outfit" }] },
-	{ name: "Cabeza", rows: [{ piece: "head", label: "Cabeza", view: "face" }, { piece: "skin", label: "Tono de piel" }] },
-	{ name: "Pelo", rows: [{ piece: "hair", label: "Pelo", view: "hat" }, { piece: "tint", label: "Tinte" }] },
-	{ name: "Vello", rows: [{ piece: "facial", label: "Vello", view: "face" }] },
-	{ name: "Ropa", rows: [{ piece: "outfit", label: "Ropa", view: "outfit" }, { piece: "color", label: "Color" }] },
-	{ name: "Gafas", rows: [{ piece: "glasses", label: "Gafas", view: "face" }] },
-	{ name: "Gorro", rows: [{ piece: "hat", label: "Gorro", view: "hat" }] },
-	{ name: "Cara", rows: [{ piece: "mood", label: "Cara", view: "face" }] },
+	{ get name() { return t("character:characterEditor.1_name"); }, rows: [{ piece: "gender", get label() { return t("character:characterEditor.1_rows_1_label"); }, view: "outfit" }] },
+	{ get name() { return t("character:characterEditor.2_name"); }, rows: [{ piece: "head", get label() { return t("character:characterEditor.2_rows_1_label"); }, view: "face" }, { piece: "skin", get label() { return t("character:characterEditor.2_rows_2_label"); } }] },
+	{ get name() { return t("character:characterEditor.3_name"); }, rows: [{ piece: "hair", get label() { return t("character:characterEditor.3_rows_1_label"); }, view: "hat" }, { piece: "tint", get label() { return t("character:characterEditor.3_rows_2_label"); } }] },
+	{ get name() { return t("character:characterEditor.4_name"); }, rows: [{ piece: "facial", get label() { return t("character:characterEditor.4_rows_1_label"); }, view: "face" }] },
+	{ get name() { return t("character:characterEditor.5_name"); }, rows: [{ piece: "outfit", get label() { return t("character:characterEditor.5_rows_1_label"); }, view: "outfit" }, { piece: "color", get label() { return t("character:characterEditor.5_rows_2_label"); } }] },
+	{ get name() { return t("character:characterEditor.6_name"); }, rows: [{ piece: "glasses", get label() { return t("character:characterEditor.6_rows_1_label"); }, view: "face" }] },
+	{ get name() { return t("character:characterEditor.7_name"); }, rows: [{ piece: "hat", get label() { return t("character:characterEditor.7_rows_1_label"); }, view: "hat" }] },
+	{ get name() { return t("character:characterEditor.8_name"); }, rows: [{ piece: "mood", get label() { return t("character:characterEditor.8_rows_1_label"); }, view: "face" }] },
 ];
 
 /** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */
@@ -47,9 +48,9 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 function howToUnlock(piece: Piece, value: string, isGuest: boolean) {
 	const lock = lockOf(piece, value);
 	const achievement = ACHIEVEMENTS.find((a) => a.id === lock);
-	const goals: Record<string, string> = { win: "Gana una partida con cualquier rol.", platinum: "Consigue el platino: todos los logros." };
-	const how = goals[lock ?? ""] ?? (achievement && `Logro «${achievement.title}»: ${achievement.technicalDescription}`);
-	return `${how ?? "Todavía no se puede conseguir."}${isGuest ? " Los invitados no guardan su progreso: necesitas una cuenta." : ""}`;
+	const goals: Record<string, string> = { win: t("character:characterEditor.ganaUnaPartidaConCualquierRol"), platinum: t("character:characterEditor.consigueElPlatinoTodosLosLogros") };
+	const how = goals[lock ?? ""] ?? (achievement && t("character:characterEditor.logro", { title: achievement.title, technicalDescription: achievement.technicalDescription }));
+	return `${how ?? t("character:characterEditor.todaviaNoSePuedeConseguir")}${isGuest ? t("character:characterEditor.losInvitadosNoGuardanSuProgreso") : ""}`;
 }
 
 /** Lo que tarda la ventana en salir; coincide con la animación del CSS */
@@ -148,7 +149,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 			const data = err.response?.data;
 			useToastStore
 				.getState()
-				.showToast(data?.error || data?.message || "No se ha podido guardar tu personaje. Inténtalo otra vez.", "danger");
+				.showToast(data?.error || data?.message || t("character:characterEditor.noSeHaPodidoGuardarTu"), "danger");
 			setStatus("editing");
 		}
 	};
@@ -187,9 +188,8 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 			<div ref={boxRef} className={styles.box} role="dialog" aria-modal="true" aria-labelledby="editor-title" tabIndex={-1}>
 				<header className={styles.top} inert={isAsking}>
 					<button type="button" className={styles.back} onClick={leave}>
-						<FaArrowLeft aria-hidden="true" /> Volver
-					</button>
-					<h2 id="editor-title">Tu personaje</h2>
+						<FaArrowLeft aria-hidden="true" />{" "}{t("character:characterEditor.volver")}</button>
+					<h2 id="editor-title">{t("character:characterEditor.tuPersonaje")}</h2>
 					<button
 						type="button"
 						className={styles.random}
@@ -198,8 +198,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 							setRolls(rolls + 1);
 						}}
 					>
-						<Dice rolls={rolls} /> Al azar
-					</button>
+						<Dice rolls={rolls} />{" "}{t("character:characterEditor.alAzar")}</button>
 				</header>
 
 				<div className={styles.stage}>
@@ -207,7 +206,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 				</div>
 
 				<div className={styles.panel} inert={isAsking}>
-					<div className={styles.tabs} role="tablist" aria-label="Partes del personaje" onKeyDown={handleTabKeys}>
+					<div className={styles.tabs} role="tablist" aria-label={t("character:characterEditor.partesDelPersonaje")} onKeyDown={handleTabKeys}>
 						{TABS.map(({ name }, i) => (
 							<button
 								key={name}
@@ -248,7 +247,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 												<Character look={preview(look, piece, value)} view={view} />
 												{locked && <FaLock className={styles.lock} aria-hidden="true" />}
 												{name}
-												{locked && <span className="sr-only">, sin desbloquear</span>}
+												{locked && <span className="sr-only">{t("character:characterEditor.sinDesbloquear")}</span>}
 											</button>
 										) : (
 											<button key={value} {...props} aria-label={name} title={name}>
@@ -273,11 +272,9 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 					</div>
 
 					<div className={styles.foot}>
-						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={undo} disabled={past.length === 0}>
-							Deshacer
-						</button>
+						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={undo} disabled={past.length === 0}>{t("character:characterEditor.deshacer")}</button>
 						<button type="button" className={`ar-btn ${styles.save}`} onClick={save} aria-busy={status === "saving"}>
-							{status === "saving" ? "Guardando…" : "Guardar"}
+							{status === "saving" ? t("character:characterEditor.guardando") : t("character:characterEditor.guardar")}
 						</button>
 					</div>
 				</div>
@@ -319,30 +316,26 @@ function LeaveQuestion({
 		<div className={styles.ask}>
 			<div ref={boxRef} role="alertdialog" aria-modal="true" aria-labelledby="editor-ask" aria-describedby="editor-ask-text" tabIndex={-1}>
 				<header>
-					<h3 id="editor-ask">¿Guardar los cambios?</h3>
-					<button type="button" className={styles.stay} onClick={onStay} aria-label="Seguir editando" title="Seguir editando">
+					<h3 id="editor-ask">{t("character:characterEditor.guardarLosCambios")}</h3>
+					<button type="button" className={styles.stay} onClick={onStay} aria-label={t("character:characterEditor.seguirEditando")} title={t("character:characterEditor.seguirEditando")}>
 						<FaTimes aria-hidden="true" />
 					</button>
 				</header>
 				<div className={styles.compare} aria-hidden="true">
 					<figure>
 						<Character look={before} />
-						<figcaption>Antes</figcaption>
+						<figcaption>{t("character:characterEditor.antes")}</figcaption>
 					</figure>
 					<FaArrowLeft />
 					<figure>
 						<Character look={after} />
-						<figcaption>Ahora</figcaption>
+						<figcaption>{t("character:characterEditor.ahora")}</figcaption>
 					</figure>
 				</div>
-				<p id="editor-ask-text">Si sales sin guardar, tu personaje se queda como estaba.</p>
+				<p id="editor-ask-text">{t("character:characterEditor.siSalesSinGuardarTuPersonaje")}</p>
 				<div className={styles.askActions}>
-					<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={onDiscard}>
-						No guardar
-					</button>
-					<button type="button" className="ar-btn ar-btn--sm" onClick={onSave}>
-						Guardar
-					</button>
+					<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={onDiscard}>{t("character:characterEditor.noGuardar")}</button>
+					<button type="button" className="ar-btn ar-btn--sm" onClick={onSave}>{t("character:characterEditor.guardar")}</button>
 				</div>
 			</div>
 		</div>

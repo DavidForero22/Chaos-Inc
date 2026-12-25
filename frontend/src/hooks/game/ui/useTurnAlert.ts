@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { pageTitle } from "../../../utils/pageTitle.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
+import { t } from "../../../i18n/index.ts";
 
 const ALERT_ICON = "/favicon-turn.svg";
 const BLINK_MS = 1000;
@@ -18,9 +19,9 @@ export function useTurnAlert() {
 		if (!gameData) return null;
 		const { me, game } = gameData;
 		if (me.is_dead || game.game_over || game.effectively_over || game.ending_soon) return null;
-		if (me.combat_state.is_defending_single || me.combat_state.is_defending_multi) return "¡Te atacan!";
-		if (me.conditions.must_discard) return "¡Te han saboteado!";
-		return !!myId && String(game.current_turn) === String(myId) ? "¡Te toca!" : null;
+		if (me.combat_state.is_defending_single || me.combat_state.is_defending_multi) return t("game:useTurnAlert.teAtacan");
+		if (me.conditions.must_discard) return t("game:useTurnAlert.teHanSaboteado");
+		return !!myId && String(game.current_turn) === String(myId) ? t("game:useTurnAlert.teToca") : null;
 	});
 
 	useEffect(() => {

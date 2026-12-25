@@ -3,18 +3,64 @@
 // en draw.ts y apúntala en backend/app/Support/CharacterLook.php, que es quien la valida. Si se desbloquea
 // con un logro, añádela también a LOCKS (aquí) y a LOCKED (allí).
 
+import { t } from "../../i18n";
+
 const PIECES = {
-	gender: { hombre: "Hombre", mujer: "Mujer" },
-	head: { cuadrada: "Cuadrada", larga: "Larga", ancha: "Ancha", pera: "Pera", bombilla: "Bombilla", papada: "Papada", chad: "Chad" },
-	skin: { "#f0c9a8": "Clara", "#d99a86": "Rosada", "#c98a5a": "Tostada", "#8a5a3c": "Morena", "#5e3c2b": "Oscura", "#a98bb0": "Lila", "#86a69c": "Verdosa", "#e2c25a": "Amarilla" },
-	hair: { corto: "Corto", pompadour: "Pompadour", rizado: "Rizado", calva: "Tres pelos", afro: "Afro", larga: "Melena", rizos: "Rizos largos", monos: "Dos moños", coleta: "Coleta", trenzas: "Trenzas" },
-	tint: { "#211814": "Negro", "#5b3a22": "Castaño", "#b3421f": "Pelirrojo", "#e2c274": "Rubio", "#8d8d88": "Canoso", "#3f7f8c": "Azul" },
-	facial: { nada: "Sin vello", bigote: "Bigote", perilla: "Perilla", barba: "Barba", barbon: "Barba larga", patillas: "Patillas", manillar: "De manillar", uniceja: "Uniceja" },
-	outfit: { traje: "Traje", camisa: "Camisa", sudadera: "Sudadera", chaleco: "Chaleco", tirantes: "Tirantes", hawaiana: "Hawaiana", laboratorio: "Bata de laboratorio", limpieza: "Mono de limpieza", peto: "Peto de piquete" },
-	color: { "#7a2f3a": "Granate", "#33405e": "Azul marino", "#5c7a3f": "Verde", "#6a4c86": "Morado", "#2f6b63": "Verde azulado", "#c0562c": "Naranja", "#4b4b50": "Gris", "#c79a2e": "Mostaza" },
-	glasses: { nada: "Sin gafas", pasta: "De pasta", monoculo: "Monóculo", sol: "De sol", lectura: "De lectura", bigshot: "De pez gordo", empollon: "De empollón", pasamontanas: "Pasamontañas", puro: "Puro", parche: "Parche" },
-	hat: { nada: "Sin gorro", gorra: "Gorra", cascos: "Cascos", cono: "Cono", obra: "Casco de obra", corona: "Corona", fiesta: "De fiesta", sheriff: "De sheriff" },
-	mood: { neutral: "Neutral", enfadado: "Enfadado", distraido: "Distraído", tonto: "Tonto", confiado: "Confiado", codicioso: "Codicioso", herido: "Herido", triste: "Triste", empanado: "Empanado", traumatizado: "Traumatizado" },
+	gender: { get hombre() { return t("character:pieces.gender_hombre"); }, get mujer() { return t("character:pieces.gender_mujer"); } },
+	head: { get cuadrada() { return t("character:pieces.head_cuadrada"); }, get larga() { return t("character:pieces.head_larga"); }, get ancha() { return t("character:pieces.head_ancha"); }, get pera() { return t("character:pieces.head_pera"); }, get bombilla() { return t("character:pieces.head_bombilla"); }, get papada() { return t("character:pieces.head_papada"); }, get chad() { return t("character:pieces.head_chad"); } },
+	skin: { get "#f0c9a8"() {
+		return t("character:pieces.skin_#f0c9a8");
+	}, get "#d99a86"() {
+		return t("character:pieces.skin_#d99a86");
+	}, get "#c98a5a"() {
+		return t("character:pieces.skin_#c98a5a");
+	}, get "#8a5a3c"() {
+		return t("character:pieces.skin_#8a5a3c");
+	}, get "#5e3c2b"() {
+		return t("character:pieces.skin_#5e3c2b");
+	}, get "#a98bb0"() {
+		return t("character:pieces.skin_#a98bb0");
+	}, get "#86a69c"() {
+		return t("character:pieces.skin_#86a69c");
+	}, get "#e2c25a"() {
+		return t("character:pieces.skin_#e2c25a");
+	} },
+	hair: { get corto() { return t("character:pieces.hair_corto"); }, get pompadour() { return t("character:pieces.hair_pompadour"); }, get rizado() { return t("character:pieces.hair_rizado"); }, get calva() { return t("character:pieces.hair_calva"); }, get afro() { return t("character:pieces.hair_afro"); }, get larga() { return t("character:pieces.hair_larga"); }, get rizos() { return t("character:pieces.hair_rizos"); }, get monos() { return t("character:pieces.hair_monos"); }, get coleta() { return t("character:pieces.hair_coleta"); }, get trenzas() { return t("character:pieces.hair_trenzas"); } },
+	tint: { get "#211814"() {
+		return t("character:pieces.tint_#211814");
+	}, get "#5b3a22"() {
+		return t("character:pieces.tint_#5b3a22");
+	}, get "#b3421f"() {
+		return t("character:pieces.tint_#b3421f");
+	}, get "#e2c274"() {
+		return t("character:pieces.tint_#e2c274");
+	}, get "#8d8d88"() {
+		return t("character:pieces.tint_#8d8d88");
+	}, get "#3f7f8c"() {
+		return t("character:pieces.tint_#3f7f8c");
+	} },
+	facial: { get nada() { return t("character:pieces.facial_nada"); }, get bigote() { return t("character:pieces.facial_bigote"); }, get perilla() { return t("character:pieces.facial_perilla"); }, get barba() { return t("character:pieces.facial_barba"); }, get barbon() { return t("character:pieces.facial_barbon"); }, get patillas() { return t("character:pieces.facial_patillas"); }, get manillar() { return t("character:pieces.facial_manillar"); }, get uniceja() { return t("character:pieces.facial_uniceja"); } },
+	outfit: { get traje() { return t("character:pieces.outfit_traje"); }, get camisa() { return t("character:pieces.outfit_camisa"); }, get sudadera() { return t("character:pieces.outfit_sudadera"); }, get chaleco() { return t("character:pieces.outfit_chaleco"); }, get tirantes() { return t("character:pieces.outfit_tirantes"); }, get hawaiana() { return t("character:pieces.outfit_hawaiana"); }, get laboratorio() { return t("character:pieces.outfit_laboratorio"); }, get limpieza() { return t("character:pieces.outfit_limpieza"); }, get peto() { return t("character:pieces.outfit_peto"); } },
+	color: { get "#7a2f3a"() {
+		return t("character:pieces.color_#7a2f3a");
+	}, get "#33405e"() {
+		return t("character:pieces.color_#33405e");
+	}, get "#5c7a3f"() {
+		return t("character:pieces.color_#5c7a3f");
+	}, get "#6a4c86"() {
+		return t("character:pieces.color_#6a4c86");
+	}, get "#2f6b63"() {
+		return t("character:pieces.color_#2f6b63");
+	}, get "#c0562c"() {
+		return t("character:pieces.color_#c0562c");
+	}, get "#4b4b50"() {
+		return t("character:pieces.color_#4b4b50");
+	}, get "#c79a2e"() {
+		return t("character:pieces.color_#c79a2e");
+	} },
+	glasses: { get nada() { return t("character:pieces.glasses_nada"); }, get pasta() { return t("character:pieces.glasses_pasta"); }, get monoculo() { return t("character:pieces.glasses_monoculo"); }, get sol() { return t("character:pieces.glasses_sol"); }, get lectura() { return t("character:pieces.glasses_lectura"); }, get bigshot() { return t("character:pieces.glasses_bigshot"); }, get empollon() { return t("character:pieces.glasses_empollon"); }, get pasamontanas() { return t("character:pieces.glasses_pasamontanas"); }, get puro() { return t("character:pieces.glasses_puro"); }, get parche() { return t("character:pieces.glasses_parche"); } },
+	hat: { get nada() { return t("character:pieces.hat_nada"); }, get gorra() { return t("character:pieces.hat_gorra"); }, get cascos() { return t("character:pieces.hat_cascos"); }, get cono() { return t("character:pieces.hat_cono"); }, get obra() { return t("character:pieces.hat_obra"); }, get corona() { return t("character:pieces.hat_corona"); }, get fiesta() { return t("character:pieces.hat_fiesta"); }, get sheriff() { return t("character:pieces.hat_sheriff"); } },
+	mood: { get neutral() { return t("character:pieces.mood_neutral"); }, get enfadado() { return t("character:pieces.mood_enfadado"); }, get distraido() { return t("character:pieces.mood_distraido"); }, get tonto() { return t("character:pieces.mood_tonto"); }, get confiado() { return t("character:pieces.mood_confiado"); }, get codicioso() { return t("character:pieces.mood_codicioso"); }, get herido() { return t("character:pieces.mood_herido"); }, get triste() { return t("character:pieces.mood_triste"); }, get empanado() { return t("character:pieces.mood_empanado"); }, get traumatizado() { return t("character:pieces.mood_traumatizado"); } },
 } as const;
 
 export type Piece = keyof typeof PIECES;

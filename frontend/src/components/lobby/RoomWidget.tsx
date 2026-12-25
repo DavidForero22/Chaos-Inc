@@ -6,6 +6,7 @@ import type { RoomData } from "../../types/api";
 import { Character } from "../character/Character";
 import { MIN_PLAYERS } from "./minPlayers";
 import styles from "./RoomWidget.module.css";
+import { t } from "../../i18n";
 
 export default function RoomWidget({ room }: { room: RoomData }) {
 	const navigate = useNavigate();
@@ -14,15 +15,15 @@ export default function RoomWidget({ room }: { room: RoomData }) {
 	const missing = MIN_PLAYERS - players.length;
 
 	const status = isPlaying
-		? "Partida en curso"
+		? t("rooms:roomWidget.partidaEnCurso")
 		: missing > 0
 			? missing === 1
-				? "Falta 1 para empezar"
-				: `Faltan ${missing} para empezar`
-			: "Ya podéis empezar";
+				? t("rooms:roomWidget.falta1ParaEmpezar")
+				: t("rooms:roomWidget.faltanParaEmpezar", { missing })
+			: t("rooms:roomWidget.yaPodeisEmpezar");
 
 	return (
-		<aside className={`${styles.widget} ${isPlaying ? styles.playing : ""}`} aria-label="Tu sala">
+		<aside className={`${styles.widget} ${isPlaying ? styles.playing : ""}`} aria-label={t("rooms:roomWidget.tuSala")}>
 			<div className={styles.faces} aria-hidden="true">
 				{players.slice(0, 4).map((player) => (
 					<Character key={player.id} look={player.look} />
@@ -31,7 +32,7 @@ export default function RoomWidget({ room }: { room: RoomData }) {
 			<p className={styles.text} role="status">
 				<strong>{room.name}</strong>
 				<span>
-					{!isPlaying && `${players.length} de ${room.max_players}. `}
+					{!isPlaying && t("rooms:roomWidget.de", { count: players.length, max_players: room.max_players })}
 					{status}
 				</span>
 			</p>
@@ -39,9 +40,7 @@ export default function RoomWidget({ room }: { room: RoomData }) {
 				type="button"
 				className={`ar-btn ar-btn--sm ${styles.back}`}
 				onClick={() => navigate(isPlaying ? `/game/${room.room_id}` : "/rooms")}
-			>
-				Volver
-			</button>
+			>{t("rooms:roomWidget.volver")}</button>
 		</aside>
 	);
 }

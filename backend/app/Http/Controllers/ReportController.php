@@ -29,6 +29,6 @@ class ReportController extends Controller
 
         $this->reports->create($request->user(), $data);
 
-        return response()->json(['message' => 'Denuncia enviada. La administración la revisará.'], 201);
+        return response()->json(['message' => __('common.denuncia_enviada_administracion_revisara')], 201);
     }
 }

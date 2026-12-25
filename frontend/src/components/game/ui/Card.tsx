@@ -18,6 +18,7 @@ import { ImTarget } from "react-icons/im";
 import { HiUsers } from "react-icons/hi";
 
 import { usePlayerActions } from "../../../hooks/game/players/usePlayerActions.ts";
+import { t } from "../../../i18n/index.ts";
 
 // Diccionario para renderizar dinámicamente los iconos que manda el servidor
 const ICON_MAP: Record<CardIconType, React.ElementType> = {
@@ -83,7 +84,7 @@ export function Card({
 		}
 	};
 
-	const ariaLabel = `${card.name}. ${card.description}. ${isMarkedForDiscard ? "Marcada para descartar." : ""} ${isSelected ? "Seleccionada." : ""}`;
+	const ariaLabel = `${card.name}. ${card.description}. ${isMarkedForDiscard ? t("game:card.marcadaParaDescartar") : ""} ${isSelected ? t("game:card.seleccionada") : ""}`;
 
 	return (
 		<>

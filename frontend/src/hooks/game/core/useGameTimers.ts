@@ -8,6 +8,7 @@ import { useLoadingStore } from "../../../store/ui/useLoadingStore.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useGameActions } from "../../../store/game/useGameActions.ts";
+import { t } from "../../../i18n/index.ts";
 
 export function useGameTimers() {
 	const { id: myId } = useAuth();
@@ -112,7 +113,7 @@ export function useGameTimers() {
 				clearInterval(interval);
 
 				if (isMyTurn && !didTriggerLoader) {
-					loadingStore.startLoading("Procesando fin de turno...");
+					loadingStore.startLoading(t("game:useGameTimers.procesandoFinDeTurno"));
 					didTriggerLoader = true;
 				}
 			}
@@ -167,7 +168,7 @@ export function useGameTimers() {
 				setMultiAttackSecondsLeft(null);
 
 				if (!didTriggerLoader) {
-					useLoadingStore.getState().startLoading("Procesando impacto...");
+					useLoadingStore.getState().startLoading(t("game:useGameTimers.procesandoImpacto"));
 					didTriggerLoader = true;
 					// Auto-aceptar si se acaba el tiempo
 					reactToMultiAttack("accept").catch(() => {});
@@ -213,7 +214,7 @@ export function useGameTimers() {
 							useGameUIStore.getState().setIsDiscardMode(false);
 							useGameUIStore.getState().clearDiscardSelection();
 							// Poner Loader
-							useLoadingStore.getState().startLoading("Procesando descarte...");
+							useLoadingStore.getState().startLoading(t("game:useGameTimers.procesandoDescarte"));
 							sabotageLoaderRef.current = true;
 						}
 						return null;
@@ -266,7 +267,7 @@ export function useGameTimers() {
 				setSingleAttackSecondsLeft(null);
 
 				if (!didTriggerLoader) {
-					useLoadingStore.getState().startLoading("Procesando ataque...");
+					useLoadingStore.getState().startLoading(t("game:useGameTimers.procesandoAtaque"));
 					didTriggerLoader = true;
 				}
 			} else {
@@ -299,7 +300,7 @@ export function useGameTimers() {
 				setLuckChallengeSecondsLeft(null);
 
 				if (!didTriggerLoader) {
-					useLoadingStore.getState().startLoading("Preguntando al conserje...");
+					useLoadingStore.getState().startLoading(t("game:useGameTimers.preguntandoAlConserje"));
 					didTriggerLoader = true;
 				}
 			} else {

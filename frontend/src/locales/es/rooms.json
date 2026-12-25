@@ -1,0 +1,169 @@
+{
+	"guestNameModal": {
+		"escribeUnNombreDeAlMenos": "Escribe un nombre de al menos 2 caracteres.",
+		"noHemosPodidoEntrarVuelveA": "No hemos podido entrar. Vuelve a intentarlo.",
+		"paseTemporal": "Pase temporal",
+		"juegaSinCuentaConUnNombre": "Juega sin cuenta con un nombre provisional",
+		"entrarALaSala": "Entrar a la Sala",
+		"autorizando": "Autorizando...",
+		"nombreTemporal": "Nombre Temporal",
+		"ingresaTuNombre": "Ingresa tu nombre...",
+		"losProgresosNoSeGuardaranAl": "Los progresos no se guardarán al finalizar la jornada.",
+		"identificacion": "Identificación",
+		"necesitasUnaCuentaOUnPase": "Necesitas una cuenta o un pase temporal para entrar",
+		"paraAccederALaSalaPor": "Para acceder a la sala, por favor seleccione un método de registro:",
+		"iniciarSesion": "Iniciar Sesión",
+		"crearCuenta": "Crear Cuenta",
+		"oRegistrateCon": "o regístrate con",
+		"iniciarSesionConGoogle": "Iniciar sesión con Google",
+		"google": "Google",
+		"iniciarSesionConDiscord": "Iniciar sesión con Discord",
+		"discord": "Discord",
+		"oSiLoPrefieres": "o si lo prefieres",
+		"entrarComoInvitadoTemporal": "Entrar como Invitado Temporal"
+	},
+	"roomJoinInterceptor": {
+		"preparandoEntrada": "Preparando entrada..."
+	},
+	"roomPasswordModal": {
+		"salaPrivada": "Sala privada",
+		"claveDeAccesoParaLaSala": "Clave de acceso para la sala: {{roomId}}",
+		"entrar": "Entrar",
+		"ingresaLaContrasenaParaUnirteA": "Ingresa la contraseña para unirte a la sala"
+	},
+	"roomWidget": {
+		"partidaEnCurso": "Partida en curso",
+		"falta1ParaEmpezar": "Falta 1 para empezar",
+		"faltanParaEmpezar": "Faltan {{missing}} para empezar",
+		"yaPodeisEmpezar": "Ya podéis empezar",
+		"tuSala": "Tu sala",
+		"de": "{{count}} de {{max_players}}. ",
+		"volver": "Volver"
+	},
+	"waitingRoom": {
+		"ahoraLiderasTuLaSala": "Ahora lideras tú la sala.",
+		"ahoraLideraLaSala": "Ahora lidera la sala {{owner_name}}.",
+		"copiaEsteEnlace": "Copia este enlace: {{link}}",
+		"empezandoLaPartida": "Empezando la partida...",
+		"noHemosPodidoEmpezarLaPartida": "No hemos podido empezar la partida.",
+		"saliendo": "Saliendo...",
+		"noHemosPodidoSacarteDeLa": "No hemos podido sacarte de la sala.",
+		"soloQuedasTuSiSalesLa": "Solo quedas tú: si sales, la sala se cierra.",
+		"siSalesOtroJugadorAlAzar": "Si sales, otro jugador al azar liderará la sala.",
+		"salir": "Salir",
+		"expulsarAPodraVolverAEntrar": "¿Expulsar a {{name}}? Podrá volver a entrar.",
+		"expulsar": "Expulsar",
+		"expulsandoJugador": "Expulsando jugador...",
+		"noHemosPodidoExpulsarA": "No hemos podido expulsar a {{name}}.",
+		"lider": "Líder",
+		"nivel": "Nivel {{level}}",
+		"editar": "Editar",
+		"editarTuPersonaje": "Editar tu personaje",
+		"empiezaCuandoQuiera": "{{owner_name}} empieza cuando quiera",
+		"estaisTodos": "Estáis todos",
+		"plazasSPorTurno": "{{max_players}} plazas, {{turn_timeout}} s por turno",
+		"conClave": ", con clave",
+		"codigoDeLaSala": "Código de la sala:",
+		"enlaceCopiado": "Enlace copiado",
+		"copiarEnlace": "Copiar enlace",
+		"editarSala": "Editar<0> sala</0>",
+		"jugadoresDe": "Jugadores: {{count}} de {{max_players}}",
+		"libre": "Libre",
+		"cerrarAviso": "Cerrar aviso",
+		"empezar": "Empezar",
+		"faltan_one": "Falta {{count}} jugador para empezar. Pasa el enlace.",
+		"faltan_other": "Faltan {{count}} jugadores para empezar. Pasa el enlace.",
+		"podeisEmpezar_one": "Podéis empezar. Queda {{count}} sitio",
+		"podeisEmpezar_other": "Podéis empezar. Quedan {{count}} sitios",
+		"pruebas": ", pruebas",
+		"expulsarA": "{{name}}: expulsar"
+	},
+	"createRoomFormFields": {
+		"nombreDeLaSala": "Nombre de la Sala",
+		"escribeElNombre": "Escribe el nombre...",
+		"privacidad": "Privacidad",
+		"salaPrivada": "Sala Privada",
+		"mantenerContrasena": "Mantener contraseña",
+		"contrasenaDeLaSala": "Contraseña de la sala",
+		"minimo8Caracteres": "Mínimo 8 caracteres.",
+		"aforoMaximoPermitido": "Aforo Máximo Permitido:",
+		"tiempoLimiteDeTurno": "Tiempo Límite de Turno:",
+		"opcionesDeAdministrador": "Opciones de Administrador",
+		"partidaDePruebas": "Partida de Pruebas",
+		"tendrasAccesoAlMenuDeDepuracion": "Tendrás acceso al menú de depuración y aparecerán registros por consola.",
+		"jugadores": "{{count}} Jugadores",
+		"segundos": "{{count}} Segundos"
+	},
+	"createRoomModal": {
+		"huboUnErrorAlCrearLa": "Hubo un error al crear la sala.",
+		"crearSala": "Crear sala",
+		"formularioDeReservaDeSalaAnexo": "Formulario de reserva de sala · Anexo S-4",
+		"crearSala2": "Crear Sala",
+		"aprobando": "Aprobando..."
+	},
+	"editRoomModal": {
+		"huboUnErrorAlActualizarLa": "Hubo un error al actualizar la sala.",
+		"editarSala": "Editar Sala",
+		"modificacionDeReservaAnexoS4b": "Modificación de reserva · Anexo S-4B",
+		"guardarCambios": "Guardar Cambios",
+		"guardando": "Guardando..."
+	},
+	"roomList": {
+		"estasAqui": "Estás aquí",
+		"enPartida": "En partida",
+		"completa": "Completa",
+		"jugadores": "Jugadores:",
+		"conClave": "Con clave",
+		"pruebas": "Pruebas",
+		"sPorTurno": "{{turn_timeout}} s por turno",
+		"volver": "Volver",
+		"entrar": "Entrar",
+		"a": "a {{name}}",
+		"quedanSitios_one": "Queda {{count}} sitio",
+		"quedanSitios_other": "Quedan {{count}} sitios"
+	},
+	"roomsSkeleton": {
+		"consultandoSalas": "Consultando salas",
+		"salas": "Salas"
+	},
+	"useLobby": {
+		"entrandoALaSala": "Entrando a la sala..."
+	},
+	"useRoomSession": {
+		"elLiderDeLaSalaTe": "El líder de la sala te ha expulsado. Serás redirigido al menú principal."
+	},
+	"useRoomSockets": {
+		"invitado": "Invitado",
+		"laAdministracionHaCerradoEsta": "La administración ha cerrado esta sala."
+	},
+	"roomsPage": {
+		"login": "Iniciar sesión",
+		"register": "Registrarse",
+		"return": "Volver a mi sala",
+		"noHemosPodidoEntrarEnLa": "No hemos podido entrar en la sala.",
+		"noHemosPodidoAbrirTuSala": "No hemos podido abrir tu sala. Vuelve a intentarlo.",
+		"paraCrearUnaSalaNecesitasUna": "Para crear una sala necesitas una cuenta. Para entrar en una, no.",
+		"losInvitadosNoPuedenCrearSalas": "Los invitados no pueden crear salas. Regístrate para hacerlo.",
+		"noPodemosCargarLasSalas": "No podemos cargar las salas",
+		"revisaTuConexionYVuelveA": "Revisa tu conexión y vuelve a intentarlo.",
+		"reintentar": "Reintentar",
+		"todaviaNoHayNadie": "Todavía no hay nadie",
+		"creaLaPrimeraSalaYPasa": "Crea la primera sala y pasa el código a tus amigos.",
+		"crearUnaSala": "Crear una sala",
+		"noHayNingunaSalaCon": "No hay ninguna sala con «{{searchQuery}}»",
+		"compruebaElNombreOElCodigo": "Comprueba el nombre o el código. Puede que ya se haya cerrado.",
+		"verTodas": "Ver todas",
+		"salas": "Salas",
+		"nombreOCodigo": "Nombre o código",
+		"buscarSalaPorNombreOCodigo": "Buscar sala por nombre o código",
+		"cerrarAviso": "Cerrar aviso",
+		"listaDeSalas": "Lista de salas",
+		"salDeLaSala_crear": "Ya estás en «{{name}}». Sal de ella para crear otra.",
+		"salDeLaSala_cambiar": "Ya estás en «{{name}}». Sal de ella para cambiar de sala.",
+		"salDeUnaSala_crear": "Ya estás en una sala. Sal de ella para crear otra.",
+		"salDeUnaSala_cambiar": "Ya estás en una sala. Sal de ella para cambiar de sala."
+	},
+	"useRoomStore": {
+		"contrasenaIncorrecta": "Contraseña incorrecta."
+	}
+}

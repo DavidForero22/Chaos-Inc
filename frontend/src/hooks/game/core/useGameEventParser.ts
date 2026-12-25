@@ -3,6 +3,7 @@ import { useGameStore } from "../../../store/game/useGameStore";
 import { useAuth } from "../../auth/useAuth";
 import { CARD_NAMES } from "../../../data/game/cards";
 import { CARD_NOTIFICATION_DICT } from "../../../data/game/cardNotifications";
+import { t } from "../../../i18n";
 
 export function useGameEventParser() {
 	const { id: myId } = useAuth();
@@ -23,20 +24,15 @@ export function useGameEventParser() {
 
 		const cardInfo = CARD_NOTIFICATION_DICT[cardId];
 		if (!cardInfo) return;
-		const cardName = CARD_NAMES[cardId];
 
 		/**
 		 * Resolver ID a Nombre
 		 */
-		const resolveName = (id: string | null | undefined) => {
-			if (!id) return "Alguien";
-			if (String(id) === String(myId)) return me?.name;
-			const opponent = opponents.find((o) => String(o.id) === String(id));
-			return opponent ? opponent.name : `Jugador ${id}`;
-		};
+		const nameOf = (id: string | null | undefined) =>
+			String(id) === String(myId) ? me?.name : opponents.find((o) => String(o.id) === String(id))?.name;
 
-		const sourceName = resolveName(sourceId);
-		const targetName = resolveName(targetId);
+		const knownSource = nameOf(sourceId);
+		const knownTarget = targetId ? nameOf(targetId) : undefined;
 
 		/**
 		 * Obtiene el objeto completo del target para comprobar su estado de muerte
@@ -47,95 +43,96 @@ export function useGameEventParser() {
 				: opponents.find((o) => String(o.id) === String(targetId))
 			: null;
 
-		let message = "";
 		const isMeSource = String(sourceId) === String(myId);
 		const isMeTarget = targetId ? String(targetId) === String(myId) : false;
 
 		/**  Comprobar si este ataque concreto ha sido el causante de la muerte */
 		const isLethal =
-			targetObj?.is_dead && targetObj?.killer_name === sourceName;
+			targetObj?.is_dead && targetObj?.killer_name === knownSource;
 
-		switch (cardInfo.type) {
-			case "attack":
-				if (cardInfo.scope === "opponents") {
-					message = isMeSource
-						? `Has usado ${cardName}`
-						: `¡${sourceName} te ha atacado con ${cardName}!`;
-				} else {
-					if (isLethal) {
-						// Si hay muerte
-						if (isMeTarget) message = `¡${sourceName} te ha eliminado!`;
-						else if (isMeSource) message = `¡Has eliminado a ${targetName}!`;
-						else message = `¡${sourceName} ha eliminado a ${targetName}!`;
+		// Se escribe al mostrarlo, para que el registro cambie con el idioma
+		const write = () => {
+			const cardName = CARD_NAMES[cardId];
+			const resolveName = (id: string | null | undefined, name?: string) =>
+				!id ? t("game:useGameEventParser.alguien") : (name ?? t("game:useGameEventParser.jugador", { id }));
+			const sourceName = resolveName(sourceId, knownSource);
+			const targetName = resolveName(targetId, knownTarget);
+			let message = "";
+
+			switch (cardInfo.type) {
+				case "attack":
+					if (cardInfo.scope === "opponents") {
+						message = isMeSource
+							? t("game:useGameEventParser.hasUsado", { cardName })
+							: t("game:useGameEventParser.teHaAtacadoCon", { sourceName, cardName });
 					} else {
-						// Si el ataque fue normal
-						if (isMeTarget) message = `¡${sourceName} te ha atacado!`;
-						else if (isMeSource) message = `Has atacado a ${targetName}`;
-						else message = `${sourceName} atacó a ${targetName}`;
-					}
-				}
-				break;
-
-			case "heal":
-				if (cardInfo.scope === "all") {
-					message = isMeSource
-						? `Has usado ${cardName} (Todos se curan)`
-						: `${sourceName} usó ${cardName} (Todos se curan)`;
-				} else {
-					// Verificar si la carta es específicamente la de Resurrección
-					const isRevive = cardId === 17;
-					const actionVerb = isRevive ? "revivido" : "curado";
-
-					if (isMeSource) {
-						message =
-							targetId && !isMeTarget
-								? `Has ${actionVerb} a ${targetName}`
-								: `Te has ${actionVerb}`;
-					} else {
-						if (isMeTarget) {
-							message = `${sourceName} te ha ${actionVerb}`;
+						if (isLethal) {
+							// Si hay muerte
+							if (isMeTarget) message = t("game:useGameEventParser.teHaEliminado", { sourceName });
+							else if (isMeSource) message = t("game:useGameEventParser.hasEliminadoA", { targetName });
+							else message = t("game:useGameEventParser.haEliminadoA", { sourceName, targetName });
 						} else {
-							message = targetId
-								? `${sourceName} ha ${actionVerb} a ${targetName}`
-								: `${sourceName} se ha ${actionVerb}`;
+							// Si el ataque fue normal
+							if (isMeTarget) message = t("game:useGameEventParser.teHaAtacado", { sourceName });
+							else if (isMeSource) message = t("game:useGameEventParser.hasAtacadoA", { targetName });
+							else message = t("game:useGameEventParser.atacoA", { sourceName, targetName });
 						}
 					}
-				}
-				break;
+					break;
+	
+				case "heal":
+					if (cardInfo.scope === "all") {
+						message = isMeSource
+							? t("game:useGameEventParser.hasUsadoTodosSeCuran", { cardName })
+							: t("game:useGameEventParser.usoTodosSeCuran", { sourceName, cardName });
+					} else {
+						// La única carta que cura a quien ya estaba fuera es la Resurrección
+						const verb = cardId === 17 ? "revivido" : "curado";
+						const who = isMeSource
+							? targetId && !isMeTarget ? "tuAOtro" : "tuATi"
+							: isMeTarget ? "otroATi" : targetId ? "otroAOtro" : "otroASi";
+						message = t(`game:useGameEventParser.${verb}_${who}`, { sourceName, targetName });
+					}
+					break;
+	
+				case "perk":
+					if (isMeSource) message = t("game:useGameEventParser.hasEquipado", { cardName });
+					else message = t("game:useGameEventParser.equipo", { sourceName, cardName });
+					break;
+	
+				case "default":
+				default:
+					if (cardInfo.scope === "all" || cardInfo.scope === "opponents") {
+						message = isMeSource
+							? t("game:useGameEventParser.hasUsado", { cardName })
+							: t("game:useGameEventParser.uso", { sourceName, cardName });
+					} else {
+						if (isMeTarget)
+							message = t("game:useGameEventParser.usoContraTi", { sourceName, cardName });
+						else if (isMeSource)
+							message = targetId
+								? t("game:useGameEventParser.usasteEn", { cardName, targetName })
+								: t("game:useGameEventParser.usaste", { cardName });
+						else
+							message = targetId
+								? t("game:useGameEventParser.usoEn", { sourceName, cardName, targetName })
+								: t("game:useGameEventParser.uso", { sourceName, cardName });
+					}
+					break;
+			}
 
-			case "perk":
-				if (isMeSource) message = `Has equipado ${cardName}`;
-				else message = `${sourceName} equipó ${cardName}`;
-				break;
-
-			case "default":
-			default:
-				if (cardInfo.scope === "all" || cardInfo.scope === "opponents") {
-					message = isMeSource
-						? `Has usado ${cardName}`
-						: `${sourceName} usó ${cardName}`;
-				} else {
-					if (isMeTarget)
-						message = `¡${sourceName} usó ${cardName} contra ti!`;
-					else if (isMeSource)
-						message = targetId
-							? `Usaste ${cardName} en ${targetName}`
-							: `Usaste ${cardName}`;
-					else
-						message = targetId
-							? `${sourceName} usó ${cardName} en ${targetName}`
-							: `${sourceName} usó ${cardName}`;
-				}
-				break;
-		}
+			return message;
+		};
 
 		addNotification({
 			type: cardInfo.type,
-			message: message,
+			message: write(),
 			iconKey: cardInfo.icon,
 		});
 
-		addLog(message);
+		// Un ataque a todos te alcanza aunque no te nombre
+		const hitsAll = cardInfo.type === "attack" && cardInfo.scope === "opponents";
+		addLog(write, isMeSource || isMeTarget || hitsAll);
 	};
 
 	return { parseAndNotify };

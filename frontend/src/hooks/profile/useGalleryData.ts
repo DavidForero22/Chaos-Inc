@@ -1,5 +1,6 @@
 // src/hooks/profile/useGalleryData.ts
 
+import { useLanguage } from "../../i18n/useLanguage";
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { useAuthStore } from "../../store/auth/useAuthStore";
@@ -14,6 +15,7 @@ import type {
 	GalleryResponse,
 	GalleryTab,
 } from "../../types/gallery";
+import { t, type Language } from "../../i18n";
 
 type Album = Record<GalleryTab, GalleryItem[]>;
 
@@ -21,20 +23,20 @@ const ROLES: DisplayableRole[] = ["boss", "secretary", "intern", "union"];
 const ENDINGS: EndingKey[] = ["boss", "union", "intern", "canceled"];
 
 /** Título de todo lo que falta por conseguir, para no destripar qué es */
-const HIDDEN_NAME = "Sin descubrir";
+const hiddenName = () => t("profile:useGalleryData.sinDescubrir");
 
 const TYPE_LABELS: Record<string, string> = {
-	attack: "Ataque",
-	heal: "Curación",
-	perk: "Pasiva",
-	default: "Utilidad",
+	get attack() { return t("profile:useGalleryData.attack"); },
+	get heal() { return t("profile:useGalleryData.heal"); },
+	get perk() { return t("profile:useGalleryData.perk"); },
+	get default() { return t("profile:useGalleryData.default"); },
 };
 
 const TARGET_LABELS: Record<string, string> = {
-	self: "Uno mismo",
-	opponent: "Un rival",
-	opponents: "Varios rivales",
-	all: "Todos",
+	get self() { return t("profile:useGalleryData.self"); },
+	get opponent() { return t("profile:useGalleryData.opponent"); },
+	get opponents() { return t("profile:useGalleryData.opponents"); },
+	get all() { return t("profile:useGalleryData.all"); },
 };
 
 function buildAlbum(data: GalleryResponse): Album {
@@ -44,9 +46,10 @@ function buildAlbum(data: GalleryResponse): Album {
 		cards: data.cards.map((c) => ({
 			id: String(c.id),
 			tab: "cards",
-			name: c.is_discovered ? c.display_name : HIDDEN_NAME,
+			name: c.is_discovered ? c.display_name : hiddenName(),
 			unlocked: c.is_discovered,
-			hint: "Juega una partida y ten esta carta en tu mano para descubrirla.",
+			hint: t("profile:useGalleryData.juegaUnaPartidaYTenEsta"),
+			type: c.type,
 			kind: TYPE_LABELS[c.type] ?? c.type,
 			target: c.target && TARGET_LABELS[c.target],
 			chaotic: c.category === "chaotic",
@@ -62,10 +65,10 @@ function buildAlbum(data: GalleryResponse): Album {
 			return {
 				id: role,
 				tab: "roles",
-				name: unlocked ? config.label : HIDDEN_NAME,
+				name: unlocked ? config.label : hiddenName(),
 				unlocked,
 				hint: config.unlockHint,
-				kind: "Rol",
+				kind: t("profile:useGalleryData.rol"),
 				chaotic: false,
 				text: config.objective,
 				images: [config.image],
@@ -77,10 +80,10 @@ function buildAlbum(data: GalleryResponse): Album {
 			return {
 				id: ending,
 				tab: "endings",
-				name: unlocked ? config.name : HIDDEN_NAME,
+				name: unlocked ? config.name : hiddenName(),
 				unlocked,
 				hint: config.unlockHint,
-				kind: "Final",
+				kind: t("profile:useGalleryData.final"),
 				chaotic: false,
 				text: config.description,
 				images: [config.image],
@@ -89,10 +92,10 @@ function buildAlbum(data: GalleryResponse): Album {
 		extras: data.extras.map((e) => ({
 			id: String(e.id),
 			tab: "extras",
-			name: e.is_unlocked ? e.name : HIDDEN_NAME,
+			name: e.is_unlocked ? e.name : hiddenName(),
 			unlocked: e.is_unlocked,
-			hint: `Consigue ${e.achievements_required} ${e.achievements_required === 1 ? "logro" : "logros"}. Llevas ${logros}.`,
-			kind: "Extra",
+			hint: t("profile:useGalleryData.consigueLogros", { count: e.achievements_required, unlocked: logros }),
+			kind: t("profile:useGalleryData.extra"),
 			chaotic: false,
 			text: e.description ?? "",
 			images: e.images?.length ? e.images : e.image ? [e.image] : [],
@@ -101,12 +104,13 @@ function buildAlbum(data: GalleryResponse): Album {
 }
 
 // Última galería vista: al reabrir se muestra al momento y se actualiza por detrás
-let cache: { userId: string | null; album: Album } | null = null;
+let cache: { userId: string | null; language: Language; album: Album } | null = null;
 
 export function useGalleryData() {
 	const userId = useAuthStore((s) => s.id);
+	const language = useLanguage();
 	const [album, setAlbum] = useState<Album | null>(() =>
-		cache && cache.userId === userId ? cache.album : null,
+		cache && cache.userId === userId && cache.language === language ? cache.album : null,
 	);
 	const [error, setError] = useState<string | null>(null);
 
@@ -117,7 +121,7 @@ export function useGalleryData() {
 			.get("/gallery", { hideLoader: true } as any)
 			.then((res) => {
 				const next = buildAlbum(res.data.data || res.data);
-				cache = { userId, album: next };
+				cache = { userId, language, album: next };
 				announceAchievements(res.data.newAchievements);
 				if (active) {
 					setAlbum(next);
@@ -127,14 +131,14 @@ export function useGalleryData() {
 			.catch((err: any) => {
 				console.error("Gallery error:", err);
 				if (active) {
-					setError(err.response?.data?.message || "Error al cargar la galería");
+					setError(err.response?.data?.message || t("profile:useGalleryData.errorAlCargarLaGaleria"));
 				}
 			});
 
 		return () => {
 			active = false;
 		};
-	}, [userId]);
+	}, [userId, language]);
 
 	// Si falla la actualización pero hay datos guardados, se sigue mostrando el álbum
 	return { album, loading: !album && !error, error: album ? null : error };

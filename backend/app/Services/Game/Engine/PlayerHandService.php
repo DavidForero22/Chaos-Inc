@@ -4,6 +4,7 @@
 namespace App\Services\Game\Engine;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Support\CastHelper;
@@ -43,7 +44,7 @@ class PlayerHandService
         if ($cardIndex === null) {
             throw new GameException(
                 GameException::CARD_NOT_IN_HAND,
-                "No tienes esa carta en tu mano.",
+                __('game.no_tienes_esa_carta'),
                 422
             );
         }
@@ -66,7 +67,7 @@ class PlayerHandService
         if ($card && ($card['card_id'] ?? null) !== 3) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "La carta seleccionada no es un esquive.",
+                __('game.carta_seleccionada_no_esquive'),
                 422
             );
         }
@@ -81,7 +82,7 @@ class PlayerHandService
         if (!Redis::exists($roomStateKey)) {
             throw new RoomException(
                 RoomException::ROOM_NOT_FOUND,
-                "La sala no existe.",
+                __('game.sala_no_existe'),
                 404
             );
         }
@@ -94,7 +95,7 @@ class PlayerHandService
         if ((string) $currentTurnPlayerId !== (string) $playerId) {
             throw new GameException(
                 GameException::NOT_YOUR_TURN,
-                "No es tu turno.",
+                __('game.no_turno'),
                 403
             );
         }
@@ -113,7 +114,7 @@ class PlayerHandService
         if (count($cardIdsToDiscard) === 0) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Debes seleccionar al menos una carta para descartar.",
+                __('game.debes_seleccionar_menos_carta'),
                 422
             );
         }
@@ -132,7 +133,7 @@ class PlayerHandService
         if ($discardedCount !== count($cardIdsToDiscard)) {
             throw new GameException(
                 GameException::CARD_NOT_IN_HAND,
-                "Algunas cartas seleccionadas ya no están en tu mano.",
+                __('game.algunas_cartas_seleccionadas_ya'),
                 422
             );
         }
@@ -140,12 +141,10 @@ class PlayerHandService
         Redis::set($handKey, json_encode($updatedCards));
 
         // Emitir el log normal de descarte
-        $logMessage = __('game.discarded', [
+        event(new RoomStateUpdated($roomId, [GameLog::line('discarded', [
             'player' => $playerName,
             'count'  => $discardedCount,
-        ]);
-
-        event(new RoomStateUpdated($roomId, $logMessage));
+        ])]));
 
         // Si se ha quedado a 0 cartas, forzar el fin de su turno
         if (count($updatedCards) === 0) {
@@ -162,7 +161,7 @@ class PlayerHandService
         if (!Redis::exists($roomStateKey)) {
             throw new RoomException(
                 RoomException::ROOM_NOT_FOUND,
-                "La sala no existe.",
+                __('game.sala_no_existe'),
                 404
             );
         }
@@ -175,7 +174,7 @@ class PlayerHandService
         if ((string) $currentTurnPlayerId !== (string) $playerId) {
             throw new GameException(
                 GameException::NOT_YOUR_TURN,
-                "No es tu turno.",
+                __('game.no_turno'),
                 403
             );
         }
@@ -183,7 +182,7 @@ class PlayerHandService
         if (count($perksToDiscard) === 0) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Debes seleccionar al menos un equipamiento para descartar.",
+                __('game.debes_seleccionar_menos_equipamiento'),
                 422
             );
         }
@@ -195,10 +194,9 @@ class PlayerHandService
 
         $playerName = Redis::hget($playerInfoKey, 'username') ?? "Player {$playerId}";
 
-        $discardedNames = [];
+        $discardedCardIds = [];
 
         $allowedPerks = config('game.perks.allowed_keys') ?? [];
-        $cardNames = array_column(config('game.cards.cards', []), 'display_name', 'id');
 
         foreach ($perksToDiscard as $perkKey) {
             if (array_key_exists($perkKey, $allowedPerks)) {
@@ -208,19 +206,15 @@ class PlayerHandService
                     Redis::hset($playerStatsKey, 'luck_streak', 0);
                 }
 
-                $discardedNames[] = $cardNames[$allowedPerks[$perkKey]] ?? $perkKey;
+                $discardedCardIds[] = $allowedPerks[$perkKey];
             }
         }
 
-        if (!empty($discardedNames)) {
-            $perksString = implode(', ', $discardedNames);
-
-            $logMessage = __('game.perks_discarded', [
+        if (!empty($discardedCardIds)) {
+            event(new RoomStateUpdated($roomId, [GameLog::line('perks_discarded', [
                 'player' => $playerName,
-                'perks'  => $perksString,
-            ]);
-
-            event(new RoomStateUpdated($roomId, $logMessage));
+                'perks'  => $discardedCardIds,
+            ])]));
         }
     }
 

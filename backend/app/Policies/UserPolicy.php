@@ -24,7 +24,7 @@ class UserPolicy
         }
 
         // Si el usuario edita otro usuario y no es admin
-        return Response::deny("You don't have permission to edit another user's profile.");
+        return Response::deny(__('auth.no_tienes_permiso_editar'));
     }
 
     /**
@@ -34,7 +34,7 @@ class UserPolicy
     {
         // Un admin NUNCA puede borrarse a sí mismo
         if ($currentUser->role === 'admin' && $currentUser->id === $targetUser->id) {
-            return Response::deny("Como administrador, no puedes borrar tu propia cuenta.");
+            return Response::deny(__('auth.como_administrador_no_puedes'));
         }
 
         // Permitir si es un admin borrando a OTRO usuario
@@ -48,6 +48,6 @@ class UserPolicy
         }
 
         // Fallback de seguridad: Todo lo demás se deniega
-        return Response::deny("No tienes permisos para borrar a otros usuarios.");
+        return Response::deny(__('auth.no_tienes_permisos_borrar'));
     }
 }

@@ -18,18 +18,20 @@ import { GlobalRoomManager } from "./components/lobby/GlobalRoomManager.tsx";
 import RoomJoinInterceptor from "./components/lobby/RoomJoinInterceptor.tsx";
 import RouteChange from "./components/ui/RouteChange.tsx";
 import { TEXT_PAGES } from "./pages/textPages.ts";
+import { useTranslation } from "react-i18next";
+import { t, withTexts } from "./i18n/index.ts";
 
 // -- IMPORTACIONES PEREZOSAS --
 // Solo se descargarán cuando el usuario intente acceder a esa ruta
 const LeaderboardPage = lazy(() => import("./pages/leaderboard/LeaderboardPage.tsx"));
 const RoomsPage = lazy(() => import("./pages/rooms/RoomsPage.tsx"));
-const GameBoardPage = lazy(() => import("./pages/GameBoardPage.tsx"));
-const GameLabPage = lazy(() => import("./pages/GameLabPage.tsx"));
-const ProfilePage = lazy(() => import("./pages/profile/ProfilePage.tsx"));
+const GameBoardPage = lazy(withTexts("play", () => import("./pages/GameBoardPage.tsx")));
+const GameLabPage = lazy(withTexts("play", () => import("./pages/GameLabPage.tsx")));
+const ProfilePage = lazy(withTexts("play", () => import("./pages/profile/ProfilePage.tsx")));
 const PublicProfilePage = lazy(
-	() => import("./pages/profile/PublicProfilePage.tsx"),
+	withTexts("play", () => import("./pages/profile/PublicProfilePage.tsx")),
 );
-const AdminPage = lazy(() => import("./pages/AdminPage.tsx"));
+const AdminPage = lazy(withTexts("play", () => import("./pages/AdminPage.tsx")));
 const SecretRoomPage = lazy(() => import("./pages/info/SecretRoomPage.tsx"));
 
 // Páginas de Error (Lazy)
@@ -60,12 +62,14 @@ const AlreadyInAnotherRoomPage = lazy(
 const PageTransitionLoader = () => (
 	<div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#393e42] text-white" role="status">
 		<LogoLoader />
-		<p className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">Cargando página...</p>
+		<p className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">{t("common:app.cargandoPagina")}</p>
 	</div>
 );
 
 function App() {
 	useSessionGuard();
+	// Al cambiar de idioma se vuelve a pintar la web entera, con los textos nuevos
+	useTranslation();
 
 	return (
 		<Router>

@@ -3,9 +3,9 @@
 
 import { useId, useRef } from "react";
 import { useGleam } from "../../../../hooks/ui/useGleam.ts";
+import { t } from "../../../../i18n/index.ts";
 import styles from "./PlatinumTrophy.module.css";
 
-const LABEL = "Trofeo de platino: todos los logros conseguidos";
 const INK = "#34505f";
 const BOWL = "M50 36H150C150 92 134 124 100 128C66 124 50 92 50 36z";
 const HANDLE = "M54 48C14 40 14 96 66 104";
@@ -45,8 +45,8 @@ export default function PlatinumTrophy() {
 	const pedestal = { fill: `url(#${id}base)`, stroke: "#0a1116", strokeWidth: 2 };
 
 	return (
-		<div className={styles.shelf} title={LABEL}>
-			<svg className={styles.cup} viewBox="10 -16 180 236" role="img" aria-label={LABEL}>
+		<div className={styles.shelf} title={t("profile:platinumTrophy.label")}>
+			<svg className={styles.cup} viewBox="10 -16 180 236" role="img" aria-label={t("profile:platinumTrophy.label")}>
 				<defs>
 					<linearGradient id={`${id}cup`}>{stops(PLATINUM)}</linearGradient>
 					<linearGradient id={`${id}iris`} x2="1" y2="1">

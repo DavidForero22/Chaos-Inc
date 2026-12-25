@@ -1,17 +1,18 @@
 // src/pages/errors/RoomFullPage.tsx
 
 import ErrorLayout from "../../layouts/ErrorLayout.tsx";
+import { t } from "../../i18n/index.ts";
 
 export default function RoomFullPage() {
 	return (
 		<ErrorLayout
-			title="Sala completa"
+			title={t("common:roomFullPage.salaCompleta")}
 			code="409"
-			stamp="Completo"
-			note="Coge número."
-			description="La sala a la que intentas acceder ha alcanzado su capacidad máxima."
-			subtitle="Todas las plazas están ocupadas. Prueba a buscar otra sala o espera a que quede un hueco libre. La paciencia es una virtud, agente."
-			buttonText="Buscar otra sala"
+			stamp={t("common:roomFullPage.completo")}
+			note={t("common:roomFullPage.cogeNumero")}
+			description={t("common:roomFullPage.laSalaALaQueIntentas")}
+			subtitle={t("common:roomFullPage.todasLasPlazasEstanOcupadas")}
+			buttonText={t("common:roomFullPage.buscarOtraSala")}
 			returnPath="/rooms"
 		/>
 	);

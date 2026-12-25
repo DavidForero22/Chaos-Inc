@@ -28,14 +28,14 @@ class PlayActionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'card_id.required'     => 'Es necesario identificar la carta para realizar la acción.',
-            'card_id.string'       => 'El identificador de la carta no es válido.',
+            'card_id.required'     => __('forms.necesario_identificar_carta_realizar'),
+            'card_id.string'       => __('forms.identificador_carta_no_valido'),
 
-            'target_id.required' => 'Debes seleccionar a un empleado objetivo.',
-            'target_id.integer'   => 'El id del objetivo debe ser una número válido.',
+            'target_id.required' => __('forms.debes_seleccionar_empleado_objetivo'),
+            'target_id.integer'   => __('forms.id_objetivo_debe_ser'),
 
-            'perk_key.string'      => 'El identificador del perk no es válido.',
-            'perk_key.in'          => 'El perk seleccionada no existe o no puede ser anulada.',
+            'perk_key.string'      => __('forms.identificador_perk_no_valido'),
+            'perk_key.in'          => __('forms.perk_seleccionada_no_existe'),
         ];
     }
 }

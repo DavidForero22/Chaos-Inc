@@ -75,13 +75,20 @@ Añade una entrada al final del array `cards` de [`config/game/cards.php`](../ba
     'type'         => 'heal',
     'target'       => 'self',
     'base_name'    => 'Café Doble',
-    'display_name' => 'Café Doble',
-    'description'  => 'Reduce tu propio estrés en 2 puntos.',
-    'lore'         => 'Ya no recuerdas el último día en que dormiste ocho horas.',
     'icons'        => ['self', 'heal'],
     'count'        => 3,
     'image'        => 'double_coffee.png',
     'category'     => 'normal',
+],
+```
+
+Los textos van en `backend/lang/es/cards.php`, con el mismo `id` (y en los demás idiomas que haya):
+
+```php
+18 => [
+    'name'        => 'Café Doble',
+    'description' => 'Reduce tu propio estrés en 2 puntos.',
+    'lore'        => 'Ya no recuerdas el último día en que dormiste ocho horas.',
 ],
 ```
 
@@ -153,7 +160,7 @@ Convenciones:
 - **Daño:** nunca modifiques `stress` directamente para dañar; usa `CombatService::applyDamageAndCheck($roomId, $atacante, $objetivo)`, que gestiona el máximo de estrés, la eliminación, las estadísticas y la comprobación de victoria.
 - **Estadísticas:** actualiza las que correspondan en `room:{id}:player:{pid}:stats` (`damage_dealt`, `healing_done`, `cards_stolen`, `dodged_or_defended`…). `cards_played`, `passives_played` y el uso por carta ya los registra `playAction`.
 - Si **mueves cartas** entre manos, registra el descubrimiento de la carta recibida (ver `applySteal`: añadir a `new_cards` si no está en `known_cards`).
-- Los mensajes de registro que ve el jugador los genera el frontend a partir de `card_action` (paso 6). Solo necesitas `lang/es/game.php` si emites tú mismo un `RoomStateUpdated` con un mensaje propio.
+- Los mensajes de registro que ve el jugador los genera el frontend a partir de `card_action` (paso 6). Si emites tú mismo un `RoomStateUpdated` con un mensaje propio, usa `GameLog::line(clave, datos)` y añade la clave a `lang/es/log.php` y al grupo `log` de `locales/es/game.json`.
 
 ---
 
@@ -213,10 +220,10 @@ Añade el archivo con el nombre indicado en `image` a [`frontend/public/cards/`]
 
 ### 7.2 Nombre y notificación (obligatorio)
 
-En [`data/game/cards.ts`](../frontend/src/data/game/cards.ts) añade el nombre a `CARD_NAMES`, igual que el `display_name` del servidor: de ahí lo toman los avisos y las pasivas.
+En [`data/game/cards.ts`](../frontend/src/data/game/cards.ts) añade la carta a `CARD_NAMES` y su nombre a `locales/es/game.json` (grupo `cards`), igual que en `lang/es/cards.php`: de ahí lo toman los avisos y las pasivas.
 
 ```ts
-18: "Café Doble",
+get 18() { return t("game:cards.18"); },
 ```
 
 En [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts) añade la carta al diccionario. **Sin esta entrada, jugar la carta no genera ninguna notificación ni línea en el registro** para el resto de jugadores.
@@ -346,7 +353,7 @@ Las **salas de depuración** (`is_debug`, solo administradores) permiten probar 
 | 4 | `GameActionService` | `18 => …validateDoubleHeal(…)` y `18 => …applyDoubleHeal(…)` en los dos `match`. |
 | 5 | Base de datos | `php artisan db:seed --class=CardSeeder` y reiniciar `backend`, `worker`, `reverb`. |
 | 6 | `public/cards/double_coffee.png` | Imagen. |
-| 7 | `cards.ts` y `cardNotifications.ts` | `18: "Café Doble"` y `18: { type: "heal", icon: "heal", scope: "self" }`. |
+| 7 | `cards.ts` y `cardNotifications.ts` | `get 18()` y `18: { type: "heal", icon: "heal", scope: "self" }`. |
 | 8 | `useCardPlayability.ts` | Deshabilitada si `me.stress <= 0`. |
 
 **Y una variante pasiva**, «Auriculares» (`has_headphones`, *«Inmune al Sabotaje»*), añadiría además los registros de la sección [8.1](#81-pasiva-nueva) y una comprobación en `validateSabotage` que rechace sabotear a quien tenga la pasiva.
@@ -357,7 +364,7 @@ Las **salas de depuración** (`is_debug`, solo administradores) permiten probar 
 
 **Backend**
 
-- [ ] Entrada en `config/game/cards.php` con un `id` nuevo y único.
+- [ ] Entrada en `config/game/cards.php` con un `id` nuevo y único, y sus textos en `lang/es/cards.php`.
 - [ ] Método de validación (o reutilizado) y rama en el primer `match`.
 - [ ] Método de efecto y rama en el segundo `match`.
 - [ ] `CardSeeder` ejecutado y `backend`/`worker`/`reverb` reiniciados.
@@ -367,7 +374,7 @@ Las **salas de depuración** (`is_debug`, solo administradores) permiten probar 
 **Frontend**
 
 - [ ] Imagen en `public/cards/`.
-- [ ] Nombre en `cards.ts` y entrada en `cardNotifications.ts`.
+- [ ] Nombre en `cards.ts` y `locales/es/game.json`, y entrada en `cardNotifications.ts`.
 - [ ] Condiciones de uso en `useCardPlayability.ts` (y de objetivo, si procede).
 - [ ] Si es pasiva: tipos, `perks.ts`, `passiveCards.ts` y recuentos de pasivas.
 - [ ] Si usa un icono nuevo: `CardIconType`, `ICON_MAP` de `Card.tsx` y `iconGuide.ts`.

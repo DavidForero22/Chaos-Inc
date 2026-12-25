@@ -37,17 +37,17 @@ class LiveGameService
         $roomInfoKey = "room:{$roomId}:info";
 
         if (!Redis::exists($roomInfoKey)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('game.sala_no_existe'), 404);
         }
 
         $ownerId = Redis::hget($roomInfoKey, 'owner_id');
 
         if ($ownerId !== $requestingPlayerId) {
-            throw new RoomException(RoomException::NOT_LEADER, "Solo el líder puede iniciar la partida.", 403);
+            throw new RoomException(RoomException::NOT_LEADER, __('game.solo_lider_puede_iniciar'), 403);
         }
 
         if (Redis::hget("room:{$roomId}:state", 'status') !== 'waiting') {
-            throw new GameException(GameException::GAME_ALREADY_STARTED, "La partida ya ha empezado.", 409);
+            throw new GameException(GameException::GAME_ALREADY_STARTED, __('game.partida_ya_ha_empezado'), 409);
         }
 
         $playerIds  = Redis::smembers("room:{$roomId}:players");
@@ -57,7 +57,7 @@ class LiveGameService
         if ($playersCount < 3) {
             throw new RoomException(
                 RoomException::NOT_ENOUGH_PLAYERS,
-                "No hay suficientes jugadores (mínimo 3).",
+                __('game.no_hay_suficientes_jugadores'),
                 409
             );
         }
@@ -92,15 +92,15 @@ class LiveGameService
         $snapshot = RoomSnapshot::load($roomId, $playerId);
 
         if (empty($snapshot->state)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('game.sala_no_existe'), 404);
         }
 
         if (($snapshot->state['status'] ?? null) === 'waiting') {
-            throw new GameException(GameException::GAME_NOT_STARTED, "La partida no ha empezado todavía.", 400);
+            throw new GameException(GameException::GAME_NOT_STARTED, __('game.partida_no_ha_empezado'), 400);
         }
 
         if (empty($snapshot->player($playerId)['info'])) {
-            throw new RoomException(RoomException::PLAYER_NOT_FOUND, "Datos del jugador no encontrados.", 404);
+            throw new RoomException(RoomException::PLAYER_NOT_FOUND, __('game.datos_jugador_no_encontrados'), 404);
         }
 
         // Esta comprobación puede nombrar un jefe interino: si actúa, hay que releer la sala

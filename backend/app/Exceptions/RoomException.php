@@ -26,7 +26,8 @@ class RoomException extends Exception
 
     protected string $errorType;
 
-    public function __construct(string $errorType, string $message, int $code = 400)
+    /** @param array<string, mixed> $data Datos que la web necesita además del mensaje */
+    public function __construct(string $errorType, string $message, int $code = 400, private readonly array $data = [])
     {
         parent::__construct($message, $code);
         $this->errorType = $errorType;
@@ -49,7 +50,8 @@ class RoomException extends Exception
 
         return response()->json([
             'error' => $this->getMessage(),
-            'type' => $this->getErrorType()
+            'type' => $this->getErrorType(),
+            ...$this->data,
         ], $this->getCode());
     }
 }

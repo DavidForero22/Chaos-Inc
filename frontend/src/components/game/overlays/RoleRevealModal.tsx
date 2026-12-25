@@ -10,6 +10,8 @@ import { playSound } from "../../../utils/sounds.ts";
 import type { GameData, MyData } from "../../../types/live-game.ts";
 import { formatClock } from "../lab/GameLabContext.ts";
 import styles from "./RoleRevealModal.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 interface RoleRevealModalProps {
 	me: MyData;
@@ -66,8 +68,11 @@ export function RoleRevealModal({
 	);
 	const secrecy =
 		role === "boss"
-			? "Todos saben que eres el Jefe."
-			: `Nadie sabe tu rol${role === "union" ? ", ni tus compañeros" : ""}.${boss ? ` El Jefe es ${boss.name}.` : ""}`;
+			? t("game:roleRevealModal.todosSabenQueEresElJefe")
+			: [
+					role === "union" ? t("game:roleRevealModal.nadieSabeTuRolNiTusCompaneros") : t("game:roleRevealModal.nadieSabeTuRol"),
+					boss && t("game:roleRevealModal.elJefeEs", { name: boss.name }),
+				].filter(Boolean).join(" ");
 
 	// La partida no espera: aquí se ve qué está pasando en la mesa
 	const mustReact =
@@ -75,11 +80,13 @@ export function RoleRevealModal({
 		me.combat_state.is_defending_multi ||
 		me.conditions.must_discard;
 	const table = mustReact
-		? "¡Te toca responder! Vuelve a la mesa."
+		? t("game:roleRevealModal.teTocaResponderVuelveALa")
 		: isMyTurn
-			? `Es tu turno.${turnTimeLeft !== null ? ` Quedan ${formatClock(turnTimeLeft)}` : ""}`
+			? turnTimeLeft !== null
+				? t("game:roleRevealModal.esTuTurnoQuedan", { time: formatClock(turnTimeLeft) })
+				: t("game:roleRevealModal.esTuTurno")
 			: current
-				? `Turno de ${current.name}`
+				? t("game:roleRevealModal.turnoDe", { name: current.name })
 				: "";
 	const tableNote = table && (
 		<p className={`${styles.table} ${mustReact || isMyTurn ? styles.hurry : ""}`}>
@@ -114,10 +121,7 @@ export function RoleRevealModal({
 							</div>
 							<div className={styles.report}>
 								<h2 id="role-title">
-									<span className={styles.kicker}>
-										Informe secreto<span aria-hidden="true"> · </span>
-										<span className="sr-only">. </span>Tu rol
-									</span>
+									<span className={styles.kicker}><RichText text="game:roleRevealModal.informeSecretoTuRol" parts={[<span aria-hidden="true" />, <span className="sr-only" />]} /></span>
 									<span className={styles.role}>{config.label}</span>
 								</h2>
 								<p id="role-goal" className={styles.goal}>
@@ -129,26 +133,15 @@ export function RoleRevealModal({
 						</div>
 						<div className={styles.actions}>
 							{tableNote}
-							<button type="button" className="ar-btn" onClick={onClose}>
-								Entendido, a trabajar
-							</button>
+							<button type="button" className="ar-btn" onClick={onClose}>{t("game:roleRevealModal.entendidoATrabajar")}</button>
 						</div>
 					</>
 				) : (
 					<>
-						<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-							Confidencial
-						</span>
-						<h2 id="role-title" className={styles.closedTitle}>
-							Tu rol está dentro
-						</h2>
-						<p id="role-goal" className={styles.closedText}>
-							Que nadie mire tu pantalla. Solo se conoce el rol del Jefe
-							{boss ? `, que es ${boss.name}` : ""}.
-						</p>
-						<button type="button" className="ar-btn" onClick={() => setIsOpen(true)}>
-							Abrir el informe
-						</button>
+						<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">{t("game:roleRevealModal.confidencial")}</span>
+						<h2 id="role-title" className={styles.closedTitle}>{t("game:roleRevealModal.tuRolEstaDentro")}</h2>
+						<p id="role-goal" className={styles.closedText}>{boss ? t("game:roleRevealModal.queNadieMireTuPantallaJefe", { name: boss.name }) : t("game:roleRevealModal.queNadieMireTuPantallaSolo")}</p>
+						<button type="button" className="ar-btn" onClick={() => setIsOpen(true)}>{t("game:roleRevealModal.abrirElInforme")}</button>
 						{tableNote}
 					</>
 				)}

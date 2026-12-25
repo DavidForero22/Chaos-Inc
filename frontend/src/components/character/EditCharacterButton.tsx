@@ -2,8 +2,9 @@
 // Abre el Probador. El editor se descarga solo cuando hace falta.
 
 import { lazy, Suspense, useState, type ReactNode } from "react";
+import { withTexts } from "../../i18n";
 
-const CharacterEditor = lazy(() => import("./CharacterEditor"));
+const CharacterEditor = lazy(withTexts("play", () => import("./CharacterEditor")));
 
 interface EditCharacterButtonProps {
 	className?: string;

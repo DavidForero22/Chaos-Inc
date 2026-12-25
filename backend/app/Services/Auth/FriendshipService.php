@@ -16,11 +16,11 @@ class FriendshipService
     public function sendRequest(User $sender, User $receiver): array
     {
         if ($sender->id === $receiver->id) {
-            return ['error' => 'No puedes enviarte una solicitud a ti mismo.', 'status' => 422];
+            return ['error' => __('friends.no_puedes_enviarte_solicitud'), 'status' => 422];
         }
 
         if ($sender->is_guest || $receiver->is_guest) {
-            return ['error' => 'Los invitados no pueden tener amigos. Hace falta una cuenta registrada.', 'status' => 403];
+            return ['error' => __('friends.invitados_no_pueden_tener'), 'status' => 403];
         }
 
         return DB::transaction(function () use ($sender, $receiver) {
@@ -31,9 +31,9 @@ class FriendshipService
 
             if ($existing) {
                 return match ($existing->status) {
-                    'accepted' => ['error' => 'Ya sois amigos.',               'status' => 409],
-                    'pending'  => ['error' => 'Ya existe una solicitud pendiente.', 'status' => 409],
-                    default    => ['error' => 'No se puede enviar la solicitud.',   'status' => 409],
+                    'accepted' => ['error' => __('friends.ya_sois_amigos'),               'status' => 409],
+                    'pending'  => ['error' => __('friends.ya_existe_solicitud_pendiente'), 'status' => 409],
+                    default    => ['error' => __('friends.no_puede_enviar_solicitud'),   'status' => 409],
                 };
             }
 
@@ -54,7 +54,7 @@ class FriendshipService
     public function acceptRequest(User $receiver, User $sender): array
     {
         if ($sender->is_guest || $receiver->is_guest) {
-            return ['error' => 'Los invitados no pueden tener amigos. Hace falta una cuenta registrada.', 'status' => 403];
+            return ['error' => __('friends.invitados_no_pueden_tener'), 'status' => 403];
         }
 
         $friendship = Friendship::where('sender_id', $sender->id)
@@ -63,7 +63,7 @@ class FriendshipService
             ->first();
 
         if (! $friendship) {
-            return ['error' => 'Solicitud no encontrada.', 'status' => 404];
+            return ['error' => __('friends.solicitud_no_encontrada'), 'status' => 404];
         }
 
         $friendship->update(['status' => 'accepted']);
@@ -82,7 +82,7 @@ class FriendshipService
             ->first();
 
         if (! $friendship) {
-            return ['error' => 'Solicitud no encontrada.', 'status' => 404];
+            return ['error' => __('friends.solicitud_no_encontrada'), 'status' => 404];
         }
 
         $friendship->delete();
@@ -98,7 +98,7 @@ class FriendshipService
         $friendship = $auth->friendshipWith($target);
 
         if (! $friendship) {
-            return ['error' => 'No existe ninguna relación con este usuario.', 'status' => 404];
+            return ['error' => __('friends.no_existe_ninguna_relacion'), 'status' => 404];
         }
 
         // Solo puede eliminar si es participante de la relación
@@ -148,7 +148,7 @@ class FriendshipService
     {
         // El usuario no puede cancelar una solicitud hacia sí mismo
         if ($auth->id === $target->id) {
-            return ['error' => 'No puedes cancelar una solicitud a ti mismo.', 'status' => 422];
+            return ['error' => __('friends.no_puedes_cancelar_solicitud'), 'status' => 422];
         }
 
         // Buscar la solicitud donde el autenticado es el remitente y está pendiente
@@ -158,7 +158,7 @@ class FriendshipService
             ->first();
 
         if (!$friendship) {
-            return ['error' => 'No se encontró ninguna solicitud pendiente enviada a este usuario.', 'status' => 404];
+            return ['error' => __('friends.no_encontro_ninguna_solicitud'), 'status' => 404];
         }
 
         $friendship->delete();

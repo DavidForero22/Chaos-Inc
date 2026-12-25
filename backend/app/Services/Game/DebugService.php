@@ -153,7 +153,6 @@ class DebugService
 
                 $cardArray['id']      = (string) Str::uuid();
                 $cardArray['card_id'] = (int) $cardId;
-                $cardArray['name']    = $cardArray['display_name'] ?? $cardArray['base_name'];
 
                 $hand[] = $cardArray;
                 $added[] = $cardArray['id'];

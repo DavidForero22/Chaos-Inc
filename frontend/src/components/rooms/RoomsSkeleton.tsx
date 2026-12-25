@@ -4,10 +4,11 @@
 import { Skel, SkeletonRegion } from "../ui/Skeleton/Skeleton";
 import page from "../../pages/rooms/RoomsPage.module.css";
 import styles from "./RoomList.module.css";
+import { t } from "../../i18n";
 
 export function RoomsSkeleton() {
 	return (
-		<SkeletonRegion label="Consultando salas" className={`${styles.corridor} ${styles.loading}`}>
+		<SkeletonRegion label={t("rooms:roomsSkeleton.consultandoSalas")} className={`${styles.corridor} ${styles.loading}`}>
 			{[72, 64, 56].map((name) => (
 				<div key={name} className={styles.room} aria-hidden="true">
 					<Skel h="auto" className={styles.skelWindow} />
@@ -28,7 +29,7 @@ export function RoomsPageSkeleton() {
 	return (
 		<div className="pb-6">
 			<div className={page.top}>
-				<h1 className={`ar-titulo ${page.title}`}>Salas</h1>
+				<h1 className={`ar-titulo ${page.title}`}>{t("rooms:roomsSkeleton.salas")}</h1>
 				<Skel h={50} className={page.search} style={{ border: 0 }} />
 				<Skel w={205} h={54} />
 			</div>

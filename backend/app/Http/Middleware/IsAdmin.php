@@ -19,7 +19,7 @@ class IsAdmin
 
         // Si es un 'user' normal, denegar
         return response()->json([
-            'message' => 'Acceso denegado.'
+            'message' => __('common.acceso_denegado')
         ], 403);
     }
 }

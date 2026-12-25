@@ -48,6 +48,8 @@ export interface GalleryItem {
 	hint: string;
 	/** Texto del primer sello: tipo de carta, "Rol", "Final" o "Extra" */
 	kind: string;
+	/** Tipo de carta (attack, heal, perk, default), para filtrar */
+	type?: string;
 	target?: string;
 	chaotic: boolean;
 	text: string;

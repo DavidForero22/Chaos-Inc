@@ -2,6 +2,7 @@
 
 import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { LogoLoader } from "./Logo.tsx";
+import { t } from "../../i18n/index.ts";
 
 export function GlobalLoader() {
 	const { requestCount, message } = useLoadingStore();
@@ -14,12 +15,12 @@ export function GlobalLoader() {
 			role="alert"
 			aria-live="assertive"
 			aria-busy="true"
-			aria-label="Cargando contenido, por favor espera"
+			aria-label={t("common:globalLoader.cargandoContenidoPorFavorEspera")}
 		>
 			<LogoLoader />
 
 			<h2 className="mt-4 text-xl font-bold text-white text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">
-				{message}
+				{message ?? t("common:globalLoader.cargando")}
 			</h2>
 		</div>
 	);

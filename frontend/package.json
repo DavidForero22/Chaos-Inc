@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && bun scripts/prerender.ts",
+    "check:texts": "bun scripts/check-texts.ts",
+    "build": "bun run check:texts && vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && bun scripts/prerender.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -13,10 +14,12 @@
     "axios": "^1.23.0",
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.1.0",
+    "i18next": "^27.2.17",
     "laravel-echo": "^2.6.5",
     "pusher-js": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.5",
     "react-icons": "^5.7.0",
     "react-router-dom": "^7.18.8",
     "zustand": "^5.1.1"

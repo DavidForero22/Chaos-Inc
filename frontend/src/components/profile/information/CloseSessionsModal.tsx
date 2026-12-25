@@ -8,6 +8,7 @@ import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
 import { useToastStore } from "../../../store/ui/useToastStore.ts";
 import ModalLayout from "../../ui/Modals/ModalLayout.tsx";
 import styles from "./EditProfileModal.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface CloseSessionsModalProps {
 	hasPassword: boolean;
@@ -29,11 +30,11 @@ export default function CloseSessionsModal({ hasPassword, onClose }: CloseSessio
 			await api.post("/logout-all", hasPassword ? { password } : {});
 			localStorage.removeItem("game_token");
 			useAuthStore.getState().logout();
-			useToastStore.getState().showToast("Se han cerrado todas tus sesiones.", "success");
+			useToastStore.getState().showToast(t("profile:closeSessionsModal.seHanCerradoTodasTusSesiones"), "success");
 			navigate("/");
 		} catch (err: any) {
 			setError(
-				err.response?.data?.errors?.password?.[0] ?? "No se han podido cerrar las sesiones. Vuelve a intentarlo.",
+				err.response?.data?.errors?.password?.[0] ?? t("profile:closeSessionsModal.noSeHanPodidoCerrarLas"),
 			);
 			setIsLoading(false);
 		}
@@ -41,19 +42,17 @@ export default function CloseSessionsModal({ hasPassword, onClose }: CloseSessio
 
 	return (
 		<ModalLayout
-			title="Cerrar todas las sesiones"
-			subtitle="También se cerrará en este dispositivo"
+			title={t("profile:closeSessionsModal.cerrarTodasLasSesiones")}
+			subtitle={t("profile:closeSessionsModal.tambienSeCerraraEnEste")}
 			onClose={onClose}
 			onSubmit={handleSubmit}
 			isLoading={isLoading}
-			submitText="Cerrar todas"
-			loadingText="Cerrando..."
+			submitText={t("profile:closeSessionsModal.cerrarTodas")}
+			loadingText={t("profile:closeSessionsModal.cerrando")}
 		>
 			{hasPassword ? (
 				<div className={styles.formGroup}>
-					<label htmlFor="close-sessions-password" className={styles.label}>
-						TU CONTRASEÑA
-					</label>
+					<label htmlFor="close-sessions-password" className={styles.label}>{t("profile:closeSessionsModal.tuContrasena")}</label>
 					<input
 						id="close-sessions-password"
 						autoComplete="current-password"
@@ -67,7 +66,7 @@ export default function CloseSessionsModal({ hasPassword, onClose }: CloseSessio
 					/>
 				</div>
 			) : (
-				<p className={styles.hint}>Tendrás que volver a entrar con Google o Discord.</p>
+				<p className={styles.hint}>{t("profile:closeSessionsModal.tendrasQueVolverAEntrarCon")}</p>
 			)}
 			{error && (
 				<p id="close-sessions-error" className={styles.errorText} role="alert">

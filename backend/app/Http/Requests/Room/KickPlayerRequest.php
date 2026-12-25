@@ -21,8 +21,8 @@ class KickPlayerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'player_to_kick_id.required' => 'El id del jugador a expulsar es obligatorio.',
-            'player_to_kick_id.integer' => 'El id del jugador a expulsar no tiene un formato válido.',
+            'player_to_kick_id.required' => __('forms.id_jugador_expulsar_obligatorio'),
+            'player_to_kick_id.integer' => __('forms.id_jugador_expulsar_no'),
         ];
     }
 }

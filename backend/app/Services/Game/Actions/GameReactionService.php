@@ -4,6 +4,7 @@
 namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Exceptions\GameException;
 use App\Services\Game\Engine\AchievementTracker;
 use App\Services\Game\Engine\CombatService;
@@ -25,7 +26,7 @@ class GameReactionService
         if (!Redis::exists($pendingKey)) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No hay ningún ataque pendiente.",
+                __('game.no_hay_ningun_ataque'),
                 422
             );
         }
@@ -35,7 +36,7 @@ class GameReactionService
         if ((string) ($pending['target'] ?? '') !== (string) $playerId) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No eres el objetivo de este ataque.",
+                __('game.no_eres_objetivo_este'),
                 403
             );
         }
@@ -56,7 +57,7 @@ class GameReactionService
             if (!$cardId) {
                 throw new GameException(
                     GameException::CARD_NOT_IN_HAND,
-                    "No se ha indicado la carta de esquive.",
+                    __('game.no_ha_indicado_carta'),
                     422
                 );
             }
@@ -77,24 +78,19 @@ class GameReactionService
         } else {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Reacción no válida.",
+                __('game.reaccion_no_valida'),
                 422
             );
         }
 
-        $logMessage = $reaction === 'dodge'
-            ? __('game.dodged', [
-                'player'   => $playerName,
-                'attacker' => $attackerName
-            ])
-            : __('game.tookDamage', [
-                'player'   => $playerName,
-                'attacker' => $attackerName
-            ]);
+        $log = [GameLog::line($reaction === 'dodge' ? 'dodged' : 'took_damage', [
+            'player'   => $playerName,
+            'attacker' => $attackerName,
+        ])];
 
         app(TurnService::class)->resumeTurnTimer($roomId);
 
-        event(new RoomStateUpdated($roomId, $logMessage));
+        event(new RoomStateUpdated($roomId, $log));
     }
 
     public function resolveLuckChallenge(string $roomId, int $playerId, string $chosenColor): bool
@@ -104,7 +100,7 @@ class GameReactionService
         $challengeDataStr = Redis::get($challengeKey);
 
         if (!$challengeDataStr) {
-            throw new \Exception('No hay ningún desafío activo.');
+            throw new \Exception(__('game.no_hay_ningun_desafio'));
         }
 
         $challengeData = json_decode($challengeDataStr, true);
@@ -124,11 +120,7 @@ class GameReactionService
         if ($isSuccess) {
             app(TurnService::class)->resumeTurnTimer($roomId);
 
-            $msg = __('game.challenge_sucess', [
-                'player' => $playerName
-            ]);
-
-            event(new RoomStateUpdated($roomId, $msg));
+            event(new RoomStateUpdated($roomId, [GameLog::line('challenge_success', ['player' => $playerName])]));
 
             return true;
         }
@@ -137,11 +129,7 @@ class GameReactionService
         app(AchievementTracker::class)->turnLost($roomId, $playerId);
         app(TurnService::class)->advanceTurn($roomId);
 
-        $msg = __('game.challenge_fail', [
-            'player' => $playerName
-        ]);
-
-        event(new RoomStateUpdated($roomId, $msg));
+        event(new RoomStateUpdated($roomId, [GameLog::line('challenge_fail', ['player' => $playerName])]));
 
         return false;
     }
@@ -153,7 +141,7 @@ class GameReactionService
         if (!Redis::exists($pendingKey)) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No hay ningún ataque múltiple pendiente.",
+                __('game.no_hay_ningun_ataque_multiple'),
                 422
             );
         }
@@ -165,7 +153,7 @@ class GameReactionService
         if (!in_array($playerId, $targets)) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No eres objetivo de este ataque.",
+                __('game.no_eres_objetivo_este_ataque'),
                 403
             );
         }
@@ -186,7 +174,7 @@ class GameReactionService
             if (!$cardId) {
                 throw new GameException(
                     GameException::CARD_NOT_IN_HAND,
-                    "No se ha indicado la carta de esquive.",
+                    __('game.no_ha_indicado_carta'),
                     422
                 );
             }
@@ -206,7 +194,7 @@ class GameReactionService
         } else {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Reacción no válida.",
+                __('game.reaccion_no_valida'),
                 422
             );
         }
@@ -241,13 +229,11 @@ class GameReactionService
                 ) ?? "Player {$targetId}";
             }
 
-            $targetsStr = implode(', ', $attackedNames);
-
             // Narrativa masiva pura
-            $logMessage = __('game.attacked_all', [
+            $log = [GameLog::line('attacked_all', [
                 'attacker' => $attackerName,
-                'targets'  => $targetsStr
-            ]);
+                'targets'  => $attackedNames,
+            ])];
 
             if (!empty($pending['dodgers'])) {
                 $dodgerNames = [];
@@ -259,9 +245,7 @@ class GameReactionService
                     ) ?? "Player {$dodgerId}";
                 }
 
-                $logMessage .= ' ' . __('game.multi_dodged', [
-                    'dodgers' => implode(', ', $dodgerNames)
-                ]);
+                $log[] = GameLog::line('multi_dodged', ['dodgers' => $dodgerNames]);
             }
 
             if (!empty($pending['shielders'])) {
@@ -274,14 +258,12 @@ class GameReactionService
                     ) ?? "Player {$shielderId}";
                 }
 
-                $logMessage .= ' ' . __('game.shields_broken', [
-                    'shielders' => implode(', ', $shielderNames)
-                ]);
+                $log[] = GameLog::line('shields_broken', ['shielders' => $shielderNames]);
             }
 
             app(TurnService::class)->resumeTurnTimer($roomId);
 
-            event(new RoomStateUpdated($roomId, $logMessage));
+            event(new RoomStateUpdated($roomId, $log));
         } else {
             Redis::set($pendingKey, json_encode($pending));
 
@@ -313,7 +295,7 @@ class GameReactionService
         ) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "No eres el objetivo de ningún sabotaje.",
+                __('game.no_eres_objetivo_ningun'),
                 403
             );
         }

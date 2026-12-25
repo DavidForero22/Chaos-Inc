@@ -1,6 +1,7 @@
 // src/components/profile/FriendList.tsx
 // Accesibilidad comprobada: SI
 
+import { useLanguage } from "../../../i18n/useLanguage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
@@ -9,6 +10,9 @@ import { useProfileStore } from "../../../store/profile/useProfileStore";
 import { Character } from "../../character/Character";
 import { levelFromXp } from "../../../utils/experience";
 import styles from "./FriendList.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n";
+import { compareText } from "../../../i18n/format.ts";
 
 const PER_PAGE = 8;
 const UNDO_MS = 5000;
@@ -42,7 +46,7 @@ function RequestList({
 				{title} ({requests.length})
 			</h3>
 			{requests.length === 0 ? (
-				<p className={styles.requestEmpty}>No hay ninguna.</p>
+				<p className={styles.requestEmpty}>{t("profile:friendList.noHayNinguna")}</p>
 			) : (
 				<ul className={styles.requestList}>
 					{requests.map((request) => (
@@ -110,6 +114,7 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 		setPendingRemoval((list) => list.filter((x) => x !== id));
 	};
 
+	const language = useLanguage();
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		// El orden en que llegan se toma como «más antiguos primero»
@@ -122,13 +127,14 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 			.filter(({ friend }) => friend.username.toLowerCase().includes(q));
 		list.sort((a, b) =>
 			sort === "level"
-				? b.level - a.level || a.friend.username.localeCompare(b.friend.username)
+				? b.level - a.level || compareText(a.friend.username, b.friend.username)
 				: sort === "recent"
 					? b.index - a.index
-					: a.friend.username.localeCompare(b.friend.username, "es"),
+					: compareText(a.friend.username, b.friend.username),
 		);
 		return list;
-	}, [friends, query, sort]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- los textos se leen al calcularlo
+	}, [friends, query, sort, language]);
 
 	const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
 	const currentPage = Math.min(page, totalPages - 1);
@@ -139,52 +145,40 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 
 	return (
 		<section aria-labelledby="friends-heading">
-			<h2 id="friends-heading" className={styles.title}>
-				Amigos <span className={styles.count}>{friends.length}</span>
-			</h2>
+			<h2 id="friends-heading" className={styles.title}><RichText text="profile:friendList.amigos" values={{ count: friends.length }} parts={[<span className={styles.count} />]} /></h2>
 
 			{!notMyProfile && friendsFailed && (
 				<div className={styles.failed} role="alert">
-					<p>No podemos cargar tus solicitudes de amistad.</p>
-					<button type="button" className={styles.smallBtn} onClick={loadFriendRequests}>
-						Reintentar
-					</button>
+					<p>{t("profile:friendList.noPodemosCargarTusSolicitudesDe")}</p>
+					<button type="button" className={styles.smallBtn} onClick={loadFriendRequests}>{t("profile:friendList.reintentar")}</button>
 				</div>
 			)}
 
 			{!notMyProfile && !friendsFailed && (
 				<div className={styles.requests}>
-					<RequestList title="Te han invitado" requests={pendingReceived}>
+					<RequestList title={t("profile:friendList.teHanInvitado")} requests={pendingReceived}>
 						{(request) => (
 							<>
 								<button
 									type="button"
 									className={`${styles.smallBtn} ${styles.smallBtnOk}`}
 									onClick={() => acceptRequest(request.user.id)}
-								>
-									Aceptar<span className="sr-only"> a {request.user.username}</span>
-								</button>
+								><RichText text="profile:friendList.aceptarA" values={{ username: request.user.username }} parts={[<span className="sr-only" />]} /></button>
 								<button
 									type="button"
 									className={styles.smallBtn}
 									onClick={() => rejectRequest(request.user.id)}
-								>
-									Rechazar
-									<span className="sr-only"> a {request.user.username}</span>
-								</button>
+								><RichText text="profile:friendList.rechazarA" values={{ username: request.user.username }} parts={[<span className="sr-only" />]} /></button>
 							</>
 						)}
 					</RequestList>
-					<RequestList title="Enviadas" requests={pendingSent}>
+					<RequestList title={t("profile:friendList.enviadas")} requests={pendingSent}>
 						{(request) => (
 							<button
 								type="button"
 								className={styles.smallBtn}
 								onClick={() => cancelRequest(request.user.id)}
-							>
-								Cancelar
-								<span className="sr-only"> solicitud a {request.user.username}</span>
-							</button>
+							><RichText text="profile:friendList.cancelarSolicitudA" values={{ username: request.user.username }} parts={[<span className="sr-only" />]} /></button>
 						)}
 					</RequestList>
 				</div>
@@ -193,55 +187,49 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 			{friends.length === 0 ? (
 				<div className={styles.empty}>
 					{notMyProfile ? (
-						<p>Este usuario aún no tiene amigos.</p>
+						<p>{t("profile:friendList.esteUsuarioAunNoTieneAmigos")}</p>
 					) : (
 						<>
-							<p>Aún no tienes amigos. Entra en el perfil de otro jugador para enviarle una solicitud.</p>
-							<Link to="/leaderboard" className="ar-btn ar-btn--sm">
-								Ver jugadores
-							</Link>
+							<p>{t("profile:friendList.aunNoTienesAmigosEntraEn")}</p>
+							<Link to="/leaderboard" className="ar-btn ar-btn--sm">{t("profile:friendList.verJugadores")}</Link>
 						</>
 					)}
 				</div>
 			) : (
 				<>
 					<div className={styles.toolbar}>
-						<label className={`${styles.field} ${styles.grow}`}>
-							Buscar
-							<input
+						<label className={`${styles.field} ${styles.grow}`}>{t("profile:friendList.buscar")}<input
 								type="search"
 								value={query}
-								placeholder="Nombre del compañero"
+								placeholder={t("profile:friendList.nombreDelCompanero")}
 								onChange={(e) => {
 									setQuery(e.target.value);
 									setPage(0);
 								}}
 							/>
 						</label>
-						<label className={styles.field}>
-							Ordenar
-							<select
+						<label className={styles.field}>{t("profile:friendList.ordenar")}<select
 								value={sort}
 								onChange={(e) => {
 									setSort(e.target.value as Sort);
 									setPage(0);
 								}}
 							>
-								<option value="name">Nombre (A-Z)</option>
-								<option value="level">Nivel (mayor)</option>
-								<option value="recent">Más recientes</option>
+								<option value="name">{t("profile:friendList.nombreAZ")}</option>
+								<option value="level">{t("profile:friendList.nivelMayor")}</option>
+								<option value="recent">{t("profile:friendList.masRecientes")}</option>
 							</select>
 						</label>
 					</div>
 
 					<p className={styles.summary} role="status">
 						{query.trim()
-							? `${filtered.length} resultados para «${query.trim()}»`
-							: `${friends.length} amigos`}
+							? t("profile:friendList.resultadosPara", { count: filtered.length, query: query.trim() })
+							: t("profile:friendList.amigos2", { count: friends.length })}
 					</p>
 
 					{visible.length === 0 ? (
-						<p className={styles.empty}>Ningún amigo coincide con la búsqueda.</p>
+						<p className={styles.empty}>{t("profile:friendList.ningunAmigoCoincideConLaBusqueda")}</p>
 					) : (
 						<ul className={styles.list}>
 							{visible.map(({ friend, level }) => {
@@ -256,9 +244,7 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 											<Link to={`/profile/${friend.id}`} className={styles.name}>
 												{friend.username}
 											</Link>
-											<small>
-												Nivel {level}
-												{removing && " · quitado"}
+											<small>{t("profile:friendList.nivel", { level })}{removing && " · quitado"}
 											</small>
 										</span>
 										{!notMyProfile &&
@@ -267,17 +253,14 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 													type="button"
 													className={styles.undo}
 													onClick={() => undoRemoval(friend.id)}
-												>
-													Deshacer
-													<span className="sr-only">: mantener a {friend.username}</span>
-												</button>
+												><RichText text="profile:friendList.deshacerMantenerA" values={{ username: friend.username }} parts={[<span className="sr-only" />]} /></button>
 											) : (
 												<button
 													type="button"
 													className={styles.remove}
 													onClick={() => scheduleRemoval(friend.id)}
-													aria-label={`Quitar a ${friend.username} de amigos`}
-													title="Quitar de amigos"
+													aria-label={t("profile:friendList.quitarADeAmigos", { username: friend.username })}
+													title={t("profile:friendList.quitarDeAmigos")}
 												>
 													<IoClose aria-hidden="true" />
 												</button>
@@ -289,24 +272,18 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 					)}
 
 					{totalPages > 1 && (
-						<nav className={styles.pagination} aria-label="Páginas de amigos">
+						<nav className={styles.pagination} aria-label={t("profile:friendList.paginasDeAmigos")}>
 							<button
 								type="button"
 								onClick={() => setPage(currentPage - 1)}
 								disabled={currentPage === 0}
-							>
-								← Anterior
-							</button>
-							<span>
-								Página {currentPage + 1} de {totalPages}
-							</span>
+							>{t("profile:friendList.anterior")}</button>
+							<span>{t("profile:friendList.paginaDe", { currentPage: currentPage + 1, totalPages })}</span>
 							<button
 								type="button"
 								onClick={() => setPage(currentPage + 1)}
 								disabled={currentPage >= totalPages - 1}
-							>
-								Siguiente →
-							</button>
+							>{t("profile:friendList.siguiente")}</button>
 						</nav>
 					)}
 				</>

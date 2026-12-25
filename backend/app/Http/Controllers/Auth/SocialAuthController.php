@@ -161,18 +161,18 @@ class SocialAuthController extends Controller
             if ($e->getMessage() === "PASSWORD_REQUIRED") {
                 return response()->json([
                     'error_code' => 'PASSWORD_REQUIRED',
-                    'message' => 'Para desvincular tu último método de acceso, primero debes establecer una contraseña.'
+                    'message' => __('auth.desvincular_ultimo_metodo_acceso')
                 ], 428); // 428 Precondition Required
             }
 
-            return response()->json(['message' => 'Error al desvincular la cuenta.'], 500);
+            return response()->json(['message' => __('auth.error_desvincular_cuenta')], 500);
         }
 
         // Recargamos relaciones para el Resource
         $user->load('socialAccounts');
 
         return response()->json([
-            'message' => 'Cuenta desvinculada correctamente.',
+            'message' => __('auth.cuenta_desvinculada_correctamente'),
             'user' => new UserResource($user)
         ], 200);
     }

@@ -3,6 +3,8 @@ import type { GameRecord } from "../../../types/api";
 import styles from "./GameHistoryRow.module.css";
 import { ROLE_LABELS } from "../../../data/game/roles";
 import { GameExpandedContent } from "./GameExpandedContent";
+import { t } from "../../../i18n";
+import { formatDate } from "../../../i18n/format.ts";
 
 interface GameHistoryRowProps {
 	game: GameRecord;
@@ -21,7 +23,7 @@ export function GameHistoryRow({
 	if (!me) return null;
 
 	const won = me.stats.hasWon;
-	const gameDate = new Date(game.playedAt).toLocaleDateString("es-ES");
+	const gameDate = formatDate(game.playedAt);
 	const detailsId = `partida-${game.id}`;
 
 	return (
@@ -35,12 +37,12 @@ export function GameHistoryRow({
 			>
 				<span className={styles.gameDate}>{gameDate}</span>
 				<span className={won ? styles.resultWin : styles.resultLoss}>
-					{won ? "Victoria" : "Derrota"}
+					{won ? t("profile:gameHistoryRow.victoria") : t("profile:gameHistoryRow.derrota")}
 				</span>
 				<span className={styles.gameRole}>{getRoleLabel(me.stats.role)}</span>
 				<span className={`${styles.gameMeta} ${styles.textRight}`}>
 					{game.totalRounds}
-					<span className="sr-only"> rondas</span>
+					<span className="sr-only">{" "}{t("profile:gameHistoryRow.rondas")}</span>
 				</span>
 				<span className={`${styles.expandIcon} ${styles.textRight}`} aria-hidden="true">
 					{isExpanded ? "[-]" : "[+]"}

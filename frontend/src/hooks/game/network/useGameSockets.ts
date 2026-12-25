@@ -14,6 +14,8 @@ import { ACHIEVEMENTS } from "../../../data/app/achievements.ts";
 import { useAchievementNotificationStore } from "../../../store/ui/useAchievementNotificationStore.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
+import { t } from "../../../i18n/index.ts";
+import { mentions, writeLog, type ServerLogLine } from "../../../utils/serverLog.ts";
 
 interface UseGameSocketsProps {
 	roomId: string | undefined;
@@ -69,7 +71,7 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 
 				// La administración ha cerrado la sala en plena partida
 				if (data.room_closed) {
-					useToastStore.getState().showToast("La administración ha cerrado esta partida.", "warn");
+					useToastStore.getState().showToast(t("game:useGameSockets.laAdministracionHaCerradoEsta"), "warn");
 					// Dar tiempo a leer el aviso antes de salir
 					window.setTimeout(() => window.location.assign("/rooms"), 2500);
 					return;
@@ -107,24 +109,23 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 								const achievement = ACHIEVEMENTS.find(
 									(a) => a.id === achievementId,
 								);
-								const achievementTitle = achievement?.title ?? achievementId;
 
 								const opponent = opponents.find(
 									(o: any) => String(o.id) === String(achievementOwnerId),
 								);
-								const playerName = opponent
-									? opponent.name
-									: `Jugador ${achievementOwnerId}`;
-
-								const message = `${playerName} ha desbloqueado el logro "${achievementTitle}"`;
+								const write = () =>
+									t("game:useGameSockets.haDesbloqueadoElLogro", {
+										playerName: opponent?.name ?? t("game:useGameSockets.jugador", { achievementOwnerId }),
+										achievementTitle: achievement?.title ?? achievementId,
+									});
 
 								const notifStore = useNotificationStore.getState();
 								notifStore.addNotification({
 									type: "achievement",
-									message,
+									message: write(),
 									iconKey: "achievement",
 								});
-								notifStore.addLog(message);
+								notifStore.addLog(write, false);
 							}
 						},
 					);
@@ -140,8 +141,15 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 						data.card_action.source,
 						data.card_action.target,
 					);
+				} else if (data.log_lines) {
+					const lines: ServerLogLine[] = data.log_lines;
+					const myName = state.gameData?.me?.name;
+					useNotificationStore.getState().addLog(() => writeLog(lines), !!myName && mentions(lines, myName));
 				} else if (data.log_message) {
-					useNotificationStore.getState().addLog(data.log_message);
+					// Texto ya escrito: el de depuración, o el de un servidor anterior a las claves
+					const text: string = data.log_message;
+					const myName = state.gameData?.me?.name;
+					useNotificationStore.getState().addLog(() => text, !!myName && text.includes(myName));
 				}
 
 				// 2.5 Procesamiento Síncrono de la Carta Extra
@@ -153,7 +161,7 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 					const luckPlayerId = data.player_drew_extra_card;
 					const isMe = String(myPlayerId) === String(luckPlayerId);
 
-					let playerName = "Alguien";
+					let playerName = t("game:useGameSockets.alguien");
 					if (!isMe) {
 						const opponent = opponents.find(
 							(o: any) => String(o.id) === String(luckPlayerId),
@@ -162,8 +170,8 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 					}
 
 					const message = isMe
-						? "¡Has robado una carta extra!"
-						: `${playerName} ha robado una carta extra`;
+						? t("game:useGameSockets.hasRobadoUnaCartaExtra")
+						: t("game:useGameSockets.haRobadoUnaCartaExtra", { playerName });
 
 					useNotificationStore.getState().addNotification({
 						type: "luck",

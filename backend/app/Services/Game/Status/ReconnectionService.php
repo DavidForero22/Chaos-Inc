@@ -4,6 +4,7 @@
 namespace App\Services\Game\Status;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Log;
@@ -50,7 +51,7 @@ class ReconnectionService
 
         event(new RoomStateUpdated(
             $roomId,
-            __('game.reconnected', ['player' => $playerName])
+            [GameLog::line('reconnected', ['player' => $playerName])]
         ));
 
         // Penalización por haber caído

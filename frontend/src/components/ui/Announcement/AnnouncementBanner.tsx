@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { FaTimes, FaTools } from "react-icons/fa";
 import { useAnnouncementStore } from "../../../store/ui/useAnnouncementStore";
 import styles from "./AnnouncementBanner.module.css";
+import { t } from "../../../i18n";
 
 export default function AnnouncementBanner() {
 	const { data, dismissedId, refresh, dismiss } = useAnnouncementStore();
@@ -30,16 +31,16 @@ export default function AnnouncementBanner() {
 				<div className={`${styles.banner} ${styles.maintenance}`} role="status">
 					<FaTools aria-hidden="true" className={styles.icon} />
 					<p>
-						<b>Mantenimiento.</b> {data.maintenance.message || "Ahora mismo no se pueden crear salas ni unirse a ellas. Volvemos enseguida."}
+						<b>{t("common:announcementBanner.mantenimiento")}</b> {data.maintenance.message || t("common:announcementBanner.ahoraMismoNoSePuedenCrear")}
 					</p>
 				</div>
 			)}
 			{showAnnouncement && (
 				<div className={`${styles.banner} ${a.level === "warning" ? styles.warning : styles.info}`} role="status">
 					<p>
-						<b>{a.level === "warning" ? "Importante." : "Aviso."}</b> {a.message}
+						<b>{a.level === "warning" ? t("common:announcementBanner.importante") : t("common:announcementBanner.aviso")}</b> {a.message}
 					</p>
-					<button type="button" className={styles.close} onClick={() => dismiss(a.id)} aria-label="Ocultar aviso">
+					<button type="button" className={styles.close} onClick={() => dismiss(a.id)} aria-label={t("common:announcementBanner.ocultarAviso")}>
 						<FaTimes aria-hidden="true" />
 					</button>
 				</div>

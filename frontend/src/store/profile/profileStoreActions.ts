@@ -3,6 +3,7 @@ import { announceAchievements } from "../ui/useAchievementNotificationStore";
 import { useAuthStore } from "../auth/useAuthStore";
 import { useToastStore } from "../ui/useToastStore";
 import type { ProfileStore } from "./profileStoreTypes";
+import { t } from "../../i18n";
 
 export const createProfileActions = (
 	set: (
@@ -76,7 +77,7 @@ export const createProfileActions = (
 			get().refreshProfile();
 			useToastStore
 				.getState()
-				.showToast(`Cuenta de ${providerToUnlink} desvinculada`, "success");
+				.showToast(t("profile:profileStoreActions.cuentaDeDesvinculada", { providerToUnlink }), "success");
 		} catch (err: any) {
 			if (err.response?.status === 403 || err.response?.status === 428) {
 				set({ showForcePasswordModal: true });
@@ -84,7 +85,7 @@ export const createProfileActions = (
 				useToastStore
 					.getState()
 					.showToast(
-						err.response?.data?.message || "Error al desvincular",
+						err.response?.data?.message || t("profile:profileStoreActions.errorAlDesvincular"),
 						"danger",
 					);
 			}
@@ -128,12 +129,12 @@ export const createProfileActions = (
 			get().loadFriendRequests();
 			useToastStore
 				.getState()
-				.showToast("Solicitud de amistad enviada", "success");
+				.showToast(t("profile:profileStoreActions.solicitudDeAmistadEnviada"), "success");
 		} catch (err: any) {
 			useToastStore
 				.getState()
 				.showToast(
-					err.response?.data?.message || "Error al enviar solicitud",
+					err.response?.data?.message || t("profile:profileStoreActions.errorAlEnviarSolicitud"),
 					"danger",
 				);
 		} finally {
@@ -147,11 +148,11 @@ export const createProfileActions = (
 			announceAchievements(res.data?.newAchievements);
 			get().loadFriendRequests();
 			get().refreshProfile();
-			useToastStore.getState().showToast("Solicitud aceptada", "success");
+			useToastStore.getState().showToast(t("profile:profileStoreActions.solicitudAceptada"), "success");
 		} catch (err: any) {
 			useToastStore
 				.getState()
-				.showToast(err.response?.data?.message || "Error al aceptar", "danger");
+				.showToast(err.response?.data?.message || t("profile:profileStoreActions.errorAlAceptar"), "danger");
 		}
 	},
 
@@ -159,12 +160,12 @@ export const createProfileActions = (
 		try {
 			await api.post(`/friends/${otherUserId}/reject`);
 			get().loadFriendRequests();
-			useToastStore.getState().showToast("Solicitud rechazada", "info");
+			useToastStore.getState().showToast(t("profile:profileStoreActions.solicitudRechazada"), "info");
 		} catch (err: any) {
 			useToastStore
 				.getState()
 				.showToast(
-					err.response?.data?.message || "Error al rechazar",
+					err.response?.data?.message || t("profile:profileStoreActions.errorAlRechazar"),
 					"danger",
 				);
 		}
@@ -174,12 +175,12 @@ export const createProfileActions = (
 		try {
 			await api.post(`/friends/${otherUserId}/cancel`);
 			get().loadFriendRequests();
-			useToastStore.getState().showToast("Solicitud cancelada", "info");
+			useToastStore.getState().showToast(t("profile:profileStoreActions.solicitudCancelada"), "info");
 		} catch (err: any) {
 			useToastStore
 				.getState()
 				.showToast(
-					err.response?.data?.message || "Error al cancelar",
+					err.response?.data?.message || t("profile:profileStoreActions.errorAlCancelar"),
 					"danger",
 				);
 		}
@@ -190,12 +191,12 @@ export const createProfileActions = (
 			await api.delete(`/friends/${friendId}`);
 			get().refreshProfile();
 			set({ showRemoveFriendModal: false });
-			useToastStore.getState().showToast("Amigo eliminado", "info");
+			useToastStore.getState().showToast(t("profile:profileStoreActions.amigoEliminado"), "info");
 		} catch (err: any) {
 			useToastStore
 				.getState()
 				.showToast(
-					err.response?.data?.message || "Error al eliminar amigo",
+					err.response?.data?.message || t("profile:profileStoreActions.errorAlEliminarAmigo"),
 					"danger",
 				);
 		}

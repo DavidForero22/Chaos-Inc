@@ -14,6 +14,8 @@ import EditRoomModal from "../rooms/EditRoomModal";
 import { MeetingRoomScene } from "./MeetingRoomScene";
 import { MIN_PLAYERS } from "./minPlayers";
 import styles from "./WaitingRoom.module.css";
+import { RichText } from "../../i18n/RichText.tsx";
+import { t } from "../../i18n";
 
 
 type Player = RoomData["players"][number];
@@ -73,7 +75,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		if (previousOwner.current === ownerId) return;
 		previousOwner.current = ownerId;
 		setNotice({
-			text: isOwner ? "Ahora lideras tú la sala." : `Ahora lidera la sala ${room.owner_name}.`,
+			text: isOwner ? t("rooms:waitingRoom.ahoraLiderasTuLaSala") : t("rooms:waitingRoom.ahoraLideraLaSala", { owner_name: room.owner_name }),
 		});
 	}, [ownerId, isOwner, room.owner_name]);
 
@@ -97,21 +99,21 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 			await navigator.clipboard.writeText(link);
 			setCopied(true);
 		} catch {
-			setNotice({ text: `Copia este enlace: ${link}` });
+			setNotice({ text: t("rooms:waitingRoom.copiaEsteEnlace", { link }) });
 		}
 	};
 
 	const start = () =>
-		run("Empezando la partida...", startGame, "No hemos podido empezar la partida.");
+		run(t("rooms:waitingRoom.empezandoLaPartida"), startGame, t("rooms:waitingRoom.noHemosPodidoEmpezarLaPartida"));
 
 	const leave = () =>
 		run(
-			"Saliendo...",
+			t("rooms:waitingRoom.saliendo"),
 			async () => {
 				await leaveRoom();
 				navigate("/rooms");
 			},
-			"No hemos podido sacarte de la sala.",
+			t("rooms:waitingRoom.noHemosPodidoSacarteDeLa"),
 		);
 
 	const askLeave = () => {
@@ -119,22 +121,22 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		setNotice({
 			text:
 				seats.length === 1
-					? "Solo quedas tú: si sales, la sala se cierra."
-					: "Si sales, otro jugador al azar liderará la sala.",
-			action: { label: "Salir", run: leave },
+					? t("rooms:waitingRoom.soloQuedasTuSiSalesLa")
+					: t("rooms:waitingRoom.siSalesOtroJugadorAlAzar"),
+			action: { label: t("rooms:waitingRoom.salir"), run: leave },
 		});
 	};
 
 	const askKick = (player: Player) =>
 		setNotice({
-			text: `¿Expulsar a ${player.name}? Podrá volver a entrar.`,
+			text: t("rooms:waitingRoom.expulsarAPodraVolverAEntrar", { name: player.name }),
 			action: {
-				label: "Expulsar",
+				label: t("rooms:waitingRoom.expulsar"),
 				run: () =>
 					run(
-						"Expulsando jugador...",
+						t("rooms:waitingRoom.expulsandoJugador"),
 						() => kickPlayer(String(player.id)),
-						`No hemos podido expulsar a ${player.name}.`,
+						t("rooms:waitingRoom.noHemosPodidoExpulsarA", { name: player.name }),
 					),
 			},
 		});
@@ -155,16 +157,14 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 						<span className={styles.role}>
 							{String(player.id) === ownerId ? (
 								<>
-									<FaCrown aria-hidden="true" /> Líder
-								</>
+									<FaCrown aria-hidden="true" />{" "}{t("rooms:waitingRoom.lider")}</>
 							) : (
-								`Nivel ${player.level || 1}`
+								t("rooms:waitingRoom.nivel", { level: player.level || 1 })
 							)}
 						</span>
 						{isMe && (
 							<span className={styles.edit}>
-								<FaPen size={11} aria-hidden="true" /> Editar
-							</span>
+								<FaPen size={11} aria-hidden="true" />{" "}{t("rooms:waitingRoom.editar")}</span>
 						)}
 						{canKick && (
 							<span className={styles.more}>
@@ -179,14 +179,14 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		return (
 			<li key={player.id}>
 				{isMe ? (
-					<EditCharacterButton label="Editar tu personaje" className={styles.seat}>
+					<EditCharacterButton label={t("rooms:waitingRoom.editarTuPersonaje")} className={styles.seat}>
 						{content}
 					</EditCharacterButton>
 				) : canKick ? (
 					<button
 						type="button"
 						className={styles.seat}
-						aria-label={`${player.name}: expulsar`}
+						aria-label={t("rooms:waitingRoom.expulsarA", { name: player.name })}
 						onClick={() => askKick(player)}
 					>
 						{content}
@@ -200,12 +200,12 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 
 	const status =
 		missing > 0
-			? `${missing === 1 ? "Falta 1 jugador" : `Faltan ${missing} jugadores`} para empezar. Pasa el enlace.`
+			? t("rooms:waitingRoom.faltan", { count: missing })
 			: !isOwner
-				? `${room.owner_name} empieza cuando quiera`
+				? t("rooms:waitingRoom.empiezaCuandoQuiera", { owner_name: room.owner_name })
 				: freeSeats === 0
-					? "Estáis todos"
-					: `Podéis empezar. ${freeSeats === 1 ? "Queda 1 sitio" : `Quedan ${freeSeats} sitios`}`;
+					? t("rooms:waitingRoom.estaisTodos")
+					: t("rooms:waitingRoom.podeisEmpezar", { count: freeSeats });
 
 	const canStart = isOwner && missing === 0;
 
@@ -217,16 +217,14 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 				<header className={styles.header}>
 					<div className={styles.sign}>
 						<h1>{room.name}</h1>
-						<p>
-							{room.max_players} plazas, {room.turn_timeout || 80} s por turno
-							{room.is_private && ", con clave"}
-							{room.is_debug && ", pruebas"}
+						<p>{t("rooms:waitingRoom.plazasSPorTurno", { max_players: room.max_players, turn_timeout: room.turn_timeout || 80 })}{room.is_private && t("rooms:waitingRoom.conClave")}
+							{room.is_debug && t("rooms:waitingRoom.pruebas")}
 						</p>
 					</div>
 
 					<div className={styles.board}>
 						<p className={styles.code}>
-							<span className="sr-only">Código de la sala: </span>
+							<span className="sr-only">{t("rooms:waitingRoom.codigoDeLaSala")}{" "}</span>
 							{room.room_id}
 						</p>
 						{/* Es lo que toca hacer hasta que sois bastantes; después manda «Empezar» */}
@@ -235,7 +233,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 							className={`ar-btn ar-btn--sm ${missing > 0 ? "" : "ar-btn--sec"}`}
 							onClick={copyLink}
 						>
-							{copied ? "Enlace copiado" : "Copiar enlace"}
+							{copied ? t("rooms:waitingRoom.enlaceCopiado") : t("rooms:waitingRoom.copiarEnlace")}
 						</button>
 					</div>
 
@@ -245,7 +243,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 							className={`${styles.tool} ${styles.settings}`}
 							onClick={() => setShowSettings(true)}
 						>
-							<FaCog aria-hidden="true" /> <span>Editar<span className={styles.extra}> sala</span></span>
+							<FaCog aria-hidden="true" /> <span><RichText text="rooms:waitingRoom.editarSala" parts={[<span className={styles.extra} />]} /></span>
 						</button>
 					)}
 				</header>
@@ -259,7 +257,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 						} as CSSProperties
 					}
 					data-uneven={room.max_players === 5 || undefined}
-					aria-label={`Jugadores: ${seats.length} de ${room.max_players}`}
+					aria-label={t("rooms:waitingRoom.jugadoresDe", { count: seats.length, max_players: room.max_players })}
 				>
 					{seats.map(renderSeat)}
 					{Array.from({ length: freeSeats }, (_, i) => (
@@ -269,7 +267,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 									<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
 								</svg>
 								<span className={styles.table}>
-									<span className={`${styles.card} ${styles.free}`}>Libre</span>
+									<span className={`${styles.card} ${styles.free}`}>{t("rooms:waitingRoom.libre")}</span>
 								</span>
 							</div>
 						</li>
@@ -289,7 +287,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 								<button
 									type="button"
 									className={styles.close}
-									aria-label="Cerrar aviso"
+									aria-label={t("rooms:waitingRoom.cerrarAviso")}
 									onClick={() => setNotice(null)}
 								>
 									×
@@ -299,8 +297,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					</div>
 
 					<button type="button" className={`${styles.tool} ${styles.leave}`} onClick={askLeave}>
-						<FaDoorOpen aria-hidden="true" /> Salir
-					</button>
+						<FaDoorOpen aria-hidden="true" />{" "}{t("rooms:waitingRoom.salir")}</button>
 					<p id="waiting-status" className={styles.status} role="status">
 						{status}
 					</p>
@@ -311,9 +308,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 							onClick={start}
 							disabled={!canStart}
 							aria-describedby="waiting-status"
-						>
-							Empezar
-						</button>
+						>{t("rooms:waitingRoom.empezar")}</button>
 					)}
 				</footer>
 			</div>

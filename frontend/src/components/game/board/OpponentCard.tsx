@@ -19,6 +19,7 @@ import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
 import { StateNote } from "../ui/StateNote.tsx";
 import { EnergyBar } from "../ui/EnergyBar.tsx";
 import styles from "./OpponentCard.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface OpponentCardProps {
 	player: Opponent;
@@ -64,19 +65,19 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 
 	const isAiming = isTargetingCard && isMyTurn && !isWaitingForSacrifice;
 	let tag = "";
-	if (isAiming && isCleaning) tag = perks.length === 0 ? "Sin pasivas" : "";
+	if (isAiming && isCleaning) tag = perks.length === 0 ? t("game:opponentCard.sinPasivas") : "";
 	else if (isAiming) tag = canBeTargeted ? verb : reason;
-	else if (hasTurn) tag = isDefending ? "Te ataca" : "Le toca";
-	else if (!player.is_online) tag = "Sin conexión";
+	else if (hasTurn) tag = isDefending ? t("game:opponentCard.teAtaca") : t("game:opponentCard.leToca");
+	else if (!player.is_online) tag = t("game:opponentCard.sinConexion");
 
 	const status = player.is_dead
-		? "Despedido"
+		? t("game:opponentCard.despedido")
 		: !player.is_online
-			? "Desconectado"
+			? t("game:opponentCard.desconectado")
 			: isCurrentlyBlocked
-				? "Bloqueado"
-				: "Activo";
-	const role = player.role === "hidden" ? "desconocido" : ROLE_LABELS[player.role];
+				? t("game:opponentCard.bloqueado")
+				: t("game:opponentCard.activo");
+	const role = player.role === "hidden" ? t("game:opponentCard.rolDesconocido") : ROLE_LABELS[player.role];
 
 	const className = [
 		styles.rival,
@@ -100,7 +101,7 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 			card_id: 0,
 			type: "perk",
 			target: "none",
-			base_name: "Pasiva",
+			base_name: t("game:opponentCard.pasiva"),
 			name: slot.name ?? slot.title,
 			description: slot.title,
 			lore: slot.lore || "",
@@ -111,16 +112,14 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 
 	return (
 		<article data-lab-player={player.id} data-target={canBeTargeted || canCleanGlobally || undefined} className={className}>
-			<span className="sr-only">
-				Jugador {player.name}, rol {role}. Estado: {status}. {tooltipMessage}
-			</span>
+			<span className="sr-only">{t("game:opponentCard.jugadorRolEstado", { name: player.name, role, status, tooltipMessage })}</span>
 
 			{/* Solo hay algo que pulsar cuando se apunta a este rival. Va primero para que el foco llegue aquí */}
 			{canBeTargeted && !isCleaning && !isUnclickable && (
 				<button
 					type="button"
 					className={styles.hit}
-					aria-label={`${verb} a ${player.name}`}
+					aria-label={t("game:opponentCard.apuntarA", { verb, name: player.name })}
 					onClick={() => onAction(player.id, player.is_online)}
 				/>
 			)}
@@ -130,34 +129,32 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 			<div className={styles.plate}>
 				<div className={styles.row}>
 					<h2 className={styles.name}>{player.name}</h2>
-					{player.role === "boss" && <span className={styles.boss}>Jefe</span>}
+					{player.role === "boss" && <span className={styles.boss}>{t("game:opponentCard.jefe")}</span>}
 				</div>
 
 				{player.is_dead ? (
-					<p>
-						Despedido
-						{player.role !== "boss" && player.role !== "hidden" && `. Era ${role}`}
-					</p>
+					<p>{player.role !== "boss" && player.role !== "hidden" ? t("game:opponentCard.despedidoEra", { role }) : t("game:opponentCard.despedido")}</p>
 				) : (
 					<>
 						<div className={styles.row}>
 							<EnergyBar stress={player.stress} max={max} />
 						</div>
 						<div className={styles.row}>
-							<span className={styles.fact} title="Cartas en la mano">
+							<span className={styles.fact} title={t("game:opponentCard.cartasEnLaMano")}>
 								<TbCards aria-hidden="true" />
-								<span className="sr-only">Cartas: </span>
+								<span className="sr-only">{t("game:opponentCard.cartas")}{" "}</span>
 								{player.cards_count}
 							</span>
-							<span className={styles.fact} title="Distancia hasta ti">
+							<span className={styles.fact} title={t("game:opponentCard.distanciaHastaTi")}>
 								<FaMapMarkerAlt aria-hidden="true" />
-								<span className="sr-only">Distancia: </span>
-								<span aria-hidden="true">a</span> {player.distance}
+								<span className="sr-only">{t("game:opponentCard.distancia")}{" "}</span>
+								<span className="sr-only">{player.distance}</span>
+								<span aria-hidden="true">{t("game:opponentCard.aDistancia", { distance: player.distance })}</span>
 							</span>
 							{isCurrentlyBlocked && (
 								<StateNote
-									title={`${player.name}, bloqueado`}
-									hint="Le han puesto laxante en el café. En su turno elegirá entre cuatro puertas: si no es el baño, lo pierde."
+									title={t("game:opponentCard.nombreBloqueado", { name: player.name })}
+									hint={t("game:opponentCard.leHanPuestoLaxanteEnEl")}
 									className={styles.lock}
 								>
 									<IoIosLock aria-hidden="true" />
@@ -175,8 +172,8 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 								className={`${styles.perk} ${canCleanGlobally ? styles.perkTarget : ""}`}
 								aria-label={
 									canCleanGlobally
-										? `Quitar a ${player.name} la pasiva ${slot.name}`
-										: `Ver la pasiva ${slot.name} de ${player.name}`
+										? t("game:opponentCard.quitarALaPasiva", { name: player.name, name2: slot.name })
+										: t("game:opponentCard.verLaPasivaDe", { name: slot.name, name2: player.name })
 								}
 								title={slot.name}
 								onClick={() => handlePerk(slot)}

@@ -8,6 +8,7 @@ import styles from "./GameHistory.module.css";
 import viewStyles from "../RegisteredProfileView.module.css";
 import { GameHistoryRow } from "./GameHistoryRow";
 import { GameHistoryPagination } from "./GameHistoryPagination";
+import { t } from "../../../i18n";
 
 interface GameHistoryProps {
 	games: GameRecord[];
@@ -20,9 +21,9 @@ type ResultFilter = "all" | "won" | "lost";
 type SortKey = "recent" | "oldest" | "rounds" | "damage";
 
 const RESULT_FILTERS: { id: ResultFilter; label: string }[] = [
-	{ id: "all", label: "Todas" },
-	{ id: "won", label: "Victorias" },
-	{ id: "lost", label: "Derrotas" },
+	{ id: "all", get label() { return t("profile:gameHistory.all_label"); } },
+	{ id: "won", get label() { return t("profile:gameHistory.won_label"); } },
+	{ id: "lost", get label() { return t("profile:gameHistory.lost_label"); } },
 ];
 
 export default function GameHistory({ games, user }: GameHistoryProps) {
@@ -109,14 +110,12 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 
 	return (
 		<section aria-labelledby="game-history-title">
-			<h1 id="game-history-title" className={viewStyles.sectionTitle}>
-				Historial de partidas
-			</h1>
+			<h1 id="game-history-title" className={viewStyles.sectionTitle}>{t("profile:gameHistory.historialDePartidas")}</h1>
 
 			{games.length > 0 && (
 				<div className={styles.toolbar}>
 					<div className={styles.field}>
-						<span id="history-result-label">Resultado</span>
+						<span id="history-result-label">{t("profile:gameHistory.resultado")}</span>
 						<div
 							className={styles.chips}
 							role="group"
@@ -138,16 +137,14 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 							))}
 						</div>
 					</div>
-					<label className={styles.field}>
-						Rol
-						<select
+					<label className={styles.field}>{t("profile:gameHistory.rol")}<select
 							value={role}
 							onChange={(e) => {
 								setRole(e.target.value);
 								resetPage();
 							}}
 						>
-							<option value="">Todos</option>
+							<option value="">{t("profile:gameHistory.todos")}</option>
 							{Object.entries(ROLE_LABELS).map(([id, label]) => (
 								<option key={id} value={id}>
 									{label}
@@ -155,31 +152,27 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 							))}
 						</select>
 					</label>
-					<label className={`${styles.field} ${styles.grow}`}>
-						Compañero
-						<input
+					<label className={`${styles.field} ${styles.grow}`}>{t("profile:gameHistory.companero")}<input
 							type="search"
 							value={mate}
-							placeholder="Jugó con…"
+							placeholder={t("profile:gameHistory.jugoCon")}
 							onChange={(e) => {
 								setMate(e.target.value);
 								resetPage();
 							}}
 						/>
 					</label>
-					<label className={styles.field}>
-						Ordenar
-						<select
+					<label className={styles.field}>{t("profile:gameHistory.ordenar")}<select
 							value={sort}
 							onChange={(e) => {
 								setSort(e.target.value as SortKey);
 								resetPage();
 							}}
 						>
-							<option value="recent">Más recientes</option>
-							<option value="oldest">Más antiguas</option>
-							<option value="rounds">Más rondas</option>
-							<option value="damage">Más daño hecho</option>
+							<option value="recent">{t("profile:gameHistory.masRecientes")}</option>
+							<option value="oldest">{t("profile:gameHistory.masAntiguas")}</option>
+							<option value="rounds">{t("profile:gameHistory.masRondas")}</option>
+							<option value="damage">{t("profile:gameHistory.masDanoHecho")}</option>
 						</select>
 					</label>
 				</div>
@@ -196,31 +189,25 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 					<div className={styles.emptyHistory} role="status" aria-live="polite">
 						<p>
 							{games.length === 0
-								? "Todavía no hay partidas registradas."
-								: "Ninguna partida coincide con los filtros."}
+								? t("profile:gameHistory.todaviaNoHayPartidasRegistradas")
+								: t("profile:gameHistory.ningunaPartidaCoincideConLos")}
 						</p>
 						{games.length === 0 && !notMyProfile && (
-							<Link to="/rooms" className="ar-btn ar-btn--sm">
-								Buscar una sala
-							</Link>
+							<Link to="/rooms" className="ar-btn ar-btn--sm">{t("profile:gameHistory.buscarUnaSala")}</Link>
 						)}
 					</div>
 				) : (
 					<>
 						<div className={styles.gameList}>
 							<div className={styles.tableHeader} aria-hidden="true">
-								<span>FECHA</span>
-								<span>RESULTADO</span>
-								<span>ROL ASIGNADO</span>
-								<span className={styles.textRight}>
-									RONDAS
-								</span>
-								<span className={styles.textRight}>
-									DETALLES
-								</span>
+								<span>{t("profile:gameHistory.fecha")}</span>
+								<span>{t("profile:gameHistory.resultado2")}</span>
+								<span>{t("profile:gameHistory.rolAsignado")}</span>
+								<span className={styles.textRight}>{t("profile:gameHistory.rondas")}</span>
+								<span className={styles.textRight}>{t("profile:gameHistory.detalles")}</span>
 							</div>
 
-							<ul aria-label="Registros de partidas">
+							<ul aria-label={t("profile:gameHistory.registrosDePartidas")}>
 								{visibleGames.map((game) => (
 									<GameHistoryRow
 										key={game.id}

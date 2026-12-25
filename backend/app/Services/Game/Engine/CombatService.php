@@ -4,6 +4,7 @@
 namespace App\Services\Game\Engine;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CastHelper;
 use Illuminate\Support\Facades\Redis;
@@ -73,7 +74,10 @@ class CombatService
             $killerName = Redis::hget($attackerInfoKey, 'username') ?: 'Desconocido';
             Redis::hset($targetInfoKey, 'killer_name', $killerName);
             $targetName = Redis::hget("room:{$roomId}:player:{$targetId}:info", 'username');
-            event(new RoomStateUpdated($roomId, "{$targetName} ha sido eliminado por {$killerName}."));
+            event(new RoomStateUpdated($roomId, [GameLog::line('eliminated_by', [
+                'target' => $targetName,
+                'killer' => $killerName,
+            ])]));
 
             return true;
         }

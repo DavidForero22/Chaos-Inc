@@ -2,6 +2,7 @@
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
+import { t } from "../../../../i18n";
 
 const FONT = "'Courier New', Courier, monospace";
 const FONT_SM = 11;
@@ -27,10 +28,10 @@ interface AliveDeadChartProps {
 }
 
 function aliveDeadDescription(alive: number, dead: number, total: number) {
-	if (total === 0) return "Sin datos de supervivencia.";
+	if (total === 0) return t("profile:aliveDeadChart.sinDatosDeSupervivencia");
 	const alivePct = ((alive / total) * 100).toFixed(0);
 	const deadPct = ((dead / total) * 100).toFixed(0);
-	return `Tasa de supervivencia: ${alive} vivo (${alivePct}%), ${dead} muerto (${deadPct}%).`;
+	return t("profile:aliveDeadChart.tasaDeSupervivenciaVivoMuerto", { alive, alivePct, dead, deadPct });
 }
 
 export default function AliveDeadChart({
@@ -43,7 +44,7 @@ export default function AliveDeadChart({
 		tooltip: {
 			trigger: "item",
 			formatter: (params: any) =>
-				`${params.name}<br/>${params.value} partidas · <b>${params.percent}%</b>`,
+				t("profile:aliveDeadChart.detalle", { name: params.name, count: params.value, percent: params.percent }),
 			confine: false,
 			appendToBody: true,
 			textStyle: { fontFamily: FONT, fontSize: FONT_TT, color: C.dark },
@@ -80,12 +81,12 @@ export default function AliveDeadChart({
 				emphasis: { label: { fontSize: FONT_LG } },
 				data: [
 					{
-						name: "VIVO",
+						name: t("profile:aliveDeadChart.vivo"),
 						value: aliveDeadData.alive,
 						itemStyle: { color: C.navy },
 					},
 					{
-						name: "MUERTO",
+						name: t("profile:aliveDeadChart.muerto"),
 						value: aliveDeadData.dead,
 						itemStyle: { color: C.red },
 					},
@@ -96,7 +97,7 @@ export default function AliveDeadChart({
 
 	return (
 		<div className={styles.chartBlock}>
-			<p className={styles.chartTitle}>— TASA DE SUPERVIVENCIA —</p>
+			<p className={styles.chartTitle}>{t("profile:aliveDeadChart.tasaDeSupervivencia")}</p>
 			<div className="sr-only">
 				{aliveDeadDescription(
 					aliveDeadData.alive,

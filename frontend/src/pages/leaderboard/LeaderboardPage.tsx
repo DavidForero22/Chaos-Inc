@@ -10,10 +10,11 @@ import {
 	SkeletonRows,
 } from "../../components/ui/Skeleton/Skeleton";
 import styles from "./Leaderboard.module.css";
+import { t } from "../../i18n";
+import { formatNumber } from "../../i18n/format";
 
-// Separador de miles con punto, también en cifras de cuatro dígitos
-const formatXp = (xp: number) =>
-	String(xp).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+// Separador de miles también en cifras de cuatro dígitos
+const formatXp = (xp: number) => formatNumber(xp, { useGrouping: "always" });
 
 // ─── PÁGINA PRINCIPAL ───
 export default function LeaderboardPage() {
@@ -23,30 +24,24 @@ export default function LeaderboardPage() {
 	return (
 		<div className="pb-6">
 			<PageTitle
-				title="Los que más tragan"
-				kicker="Cuadro de méritos · Los invitados no constan"
+				title={t("common:leaderboardPage.losQueMasTragan")}
+				kicker={t("common:leaderboardPage.cuadroDeMeritosLosInvitadosNo")}
 			/>
-			<p className={styles.intro}>
-				Los empleados más dedicados de Chaos Resources. Asciende acumulando
-				experiencia en las partidas y demuestra quién manda realmente en la
-				oficina.
-			</p>
+			<p className={styles.intro}>{t("common:leaderboardPage.losEmpleadosMasDedicadosDeChaos")}</p>
 
 			{/* Contenedor del Leaderboard */}
 			<section aria-live="polite">
 				{isLoading ? (
-					<SkeletonRegion label="Cargando clasificación de empleados">
+					<SkeletonRegion label={t("common:leaderboardPage.cargandoClasificacionDeEmpleados")}>
 						<div className={styles.board}>
 							<Skel w="100%" h={330} />
 							<SkeletonRows rows={8} avatar cols={3} />
 						</div>
 					</SkeletonRegion>
 				) : loadFailed ? (
-					<LoadError title="No podemos cargar la clasificación" onRetry={retry} />
+					<LoadError title={t("common:leaderboardPage.noPodemosCargarLaClasificacion")} onRetry={retry} />
 				) : users.length === 0 ? (
-					<p className={styles.empty}>
-						Aún no hay expedientes registrados en la base de datos.
-					</p>
+					<p className={styles.empty}>{t("common:leaderboardPage.aunNoHayExpedientesRegistradosEn")}</p>
 				) : (
 					<div className={styles.board}>
 						{/* Nº 1: polaroid clavada en el corcho */}
@@ -59,25 +54,21 @@ export default function LeaderboardPage() {
 								<Character look={users[0].look} className={styles.photo} />
 							</span>
 							<span className={styles.polaroidText}>
-								<span className={styles.polaroidKicker}>
-									Empleado del mes · Puesto 1
-								</span>
+								<span className={styles.polaroidKicker}>{t("common:leaderboardPage.empleadoDelMesPuesto1")}</span>
 								<span className={styles.polaroidName}>
 									{users[0].username}
 								</span>
-								<span className="ar-maquina">
-									Nivel {users[0].level} · {formatXp(users[0].total_xp)} XP
-								</span>
+								<span className="ar-maquina">{t("common:leaderboardPage.nivelXp", { level: users[0].level, total_xp: formatXp(users[0].total_xp) })}</span>
 							</span>
 						</Link>
 
 						{/* Resto: libro de méritos */}
 						<ol className={styles.ledger} start={2}>
 							<li className={styles.ledgerHead} aria-hidden="true">
-								<span>Pto.</span>
-								<span>Empleado</span>
-								<span>Nivel</span>
-								<span>XP</span>
+								<span>{t("common:leaderboardPage.pto")}</span>
+								<span>{t("common:leaderboardPage.empleado")}</span>
+								<span>{t("common:leaderboardPage.nivel")}</span>
+								<span>{t("common:leaderboardPage.xp")}</span>
 							</li>
 							{users.slice(1).map((user, index) => {
 								const rank = index + 2;
@@ -90,22 +81,22 @@ export default function LeaderboardPage() {
 											className={`${styles.row} ${isMe ? styles.rowMe : ""}`}
 										>
 											<span className={styles.rank}>
-												<span className="sr-only">Puesto </span>
+												<span className="sr-only">{t("common:leaderboardPage.puesto")}{" "}</span>
 												{rank}
 											</span>
 											<span className={styles.who}>
 												<Character look={user.look} className={styles.face} />
 												<span className={styles.name}>
 													{user.username}
-													{isMe && " (tú)"}
+													{isMe && t("common:leaderboardPage.tu")}
 												</span>
 											</span>
 											<span className={`ar-maquina ${styles.num}`}>
-												<span className="sr-only">Nivel </span>
+												<span className="sr-only">{t("common:leaderboardPage.nivel")}{" "}</span>
 												{user.level}
 											</span>
 											<span className={`ar-maquina ${styles.num}`}>
-												<span className="sr-only">Experiencia </span>
+												<span className="sr-only">{t("common:leaderboardPage.experiencia")}{" "}</span>
 												{formatXp(user.total_xp)}
 											</span>
 										</Link>

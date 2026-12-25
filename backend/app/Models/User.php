@@ -126,12 +126,12 @@ class User extends Authenticatable
      */
     public function suspensionMessage(): string
     {
-        $until = $this->suspended_until
-            ? 'hasta el ' . $this->suspended_until->timezone('Europe/Madrid')->format('d/m/Y H:i')
-            : 'de forma indefinida';
-        $reason = $this->suspension_reason ? " Motivo: {$this->suspension_reason}." : '';
-
-        return "Tu cuenta está suspendida {$until}.{$reason}";
+        return implode(' ', array_filter([
+            $this->suspended_until
+                ? __('auth.suspended_until', ['date' => $this->suspended_until->timezone('Europe/Madrid')->format('d/m/Y H:i')])
+                : __('auth.suspended_forever'),
+            $this->suspension_reason ? __('auth.suspension_reason', ['reason' => $this->suspension_reason]) : null,
+        ]));
     }
 
 

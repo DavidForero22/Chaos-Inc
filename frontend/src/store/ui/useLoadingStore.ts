@@ -3,19 +3,20 @@ import { create } from "zustand";
 
 interface LoadingState {
 	requestCount: number;
-	message: string;
+	/** Sin mensaje, el cargador pone el suyo */
+	message: string | null;
 	startLoading: (msg?: string) => void;
 	stopLoading: () => void;
 }
 
 export const useLoadingStore = create<LoadingState>((set) => ({
 	requestCount: 0,
-	message: "CARGANDO...",
+	message: null,
 
 	startLoading: (msg?: string) =>
 		set((state) => ({
 			requestCount: state.requestCount + 1,
-			message: msg ? msg : "CARGANDO...",
+			message: msg || null,
 		})),
 
 	stopLoading: () =>
@@ -23,7 +24,7 @@ export const useLoadingStore = create<LoadingState>((set) => ({
 			const newCount = Math.max(0, state.requestCount - 1);
 			return {
 				requestCount: newCount,
-				message: newCount === 0 ? "CARGANDO..." : state.message,
+				message: newCount === 0 ? null : state.message,
 			};
 		}),
 }));

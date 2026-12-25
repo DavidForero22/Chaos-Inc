@@ -21,8 +21,8 @@ class UpdateLookRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'look.*' => 'El personaje tiene alguna pieza que no existe.',
-            'look.*.*' => 'El personaje tiene alguna pieza que no existe.',
+            'look.*' => __('forms.personaje_tiene_alguna_pieza'),
+            'look.*.*' => __('forms.personaje_tiene_alguna_pieza'),
         ];
     }
 }

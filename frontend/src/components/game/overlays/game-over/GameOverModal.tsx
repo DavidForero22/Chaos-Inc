@@ -18,6 +18,7 @@ import type { GameData, MyData, Opponent } from "../../../../types/live-game.ts"
 import { Character } from "../../../character/Character.tsx";
 import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
 import { XpSummaryCard } from "./XPSummaryCard.tsx";
+import { t } from "../../../../i18n/index.ts";
 
 type Player = MyData | (Opponent & { user_id?: number | null; is_guest?: boolean });
 
@@ -29,28 +30,28 @@ interface GameOverModalProps {
 }
 
 const WINNER_LABEL = {
-	boss: "la empresa",
-	union: "el Sindicato",
-	intern: "la Becaria",
+	get boss() { return t("game:gameOverModal.boss"); },
+	get union() { return t("game:gameOverModal.union"); },
+	get intern() { return t("game:gameOverModal.intern"); },
 } as const;
 
 /** El jefe interino cuenta como Jefe, tenga el rol que tenga */
 const sideOf = (p: Player) => (p.conditions?.acting_boss ? "boss" : p.role);
 
 const roleName = (role: Player["role"]) =>
-	role === "hidden" ? "Sin revelar" : ROLE_CONFIG[role].label;
+	role === "hidden" ? t("game:gameOverModal.sinRevelar") : ROLE_CONFIG[role].label;
 
 function fate(p: Player, myName: string, isMe: boolean): string {
 	if (p.is_dead) {
-		if (!p.killer_name) return "Eliminado";
-		return !isMe && p.killer_name === myName ? "Cae ante ti" : `Cae ante ${p.killer_name}`;
+		if (!p.killer_name) return t("game:gameOverModal.eliminado");
+		return !isMe && p.killer_name === myName ? t("game:gameOverModal.caeAnteTi") : t("game:gameOverModal.caeAnte", { killer_name: p.killer_name });
 	}
-	if (!p.is_online && !isMe) return "Se fue";
-	return p.conditions?.acting_boss ? "Heredó la jefatura" : "Sigue en pie";
+	if (!p.is_online && !isMe) return t("game:gameOverModal.seFue");
+	return p.conditions?.acting_boss ? t("game:gameOverModal.heredoLaJefatura") : t("game:gameOverModal.sigueEnPie");
 }
 
 function duration(seconds: number): string {
-	return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+	return seconds < 60 ? `${seconds} s` : t("game:gameOverModal.min", { seconds: Math.round(seconds / 60) });
 }
 
 export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
@@ -77,12 +78,15 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 		if (sound) void playSound(sound);
 	}, [sound]);
 
-	const verdict = result === "canceled" ? "Anulada" : iWon ? "Has ganado" : "Has perdido";
+	const verdict = result === "canceled" ? t("game:gameOverModal.anulada") : iWon ? t("game:gameOverModal.hasGanado") : t("game:gameOverModal.hasPerdido");
 	const tone = result === "canceled" ? styles.void : iWon ? styles.won : styles.lost;
 	const reason =
 		result === "canceled"
-			? "Se fueron demasiados jugadores. No gana ni pierde nadie, y no se reparte experiencia."
-			: `${me.conditions?.acting_boss ? "Acabaste de" : "Tu rol era"} ${roleName(sideOf(me))} y ha ganado ${WINNER_LABEL[result]}.`;
+			? t("game:gameOverModal.seFueronDemasiadosJugadoresNo")
+			: t(me.conditions?.acting_boss ? "game:gameOverModal.acabasteDe" : "game:gameOverModal.tuRolEra", {
+					role: roleName(sideOf(me)),
+					winner: WINNER_LABEL[result],
+				});
 
 	// Primero el bando ganador, y tú el primero de tu bando
 	const players: Player[] = [me, ...(game.opponents as Player[])].sort(
@@ -94,9 +98,9 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 	);
 
 	const facts = [
-		["Rondas", String(game.round_number)],
-		...(game.duration_seconds != null ? [["Duración", duration(game.duration_seconds)]] : []),
-		["Eliminados", `${players.filter((p) => p.is_dead).length} de ${players.length}`],
+		[t("game:gameOverModal.rondas"), String(game.round_number)],
+		...(game.duration_seconds != null ? [[t("game:gameOverModal.duracion"), duration(game.duration_seconds)]] : []),
+		[t("game:gameOverModal.eliminados"), t("game:gameOverModal.xDeY", { dead: players.filter((p) => p.is_dead).length, total: players.length })],
 	];
 
 	return createPortal(
@@ -111,8 +115,8 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 				tabIndex={-1}
 			>
 				<header className={styles.masthead}>
-					<p className={styles.name}>La Agencia Preguntas</p>
-					<p className={styles.edition}>Edición de cierre</p>
+					<p className={styles.name}>{t("game:gameOverModal.laAgenciaPreguntas")}</p>
+					<p className={styles.edition}>{t("game:gameOverModal.edicionDeCierre")}</p>
 				</header>
 
 				<div className={styles.page}>
@@ -138,7 +142,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 								onClick={() => setReading((r) => !r)}
 							>
 								<FaRegNewspaper aria-hidden="true" />
-								{reading ? "Plegar la noticia" : "Leer la noticia completa"}
+								{reading ? t("game:gameOverModal.plegarLaNoticia") : t("game:gameOverModal.leerLaNoticiaCompleta")}
 							</button>
 						</div>
 						<dl className={styles.facts}>
@@ -150,12 +154,12 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 							))}
 						</dl>
 						{achievements.length > 0 && (
-							<ul className={styles.achievements} aria-label="Logros nuevos">
+							<ul className={styles.achievements} aria-label={t("game:gameOverModal.logrosNuevos")}>
 								{achievements.map((a) => (
 									<li key={a.id}>
 										<img src={a.image} alt="" />
 										<div>
-											<strong>Logro nuevo: {a.title}</strong>
+											<strong>{t("game:gameOverModal.logroNuevo", { title: a.title })}</strong>
 											<p>{a.technicalDescription}</p>
 										</div>
 									</li>
@@ -181,9 +185,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 						)}
 
 						<section className={styles.staff} aria-labelledby="gameover-staff">
-							<h3 id="gameover-staff" className={styles.subtitle}>
-								Quién era quién
-							</h3>
+							<h3 id="gameover-staff" className={styles.subtitle}>{t("game:gameOverModal.quienEraQuien")}</h3>
 							<ul>
 								{players.map((p) => {
 									const isMe = p === me;
@@ -193,7 +195,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 										<li key={p.id} className={isMe ? styles.me : undefined}>
 											<Character look={p.look} mood={p.is_dead ? "despedido" : undefined} className={styles.face} />
 											<strong className={styles.player} title={p.name}>
-												{isMe ? "Tú" : p.name}
+												{isMe ? t("game:gameOverModal.tu") : p.name}
 											</strong>
 											<span className={`${styles.role} ${styles[p.role]}`}>
 												{roleName(p.role)}
@@ -203,8 +205,8 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 												<button
 													type="button"
 													className={styles.report}
-													aria-label={`Denunciar a ${p.name}`}
-													title={`Denunciar a ${p.name}`}
+													aria-label={t("game:gameOverModal.denunciarA", { name: p.name })}
+													title={t("game:gameOverModal.denunciarA", { name: p.name })}
 													onClick={() => setReporting({ id: Number(account), name: p.name })}
 												>
 													<FaRegFlag aria-hidden="true" />
@@ -221,12 +223,8 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 				</div>
 
 				<div className={styles.actions}>
-					<button type="button" className="ar-btn" onClick={() => onLeave("/rooms")}>
-						Buscar otra partida
-					</button>
-					<button type="button" className="ar-btn ar-btn--sec" onClick={() => onLeave("/")}>
-						Ir al inicio
-					</button>
+					<button type="button" className="ar-btn" onClick={() => onLeave("/rooms")}>{t("game:gameOverModal.buscarOtraPartida")}</button>
+					<button type="button" className="ar-btn ar-btn--sec" onClick={() => onLeave("/")}>{t("game:gameOverModal.irAlInicio")}</button>
 				</div>
 			</div>
 

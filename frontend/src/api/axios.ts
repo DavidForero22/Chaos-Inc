@@ -7,6 +7,7 @@ import { useLoadingStore } from "../store/ui/useLoadingStore.ts";
 import { logWithTime } from "../utils/logger.ts";
 import { useToastStore } from "../store/ui/useToastStore.ts";
 import { pageEntered } from "../utils/pageEntrance.ts";
+import { currentLanguage, t } from "../i18n/index.ts";
 
 const sanitizeUrl = (url: string) => url.replace(/\/$/, "");
 
@@ -40,6 +41,9 @@ api.interceptors.request.use((config) => {
 		useLoadingStore.getState().startLoading();
 	}
 
+	// Los mensajes del servidor llegan en el idioma de la web
+	config.headers["Accept-Language"] = currentLanguage();
+
 	const gameToken = localStorage.getItem("game_token");
 	if (gameToken) {
 		config.headers["X-Game-Token"] = gameToken;
@@ -66,7 +70,7 @@ api.interceptors.response.use(
 		const url = error.config?.url ?? "";
 
 		// Los textos genéricos de Laravel vienen en inglés: sin ellos se usa el aviso de cada pantalla
-		if (status === 429) error.response.data = { message: "Demasiados intentos. Espera un momento y vuelve a probar." };
+		if (status === 429) error.response.data = { message: t("common:axios.demasiadosIntentosEsperaUn") };
 		else if (status >= 500 && error.response.data?.message === "Server Error") delete error.response.data.message;
 
 		const errorType = error.response?.data?.errorType;
@@ -77,7 +81,7 @@ api.interceptors.response.use(
 			useAuthStore.getState().logout();
 			useToastStore
 				.getState()
-				.showToast(error.response?.data?.message ?? "Tu cuenta está suspendida.", "danger");
+				.showToast(error.response?.data?.message ?? t("common:axios.tuCuentaEstaSuspendida"), "danger");
 			return Promise.reject(error);
 		}
 
@@ -97,7 +101,7 @@ api.interceptors.response.use(
 				"warn",
 			);
 			if (!(error.config as any)?.quietRateLimit) {
-				useToastStore.getState().showToast("Vas muy rápido. Espera un momento.", "warn");
+				useToastStore.getState().showToast(t("common:axios.vasMuyRapidoEsperaUnMomento"), "warn");
 			}
 			return Promise.reject(error);
 		}

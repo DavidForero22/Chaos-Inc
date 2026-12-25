@@ -5,6 +5,9 @@ import { CardStamps } from "./CardStamps";
 import GalleryImage from "./GalleryImage";
 import LockIcon from "./LockIcon";
 import styles from "./GalleryDetail.module.css";
+import { RichText } from "../../../../i18n/RichText.tsx";
+import { t } from "../../../../i18n";
+import { formatDate } from "../../../../i18n/format.ts";
 
 interface GalleryDetailProps {
 	item: GalleryItem;
@@ -16,10 +19,10 @@ interface GalleryDetailProps {
 	onBack?: () => void;
 }
 
-function formatDate(iso: string) {
+function formatDiscovery(iso: string) {
 	const date = new Date(iso);
 	const sameYear = date.getFullYear() === new Date().getFullYear();
-	return date.toLocaleDateString("es-ES", {
+	return formatDate(date, {
 		day: "numeric",
 		month: "long",
 		year: sameYear ? undefined : "numeric",
@@ -57,9 +60,7 @@ export default function GalleryDetail({
 	return (
 		<div className={styles.detail}>
 			{onBack && (
-				<button type="button" className={styles.back} onClick={onBack}>
-					<span aria-hidden="true">←</span> Volver al álbum
-				</button>
+				<button type="button" className={styles.back} onClick={onBack}><RichText text="profile:galleryDetail.volverAlAlbum" parts={[<span aria-hidden="true" />]} /></button>
 			)}
 
 			<div className={styles.scroll} key={`${item.tab}-${item.id}`}>
@@ -68,13 +69,13 @@ export default function GalleryDetail({
 						type="button"
 						className={`${photoClass} ${styles.zoom}`}
 						onClick={onOpenViewer}
-						aria-label={`Ver ${item.name} en grande`}
+						aria-label={t("profile:galleryDetail.verEnGrande", { name: item.name })}
 					>
 						{image}
 						<span className={styles.zoomLabel} aria-hidden="true">
 							{item.images.length > 1
-								? `Ver las ${item.images.length} páginas`
-								: "Ampliar"}
+								? t("profile:galleryDetail.verLasPaginas", { count: item.images.length })
+								: t("profile:galleryDetail.ampliar")}
 						</span>
 					</button>
 				) : (
@@ -93,7 +94,7 @@ export default function GalleryDetail({
 					</>
 				) : (
 					<div>
-						<p className={styles.howTo}>Cómo se consigue</p>
+						<p className={styles.howTo}>{t("profile:galleryDetail.comoSeConsigue")}</p>
 						<p className={styles.text}>{item.hint}</p>
 					</div>
 				)}
@@ -101,28 +102,21 @@ export default function GalleryDetail({
 				{item.unlocked && isCard && (
 					<p className={styles.meta}>
 						{item.discoveredAt &&
-							`Descubierta el ${formatDate(item.discoveredAt)} · `}
+							t("profile:galleryDetail.descubiertaEl", { discoveredAt: formatDiscovery(item.discoveredAt) })}
 						{item.timesPlayed
-							? `Jugada ${item.timesPlayed} ${item.timesPlayed === 1 ? "vez" : "veces"}`
-							: "Aún sin jugar"}
+							? t("profile:galleryDetail.jugada", { count: item.timesPlayed })
+							: t("profile:galleryDetail.aunSinJugar")}
 					</p>
 				)}
 				{item.unlocked && item.tab === "roles" && (
-					<p className={styles.meta}>Agradecimientos a mi amigo Danitron</p>
+					<p className={styles.meta}>{t("profile:galleryDetail.agradecimientosAMiAmigoDanitron")}</p>
 				)}
 			</div>
 
 			<div className={styles.nav}>
-				<button type="button" onClick={() => onStep(-1)} disabled={total < 2}>
-					<span aria-hidden="true">‹</span> Anterior
-				</button>
-				<span aria-live="polite">
-					<span className="sr-only">{item.name}, </span>
-					{position} de {total}
-				</span>
-				<button type="button" onClick={() => onStep(1)} disabled={total < 2}>
-					Siguiente <span aria-hidden="true">›</span>
-				</button>
+				<button type="button" onClick={() => onStep(-1)} disabled={total < 2}><RichText text="profile:galleryDetail.anterior" parts={[<span aria-hidden="true" />]} /></button>
+				<span aria-live="polite"><RichText text="profile:galleryDetail.de" values={{ name: item.name, position, total }} parts={[<span className="sr-only" />]} /></span>
+				<button type="button" onClick={() => onStep(1)} disabled={total < 2}><RichText text="profile:galleryDetail.siguiente" parts={[<span aria-hidden="true" />]} /></button>
 			</div>
 		</div>
 	);

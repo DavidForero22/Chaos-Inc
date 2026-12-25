@@ -1,12 +1,13 @@
 import type { MyData } from "../../../types/live-game";
 import { ROLE_CONFIG } from "../../../data/game/roles";
+import { t } from "../../../i18n";
 import { useDisplayPerks } from "./useDisplayPerks";
 
 export function usePlayerStats(me: MyData) {
 	const roleConfig =
 		me.role !== "hidden"
 			? ROLE_CONFIG[me.role]
-			: { color: "text-gray-400", label: "DESCONOCIDO" };
+			: { color: "text-gray-400", label: t("game:usePlayerStats.desconocido") };
 
 	const displayPerks = useDisplayPerks(me.perks);
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useLoadingStore } from "../../store/ui/useLoadingStore";
+import { t } from "../../i18n";
 
 export default function RoomJoinInterceptor() {
 	const { id } = useParams();
@@ -11,7 +12,7 @@ export default function RoomJoinInterceptor() {
 
 	useEffect(() => {
 		if (id) {
-			startLoading("Preparando entrada...");
+			startLoading(t("rooms:roomJoinInterceptor.preparandoEntrada"));
 			// Guardar el ID y forzar el estado de unión
 			setRoomId(id);
 			setIsJoining(true);

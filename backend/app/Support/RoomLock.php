@@ -32,7 +32,7 @@ class RoomLock
 
         while (!Redis::set($key, $token, 'EX', self::TTL_SECONDS, 'NX')) {
             if (microtime(true) >= $deadline) {
-                throw new GameException(GameException::INVALID_ACTION, 'La sala está ocupada. Vuelve a intentarlo.', 409);
+                throw new GameException(GameException::INVALID_ACTION, __('rooms.sala_esta_ocupada_vuelve'), 409);
             }
             usleep(25_000);
         }

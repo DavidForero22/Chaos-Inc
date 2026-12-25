@@ -3,6 +3,8 @@
 
 import type { ReactNode } from "react";
 import styles from "./Office.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n";
 
 interface OfficeProps {
 	label: string;
@@ -36,7 +38,7 @@ export function Office({ label, children }: OfficeProps) {
 /** Botones de la esquina: salir, registro, guía… */
 export function OfficeTools({ children }: { children: ReactNode }) {
 	return (
-		<nav className={styles.tools} aria-label="Herramientas de partida">
+		<nav className={styles.tools} aria-label={t("game:office.herramientasDePartida")}>
 			{children}
 		</nav>
 	);
@@ -50,8 +52,6 @@ interface OfficeInfoProps {
 
 export function OfficeInfo({ room, round, deck }: OfficeInfoProps) {
 	return (
-		<section className={styles.info} aria-label="Información general de la partida">
-			<span className={styles.room}>{room}. </span>Ronda {round}, mazo {deck}
-		</section>
+		<section className={styles.info} aria-label={t("game:office.informacionGeneralDeLaPartida")}><RichText text="game:office.rondaMazo" values={{ room, round, deck }} parts={[<span className={styles.room} />]} /></section>
 	);
 }

@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import ErrorLayout from "../../layouts/ErrorLayout.tsx";
+import { t } from "../../i18n/index.ts";
 
 export default function SocialLinkingErrorPage() {
 	const [searchParams] = useSearchParams();
@@ -8,19 +9,19 @@ export default function SocialLinkingErrorPage() {
 	const getErrorMessage = () => {
 		switch (error) {
 			case "email_taken":
-				return "Este correo electrónico ya está registrado en el perfil de otro usuario.";
+				return t("common:socialLinkingErrorPage.esteCorreoElectronicoYaEsta");
 			case "provider_taken":
-				return "Esta credencial de acceso ya está asignada a otro usuario.";
+				return t("common:socialLinkingErrorPage.estaCredencialDeAccesoYaEsta");
 			case "oauth_failed":
-				return "El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo.";
+				return t("common:socialLinkingErrorPage.elProveedorExternoHaRechazadoLa");
 			case "email_unverified":
-				return "Verifica tu correo en Google o Discord y vuelve a intentarlo.";
+				return t("common:socialLinkingErrorPage.verificaTuCorreoEnGoogleO");
 			case "account_exists":
-				return "Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil.";
+				return t("common:socialLinkingErrorPage.yaExisteUnaCuentaConEste");
 			case "account_suspended":
-				return "Tu cuenta está suspendida. Si crees que es un error, escríbenos desde la sección de contacto.";
+				return t("common:socialLinkingErrorPage.tuCuentaEstaSuspendidaSiCrees");
 			default:
-				return "Se ha producido un error inesperado al conectar cuentas.";
+				return t("common:socialLinkingErrorPage.seHaProducidoUnErrorInesperado");
 		}
 	};
 
@@ -51,13 +52,13 @@ export default function SocialLinkingErrorPage() {
 
 	return (
 		<ErrorLayout
-			title="Fallo de credenciales"
+			title={t("common:socialLinkingErrorPage.falloDeCredenciales")}
 			code={getErrorCode()}
-			stamp="Rechazado"
-			note="No nos mires así."
+			stamp={t("common:socialLinkingErrorPage.rechazado")}
+			note={t("common:socialLinkingErrorPage.noNosMiresAsi")}
 			description={getErrorMessage()}
-			subtitle="Quizás la culpa no sea nuestra, no nos mires así."
-			buttonText={isSignInError ? "Volver al inicio" : "Volver al perfil"}
+			subtitle={t("common:socialLinkingErrorPage.quizasLaCulpaNoSeaNuestra")}
+			buttonText={isSignInError ? t("common:socialLinkingErrorPage.volverAlInicio") : t("common:socialLinkingErrorPage.volverAlPerfil")}
 			returnPath={isSignInError ? "/" : "/profile"}
 		/>
 	);

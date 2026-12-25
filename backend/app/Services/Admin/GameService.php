@@ -91,7 +91,7 @@ class GameService
                         // Limpiar el prefijo "card_" que viene de Redis para dejar solo el ID numérico
                         $cleanCardId = (int) str_replace('card_', '', $cardKey);
                         $cardConfig = $gameCards->firstWhere('id', $cleanCardId);
-                        $cardName = $cardConfig['display_name'] ?? "Carta #{$cleanCardId}";
+                        $cardName = $cardConfig['base_name'] ?? "Carta #{$cleanCardId}";
 
                         $cardUsages[] = [
                             'game_id'      => $game->id,

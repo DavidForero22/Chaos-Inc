@@ -4,6 +4,7 @@
 namespace App\Services\Game\Status;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Jobs\InheritBossRoleJob;
 use App\Services\Game\Engine\PlayerHandService;
 use App\Services\Game\Engine\TurnService;
@@ -251,7 +252,7 @@ class DisconnectionService
         if ($isDead) {
             event(new RoomStateUpdated(
                 $roomId,
-                __('game.disconnected', ['player' => $username])
+                [GameLog::line('disconnected', ['player' => $username])]
             ));
 
             return;
@@ -280,7 +281,7 @@ class DisconnectionService
 
         event(new RoomStateUpdated(
             $roomId,
-            __('game.disconnected', ['player' => $username])
+            [GameLog::line('disconnected', ['player' => $username])]
         ));
     }
 }

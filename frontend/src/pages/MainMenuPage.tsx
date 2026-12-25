@@ -4,6 +4,8 @@
 import type { CSSProperties } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./MainMenuPage.module.css";
+import { RichText } from "../i18n/RichText.tsx";
+import { t } from "../i18n";
 
 type Person = {
 	name: string;
@@ -16,34 +18,34 @@ type Person = {
 
 const STAFF: Person[] = [
 	{
-		name: "Oswaldo Calzas",
-		desk: "Despacho principal",
+		get name() { return t("common:mainMenuPage.1_name"); },
+		get desk() { return t("common:mainMenuPage.1_desk"); },
 		icon: "/roles/boss_icon.webp",
-		role: "Jefe",
+		get role() { return t("common:mainMenuPage.1_role"); },
 		ink: "var(--ar-jefe)",
 		tilt: "-1.5deg",
 	},
 	{
-		name: "Gusi Baboncia",
-		desk: "Mesa junto al fax",
+		get name() { return t("common:mainMenuPage.2_name"); },
+		get desk() { return t("common:mainMenuPage.2_desk"); },
 		icon: "/roles/secretary_icon.webp",
-		role: "Secretario",
+		get role() { return t("common:mainMenuPage.2_role"); },
 		ink: "var(--ar-secre)",
 		tilt: "1deg",
 	},
 	{
-		name: "Torete y Samuel",
-		desk: "Sala de descanso",
+		get name() { return t("common:mainMenuPage.3_name"); },
+		get desk() { return t("common:mainMenuPage.3_desk"); },
 		icon: "/roles/union_icon.webp",
-		role: "Sindicato",
+		get role() { return t("common:mainMenuPage.3_role"); },
 		ink: "var(--ar-sind)",
 		tilt: "-0.8deg",
 	},
 	{
-		name: "Petrana",
-		desk: "Junto a la fotocopiadora",
+		get name() { return t("common:mainMenuPage.4_name"); },
+		get desk() { return t("common:mainMenuPage.4_desk"); },
 		icon: "/roles/intern_icon.webp",
-		role: "Becaria",
+		get role() { return t("common:mainMenuPage.4_role"); },
 		ink: "var(--ar-beca)",
 		tilt: "1.6deg",
 	},
@@ -52,40 +54,20 @@ const STAFF: Person[] = [
 export default function MainMenuPage() {
 	return (
 		<div className={styles.page}>
-			<p className={styles.intro}>
-				De los creadores de... Uhmm... La verdad es que soy programador
-				backend, no game designer (?)
-			</p>
+			<p className={styles.intro}>{t("common:mainMenuPage.deLosCreadoresDeUhmmLa")}</p>
 
-			<h1 className={styles.title}>
-				Sobrevive a la <em>reestructuración</em>
-			</h1>
+			<h1 className={styles.title}><RichText text="common:mainMenuPage.sobreviveALaReestructuracion" parts={[<em />]} /></h1>
 
 			<div className={styles.cover}>
 				<div>
-					<p className={styles.lead}>
-						Un juego de roles ocultos de 15 a 30 minutos.{" "}
-						<b className="ar-marca">El Jefe es el único que enseña su rol.</b>{" "}
-						El resto miente: quien se presenta como Secretario puede ser la
-						Becaria que quiere su despacho.
-					</p>
+					<p className={styles.lead}><RichText text="common:mainMenuPage.unJuegoDeRolesOcultosDe" parts={[<b className="ar-marca" />]} /></p>
 
 					<div className={styles.actions}>
-						<NavLink to="/rooms" className="ar-btn">
-							Ver salas{" "}
-							<span className="ar-flecha" aria-hidden="true">
-								→
-							</span>
-						</NavLink>
-						<NavLink to="/how-to-play" className="ar-enlace">
-							Leer el manual
-						</NavLink>
+						<NavLink to="/rooms" className="ar-btn"><RichText text="common:mainMenuPage.verSalas" parts={[<span className="ar-flecha" aria-hidden="true" />]} /></NavLink>
+						<NavLink to="/how-to-play" className="ar-enlace">{t("common:mainMenuPage.leerElManual")}</NavLink>
 					</div>
 
-					<p className={styles.terms}>
-						Juego de cartas online para 3 a 6 personas. Gratis, sin instalar nada y sin
-						cuenta: puedes entrar como invitado.
-					</p>
+					<p className={styles.terms}>{t("common:mainMenuPage.juegoDeCartasOnlinePara3")}</p>
 				</div>
 
 				<figure className={styles.photo}>
@@ -99,14 +81,12 @@ export default function MainMenuPage() {
 							fetchPriority="high"
 							width={1134}
 							height={850}
-							alt="Oswaldo Calzas, el Jefe, con un puro y un fajo de billetes"
+							alt={t("common:mainMenuPage.oswaldoCalzasElJefeConUn")}
 						/>
 						<img src="/home/beso.svg" alt="" className={styles.kiss} />
 					</div>
 					<figcaption className={styles.caption}>
-						<span className={styles.signature}>
-							Oswaldo Calzas
-							<svg viewBox="0 0 300 30" aria-hidden="true">
+						<span className={styles.signature}>{t("common:mainMenuPage.oswaldoCalzas")}<svg viewBox="0 0 300 30" aria-hidden="true">
 								<path d="M292 4C214 9 96 10 22 20c-20 3-19 9 3 7 62-6 128-13 196-11" />
 							</svg>
 						</span>
@@ -115,10 +95,8 @@ export default function MainMenuPage() {
 			</div>
 
 			{/* Personajes, cada uno con su rol */}
-			<section className={styles.staff} aria-label="Personajes">
-				<p className={`ar-boli ${styles.note}`}>
-					Uno de estos miente...
-				</p>
+			<section className={styles.staff} aria-label={t("common:mainMenuPage.personajes")}>
+				<p className={`ar-boli ${styles.note}`}>{t("common:mainMenuPage.unoDeEstosMiente")}</p>
 				<ul className={styles.badges}>
 					{STAFF.map((person) => (
 						<li
@@ -139,12 +117,7 @@ export default function MainMenuPage() {
 				</ul>
 			</section>
 
-			<p className={styles.devNote}>
-				Este juego ha sido creado por una única persona y se encuentra en
-				desarrollo, por lo que podrían presentarse errores imprevistos.
-				Agradecería que se me comunicasen estos fallos o cualquier sugerencia
-				en lugar de maldecir a mis ancestros :).
-			</p>
+			<p className={styles.devNote}>{t("common:mainMenuPage.esteJuegoHaSidoCreadoPor")}</p>
 		</div>
 	);
 }

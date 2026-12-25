@@ -6,6 +6,8 @@ import styles from "./ProfileActions.module.css";
 import EditProfileModal from "./EditProfileModal.tsx";
 import CloseSessionsModal from "./CloseSessionsModal.tsx";
 import type { UserRecord } from "../../../types/user.ts";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 interface ProfileActionsProps {
 	user?: UserRecord | null;
@@ -41,7 +43,7 @@ export default function ProfileActions({
 			announcement.setAttribute("aria-live", "polite");
 			announcement.className = "sr-only";
 			announcement.textContent =
-				"Advertencia: Estás a punto de borrar tu cuenta. Esta acción es irreversible. Usa los botones para cancelar o confirmar.";
+				t("profile:profileActions.advertenciaEstasAPuntoDeBorrar");
 			document.body.appendChild(announcement);
 			setTimeout(() => announcement.remove(), 3000);
 		}
@@ -57,7 +59,7 @@ export default function ProfileActions({
 			announcement.setAttribute("role", "status");
 			announcement.setAttribute("aria-live", "polite");
 			announcement.className = "sr-only";
-			announcement.textContent = "Perfil actualizado correctamente";
+			announcement.textContent = t("profile:profileActions.perfilActualizadoCorrectamente");
 			document.body.appendChild(announcement);
 			setTimeout(() => announcement.remove(), 3000);
 		} finally {
@@ -71,7 +73,7 @@ export default function ProfileActions({
 		announcement.setAttribute("role", "status");
 		announcement.setAttribute("aria-live", "polite");
 		announcement.className = "sr-only";
-		announcement.textContent = "Cerrando sesión";
+		announcement.textContent = t("profile:profileActions.cerrandoSesion");
 		document.body.appendChild(announcement);
 		setTimeout(() => announcement.remove(), 1000);
 		onLogout();
@@ -84,7 +86,7 @@ export default function ProfileActions({
 		announcement.setAttribute("aria-live", "assertive");
 		announcement.className = "sr-only";
 		announcement.textContent =
-			"Tu cuenta está siendo eliminada. Esta acción es irreversible.";
+			t("profile:profileActions.tuCuentaEstaSiendoEliminadaEsta");
 		document.body.appendChild(announcement);
 		setTimeout(() => announcement.remove(), 2000);
 		onDeleteAccount();
@@ -103,56 +105,39 @@ export default function ProfileActions({
 
 	return (
 		<section className={styles.card} aria-labelledby="actions-heading">
-			<h2 id="actions-heading" className={styles.cardTitle}>
-				Datos y sesión
-			</h2>
-			<p className={styles.cardText}>
-				Cambia tu nombre, tu correo o tu contraseña, o cierra la sesión en este
-				dispositivo o en todos.
-			</p>
+			<h2 id="actions-heading" className={styles.cardTitle}>{t("profile:profileActions.datosYSesion")}</h2>
+			<p className={styles.cardText}>{t("profile:profileActions.cambiaTuNombreTuCorreoO")}</p>
 
-			<div className={styles.actionsRow} role="group" aria-label="Acciones de perfil">
+			<div className={styles.actionsRow} role="group" aria-label={t("profile:profileActions.accionesDePerfil")}>
 				<button
 					ref={editButtonRef}
 					type="button"
 					className="ar-btn ar-btn--sm"
 					onClick={() => setIsEditModalOpen(true)}
 					aria-haspopup="dialog"
-				>
-					Editar perfil
-				</button>
+				>{t("profile:profileActions.editarPerfil")}</button>
 				<button
 					type="button"
 					className="ar-btn ar-btn--sm ar-btn--sec"
 					onClick={handleLogout}
-				>
-					Cerrar sesión
-				</button>
+				>{t("profile:profileActions.cerrarSesion")}</button>
 				<button
 					type="button"
 					className="ar-btn ar-btn--sm ar-btn--sec"
 					onClick={() => setIsCloseSessionsOpen(true)}
 					aria-haspopup="dialog"
-				>
-					Cerrar todas las sesiones
-				</button>
+				>{t("profile:profileActions.cerrarTodasLasSesiones")}</button>
 			</div>
 
 			<div className={styles.dangerZone}>
 				{!confirmDelete ? (
 					<>
-						<p className={styles.cardText}>
-							Borrar la cuenta elimina tus datos, tus logros y tus amigos. Tus partidas se
-							conservan con un nombre anónimo.{" "}
-							<strong>No se puede deshacer.</strong>
-						</p>
+						<p className={styles.cardText}><RichText text="profile:profileActions.borrarLaCuentaEliminaTusDatos" parts={[<strong />]} /></p>
 						<button
 							type="button"
 							className={`ar-btn ar-btn--sm ar-btn--peligro ${styles.actionBtnDelete}`}
 							onClick={() => setConfirmDelete(true)}
-						>
-							Borrar cuenta
-						</button>
+						>{t("profile:profileActions.borrarCuenta")}</button>
 					</>
 				) : (
 					<div
@@ -164,35 +149,25 @@ export default function ProfileActions({
 						aria-modal="true"
 						onKeyDown={handleKeyDownOnWarning}
 					>
-						<p id="warning-title" className={styles.warningTitle}>
-							¿Seguro que quieres borrar tu cuenta?
-						</p>
-						<p id="warning-description" className={styles.cardText}>
-							Esta acción es <strong>irreversible</strong>. Se eliminarán tu correo, tus
-							accesos, tu personaje, tus logros y tus amistades. En las partidas que jugaste
-							aparecerá un nombre anónimo en lugar del tuyo.
-						</p>
+						<p id="warning-title" className={styles.warningTitle}>{t("profile:profileActions.seguroQueQuieresBorrarTuCuenta")}</p>
+						<p id="warning-description" className={styles.cardText}><RichText text="profile:profileActions.estaAccionEsIrreversibleSe" parts={[<strong />]} /></p>
 						<div
 							className={styles.actionsRow}
 							role="group"
-							aria-label="Opciones de confirmación"
+							aria-label={t("profile:profileActions.opcionesDeConfirmacion")}
 						>
 							<button
 								ref={cancelDeleteButtonRef}
 								type="button"
 								className="ar-btn ar-btn--sm ar-btn--sec"
 								onClick={() => setConfirmDelete(false)}
-							>
-								Cancelar
-							</button>
+							>{t("profile:profileActions.cancelar")}</button>
 							<button
 								ref={confirmDeleteButtonRef}
 								type="button"
 								className={`ar-btn ar-btn--sm ${styles.confirmDelete}`}
 								onClick={handleDeleteAccount}
-							>
-								Sí, borrar mi cuenta
-							</button>
+							>{t("profile:profileActions.siBorrarMiCuenta")}</button>
 						</div>
 					</div>
 				)}

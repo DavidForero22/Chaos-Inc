@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { announceAchievements } from "../ui/useAchievementNotificationStore";
 import api, { getCsrfCookie } from "../../api/axios";
 import type { FriendSummary, FriendRequest } from "../../types/user";
+import { t } from "../../i18n";
 
 interface FriendsState {
 	// Datos
@@ -40,7 +41,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			set({ friends: data.data, isLoading: false });
 		} catch (err: any) {
 			set({
-				error: err.response?.data?.message || "Error al cargar amigos",
+				error: err.response?.data?.message || t("profile:useFriendsStore.errorAlCargarAmigos"),
 				isLoading: false,
 			});
 		}
@@ -55,7 +56,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			set({
 				error:
 					err.response?.data?.message ||
-					"Error al cargar solicitudes recibidas",
+					t("profile:useFriendsStore.errorAlCargarSolicitudes"),
 				isLoading: false,
 			});
 		}
@@ -69,7 +70,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 		} catch (err: any) {
 			set({
 				error:
-					err.response?.data?.message || "Error al cargar solicitudes enviadas",
+					err.response?.data?.message || t("profile:useFriendsStore.errorAlCargarSolicitudesEnviadas"),
 				isLoading: false,
 			});
 		}
@@ -87,7 +88,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			return true;
 		} catch (err: any) {
 			set({
-				error: err.response?.data?.message || "Error al enviar solicitud",
+				error: err.response?.data?.message || t("profile:useFriendsStore.errorAlEnviarSolicitud"),
 				isLoading: false,
 			});
 			return false;
@@ -107,7 +108,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			return true;
 		} catch (err: any) {
 			set({
-				error: err.response?.data?.message || "Error al aceptar solicitud",
+				error: err.response?.data?.message || t("profile:useFriendsStore.errorAlAceptarSolicitud"),
 				isLoading: false,
 			});
 			return false;
@@ -124,7 +125,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			return true;
 		} catch (err: any) {
 			set({
-				error: err.response?.data?.message || "Error al rechazar solicitud",
+				error: err.response?.data?.message || t("profile:useFriendsStore.errorAlRechazarSolicitud"),
 				isLoading: false,
 			});
 			return false;
@@ -142,7 +143,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 			return true;
 		} catch (err: any) {
 			set({
-				error: err.response?.data?.message || "Error al eliminar amigo",
+				error: err.response?.data?.message || t("profile:useFriendsStore.errorAlEliminarAmigo"),
 				isLoading: false,
 			});
 			return false;

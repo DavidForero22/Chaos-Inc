@@ -11,6 +11,8 @@ import { useCardPlayability } from "../../../hooks/game/players/useCardPlayabili
 import { useHandCarousel } from "../../../hooks/game/players/useHandCarousel.ts";
 import type { CardInstance } from "../../../types/live-game.ts";
 import styles from "./PlayerHand.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 export function PlayerHand() {
 	const { id } = useAuth();
@@ -199,7 +201,7 @@ export function PlayerHand() {
 						type="button"
 						className={`${styles.close} ${isOpen ? "" : styles.leaving}`}
 						onClick={closeHand}
-						aria-label="Recoger las cartas"
+						aria-label={t("game:playerHand.recogerLasCartas")}
 					>
 						✕
 					</button>
@@ -211,10 +213,10 @@ export function PlayerHand() {
 				className={`${styles.hand} ${layout}`}
 				data-left={edges.left || undefined}
 				data-right={edges.right || undefined}
-				aria-label="Tu mano de cartas"
+				aria-label={t("game:playerHand.tuManoDeCartas")}
 				{...listEvents}
 			>
-				{cards.length === 0 && <li className={styles.empty}>Sin cartas</li>}
+				{cards.length === 0 && <li className={styles.empty}>{t("game:playerHand.sinCartas")}</li>}
 				{cards.map((card, i) => {
 					const { isSelectable: normalSelectable, canUseDodgeNow } = evaluateCard(card);
 					const isSelected = selectedCardId === card.id;
@@ -255,7 +257,7 @@ export function PlayerHand() {
 								type="button"
 								className={`${styles.arrow} ${direction < 0 ? styles.before : styles.after} ${isShown ? styles.shown : ""}`}
 								onClick={() => page(direction)}
-								aria-label={direction < 0 ? "Cartas anteriores" : "Cartas siguientes"}
+								aria-label={direction < 0 ? t("game:playerHand.cartasAnteriores") : t("game:playerHand.cartasSiguientes")}
 								aria-hidden={!isShown}
 								tabIndex={isShown ? undefined : -1}
 							>
@@ -271,10 +273,8 @@ export function PlayerHand() {
 						className={`${styles.open} ${isOpen ? styles.leaving : ""}`}
 						onClick={openHand}
 						aria-expanded={isOpen}
-						aria-label={`Ver las ${cards.length} cartas`}
-					>
-						Ver las <b>{cards.length}</b>
-					</button>
+						aria-label={t("game:playerHand.verLasCartas", { count: cards.length })}
+					><RichText text="game:playerHand.verLas" values={{ count: cards.length }} parts={[<b />]} /></button>
 				</>
 			)}
 		</div>

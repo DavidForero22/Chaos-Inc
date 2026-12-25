@@ -9,6 +9,8 @@ import { getAchievementProgress } from "../../../utils/achievementProgress.ts";
 import HonorFrame from "./honor/HonorFrame.tsx";
 import { METALS } from "./honor/metals.ts";
 import styles from "./ProfileAchievements.module.css";
+import { t } from "../../../i18n/index.ts";
+import { formatDate } from "../../../i18n/format.ts";
 
 interface ProfileAchievementsProps {
 	userAchievements?: UserAchievement[];
@@ -17,14 +19,14 @@ interface ProfileAchievementsProps {
 type Filter = "all" | "unlocked" | "locked";
 
 const FILTERS: { id: Filter; label: string }[] = [
-	{ id: "all", label: "Todos" },
-	{ id: "unlocked", label: "Conseguidos" },
-	{ id: "locked", label: "Pendientes" },
+	{ id: "all", get label() { return t("profile:profileAchievements.all_label"); } },
+	{ id: "unlocked", get label() { return t("profile:profileAchievements.unlocked_label"); } },
+	{ id: "locked", get label() { return t("profile:profileAchievements.locked_label"); } },
 ];
 
 const formatUnlockDate = (date?: string) =>
 	date
-		? new Date(date).toLocaleDateString("es-ES", {
+		? formatDate(date, {
 				day: "numeric",
 				month: "long",
 				year: "numeric",
@@ -64,10 +66,8 @@ export default function ProfileAchievements({
 		<HonorFrame rank={rank} labelledBy="achievements-heading">
 			<div className={styles.inner}>
 				<div className={styles.head}>
-					<h2 id="achievements-heading" className={styles.title}>
-						Logros
-					</h2>
-					<div className={styles.filters} role="group" aria-label="Filtrar logros">
+					<h2 id="achievements-heading" className={styles.title}>{t("profile:profileAchievements.logros")}</h2>
+					<div className={styles.filters} role="group" aria-label={t("profile:profileAchievements.filtrarLogros")}>
 						{FILTERS.map((f) => (
 							<button
 								key={f.id}
@@ -86,7 +86,7 @@ export default function ProfileAchievements({
 					</div>
 				</div>
 
-				<ul ref={gridRef} className={styles.grid} aria-label="Lista de logros">
+				<ul ref={gridRef} className={styles.grid} aria-label={t("profile:profileAchievements.listaDeLogros")}>
 					{visible.map((ach) => {
 						const unlocked = isUnlocked(ach.id);
 						return (
@@ -101,7 +101,7 @@ export default function ProfileAchievements({
 									onClick={() => setSelectedId(ach.id)}
 								>
 									<span className="sr-only">
-										{ach.title}, {unlocked ? "conseguido" : "bloqueado"}
+										{t(unlocked ? "profile:profileAchievements.conseguidoSr" : "profile:profileAchievements.bloqueadoSr", { title: ach.title })}
 									</span>
 								</button>
 							</li>
@@ -112,10 +112,10 @@ export default function ProfileAchievements({
 							<li key={ach.id} data-flip={ach.id}>
 								<span
 									className={`${styles.sticker} ${styles.upcoming}`}
-									title="Próximamente"
+									title={t("profile:profileAchievements.proximamente")}
 								>
 									<span aria-hidden="true">?</span>
-									<span className="sr-only">Logro por llegar</span>
+									<span className="sr-only">{t("profile:profileAchievements.logroPorLlegar")}</span>
 								</span>
 							</li>
 						))}
@@ -123,8 +123,8 @@ export default function ProfileAchievements({
 				{visible.length === 0 && (
 					<p className={styles.empty}>
 						{filter === "unlocked"
-							? "Todavía no hay logros conseguidos."
-							: "¡Los tienes todos!"}
+							? t("profile:profileAchievements.todaviaNoHayLogrosConseguidos")
+							: t("profile:profileAchievements.losTienesTodos")}
 					</p>
 				)}
 
@@ -135,26 +135,22 @@ export default function ProfileAchievements({
 								{selected.title}
 								<span className={styles.state}>
 									{isUnlocked(selected.id)
-										? `Conseguido el ${formatUnlockDate(unlockedMap.get(selected.id)) ?? "—"}`
-										: "Bloqueado"}
+										? t("profile:profileAchievements.conseguidoEl", { id: formatUnlockDate(unlockedMap.get(selected.id)) ?? "—" })
+										: t("profile:profileAchievements.bloqueado")}
 								</span>
 							</p>
 							<p className={styles.detailText}>{selected.technicalDescription}</p>
 							<p className={styles.lore}>«{selected.lore}»</p>
 						</div>
 					) : (
-						<p className={styles.detailText}>
-							Pulsa un logro para ver qué hay que hacer.
-						</p>
+						<p className={styles.detailText}>{t("profile:profileAchievements.pulsaUnLogroParaVerQue")}</p>
 					)}
 				</div>
 
 				<div className={styles.progress}>
 					<div className={styles.progressText}>
-						<span>Progreso</span>
-						<strong>
-							{unlockedCount} de {active.length} · {percentage} %
-						</strong>
+						<span>{t("profile:profileAchievements.progreso")}</span>
+						<strong>{t("profile:profileAchievements.de", { unlockedCount, count: active.length, percentage })}</strong>
 					</div>
 					<div
 						className={styles.bar}
@@ -162,7 +158,7 @@ export default function ProfileAchievements({
 						aria-valuenow={percentage}
 						aria-valuemin={0}
 						aria-valuemax={100}
-						aria-label="Logros conseguidos"
+						aria-label={t("profile:profileAchievements.logrosConseguidos")}
 					>
 						<i
 							style={{

@@ -1,4 +1,6 @@
 // Mismas constantes que ExperienceService.php
+import { t } from "../i18n";
+
 const LEVEL_BASE = 50;
 const LEVEL_EXPONENT = 1.5;
 const MAX_LEVEL = 50;
@@ -50,7 +52,7 @@ export function getLevelProgress(totalXp: number): {
 }
 
 export function getRankLabel(level: number): string {
-	if (level <= 10) return "Principiante";
-	if (level <= 25) return "Veterano";
-	return "Prejubilado";
+	if (level <= 10) return t("common:experience.principiante");
+	if (level <= 25) return t("common:experience.veterano");
+	return t("common:experience.prejubilado");
 }

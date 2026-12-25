@@ -4,6 +4,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./StateNote.module.css";
+import { t } from "../../../i18n";
 
 interface StateNoteProps {
 	title: string;
@@ -65,7 +66,7 @@ export function StateNote({ title, hint, className = "", children }: StateNotePr
 				ref={buttonRef}
 				type="button"
 				className={`${styles.button} ${className}`}
-				aria-label={`${title}: qué significa`}
+				aria-label={t("game:stateNote.queSignifica", { title })}
 				aria-expanded={isOpen}
 				aria-describedby={isOpen ? id : undefined}
 				onClick={(e) => setHost(isOpen ? null : (e.currentTarget.closest("main") ?? document.body))}

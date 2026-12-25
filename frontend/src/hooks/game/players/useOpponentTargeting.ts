@@ -1,14 +1,15 @@
 import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import type { Opponent, CardInstance } from "../../../types/live-game";
+import { t } from "../../../i18n";
 
 /** Qué se le hace al rival con cada carta */
 const VERBS: Record<number, string> = {
-	1: "Atacar",
-	4: "Robar",
-	6: "Bloquear",
-	9: "Sabotear",
-	17: "Revivir",
+	get 1() { return t("game:useOpponentTargeting.1"); },
+	get 4() { return t("game:useOpponentTargeting.4"); },
+	get 6() { return t("game:useOpponentTargeting.6"); },
+	get 9() { return t("game:useOpponentTargeting.9"); },
+	get 17() { return t("game:useOpponentTargeting.17"); },
 };
 
 type NonOpponentTarget = Exclude<CardInstance["target"], "opponent">;
@@ -43,14 +44,14 @@ export function useOpponentTargeting(
 
 	let tooltipMessage = "";
 	/** Por qué no se le puede elegir, en dos palabras, para su etiqueta */
-	let reason = "No disponible";
+	let reason = t("game:useOpponentTargeting.noDisponible");
 	let isUnclickable = false;
 	let canBeTargeted = false;
 
 	// 1. Condiciones generales (independientes de la carta)
 	if (!player.is_online) {
-		tooltipMessage = "Este jugador está desconectado.";
-		reason = "Sin conexión";
+		tooltipMessage = t("game:useOpponentTargeting.esteJugadorEstaDesconectado");
+		reason = t("game:useOpponentTargeting.sinConexion");
 		isUnclickable = true;
 	}
 
@@ -61,20 +62,20 @@ export function useOpponentTargeting(
 			if (player.is_dead && player.is_online) {
 				canBeTargeted = true;
 				isUnclickable = false;
-				tooltipMessage = "Revivir a este jugador";
+				tooltipMessage = t("game:useOpponentTargeting.revivirAEsteJugador");
 			} else {
 				canBeTargeted = false;
 				isUnclickable = true;
 				if (!player.is_dead) {
-					tooltipMessage = "Solo puedes revivir a jugadores despedidos.";
-					reason = "Sigue vivo";
+					tooltipMessage = t("game:useOpponentTargeting.soloPuedesRevivirAJugadores");
+					reason = t("game:useOpponentTargeting.sigueVivo");
 				}
 			}
 		} else {
 			// OTRAS CARTAS: comportamiento original
 			if (player.is_dead) {
-				tooltipMessage = "Este jugador ya está despedido.";
-				reason = "Despedido";
+				tooltipMessage = t("game:useOpponentTargeting.esteJugadorYaEstaDespedido");
+				reason = t("game:useOpponentTargeting.despedido");
 				isUnclickable = true;
 			} else {
 				// Validar rango, robo, bloqueo, sabotaje...
@@ -100,21 +101,21 @@ export function useOpponentTargeting(
 				if (!player.is_online) {
 					// Ya tiene su motivo
 				} else if (isOutOfRange) {
-					reason = "Muy lejos";
+					reason = t("game:useOpponentTargeting.muyLejos");
 					tooltipMessage =
-						"Este jugador está demasiado lejos para tu rango actual.";
+						t("game:useOpponentTargeting.esteJugadorEstaDemasiadoLejos");
 					isUnclickable = true;
 				} else if (isUnstealable) {
-					reason = "Sin cartas";
-					tooltipMessage = "Este jugador no tiene cartas que robar.";
+					reason = t("game:useOpponentTargeting.sinCartas");
+					tooltipMessage = t("game:useOpponentTargeting.esteJugadorNoTieneCartasQue");
 					isUnclickable = true;
 				} else if (isPlayerBlocked) {
-					reason = "Ya bloqueado";
-					tooltipMessage = "Este jugador ya tiene un bloqueo activo.";
+					reason = t("game:useOpponentTargeting.yaBloqueado");
+					tooltipMessage = t("game:useOpponentTargeting.esteJugadorYaTieneUnBloqueo");
 					isUnclickable = true;
 				} else if (isSabotageUntargetable) {
-					reason = "Sin cartas";
-					tooltipMessage = "Este jugador no tiene cartas que descartar.";
+					reason = t("game:useOpponentTargeting.sinCartas");
+					tooltipMessage = t("game:useOpponentTargeting.esteJugadorNoTieneCartasQue2");
 					isUnclickable = true;
 				}
 
@@ -126,15 +127,15 @@ export function useOpponentTargeting(
 	} else if (isCardActive && isNonOpponentTarget) {
 		tooltipMessage =
 			selectedCard?.target === "self"
-				? "Esta carta es de auto-uso."
-				: "Esta carta no se usa sobre oponentes.";
+				? t("game:useOpponentTargeting.estaCartaEsDeAutoUso")
+				: t("game:useOpponentTargeting.estaCartaNoSeUsaSobre");
 		isUnclickable = true;
 	}
 
 	// 3. Modo sacrificio (tiene prioridad sobre todo)
 	const isWaitingForSacrifice = isSacrificeMode && sacrificeCardId === null;
 	if (isWaitingForSacrifice) {
-		tooltipMessage = "Debes elegir una carta para sacrificar antes de atacar.";
+		tooltipMessage = t("game:useOpponentTargeting.debesElegirUnaCartaPara");
 		isUnclickable = true;
 		canBeTargeted = false;
 	}
@@ -144,7 +145,7 @@ export function useOpponentTargeting(
 	return {
 		tooltipMessage,
 		reason,
-		verb: VERBS[selectedCard?.card_id ?? 0] ?? "Elegir",
+		verb: VERBS[selectedCard?.card_id ?? 0] ?? t("game:useOpponentTargeting.elegir"),
 		isUnclickable,
 		canBeTargeted,
 		isCurrentlyBlocked,

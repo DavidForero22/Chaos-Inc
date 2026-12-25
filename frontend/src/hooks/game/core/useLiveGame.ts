@@ -1,5 +1,6 @@
 // src/hooks/game/useLiveGame.ts
 
+import { useLanguage } from "../../../i18n/useLanguage";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import { useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +17,7 @@ import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useLoadingStore } from "../../../store/ui/useLoadingStore.ts";
 import { useLeaveOnUnload } from "../network/useLeaveOnUnload.ts";
 import { useRoomStore } from "../../../store/room/useRoomStore.ts";
+import { t } from "../../../i18n/index.ts";
 
 export function useLiveGame(roomId: string | undefined) {
 	const navigate = useNavigate();
@@ -120,9 +122,9 @@ export function useLiveGame(roomId: string | undefined) {
 
 			if (status === 401 || status === 403) {
 				logWithTime("useLiveGame.ts - Sesión de juego caducada.");
-				showToast("Tu sesión en la partida ha caducado.", "danger");
+				showToast(t("game:useLiveGame.tuSesionEnLaPartidaHa"), "danger");
 			} else {
-				showToast("Hemos perdido la conexión con la partida.", "danger");
+				showToast(t("game:useLiveGame.hemosPerdidoLaConexionConLa"), "danger");
 			}
 
 			isKickedRef.current = true;
@@ -130,6 +132,15 @@ export function useLiveGame(roomId: string | undefined) {
 			navigate("/");
 		}
 	}, [roomId, syncGameStore, navigate]);
+
+	// Los textos de las cartas vienen del servidor: al cambiar de idioma se vuelven a pedir
+	const language = useLanguage();
+	const shownLanguage = useRef(language);
+	useEffect(() => {
+		if (shownLanguage.current === language) return;
+		shownLanguage.current = language;
+		handleSync();
+	}, [language, handleSync]);
 
 	// -- 3. RECONEXIÓN INICIAL (JOIN) --
 	useEffect(() => {

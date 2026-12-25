@@ -65,7 +65,7 @@ class LiveGameController extends Controller
             : (string) $request->user()?->id;
 
         if (!$playerId) {
-            return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+            return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
         }
 
         $this->liveGameService->startGame($id, $playerId);
@@ -77,7 +77,7 @@ class LiveGameController extends Controller
     public function sync(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         return $this->syncResponse($id, $playerId);
     }
@@ -85,7 +85,7 @@ class LiveGameController extends Controller
     public function action(PlayActionRequest $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $this->gameActionService->playAction(
             $id,
@@ -102,7 +102,7 @@ class LiveGameController extends Controller
     public function endTurn(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $this->turnService->endTurn($id, $playerId);
 
@@ -112,7 +112,7 @@ class LiveGameController extends Controller
     public function react(ReactionRequest $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $this->gameReactionService->reactToAttack(
             $id,
@@ -127,7 +127,7 @@ class LiveGameController extends Controller
     public function resolveLuckChallenge(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $request->validate(['color' => 'required|string|max:20']);
 
@@ -149,7 +149,7 @@ class LiveGameController extends Controller
     public function reactMulti(ReactionRequest $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $this->gameReactionService->reactToMultiAttack(
             $id,
@@ -164,7 +164,7 @@ class LiveGameController extends Controller
     public function discard(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $request->validate(['card_ids' => 'required|array', 'card_ids.*' => 'string']);
 
@@ -176,7 +176,7 @@ class LiveGameController extends Controller
     public function reactDiscard(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $request->validate(['card_id' => 'required|string']);
 
@@ -188,7 +188,7 @@ class LiveGameController extends Controller
     public function discardPerks(Request $request, $id)
     {
         $playerId = $this->getPlayerId($request, $id);
-        if (!$playerId) return response()->json(['error' => 'Token no autorizado o caducado.'], 401);
+        if (!$playerId) return response()->json(['error' => __('game.token_no_autorizado_caducado')], 401);
 
         $request->validate(['perk_ids' => 'required|array', 'perk_ids.*' => 'string']);
 
