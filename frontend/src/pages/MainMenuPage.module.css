@@ -36,9 +36,10 @@
 	position: absolute;
 	left: -2%;
 	right: -3%;
-	bottom: -6px;
-	height: 14px;
-	background: var(--ar-subrayado) 0 0 / 100% 100% no-repeat;
+	/* Alto, ancho y repetición solo cambian con el subrayado de temporada */
+	bottom: calc(8px - var(--ar-subrayado-alto, 14px));
+	height: var(--ar-subrayado-alto, 14px);
+	background: var(--ar-subrayado) 0 0 / var(--ar-subrayado-ancho, 100%) 100% var(--ar-subrayado-repite, no-repeat);
 }
 
 /* --- Entradilla + foto --- */
