@@ -1,6 +1,15 @@
 .hall {
 	width: min(940px, 100vw - 2rem);
-	background: #dfe3d3;
+	--pasillo: #dfe3d3;
+	--marco: #5a4634;
+	--piso: #a89a84;
+	background: var(--pasillo);
+}
+
+:root[data-tema="oscuro"] .hall {
+	--pasillo: #45483e;
+	--marco: #2b1f16;
+	--piso: #4a4034;
 }
 
 .sign {
@@ -42,8 +51,8 @@
 	padding: 4rem 1.5rem 1.75rem;
 	background: linear-gradient(
 		transparent calc(100% - 92px),
-		#5a4634 0 calc(100% - 84px),
-		#a89a84 0
+		var(--marco) 0 calc(100% - 84px),
+		var(--piso) 0
 	);
 }
 
@@ -53,7 +62,7 @@
 	flex-direction: column;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--ar-tinta-fija);
+	color: var(--ar-tinta);
 	font: 700 1.1rem / 1.1 var(--ar-titulo);
 	cursor: pointer;
 }
@@ -72,9 +81,13 @@
 	width: calc(var(--alto) * 0.54);
 	height: var(--alto);
 	overflow: hidden;
-	border: 7px solid #5a4634;
+	border: 7px solid var(--marco);
 	border-bottom: 0;
 	background: var(--ar-tinta-fija);
+}
+
+:root[data-tema="oscuro"] .frame {
+	filter: brightness(0.88);
 }
 
 .leaf {
@@ -153,8 +166,8 @@
 		padding: 0.5rem 1.25rem 0.75rem;
 		background: linear-gradient(
 			transparent calc(100% - 62px),
-			#5a4634 0 calc(100% - 55px),
-			#a89a84 0
+			var(--marco) 0 calc(100% - 55px),
+			var(--piso) 0
 		);
 	}
 

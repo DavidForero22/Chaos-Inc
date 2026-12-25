@@ -69,14 +69,20 @@
 }
 
 .perk {
+	--cromo: var(--ar-superficie);
 	position: relative;
 	display: block;
 	width: calc(33 * var(--u));
 	height: calc(30 * var(--u));
 	padding: 0;
 	border: calc(2.5 * var(--u)) solid var(--ar-negro);
-	background: var(--ar-superficie);
+	background: var(--cromo);
 	cursor: help;
+}
+
+:root[data-tema="oscuro"] .perk {
+	/* Los dibujos de las pasivas llevan tinta negra */
+	--cromo: #d9cfba;
 }
 
 .perk::after {
@@ -154,7 +160,11 @@
 }
 
 .dead {
-	background: #b9b2a2;
+	background: #d6cfbf;
+}
+
+:root[data-tema="oscuro"] .dead {
+	background: #4a443d;
 }
 
 .dead .face {

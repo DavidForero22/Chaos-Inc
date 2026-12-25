@@ -1,9 +1,18 @@
 /* Un rival: su personaje sentado y, delante, su cartel de mesa */
 .rival {
+	--placa-rival: #a9c4ce;
+	--canto-rival: #5f7780;
+	--reflejo: #fff8;
 	--figura: calc(176 * var(--u));
 	--asoma: calc(132 * var(--u));
 	position: relative;
 	width: calc(212 * var(--u));
+}
+
+:root[data-tema="oscuro"] .rival {
+	--placa-rival: #3d525d;
+	--canto-rival: #22303a;
+	--reflejo: #ffffff1a;
 }
 
 .figure {
@@ -28,10 +37,10 @@
 	padding: calc(6 * var(--u)) calc(11 * var(--u)) calc(7 * var(--u));
 	border: calc(4 * var(--u)) solid var(--ar-negro);
 	background:
-		linear-gradient(105deg, #fff0 20%, #fff8 21% 30%, #fff0 31% 36%, #fff7 37% 40%, #fff0 41%),
-		var(--placa, #a9c4ce);
+		linear-gradient(105deg, #fff0 20%, var(--reflejo) 21% 30%, #fff0 31% 36%, var(--reflejo) 37% 40%, #fff0 41%),
+		var(--placa, var(--placa-rival));
 	box-shadow:
-		0 calc(7 * var(--u)) 0 var(--canto, #5f7780),
+		0 calc(7 * var(--u)) 0 var(--canto, var(--canto-rival)),
 		0 calc(7 * var(--u)) 0 calc(4 * var(--u)) var(--ar-negro);
 	transition: background-color 0.2s;
 }
@@ -101,13 +110,19 @@
 }
 
 .perk {
+	--cromo: var(--ar-hueso);
 	position: relative;
 	width: calc(32 * var(--u));
 	height: calc(29 * var(--u));
 	padding: 0;
 	border: calc(2 * var(--u)) solid var(--ar-negro);
-	background: var(--ar-hueso);
+	background: var(--cromo);
 	cursor: help;
+}
+
+:root[data-tema="oscuro"] .perk {
+	/* Los dibujos de las pasivas llevan tinta negra */
+	--cromo: #d9cfba;
 }
 
 /* Zona de toque más grande que el dibujo */
@@ -228,7 +243,7 @@
 }
 
 .fired:not(.valid) .plate {
-	background: #77716a;
+	background: #6b655e;
 	box-shadow: none;
 	color: #f3ead6;
 }
@@ -254,7 +269,7 @@
 		padding: calc(3 * var(--u)) calc(7 * var(--u));
 		border-width: calc(3 * var(--u));
 		box-shadow:
-			0 calc(4 * var(--u)) 0 var(--canto, #5f7780),
+			0 calc(4 * var(--u)) 0 var(--canto, var(--canto-rival)),
 			0 calc(4 * var(--u)) 0 calc(3 * var(--u)) var(--ar-negro);
 	}
 

@@ -1,5 +1,6 @@
 .sheet {
 	--tipo: #455a64;
+	--lamina: var(--ar-superficie);
 	position: absolute;
 	top: 84px;
 	right: 36px;
@@ -8,7 +9,16 @@
 	border-top: 10px solid var(--tipo);
 }
 
+:root[data-tema="oscuro"] .sheet {
+	--tipo: #7d98a5;
+	--lamina: #d9cfba;
+}
+
 .attack {
+	--tipo: var(--ar-sello);
+}
+
+:root[data-tema="oscuro"] .attack {
 	--tipo: var(--ar-sello);
 }
 
@@ -16,12 +26,24 @@
 	--tipo: #2e7d32;
 }
 
+:root[data-tema="oscuro"] .heal {
+	--tipo: #6fae5f;
+}
+
 .perk {
+	--tipo: #f9a825;
+}
+
+:root[data-tema="oscuro"] .perk {
 	--tipo: #f9a825;
 }
 
 .chaotic {
 	--tipo: #a21caf;
+}
+
+:root[data-tema="oscuro"] .chaotic {
+	--tipo: #d065dd;
 }
 
 .head {
@@ -60,7 +82,7 @@
 	justify-content: center;
 	padding: 1rem;
 	border: 4px solid var(--tipo);
-	background: var(--ar-superficie);
+	background: var(--lamina);
 }
 
 .art img {

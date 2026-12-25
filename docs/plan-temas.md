@@ -2,7 +2,7 @@
 
 Plan para que la web tenga un tema claro («oficina de día») y uno oscuro («oficina de noche»), y para conectar el selector que ya aparece apagado en Configuración.
 
-> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. **Estado:** fases 1, 2 y 3 hechas; sigue la fase 4.
+> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. **Estado:** fases 1 a 4 hechas; sigue la fase 5.
 > Diseño de referencia: [lienzo con las pantallas en los dos temas](https://claude.ai/artifact/Ya4LSFYKMipgX71x5hUpea) (privado). Sus valores están en el [anexo](#anexo-estilos-del-prototipo), así que el plan no depende de él.
 
 ---
@@ -165,13 +165,15 @@ Medido con capturas a 1440 y 390 px, comparando cada texto con los píxeles que 
 
 ### Fase 4 · Gráficas y partida
 
-- [ ] Reunir en un archivo los colores, la fuente y la ficha emergente que hoy se repiten en las cinco [gráficas](../frontend/src/components/profile/stats/graphs). Pasarán a leer el tema activo y a redibujarse al cambiarlo. Sus textos para lectores de pantalla no cambian.
-- [ ] Sala de espera y sus dibujos ([`MeetingRoomScene`](../frontend/src/components/lobby/MeetingRoomScene.tsx), 51 colores): bajar la luz de la escena, no redibujarla.
-- [ ] Mesa: pared, ventana de noche, tablero con luz cálida y placas de los rivales.
-- [ ] Las cartas se quedan en crema algo atenuado. El aviso «Tu turno» y el botón principal conservan el amarillo.
-- [ ] Ventanas de la partida: registro, guía de iconos, reto de suerte, abandono, muerte y final.
+- [x] Reunir en un archivo los colores, la fuente y la ficha emergente que hoy se repiten en las cinco [gráficas](../frontend/src/components/profile/stats/graphs). Pasarán a leer el tema activo y a redibujarse al cambiarlo. Sus textos para lectores de pantalla no cambian.
+- [x] Sala de espera y sus dibujos ([`MeetingRoomScene`](../frontend/src/components/lobby/MeetingRoomScene.tsx), 51 colores): bajar la luz de la escena, no redibujarla.
+- [x] Mesa: pared, ventana de noche, tablero con luz cálida y placas de los rivales.
+- [x] Las cartas se quedan en crema algo atenuado. El aviso «Tu turno» y el botón principal conservan el amarillo.
+- [x] Ventanas de la partida: registro, guía de iconos, reto de suerte, abandono, muerte y final.
 
 **Hecho cuando:** se puede jugar una partida completa en oscuro y se distinguen turno, vida, alcance, rol y cartas desactivadas igual que en claro.
+
+Las gráficas comparten colores, letra y ficha emergente en `chartTheme.ts` y se redibujan al cambiar de tema. La ventana «¿Te vas de la partida?» imita un Windows antiguo y no cambia.
 
 ### Fase 5 · Administración, inicio y activación
 

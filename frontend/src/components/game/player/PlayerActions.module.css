@@ -45,6 +45,11 @@
 	cursor: not-allowed;
 }
 
+:root[data-tema="oscuro"] .button:disabled {
+	background: #4a443d;
+	color: #b9ae9b;
+}
+
 .main {
 	background: var(--amarillo);
 	color: var(--ar-negro);

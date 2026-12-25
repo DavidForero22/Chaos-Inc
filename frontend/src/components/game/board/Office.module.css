@@ -2,12 +2,18 @@
    mengua con la pantalla, así la mesa conserva sus proporciones en cualquier tamaño. */
 .office {
 	--rojo-texto: #a01c15;
-	--pared: #a5b9c1;
-	--color-suelo: #66767c;
-	--zocalo: #7f959e;
-	--tablero: #764b38;
-	--tablero-canto: #2c1a12;
-	--tablero-filo: #935f48;
+	--pared: #c3d5db;
+	--color-suelo: #8b9da3;
+	--zocalo: #9fb5bd;
+	--tablero: #94614a;
+	--tablero-canto: #4a2d20;
+	--tablero-filo: #b37a60;
+	--cielo: #d6e6ea;
+	--ciudad: #8ea9b4;
+	--persiana: #efe7d2;
+	/* De noche, la lámpara alumbra la mesa y algo de la pared */
+	--luz-pared: none;
+	--luz-mesa: none;
 	/* Ancho de la mesa: toda la pantalla menos el panel de pruebas, si está abierto */
 	--ancho: calc(100vw - var(--panel));
 	--u: min(var(--ancho) / 1366, 100dvh / 768);
@@ -30,9 +36,24 @@
 	margin-left: var(--panel);
 	height: 100dvh;
 	overflow: hidden;
-	background: var(--ar-grano), var(--pared);
+	background: var(--luz-pared), var(--ar-grano), var(--pared);
 	color: var(--ar-rotulo);
 	font: 400 var(--letra) / 1.2 var(--normal);
+}
+
+:root[data-tema="oscuro"] .office {
+	--rojo-texto: #ff9487;
+	--pared: #27343d;
+	--color-suelo: #1a2125;
+	--zocalo: #36454e;
+	--tablero: #5c3a2b;
+	--tablero-canto: #1a0f0a;
+	--tablero-filo: #7d503c;
+	--cielo: #16222f;
+	--ciudad: #2f4353;
+	--persiana: #8c8371;
+	--luz-pared: radial-gradient(ellipse 60% 70% at 50% 55%, rgba(255, 200, 120, 0.12), transparent);
+	--luz-mesa: radial-gradient(ellipse at 50% 45%, rgba(255, 196, 110, 0.3), rgba(10, 5, 2, 0.5) 78%);
 }
 
 .floor {
@@ -60,7 +81,7 @@
 	height: calc(var(--mesa-alto) * var(--u));
 	border: var(--trazo) solid var(--ar-negro);
 	border-radius: 50%;
-	background: var(--ar-fibra), var(--tablero);
+	background: var(--luz-mesa), var(--ar-fibra), var(--tablero);
 	box-shadow: 0 calc(24 * var(--u)) 0 var(--tablero-canto), 0 calc(24 * var(--u)) 0 var(--trazo) var(--ar-negro);
 }
 
@@ -87,6 +108,10 @@
 .chart {
 	left: 60.5%;
 	translate: -50% 0;
+}
+
+:root[data-tema="oscuro"] .chart {
+	filter: brightness(0.62);
 }
 
 /* --- Botones de arriba y datos de la partida --- */

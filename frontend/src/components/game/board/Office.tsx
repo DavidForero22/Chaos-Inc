@@ -17,10 +17,10 @@ export function Office({ label, children }: OfficeProps) {
 			<h1 className="sr-only">{label}</h1>
 			<div aria-hidden="true">
 				<svg className={styles.window} viewBox="0 0 150 116" stroke="#12100f" strokeWidth="5" strokeLinejoin="round">
-					<path d="M4 4h142v102H4z" fill="#d6e6ea" />
-					<path d="M8 104V72h22V56h24v28h20V48h26v40h18V66h24v38z" fill="#8ea9b4" stroke="none" />
+					<path d="M4 4h142v102H4z" fill="var(--cielo)" />
+					<path d="M8 104V72h22V56h24v28h20V48h26v40h18V66h24v38z" fill="var(--ciudad)" stroke="none" />
 					<path d="M75 4v102M4 40h142" fill="none" />
-					<path d="M6 13h138M6 22h138M6 31h138" stroke="#efe7d2" strokeWidth="6" />
+					<path d="M6 13h138M6 22h138M6 31h138" stroke="var(--persiana)" strokeWidth="6" />
 					<path d="M-2 110h154" strokeWidth="8" />
 				</svg>
 				<svg className={styles.chart} viewBox="0 0 134 116" stroke="#12100f" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" fill="none">

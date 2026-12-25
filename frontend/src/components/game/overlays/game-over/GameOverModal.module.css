@@ -93,6 +93,10 @@
 	border: 2px solid var(--ar-tinta);
 }
 
+:root[data-tema="oscuro"] .photo {
+	filter: brightness(0.88);
+}
+
 .verdict {
 	order: 3;
 	position: relative;
@@ -169,6 +173,10 @@
 	font: 700 1.15rem / 1 var(--ar-titulo);
 	cursor: pointer;
 	transition: background 0.15s, color 0.15s;
+}
+
+:root[data-tema="oscuro"] .readBtn {
+	--ar-marca: rgba(226, 190, 48, 0.32);
 }
 
 .readBtn:hover {
@@ -269,6 +277,10 @@
 
 .staff .me {
 	background: rgba(255, 243, 92, 0.6);
+}
+
+:root[data-tema="oscuro"] .staff .me {
+	background: rgba(226, 190, 48, 0.24);
 }
 
 .face {

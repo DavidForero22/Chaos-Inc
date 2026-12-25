@@ -16,6 +16,11 @@
 	transition: translate 0.15s ease;
 }
 
+:root[data-tema="oscuro"] .card {
+	/* Papel algo atenuado: los dibujos son para fondo claro */
+	--ar-hueso: #e2d8c2;
+}
+
 .name {
 	flex: none;
 	display: grid;
@@ -77,7 +82,12 @@
 
 .chaotic {
 	--tipo: #9a1fae;
-	background: linear-gradient(115deg, #ffd9d6, #fff0c2 30%, #dff5d5 50%, #d3f0f5 72%, #ead9f8);
+	--brillo: linear-gradient(115deg, #ffd9d6, #fff0c2 30%, #dff5d5 50%, #d3f0f5 72%, #ead9f8);
+	background: var(--brillo);
+}
+
+:root[data-tema="oscuro"] .chaotic {
+	--brillo: linear-gradient(115deg, #e6c0bd, #e6d8ae 30%, #c8debe 50%, #bdd9de 72%, #d3c3e0);
 }
 
 /* --- Estados --- */
@@ -101,8 +111,13 @@
 /* Sin transparencias: con las cartas solapadas se vería la de debajo */
 .off {
 	--tipo: #77716a;
-	background: #b9b2a2;
+	--apagada: #b9b2a2;
+	background: var(--apagada);
 	cursor: not-allowed;
+}
+
+:root[data-tema="oscuro"] .off {
+	--apagada: #a39c8d;
 }
 
 .off .art,

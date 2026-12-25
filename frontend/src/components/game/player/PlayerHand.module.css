@@ -61,6 +61,7 @@
 	max-width: calc(420 * var(--u));
 	padding: calc(28 * var(--u));
 	border: 3px dashed #c9d3d6;
+	background: rgba(18, 16, 15, 0.6);
 	color: var(--ar-papel-fijo);
 	font: 400 calc(26 * var(--u)) / 1.1 var(--rotulo);
 	text-align: center;

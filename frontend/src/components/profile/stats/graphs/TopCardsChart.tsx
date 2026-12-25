@@ -1,27 +1,9 @@
 // src/components/profile/graphs/TopCardsChart.tsx
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
+import { FONT, FONT_LG, FONT_SM, FONT_XS, chartBase, chartTooltip, useChartColors } from "./chartTheme";
 import styles from "../GraphsProfile.module.css";
 import { t } from "../../../../i18n";
-
-const FONT = "'Courier New', Courier, monospace";
-const FONT_SM = 11;
-const FONT_XS = 10;
-const FONT_LG = 13;
-const FONT_TT = 13;
-const C = { navy: "#1e3a8a", dark: "#2b2b2b", muted: "#6b7280" };
-
-const TOOLTIP_CSS = `
-  font-family: Courier New, Courier, monospace;
-  font-size: ${FONT_TT}px;
-  font-weight: 700;
-  color: #2b2b2b;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-  border: 1.5px solid #2b2b2b !important;
-  border-radius: 0 !important;
-  padding: 10px 14px !important;
-  line-height: 1.7;
-`;
 
 interface TopCardsChartProps {
 	topCards: { id: number; name: string; count: number }[];
@@ -36,27 +18,24 @@ function topCardsDescription(cards: TopCardsChartProps["topCards"]) {
 }
 
 export default function TopCardsChart({ topCards }: TopCardsChartProps) {
+	const C = useChartColors();
 	const option: EChartsOption = {
-		backgroundColor: "transparent",
-		textStyle: { fontFamily: FONT, color: C.dark, fontSize: FONT_SM },
+		...chartBase(C),
 		tooltip: {
 			trigger: "axis",
-			axisPointer: { type: "shadow" },
+			axisPointer: { type: "shadow", shadowStyle: { color: C.pointer } },
 			formatter: (params: any) => {
 				const p = params[0];
 				return t("profile:topCardsChart.detalle", { name: p.name, count: p.value });
 			},
-			confine: false,
-			appendToBody: true,
-			textStyle: { fontFamily: FONT, fontSize: FONT_TT, color: C.dark },
-			extraCssText: TOOLTIP_CSS,
+			...chartTooltip(C),
 		},
 		grid: { top: 8, bottom: 36, left: 150, right: 56 },
 		xAxis: {
 			type: "value",
 			minInterval: 1,
 			axisLabel: { fontSize: FONT_XS, fontFamily: FONT, color: C.muted },
-			splitLine: { lineStyle: { color: "rgba(43,43,43,0.1)" } },
+			splitLine: { lineStyle: { color: C.line } },
 		},
 		yAxis: {
 			type: "category",
@@ -65,7 +44,7 @@ export default function TopCardsChart({ topCards }: TopCardsChartProps) {
 				fontSize: FONT_SM,
 				fontWeight: 900,
 				fontFamily: FONT,
-				color: C.dark,
+				color: C.ink,
 				width: 140,
 				overflow: "truncate",
 			},
@@ -85,7 +64,7 @@ export default function TopCardsChart({ topCards }: TopCardsChartProps) {
 						fontSize: FONT_LG,
 						fontWeight: 900,
 						fontFamily: FONT,
-						color: C.dark,
+						color: C.ink,
 					},
 					itemStyle: { color: C.navy },
 				})),

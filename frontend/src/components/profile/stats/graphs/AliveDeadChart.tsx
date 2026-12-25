@@ -1,26 +1,9 @@
 // src/components/profile/graphs/AliveDeadChart.tsx
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
+import { FONT, FONT_LG, FONT_SM, chartBase, chartTooltip, useChartColors } from "./chartTheme";
 import styles from "../GraphsProfile.module.css";
 import { t } from "../../../../i18n";
-
-const FONT = "'Courier New', Courier, monospace";
-const FONT_SM = 11;
-const FONT_LG = 13;
-const FONT_TT = 13;
-const C = { navy: "#1e3a8a", red: "#b91c1c", dark: "#2b2b2b" };
-
-const TOOLTIP_CSS = `
-  font-family: Courier New, Courier, monospace;
-  font-size: ${FONT_TT}px;
-  font-weight: 700;
-  color: #2b2b2b;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-  border: 1.5px solid #2b2b2b !important;
-  border-radius: 0 !important;
-  padding: 10px 14px !important;
-  line-height: 1.7;
-`;
 
 interface AliveDeadChartProps {
 	aliveDeadData: { alive: number; dead: number };
@@ -38,17 +21,14 @@ export default function AliveDeadChart({
 	aliveDeadData,
 	totalGames,
 }: AliveDeadChartProps) {
+	const C = useChartColors();
 	const option: EChartsOption = {
-		backgroundColor: "transparent",
-		textStyle: { fontFamily: FONT, color: C.dark, fontSize: FONT_SM },
+		...chartBase(C),
 		tooltip: {
 			trigger: "item",
 			formatter: (params: any) =>
 				t("profile:aliveDeadChart.detalle", { name: params.name, count: params.value, percent: params.percent }),
-			confine: false,
-			appendToBody: true,
-			textStyle: { fontFamily: FONT, fontSize: FONT_TT, color: C.dark },
-			extraCssText: TOOLTIP_CSS,
+			...chartTooltip(C),
 		},
 		legend: {
 			top: "8%",
@@ -58,7 +38,7 @@ export default function AliveDeadChart({
 			textStyle: {
 				fontSize: FONT_SM,
 				fontFamily: FONT,
-				color: C.dark,
+				color: C.ink,
 				fontWeight: 700,
 			},
 		},
@@ -75,7 +55,7 @@ export default function AliveDeadChart({
 					fontSize: FONT_SM,
 					fontFamily: FONT,
 					fontWeight: 900,
-					color: C.dark,
+					color: C.ink,
 				},
 				labelLine: { length: 10, length2: 8 },
 				emphasis: { label: { fontSize: FONT_LG } },
