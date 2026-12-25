@@ -237,7 +237,7 @@ The `Friendship` model is returned as is:
 | --- | --- |
 | State and API calls | `store/auth/useFriendsStore.ts` |
 | Store access from components | `hooks/auth/useFriends.ts` |
-| Profile actions with toasts and reloads | `hooks/profile/useFriendActions.ts` |
+| Profile actions with toasts and reloads | `store/profile/profileStoreActions.ts` |
 | "Add" / "remove friend" buttons and request inbox | `components/profile/information/UserNameAndActions.tsx` |
 | Inbox with **incoming** and **outgoing** tabs | `components/profile/information/FriendRequestsModal.tsx` |
 | Friend list in the profile | `components/profile/information/FriendList.tsx` |

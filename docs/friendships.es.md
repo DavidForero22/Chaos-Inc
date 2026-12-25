@@ -238,7 +238,7 @@ Devuelve el modelo `Friendship` tal cual:
 | --- | --- |
 | Estado y llamadas a la API | `store/auth/useFriendsStore.ts` |
 | Acceso al *store* desde componentes | `hooks/auth/useFriends.ts` |
-| Acciones del perfil con avisos (*toasts*) y recargas | `hooks/profile/useFriendActions.ts` |
+| Acciones del perfil con avisos (*toasts*) y recargas | `store/profile/profileStoreActions.ts` |
 | Botones «agregar» / «eliminar amigo» y bandeja de solicitudes | `components/profile/information/UserNameAndActions.tsx` |
 | Bandeja con pestañas **entrantes** y **salientes** | `components/profile/information/FriendRequestsModal.tsx` |
 | Lista de amigos del perfil | `components/profile/information/FriendList.tsx` |

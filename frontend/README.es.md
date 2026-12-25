@@ -107,7 +107,7 @@ frontend/
 │   ├── pages/                # Una por ruta: MainMenu, Rooms, GameBoard, Profile, Admin,
 │   │   ├── errors/           #   Leaderboard, info (cómo jugar, saber más) y páginas de error
 │   │   └── …
-│   ├── layouts/              # NotebookLayout (libreta), WallLayout, ErrorLayout, overlay animado
+│   ├── layouts/              # NotebookLayout (libreta), ErrorLayout, overlay animado
 │   ├── components/
 │   │   ├── game/             # Tablero: board, player, overlays (modales), ui, debug
 │   │   ├── lobby/            # Gestor global de sala, sala de espera, modales de acceso
@@ -255,7 +255,7 @@ En `sessionStorage`, `intro-vista` evita repetir la animación de inicio durante
 - **Tailwind CSS 4** (plugin `@tailwindcss/vite`) para utilidades y **CSS Modules** (`*.module.css`) para los componentes con diseño complejo (tablero, cartas, modales).
 - Tipografía manuscrita **Kalam** (Google Fonts) y estética *bureaucratic-punk*: libreta, papel, sellos y madera. Las páginas principales comparten `NotebookLayout`.
 - El tablero está pensado en **horizontal** (*landscape-first*) y las pantallas portátiles tienen ajustes específicos.
-- Se ha cuidado la accesibilidad (etiquetas ARIA, `useFocusTrap` en modales, navegación con teclado).
+- Se ha cuidado la accesibilidad (etiquetas ARIA, `useDialogFocus` en modales, navegación con teclado).
 
 ---
 

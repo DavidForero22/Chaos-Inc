@@ -640,7 +640,7 @@ Otros: `401` con `"Token no autorizado o caducado."` (sin `game_token` válido),
 | Eventos de la partida y aviso de desconexión | `hooks/game/network/useGameSockets.ts` |
 | Aviso de salida al cerrar la pestaña | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
 | Acciones del jugador | `store/game/useGameActions.ts` |
-| Temporizadores y pausas | `hooks/game/core/useGameTimers.ts`, `hooks/game/network/useReconnectionTimers.ts` |
+| Temporizadores y pausas | `hooks/game/core/useGameTimers.ts` |
 
 Puntos a tener en cuenta:
 

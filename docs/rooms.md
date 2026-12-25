@@ -601,7 +601,7 @@ Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tr
 | Match events and disconnection report | `hooks/game/network/useGameSockets.ts` |
 | Leave on tab close | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
 | Player actions | `store/game/useGameActions.ts` |
-| Timers and pauses | `hooks/game/core/useGameTimers.ts`, `hooks/game/network/useReconnectionTimers.ts` |
+| Timers and pauses | `hooks/game/core/useGameTimers.ts` |
 
 - The **client timer is only visual**; the server decides when a turn expires.
 - Every action locks the interface until the response arrives.
