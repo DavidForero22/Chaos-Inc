@@ -7,13 +7,9 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    /** La API no tiene portada: solo responde en sus rutas */
+    public function test_la_raiz_de_la_api_no_muestra_nada(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->get('/')->assertNotFound();
     }
 }

@@ -22,50 +22,8 @@ const preloadBoot = (): Plugin => ({
 	},
 });
 
-/** Páginas a las que se suele llegar desde fuera */
-const ENTRY_PAGES: Record<string, string> = {
-	"/": "MainMenuPage",
-	"/rooms": "RoomsPage",
-	"/leaderboard": "LeaderboardPage",
-	"/how-to-play": "HowToPlayPage",
-	"/know-more": "KnowMorePage",
-};
-
-/**
- * Pide el código de la página de entrada a la vez que el de la web, sin ejecutarlo.
- * Sin esto no se pide hasta que App.tsx arranca: otro viaje de red.
- */
-const preloadPage = (): Plugin => ({
-	name: "preload-page",
-	transformIndexHtml: {
-		order: "post",
-		handler(html, { bundle }) {
-			if (!bundle) return;
-			const filesOf = (page: string) => {
-				const files = new Set<string>();
-				const visit = (fileName: string) => {
-					const chunk = bundle[fileName];
-					if (chunk?.type !== "chunk" || files.has(fileName)) return;
-					files.add(fileName);
-					chunk.viteMetadata?.importedCss.forEach((css) => files.add(css));
-					chunk.imports.forEach(visit);
-				};
-				const entry = Object.values(bundle).find((file) => file.type === "chunk" && file.name === page);
-				if (entry) visit(entry.fileName);
-				return [...files].filter((file) => !html.includes(file));
-			};
-			const pages = Object.fromEntries(Object.entries(ENTRY_PAGES).map(([path, page]) => [path, filesOf(page)]));
-			return [{
-				tag: "script",
-				children: `for (const f of (${JSON.stringify(pages)})[location.pathname] || []) { const l = document.createElement("link"); l.crossOrigin = ""; if (f.endsWith(".css")) { l.rel = "preload"; l.as = "style"; } else l.rel = "modulepreload"; l.href = "/" + f; document.head.append(l); }`,
-				injectTo: "head",
-			}];
-		},
-	},
-});
-
 export default defineConfig({
-	plugins: [react(), tailwindcss(), preloadBoot(), preloadPage()],
+	plugins: [react(), tailwindcss(), preloadBoot()],
 	server: {
 		watch: {
 			usePolling: true,
@@ -74,6 +32,8 @@ export default defineConfig({
 		strictPort: true,
 	},
 	build: {
+		// Lo lee scripts/prerender.ts
+		manifest: true,
 		rollupOptions: {
 			output: {
 				// Dividir el código en archivos separados

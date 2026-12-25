@@ -6,6 +6,7 @@ services:
       context: ./
       dockerfile: ./docker/Dockerfile.prod
       args:
+        - VITE_SITE_URL=${FRONTEND_URL}
         - VITE_API_URL=${API_URL}
         - VITE_REVERB_APP_KEY=${REVERB_APP_KEY}
         - VITE_REVERB_HOST=${DOMAIN}

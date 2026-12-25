@@ -17,10 +17,10 @@ import { Toast } from "./components/ui/Toast/Toast.tsx";
 import { GlobalRoomManager } from "./components/lobby/GlobalRoomManager.tsx";
 import RoomJoinInterceptor from "./components/lobby/RoomJoinInterceptor.tsx";
 import RouteChange from "./components/ui/RouteChange.tsx";
+import { TEXT_PAGES } from "./pages/textPages.ts";
 
 // -- IMPORTACIONES PEREZOSAS --
 // Solo se descargarán cuando el usuario intente acceder a esa ruta
-const MainMenuPage = lazy(() => import("./pages/MainMenuPage.tsx"));
 const LeaderboardPage = lazy(() => import("./pages/leaderboard/LeaderboardPage.tsx"));
 const RoomsPage = lazy(() => import("./pages/rooms/RoomsPage.tsx"));
 const GameBoardPage = lazy(() => import("./pages/GameBoardPage.tsx"));
@@ -30,15 +30,7 @@ const PublicProfilePage = lazy(
 	() => import("./pages/profile/PublicProfilePage.tsx"),
 );
 const AdminPage = lazy(() => import("./pages/AdminPage.tsx"));
-const HowToPlayPage = lazy(() => import("./pages/info/HowToPlayPage.tsx"));
-const KnowMorePage = lazy(() => import("./pages/info/KnowMorePage.tsx"));
 const SecretRoomPage = lazy(() => import("./pages/info/SecretRoomPage.tsx"));
-
-// Páginas legales
-const LegalNoticePage = lazy(() => import("./pages/legal/LegalNoticePage.tsx"));
-const PrivacyPage = lazy(() => import("./pages/legal/PrivacyPage.tsx"));
-const RulesPage = lazy(() => import("./pages/legal/RulesPage.tsx"));
-const AccessibilityPage = lazy(() => import("./pages/legal/AccessibilityPage.tsx"));
 
 // Páginas de Error (Lazy)
 const RoomNotFoundPage = lazy(
@@ -84,18 +76,15 @@ function App() {
 				<Routes>
 					{/* ── Rutas con el diseño de libreta ── */}
 					<Route element={<NotebookLayout />}>
-						<Route path="/" element={<MainMenuPage />} />
+						{/* Portada, manual, «Saber más» y páginas legales */}
+						{Object.entries(TEXT_PAGES).map(([path, { Page }]) => (
+							<Route key={path} path={path} element={<Page />} />
+						))}
 						<Route path="/rooms" element={<RoomsPage />} />
 						<Route path="/leaderboard" element={<LeaderboardPage />} />
 						<Route path="/profile" element={<ProfilePage />} />
 						<Route path="/profile/:userId" element={<PublicProfilePage />} />
-						<Route path="/how-to-play" element={<HowToPlayPage />} />
-						<Route path="/know-more" element={<KnowMorePage />} />
 						<Route path="/archivo" element={<SecretRoomPage />} />
-						<Route path="/legal" element={<LegalNoticePage />} />
-						<Route path="/privacy" element={<PrivacyPage />} />
-						<Route path="/rules" element={<RulesPage />} />
-						<Route path="/accessibility" element={<AccessibilityPage />} />
 
 						{/* ── Páginas de Error Explícitas ── */}
 						<Route path="/room-not-found" element={<RoomNotFoundPage />} />

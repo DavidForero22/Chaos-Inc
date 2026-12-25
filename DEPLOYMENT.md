@@ -113,6 +113,7 @@ cd Chaos-Inc
 
 - Change every password (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`) to strong, unique values.
 - If you use a real domain, set `DOMAIN`, `API_URL` and `FRONTEND_URL`.
+- The site uses that domain in the sitemap, canonical links and share previews. It is written at build time: if it changes, rebuild the `frontend` image.
 - If you deploy on a single server without HTTPS you can keep `localhost`, although this is **not recommended in production**.
 
 ### 2.2. Backend

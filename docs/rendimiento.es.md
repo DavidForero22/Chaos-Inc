@@ -9,8 +9,16 @@ Medido con Lighthouse (móvil, 4G lenta simulada) sobre las imágenes de producc
 | Clasificación | 93 | 4,2 s | 3,2 s | 514 KB | 325 KB |
 | Cómo jugar | 89 | 4,9 s | 3,5 s | 775 KB | 451 KB |
 
-El LCP varía unas décimas entre mediciones. El objetivo de Google es 2,5 s; bajar de ahí pediría generar el HTML
-de estas páginas en el servidor o al compilar, porque ahora no hay texto hasta que arranca React.
+El LCP varía unas décimas entre mediciones. El objetivo de Google es 2,5 s.
+
+El 25/12/2026 las páginas de texto pasaron a llevar su contenido escrito en el HTML ([seo.es.md](seo.es.md)). Lighthouse
+estima los tiempos y no lo refleja; con la red y el procesador frenados de verdad (LCP, dos mediciones por página):
+
+| Página | Antes | Después |
+|---|---|---|
+| Portada | 3,1-3,6 s | 2,6 s |
+| Cómo jugar | 2,9-3,0 s | 2,2 s |
+| Saber más | 3,2 s | 2,1 s |
 
 ## Límites
 
@@ -41,5 +49,5 @@ Hay que hacerlo sobre la versión compilada (`docker/Dockerfile.prod`), no sobre
 - **Imágenes:** en WebP, con `width` y `height`, y `loading="lazy"` si no se ven al entrar. Las que cambien deben
   cambiar también de nombre: el navegador las guarda seis meses.
 - **Gráficas y conexión en directo:** se descargan solo al abrir las estadísticas o al entrar en Salas o una partida.
-- **Páginas de entrada:** `vite.config.ts` (`ENTRY_PAGES`) adelanta la descarga de su código.
+- **Páginas de entrada:** `frontend/scripts/prerender.ts` adelanta la descarga de su código (`file` en `pages.ts`).
 - **Redis:** para buscar las claves de una sala, `App\Support\RoomKeys`; nunca `Redis::keys()`, que bloquea al resto.

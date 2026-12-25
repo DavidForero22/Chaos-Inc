@@ -113,6 +113,7 @@ Se necesitan **3 archivos `.env`**, uno por cada capa del proyecto. Cada carpeta
 
 - Cambia todas las contraseñas (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`) por valores fuertes y únicos.
 - Si usas un dominio real, ajusta `DOMAIN`, `API_URL` y `FRONTEND_URL`.
+- La web usa ese dominio en el sitemap, los enlaces canónicos y la vista previa al compartir. Se escribe al compilar: si cambia, hay que reconstruir la imagen de `frontend`.
 - Si despliegas en un mismo servidor sin HTTPS, puedes dejar `localhost`, aunque **no se recomienda en producción**.
 
 ### 2.2. Backend

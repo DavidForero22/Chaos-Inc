@@ -1,31 +1,27 @@
-// Título de cada página: el de la pestaña del navegador y el nombre de la zona principal
+// Título y datos de cada página, según la lista de data/app/pages.ts
+import { DEFAULT_DESCRIPTION, findPage, titleOf } from "../data/app/pages.ts";
 
-const TITLES: [RegExp, string][] = [
-	[/^\/$/, "Inicio"],
-	[/^\/rooms$/, "Salas"],
-	[/^\/rooms\//, "Entrando en la sala"],
-	[/^\/game\//, "Partida"],
-	[/^\/pruebas\/partida$/, "Banco de pruebas"],
-	[/^\/leaderboard$/, "Clasificación"],
-	[/^\/profile(\/|$)/, "Perfil"],
-	[/^\/how-to-play$/, "Cómo jugar"],
-	[/^\/know-more$/, "Saber más"],
-	[/^\/archivo$/, "Archivo"],
-	[/^\/legal$/, "Aviso legal"],
-	[/^\/privacy$/, "Privacidad y cookies"],
-	[/^\/rules$/, "Normas de uso"],
-	[/^\/accessibility$/, "Accesibilidad"],
-	[/^\/admin$/, "Administración"],
-	[/^\/room-not-found$/, "Sala no encontrada"],
-	[/^\/social-error$/, "Fallo de credenciales"],
-	[/^\/unauthorized$/, "Acceso denegado"],
-	[/^\/user-not-found$/, "Usuario no encontrado"],
-	[/^\/room-full$/, "Sala completa"],
-	[/^\/game-already-started$/, "Partida en curso"],
-	[/^\/already-in-another-room$/, "Ya estás en otra sala"],
-];
+export const pageName = (pathname: string) => findPage(pathname).name;
 
-export const pageName = (pathname: string) =>
-	TITLES.find(([path]) => path.test(pathname))?.[1] ?? "Página no encontrada";
+export const pageTitle = (pathname: string) => titleOf(findPage(pathname));
 
-export const pageTitle = (pathname: string) => `${pageName(pathname)} - Chaos Resources`;
+/** Al cambiar de página sin recargar, el <head> tiene que contar lo mismo que si se entrara directamente */
+export function updateHead(pathname: string) {
+	const page = findPage(pathname);
+	document.title = titleOf(page);
+	document.querySelector('meta[name="description"]')?.setAttribute("content", page.description ?? DEFAULT_DESCRIPTION);
+
+	document.querySelector('meta[name="robots"]')?.remove();
+	document.querySelector('link[rel="canonical"]')?.remove();
+	if (page.index) {
+		const canonical = document.createElement("link");
+		canonical.rel = "canonical";
+		canonical.href = window.location.origin + page.path;
+		document.head.append(canonical);
+	} else {
+		const robots = document.createElement("meta");
+		robots.name = "robots";
+		robots.content = "noindex";
+		document.head.append(robots);
+	}
+}

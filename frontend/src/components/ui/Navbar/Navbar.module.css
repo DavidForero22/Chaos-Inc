@@ -267,3 +267,9 @@
 		display: flex;
 	}
 }
+
+/* Con la sesión iniciada, el HTML inicial trae las pestañas de invitado: no se ven hasta que arranca la web */
+:global(html[data-sesion]:not([data-pagina])) .authGroup,
+:global(html[data-sesion]:not([data-pagina])) .mobileUserGroup {
+	visibility: hidden;
+}

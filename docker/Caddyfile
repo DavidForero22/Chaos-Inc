@@ -18,6 +18,8 @@
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
         Referrer-Policy "strict-origin-when-cross-origin"
+        # Los buscadores no tienen nada que guardar de la API
+        X-Robots-Tag "noindex"
         Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         -Server
         -X-Powered-By

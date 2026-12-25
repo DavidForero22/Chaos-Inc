@@ -5,18 +5,19 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { focusContent } from "../../utils/focusContent.ts";
-import { pageTitle } from "../../utils/pageTitle.ts";
+import { updateHead } from "../../utils/pageTitle.ts";
 
 export default function RouteChange() {
 	const { pathname } = useLocation();
 	const previous = useRef(pathname);
 
 	useEffect(() => {
-		document.title = pageTitle(pathname);
-		window.scrollTo(0, 0);
+		updateHead(pathname);
 
+		// Al entrar en la web no se toca: puede que ya se esté leyendo el texto que trae el HTML
 		if (previous.current === pathname) return;
 		previous.current = pathname;
+		window.scrollTo(0, 0);
 		// Con una ventana abierta, el foco es suyo
 		if (!document.activeElement?.closest("[role=dialog]")) focusContent();
 	}, [pathname]);

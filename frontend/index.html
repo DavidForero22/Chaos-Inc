@@ -8,6 +8,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- Título, descripción y datos para compartir: los de cada página los pone scripts/prerender.ts -->
   <title>Chaos Resources - La oficina es un campo de batalla</title>
   <meta name="description"
     content="Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?" />
@@ -18,8 +19,7 @@
   <meta property="og:title" content="Chaos Resources - La oficina es un campo de batalla" />
   <meta property="og:description"
     content="Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?" />
-  <meta property="og:url" content="https://chaosinc.monolook.dev" />
-  <meta property="og:image" content="https://chaosinc.monolook.dev/og-preview.jpg" />
+  <meta property="og:image" content="/og-preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
@@ -28,7 +28,7 @@
   <meta name="twitter:title" content="Chaos Resources - La oficina es un campo de batalla" />
   <meta name="twitter:description"
     content="Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?" />
-  <meta name="twitter:image" content="https://chaosinc.monolook.dev/og-preview.jpg" />
+  <meta name="twitter:image" content="/og-preview.jpg" />
   <meta name="twitter:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
 
   <!-- Animación de inicio (src/intro): una vez por sesión, y nunca al entrar directamente en una sala, una partida,
@@ -42,17 +42,9 @@
         && !/^\/(rooms\/.|game|pruebas|admin)/.test(location.pathname)
         && !/[?&]login=/.test(location.search)) document.documentElement.dataset.intro = "1";
       sessionStorage.setItem("intro-vista", "1");
+      // El HTML ya trae las pestañas de quien no ha entrado: se esconden si hay sesión (Navbar.module.css)
+      if (localStorage.getItem("user")) document.documentElement.dataset.sesion = "1";
     } catch (e) { /* sin almacenamiento no hay animación */ }
-    // La foto de la portada, desde ya: sin esto no se pide hasta que arranca la web (mismas medidas que MainMenuPage)
-    if (location.pathname === "/") {
-      const foto = document.createElement("link");
-      foto.rel = "preload";
-      foto.as = "image";
-      foto.fetchPriority = "high";
-      foto.setAttribute("imagesrcset", "/home/oswaldo-480.webp 480w, /home/oswaldo-800.webp 800w, /home/oswaldo.webp 1134w");
-      foto.setAttribute("imagesizes", "(max-width: 1050px) 92vw, 620px");
-      document.head.append(foto);
-    }
   </script>
 </head>
 
