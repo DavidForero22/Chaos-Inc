@@ -8,6 +8,8 @@ import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
 import { useRoomStore } from "../../../store/room/useRoomStore.ts";
 import { playSound } from "../../../utils/sounds.ts";
 import styles from "./DeathModal.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 interface DeathModalProps {
 	onClose: () => void;
@@ -43,43 +45,29 @@ export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
 				tabIndex={-1}
 			>
 				<div className={styles.head}>
-					<p className={styles.sender}>
-						Chaos Resources
-						<br />
-						Recursos Humanos
-					</p>
-					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-						Despedido
-					</span>
+					<p className={styles.sender}>{t("game:deathModal.chaosResources")}<br />{t("game:deathModal.recursosHumanos")}</p>
+					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">{t("game:deathModal.despedido")}</span>
 				</div>
 
-				<h2 id="death-title" className={styles.title}>
-					Has sido eliminado
-				</h2>
+				<h2 id="death-title" className={styles.title}>{t("game:deathModal.hasSidoEliminado")}</h2>
 
 				<p id="death-desc" className={styles.text}>
-					Tu contrato queda rescindido{deathRound > 0 && ` en la ronda ${deathRound}`}{" "}
 					{killerName ? (
-						<>
-							por decisión de <strong>{killerName}</strong>.
-						</>
+						<RichText
+							text={deathRound > 0 ? "game:deathModal.despedidaRonda" : "game:deathModal.despedida"}
+							values={{ killerName, round: deathRound }}
+							parts={[<strong />]}
+						/>
 					) : (
-						"por exceso de estrés."
-					)}{" "}
-					Deja la grapadora donde estaba.
+						t(deathRound > 0 ? "game:deathModal.despedidaRondaEstres" : "game:deathModal.despedidaEstres", { round: deathRound })
+					)}
 				</p>
 
 				<div className={styles.actions}>
-					<button type="button" className="ar-btn" onClick={onClose}>
-						Quedarme a mirar
-					</button>
-					<button type="button" className="ar-btn ar-btn--sec" onClick={handleLeaveGame}>
-						Irme de la partida
-					</button>
+					<button type="button" className="ar-btn" onClick={onClose}>{t("game:deathModal.quedarmeAMirar")}</button>
+					<button type="button" className="ar-btn ar-btn--sec" onClick={handleLeaveGame}>{t("game:deathModal.irmeDeLaPartida")}</button>
 				</div>
-				<p className={styles.hint}>
-					Si te vas, tu resultado se guarda igual cuando termine.
-				</p>
+				<p className={styles.hint}>{t("game:deathModal.siTeVasTuResultadoSe")}</p>
 			</div>
 		</div>
 	);

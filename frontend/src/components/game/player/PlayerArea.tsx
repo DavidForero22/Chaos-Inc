@@ -8,6 +8,7 @@ import { PlayerActions } from "./PlayerActions.tsx";
 import { PlayerHand } from "./PlayerHand.tsx";
 import { PlayerStats } from "./PlayerStats.tsx";
 import styles from "./PlayerArea.module.css";
+import { t } from "../../../i18n/index.ts";
 
 export function PlayerArea() {
 	const me = useGameStore((state) => state.gameData?.me);
@@ -22,7 +23,7 @@ export function PlayerArea() {
 	if (!me) return null;
 
 	return (
-		<section id="mi-lado" tabIndex={-1} aria-label="Área del Jugador" className={styles.area}>
+		<section id="mi-lado" tabIndex={-1} aria-label={t("game:playerArea.areaDelJugador")} className={styles.area}>
 			<PlayerStats me={me} />
 			<PlayerHand />
 			<PlayerActions />

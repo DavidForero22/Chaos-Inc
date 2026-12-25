@@ -1,6 +1,7 @@
 // src/components/rooms/CreateRoomFormFields.tsx
 import React from "react";
 import styles from "../ui/Modals/ModalLayout.module.css";
+import { t } from "../../i18n";
 
 interface FormData {
 	name: string;
@@ -46,14 +47,12 @@ export default function CreateRoomFormFields({
 					<label
 						className={`${styles.label} ${styles.labelFirst}`}
 						htmlFor="room-name"
-					>
-						Nombre de la Sala
-					</label>
+					>{t("rooms:createRoomFormFields.nombreDeLaSala")}</label>
 					<input
 						id="room-name"
 						className={styles.input}
 						type="text"
-						placeholder="Escribe el nombre..."
+						placeholder={t("rooms:createRoomFormFields.escribeElNombre")}
 						required
 						minLength={3}
 						maxLength={50}
@@ -71,7 +70,7 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>2.</span>
 				<div className={styles.fieldWrap}>
-					<span className={styles.label}>Privacidad</span>
+					<span className={styles.label}>{t("rooms:createRoomFormFields.privacidad")}</span>
 
 					<div
 						style={{
@@ -104,9 +103,7 @@ export default function CreateRoomFormFields({
 									color: "#393e42",
 									fontWeight: "bold",
 								}}
-							>
-								Sala Privada
-							</span>
+							>{t("rooms:createRoomFormFields.salaPrivada")}</span>
 						</label>
 						{/* Checkbox: Mantener Contraseña */}
 						{isEditing && formData.is_private && originalIsPrivate && (
@@ -136,9 +133,7 @@ export default function CreateRoomFormFields({
 										color: "#393e42",
 										fontWeight: "bold",
 									}}
-								>
-									Mantener contraseña
-								</span>
+								>{t("rooms:createRoomFormFields.mantenerContrasena")}</span>
 							</label>
 						)}{" "}
 					</div>
@@ -169,12 +164,12 @@ export default function CreateRoomFormFields({
 								onChange={(e) =>
 									setFormData({ ...formData, password: e.target.value })
 								}
-								aria-label="Contraseña de la sala"
+								aria-label={t("rooms:createRoomFormFields.contrasenaDeLaSala")}
 								aria-invalid={!!fieldErrors.password}
 								aria-describedby="room-password-error"
 							/>
 							{errorOf("password")}
-							<p className={styles.hint}>Mínimo 8 caracteres.</p>
+							<p className={styles.hint}>{t("rooms:createRoomFormFields.minimo8Caracteres")}</p>
 						</div>
 					)}
 				</div>
@@ -184,10 +179,8 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>3.</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="max-players">
-						Aforo Máximo Permitido:{" "}
-						<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
-							{`${formData.max_players} Jugadores`}
+					<label className={styles.label} htmlFor="max-players">{t("rooms:createRoomFormFields.aforoMaximoPermitido")}{" "}<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
+							{t("rooms:createRoomFormFields.jugadores", { count: formData.max_players })}
 						</span>
 					</label>
 					<input
@@ -211,11 +204,9 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>4.</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="turn-timeout">
-						Tiempo Límite de Turno:{" "}
-						<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
+					<label className={styles.label} htmlFor="turn-timeout">{t("rooms:createRoomFormFields.tiempoLimiteDeTurno")}{" "}<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
 							{/* Mostrar el valor en segundos */}
-							{`${formData.turn_timeout} Segundos`}
+							{t("rooms:createRoomFormFields.segundos", { count: formData.turn_timeout })}
 						</span>
 					</label>
 					<input
@@ -241,7 +232,7 @@ export default function CreateRoomFormFields({
 				<div className={styles.fieldRow}>
 					<span className={styles.annexNum}>5.</span>
 					<div className={styles.fieldWrap}>
-						<span className={styles.label}>Opciones de Administrador</span>
+						<span className={styles.label}>{t("rooms:createRoomFormFields.opcionesDeAdministrador")}</span>
 						<label
 							style={{
 								display: "flex",
@@ -265,18 +256,13 @@ export default function CreateRoomFormFields({
 									color: "#b45309",
 									fontWeight: "bold",
 								}}
-							>
-								Partida de Pruebas
-							</span>
+							>{t("rooms:createRoomFormFields.partidaDePruebas")}</span>
 						</label>
 						{formData.is_debug && (
 							<p
 								className={styles.hint}
 								style={{ color: "#b45309", marginTop: "6px" }}
-							>
-								Tendrás acceso al menú de depuración y aparecerán registros por
-								consola.
-							</p>
+							>{t("rooms:createRoomFormFields.tendrasAccesoAlMenuDeDepuracion")}</p>
 						)}
 					</div>
 				</div>

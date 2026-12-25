@@ -103,7 +103,7 @@ class FriendshipController extends Controller
 
         return isset($result['error'])
             ? response()->json(['message' => $result['error']], $result['status'])
-            : response()->json(['message' => 'Relación eliminada correctamente.']);
+            : response()->json(['message' => __('friends.relacion_eliminada_correctamente')]);
     }
 
     /**
@@ -115,6 +115,6 @@ class FriendshipController extends Controller
 
         return isset($result['error'])
             ? response()->json(['message' => $result['error']], $result['status'])
-            : response()->json(['message' => 'Solicitud cancelada correctamente.'], $result['status']);
+            : response()->json(['message' => __('friends.solicitud_cancelada_correctamente')], $result['status']);
     }
 }

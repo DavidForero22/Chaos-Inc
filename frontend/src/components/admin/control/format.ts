@@ -5,7 +5,7 @@ import type { ReportReason, WinnerKey } from "../../../types/admin";
 
 export const WINNER_LABELS: Record<WinnerKey, string> = {
 	boss: "Jefe",
-	secretary: "Secretariado",
+	secretary: "Secretario",
 	union: "Sindicato",
 	intern: "Becaria",
 	canceled: "Canceladas",

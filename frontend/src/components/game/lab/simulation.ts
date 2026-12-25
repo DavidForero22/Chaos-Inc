@@ -4,6 +4,7 @@
 // useNotificationStore), así que la mesa se pinta con sus componentes de verdad.
 
 import { create } from "zustand";
+import { CARD_NAMES } from "../../../data/game/cards";
 import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameActions } from "../../../store/game/useGameActions";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
@@ -74,13 +75,13 @@ export const useLabStore = create<LabState>((set) => ({
 type CardDef = Omit<CardInstance, "id">;
 
 const CARDS: Record<number, CardDef> = {
-	1: { card_id: 1, type: "attack", target: "opponent", base_name: "Ataque", name: "Ataque", description: "Inflige 1 punto de estrés a un oponente vivo dentro de tu rango de visión.", lore: "Al contable le cayó una grapadora en la cabeza.", image: "attack.png", icons: ["opponent", "attack"], category: "normal" },
-	2: { card_id: 2, type: "heal", target: "self", base_name: "Té", name: "Té", description: "Reduce tu propio estrés en 1 punto.", lore: "Tomas una taza de té entre todo el caos de la oficina.", image: "heal.png", icons: ["self", "heal"], category: "normal" },
-	3: { card_id: 3, type: "default", target: "self", base_name: "Evasión", name: "Evasión", description: "Evita un ataque contra ti.", lore: "Si lo piensas bien, los impuestos son un ataque contra tu persona.", image: "dodge.png", icons: ["self", "dodge"], category: "normal" },
-	4: { card_id: 4, type: "default", target: "opponent", base_name: "Robo", name: "Robo", description: "Roba una carta aleatoria de la mano de un oponente.", lore: "Pensaba que el nombre del tupper era el nombre del plato...", image: "steal.png", icons: ["opponent", "steal"], category: "normal" },
-	6: { card_id: 6, type: "default", target: "opponent", base_name: "Laxante", name: "Laxante", description: "Bloquea el siguiente turno de un rival. Tiene un 25% de probabilidad de evadir el bloqueo.", lore: "¡Código marrón, código marrón!", image: "block.png", icons: ["opponent", "block"], category: "normal" },
-	7: { card_id: 7, type: "attack", target: "opponents", base_name: "Inspección Sorpresa", name: "Inspección Sorpresa", description: "Ataca a todos los oponentes vivos a la vez.", lore: "Una presencia terrorífica ha entrado en la sala...", image: "multi_attack.png", icons: ["opponents", "attack"], category: "normal" },
-	8: { card_id: 8, type: "heal", target: "all", base_name: "Viernes de Cañas", name: "Viernes de Cañas", description: "Cura a todos los jugadores vivos 1 punto de estrés, tú incluido.", lore: "Sin tele y sin cerveza, todos pierden la cabeza.", image: "multi_heal.png", icons: ["all", "heal"], category: "normal" },
+	1: { card_id: 1, type: "attack", target: "opponent", get base_name() { return CARD_NAMES[1]; }, get name() { return CARD_NAMES[1]; }, description: "Inflige 1 punto de estrés a un oponente vivo dentro de tu rango de visión.", lore: "Al contable le cayó una grapadora en la cabeza.", image: "attack.png", icons: ["opponent", "attack"], category: "normal" },
+	2: { card_id: 2, type: "heal", target: "self", get base_name() { return CARD_NAMES[2]; }, get name() { return CARD_NAMES[2]; }, description: "Reduce tu propio estrés en 1 punto.", lore: "Tomas una taza de té entre todo el caos de la oficina.", image: "heal.png", icons: ["self", "heal"], category: "normal" },
+	3: { card_id: 3, type: "default", target: "self", get base_name() { return CARD_NAMES[3]; }, get name() { return CARD_NAMES[3]; }, description: "Evita un ataque contra ti.", lore: "Si lo piensas bien, los impuestos son un ataque contra tu persona.", image: "dodge.png", icons: ["self", "dodge"], category: "normal" },
+	4: { card_id: 4, type: "default", target: "opponent", get base_name() { return CARD_NAMES[4]; }, get name() { return CARD_NAMES[4]; }, description: "Roba una carta aleatoria de la mano de un oponente.", lore: "Pensaba que el nombre del tupper era el nombre del plato...", image: "steal.png", icons: ["opponent", "steal"], category: "normal" },
+	6: { card_id: 6, type: "default", target: "opponent", get base_name() { return CARD_NAMES[6]; }, get name() { return CARD_NAMES[6]; }, description: "Bloquea el siguiente turno de un rival. Tiene un 25% de probabilidad de evadir el bloqueo.", lore: "¡Código marrón, código marrón!", image: "block.png", icons: ["opponent", "block"], category: "normal" },
+	7: { card_id: 7, type: "attack", target: "opponents", get base_name() { return CARD_NAMES[7]; }, get name() { return CARD_NAMES[7]; }, description: "Ataca a todos los oponentes vivos a la vez.", lore: "Una presencia terrorífica ha entrado en la sala...", image: "multi_attack.png", icons: ["opponents", "attack"], category: "normal" },
+	8: { card_id: 8, type: "heal", target: "all", get base_name() { return CARD_NAMES[8]; }, get name() { return CARD_NAMES[8]; }, description: "Cura a todos los jugadores vivos 1 punto de estrés, tú incluido.", lore: "Sin tele y sin cerveza, todos pierden la cabeza.", image: "multi_heal.png", icons: ["all", "heal"], category: "normal" },
 };
 
 /** Frecuencia de cada carta en el mazo simulado */
@@ -249,7 +250,7 @@ const publish = () => {
 
 /* ───────────── Registro, avisos y efectos ───────────── */
 
-const log = (message: string) => useNotificationStore.getState().addLog(message);
+const log = (message: string) => useNotificationStore.getState().addLog(() => message, message.includes(me().name));
 const notify = (message: string, iconKey: string, type: "attack" | "heal" | "default" = "default") =>
 	useNotificationStore.getState().addNotification({ message, iconKey, type });
 const effect = (from: SimPlayer, card: CardInstance, hits: LabHit[]) =>

@@ -6,6 +6,7 @@ import { useRoomStore } from "../../store/room/useRoomStore";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { logWithTime } from "../../utils/logger";
 import { useToastStore } from "../../store/ui/useToastStore";
+import { t } from "../../i18n";
 
 export function useRoomSession(
 	roomId: string | undefined,
@@ -47,7 +48,7 @@ export function useRoomSession(
 			return result;
 		}
 
-		const { type, message: errorMsg, status } = result;
+		const { type, status, otherRoomId } = result;
 
 		if (type === "ROOM_NOT_FOUND") {
 			navigate("/room-not-found", { replace: true });
@@ -56,8 +57,6 @@ export function useRoomSession(
 		} else if (type === "GAME_ALREADY_STARTED") {
 			navigate("/game-already-started", { replace: true });
 		} else if (type === "ALREADY_IN_ANOTHER_ROOM") {
-			const match = errorMsg?.match(/Sala:\s*(\w+)/);
-			const otherRoomId = match ? match[1] : "desconocida";
 			navigate("/already-in-another-room", {
 				replace: true,
 				state: { roomId: otherRoomId },
@@ -123,7 +122,7 @@ export function useRoomSession(
 		if (!wasKicked) return;
 
 		showToast(
-			"El líder de la sala te ha expulsado. Serás redirigido al menú principal.",
+			t("rooms:useRoomSession.elLiderDeLaSalaTe"),
 			"warn",
 		);
 

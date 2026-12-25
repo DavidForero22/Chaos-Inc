@@ -24,14 +24,14 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.required' => 'Se requiere un nombre de usuario.',
-            'username.unique' => 'Este nombre de usuario ya está en uso. Por favor, elige otro.',
-            'email.required' => 'Se requiere una dirección de correo electrónico.',
-            'email.email' => 'Por favor, proporciona una dirección de correo electrónico válida.',
-            'email.unique' => 'Este correo electrónico ya está registrado en nuestro sistema.',
-            'password.required' => 'Se requiere una contraseña.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'role.in' => 'El rol seleccionado no es válido.',
+            'username.required' => __('forms.requiere_nombre_usuario'),
+            'username.unique' => __('forms.este_nombre_usuario_ya'),
+            'email.required' => __('forms.requiere_direccion_correo_electronico'),
+            'email.email' => __('forms.favor_proporciona_direccion_correo'),
+            'email.unique' => __('forms.este_correo_electronico_ya'),
+            'password.required' => __('forms.requiere_contrasena'),
+            'password.min' => __('forms.contrasena_debe_tener_menos'),
+            'role.in' => __('forms.rol_seleccionado_no_valido'),
         ];
     }
 }

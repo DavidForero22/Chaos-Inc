@@ -27,7 +27,7 @@ class StoreRoomRequest extends FormRequest
      */
     protected function failedAuthorization()
     {
-        throw new AuthorizationException('Los invitados no tienen permiso para crear salas. Regístrate para acceder a esta función.');
+        throw new AuthorizationException(__('forms.invitados_no_tienen_permiso'));
     }
 
     public function rules(): array
@@ -43,7 +43,7 @@ class StoreRoomRequest extends FormRequest
                 'boolean',
                 function ($attribute, $value, $fail) {
                     if ($value && $this->user()?->role !== 'admin') {
-                        $fail('Solo los administradores pueden crear salas de prueba.');
+                        $fail(__('forms.solo_administradores_pueden_crear'));
                     }
                 },
             ],
@@ -53,27 +53,27 @@ class StoreRoomRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'El nombre de la sala es obligatorio.',
-            'name.string' => 'El nombre de la sala no tiene un formato válido.',
-            'name.min' => 'El nombre de la sala debe tener al menos 3 caracteres.',
-            'name.max' => 'El nombre de la sala no puede superar 50 caracteres.',
+            'name.required' => __('forms.nombre_sala_obligatorio'),
+            'name.string' => __('forms.nombre_sala_no_tiene'),
+            'name.min' => __('forms.nombre_sala_debe_tener'),
+            'name.max' => __('forms.nombre_sala_no_puede'),
 
-            'max_players.required' => 'El número máximo de jugadores es obligatorio.',
-            'max_players.integer' => 'El número máximo de jugadores no tiene un formato válido.',
-            'max_players.min' => 'La sala debe permitir al menos 3 jugadores.',
-            'max_players.max' => 'La sala no puede permitir más de 6 jugadores.',
+            'max_players.required' => __('forms.numero_maximo_jugadores_obligatorio'),
+            'max_players.integer' => __('forms.numero_maximo_jugadores_no'),
+            'max_players.min' => __('forms.sala_debe_permitir_menos'),
+            'max_players.max' => __('forms.sala_no_puede_permitir'),
 
-            'is_private.required' => 'Debes indicar si la sala es privada o no.',
-            'is_private.boolean' => 'El campo de privacidad no tiene un formato válido.',
+            'is_private.required' => __('forms.debes_indicar_si_sala'),
+            'is_private.boolean' => __('forms.campo_privacidad_no_tiene'),
 
-            'password.required_if' => 'La contraseña es obligatoria para salas privadas.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'password.max' => 'La contraseña no puede superar 128 caracteres.',
+            'password.required_if' => __('forms.contrasena_obligatoria_salas_privadas'),
+            'password.min' => __('forms.contrasena_debe_tener_menos'),
+            'password.max' => __('forms.contrasena_no_puede_superar'),
 
-            'turn_timeout.required' => 'El tiempo por turno es obligatorio.',
-            'turn_timeout.integer' => 'El tiempo por turno no tiene un formato válido.',
-            'turn_timeout.min' => 'El tiempo por turno debe ser de al menos 60 segundos.',
-            'turn_timeout.max' => 'El tiempo por turno no puede superar 120 segundos.',
+            'turn_timeout.required' => __('forms.tiempo_turno_obligatorio'),
+            'turn_timeout.integer' => __('forms.tiempo_turno_no_tiene'),
+            'turn_timeout.min' => __('forms.tiempo_turno_debe_ser'),
+            'turn_timeout.max' => __('forms.tiempo_turno_no_puede'),
         ];
     }
 }

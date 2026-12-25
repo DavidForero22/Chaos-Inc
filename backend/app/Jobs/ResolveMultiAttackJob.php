@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Engine\TurnService;
 use App\Services\Game\Status\GameFinalizationService;
@@ -67,21 +68,17 @@ class ResolveMultiAttackJob implements ShouldQueue
         $allTargetNames = array_merge($hitNames, $dodgerNames, $shielderNames);
 
         // --- CONSTRUCCIÓN DEL LOG ---
-        $logMessage = __('game.attacked_all', [
+        $log = [GameLog::line('attacked_all', [
             'attacker' => $attackerName,
-            'targets'  => implode(', ', $allTargetNames),
-        ]);
+            'targets'  => $allTargetNames,
+        ])];
 
         if (!empty($dodgerNames)) {
-            $logMessage .= ' ' . __('game.multi_dodged', [
-                'dodgers' => implode(', ', $dodgerNames)
-            ]);
+            $log[] = GameLog::line('multi_dodged', ['dodgers' => $dodgerNames]);
         }
 
         if (!empty($shielderNames)) {
-            $logMessage .= ' ' . __('game.shields_broken', [
-                'shielders' => implode(', ', $shielderNames)
-            ]);
+            $log[] = GameLog::line('shields_broken', ['shielders' => $shielderNames]);
         }
 
         // Limpiar Redis después de procesar
@@ -90,6 +87,6 @@ class ResolveMultiAttackJob implements ShouldQueue
         $turnService->resumeTurnTimer($this->roomId);
 
         RoomLogger::info($this->roomId, "ResolveMultiAttackJob.php: Ataque múltiple de {$attackerName} finalizado.");
-        event(new RoomStateUpdated($this->roomId, $logMessage));
+        event(new RoomStateUpdated($this->roomId, $log));
     }
 }

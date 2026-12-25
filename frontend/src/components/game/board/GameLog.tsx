@@ -4,19 +4,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCompactScreen } from "../../../hooks/ui/useCompactScreen";
-import { useGameStore } from "../../../store/game/useGameStore";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
 import type { LogEntry } from "../../../store/ui/useNotificationStore";
 import { CloseButton, MatchDialog } from "../overlays/MatchDialog";
 import styles from "./GameLog.module.css";
-
-/** ¿El mensaje habla de mí? Unos dicen «te ha atacado» y otros llevan mi nombre */
-function isAboutMe(message: string, myName: string) {
-	if (/(^|[\s¡])(te|ti|has|usaste)(?=[\s!.,]|$)/i.test(message)) return true;
-	const name = myName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	return !!name && new RegExp(`(^|[^\\p{L}\\p{N}_])${name}($|[^\\p{L}\\p{N}_])`, "u").test(message);
-}
+import { t } from "../../../i18n";
 
 export function GameLog() {
 	const logs = useNotificationStore((state) => state.logs);
@@ -43,11 +36,11 @@ export function GameLog() {
 				type="button"
 				onClick={() => setActiveModal(isOpen ? "none" : "log")}
 				className={styles.logButton}
-				title="Qué ha pasado"
+				title={t("game:gameLog.queHaPasado")}
 				aria-label={
 					hasNew
-						? "Mostrar eventos de partida (Hay mensajes nuevos)"
-						: "Mostrar eventos de partida"
+						? t("game:gameLog.mostrarEventosDePartidaHay")
+						: t("game:gameLog.mostrarEventosDePartida")
 				}
 				aria-haspopup="dialog"
 				aria-expanded={isOpen}
@@ -78,18 +71,11 @@ export function GameLog() {
 
 function LogSheet({ logs, onClose }: { logs: LogEntry[]; onClose: () => void }) {
 	const compact = useCompactScreen();
-	const myName = useGameStore((state) => state.gameData?.me.name ?? "");
 	const [onlyMine, setOnlyMine] = useState(false);
 	const listRef = useRef<HTMLDivElement>(null);
 	const followRef = useRef(true);
 
-	const entries = useMemo(
-		() =>
-			logs
-				.map((entry) => ({ ...entry, mine: isAboutMe(entry.message, myName) }))
-				.filter((entry) => !onlyMine || entry.mine),
-		[logs, myName, onlyMine],
-	);
+	const entries = useMemo(() => logs.filter((entry) => !onlyMine || entry.mine), [logs, onlyMine]);
 
 	// Lo último queda a la vista, salvo que estés leyendo más arriba
 	useEffect(() => {
@@ -106,15 +92,13 @@ function LogSheet({ logs, onClose }: { logs: LogEntry[]; onClose: () => void }) 
 			className={styles.sheet}
 		>
 			<div className={styles.head}>
-				<h2 id="game-log-title">Qué ha pasado</h2>
+				<h2 id="game-log-title">{t("game:gameLog.queHaPasado")}</h2>
 				<button
 					type="button"
 					className={styles.filter}
 					aria-pressed={onlyMine}
 					onClick={() => setOnlyMine((v) => !v)}
-				>
-					Solo lo mío
-				</button>
+				>{t("game:gameLog.soloLoMio")}</button>
 				<CloseButton onClick={onClose} />
 			</div>
 			<div
@@ -130,18 +114,18 @@ function LogSheet({ logs, onClose }: { logs: LogEntry[]; onClose: () => void }) 
 			>
 				{entries.length === 0 && (
 					<p className={styles.empty}>
-						{onlyMine ? "Todavía no te ha pasado nada." : "Todavía no ha pasado nada."}
+						{onlyMine ? t("game:gameLog.todaviaNoTeHaPasadoNada") : t("game:gameLog.todaviaNoHaPasadoNada")}
 					</p>
 				)}
 				{entries.map((entry, i) => (
 					<div key={entry.id}>
-						{entry.turn && entry.turn !== entries[i - 1]?.turn && (
-							<h3 className={styles.turn}>{entry.turn}</h3>
+						{entry.turn() && entry.turn() !== entries[i - 1]?.turn() && (
+							<h3 className={styles.turn}>{entry.turn()}</h3>
 						)}
 						<p className={styles.entry}>
 							<time>{entry.timestamp}</time>
 							<span className={entry.mine ? styles.mine : ""}>
-								<span className={entry.mine ? "ar-marca" : ""}>{entry.message}</span>
+								<span className={entry.mine ? "ar-marca" : ""}>{entry.message()}</span>
 							</span>
 						</p>
 					</div>

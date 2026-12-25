@@ -15,13 +15,15 @@ import { Character } from "../../character/Character";
 import { EditCharacterButton } from "../../character/EditCharacterButton";
 import ReportPlayerDialog from "../../report/ReportPlayerDialog";
 import { ControlRoomCtx } from "../../admin/control/context";
+import { t } from "../../../i18n";
+import { formatDate } from "../../../i18n/format.ts";
 
 // Solo se descarga cuando un administrador lo abre
 const DossierPanel = lazy(() => import("../../admin/control/DossierPanel"));
 
 function formatJoinedAt(date?: string | null) {
 	if (!date) return null;
-	return new Date(date).toLocaleDateString("es-ES", {
+	return formatDate(date, {
 		day: "numeric",
 		month: "short",
 		year: "numeric",
@@ -81,11 +83,11 @@ export default function ProfileHeader() {
 			<div className={styles.polaroid}>
 				<span className={styles.pin} aria-hidden="true" />
 				{notMyProfile ? (
-					<div role="img" aria-label={`Personaje de ${displayUser}`}>
+					<div role="img" aria-label={t("profile:profileHeader.personajeDe", { displayUser })}>
 						{photo}
 					</div>
 				) : (
-					<EditCharacterButton className={styles.photoButton} label="Editar personaje">
+					<EditCharacterButton className={styles.photoButton} label={t("profile:profileHeader.editarPersonaje")}>
 						{photo}
 					</EditCharacterButton>
 				)}
@@ -93,32 +95,30 @@ export default function ProfileHeader() {
 
 			<div className={styles.data}>
 				{joinedAt && (
-					<p className={styles.kicker}>Ficha de empleado · Alta {joinedAt}</p>
+					<p className={styles.kicker}>{t("profile:profileHeader.fichaDeEmpleadoAlta", { joinedAt })}</p>
 				)}
 				<div className={styles.nameRow}>
 					<h1 id="profile-heading" className={styles.name}>
 						{displayUser}
 					</h1>
 					{displayRole === "admin" && (
-						<span className={styles.roleBadge}>Admin</span>
+						<span className={styles.roleBadge}>{t("profile:profileHeader.admin")}</span>
 					)}
 				</div>
 
 				<div className={styles.level}>
 					<span className={styles.levelChip} aria-hidden="true">
 						{level}
-						<small>Nivel</small>
+						<small>{t("profile:profileHeader.nivel")}</small>
 					</span>
 					<div className={styles.levelInfo}>
 						<div className={styles.levelText}>
 							<span>
-								<span className="sr-only">Nivel {level}, </span>
+								<span className="sr-only">{t("profile:profileHeader.nivel2", { level })}{" "}</span>
 								{rank}
 							</span>
 							{!isMaxLevel && (
-								<span>
-									{xpCurrent} / {xpNeeded} XP
-								</span>
+								<span>{t("profile:profileHeader.xp", { xpCurrent, xpNeeded })}</span>
 							)}
 						</div>
 						<div
@@ -129,8 +129,8 @@ export default function ProfileHeader() {
 							aria-valuemax={isMaxLevel ? 100 : xpNeeded}
 							aria-label={
 								isMaxLevel
-									? "Nivel máximo alcanzado"
-									: `Progreso al nivel ${level + 1}`
+									? t("profile:profileHeader.nivelMaximoAlcanzado")
+									: t("profile:profileHeader.progresoAlNivel", { level: level + 1 })
 							}
 						>
 							<i style={{ width: `${percent}%` }} />
@@ -147,16 +147,12 @@ export default function ProfileHeader() {
 								onClick={() => setShowRemoveFriendModal(true)}
 								disabled={isSendingRequest}
 							>
-								<IoPersonRemove aria-hidden="true" /> Quitar de amigos
-							</button>
+								<IoPersonRemove aria-hidden="true" />{" "}{t("profile:profileHeader.quitarDeAmigos")}</button>
 						) : hasInvitedMe && userRecord ? (
 							<button type="button" className="ar-btn ar-btn--sm" onClick={() => acceptRequest(userRecord.id)}>
-								<IoPersonAddSharp aria-hidden="true" /> Aceptar solicitud
-							</button>
+								<IoPersonAddSharp aria-hidden="true" />{" "}{t("profile:profileHeader.aceptarSolicitud")}</button>
 						) : hasSentRequest ? (
-							<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" disabled>
-								Solicitud enviada
-							</button>
+							<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" disabled>{t("profile:profileHeader.solicitudEnviada")}</button>
 						) : (
 							<button
 								type="button"
@@ -164,27 +160,23 @@ export default function ProfileHeader() {
 								onClick={sendFriendRequest}
 								disabled={isSendingRequest}
 							>
-								<IoPersonAddSharp aria-hidden="true" /> Añadir amigo
-							</button>
+								<IoPersonAddSharp aria-hidden="true" />{" "}{t("profile:profileHeader.anadirAmigo")}</button>
 						)
 					) : (
 						<>
 							<EditCharacterButton className="ar-btn ar-btn--sm">
-								<FaPen aria-hidden="true" /> Editar personaje
-							</EditCharacterButton>
+								<FaPen aria-hidden="true" />{" "}{t("profile:profileHeader.editarPersonaje")}</EditCharacterButton>
 							<button
 								type="button"
 								className="ar-btn ar-btn--sm ar-btn--sec"
 								onClick={() => setShowGalleryModal(true)}
 							>
-								<FaRegImage aria-hidden="true" /> Galería
-							</button>
+								<FaRegImage aria-hidden="true" />{" "}{t("profile:profileHeader.galeria")}</button>
 						</>
 					)}
 					{notMyProfile && myId && userRecord && (
 						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={() => setReporting(true)}>
-							<FaFlag aria-hidden="true" /> Denunciar
-						</button>
+							<FaFlag aria-hidden="true" />{" "}{t("profile:profileHeader.denunciar")}</button>
 					)}
 					{notMyProfile && myRole === "admin" && userRecord && (
 						<button
@@ -193,8 +185,7 @@ export default function ProfileHeader() {
 							onClick={() => setDossierOpen(true)}
 							aria-haspopup="dialog"
 						>
-							<FaFolderOpen aria-hidden="true" /> Expediente
-						</button>
+							<FaFolderOpen aria-hidden="true" />{" "}{t("profile:profileHeader.expediente")}</button>
 					)}
 				</div>
 				{reporting && userRecord && (

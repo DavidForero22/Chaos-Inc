@@ -14,13 +14,14 @@ import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import type { RoomData } from "../../types/api";
 import styles from "./RoomsPage.module.css";
+import { t } from "../../i18n/index.ts";
 
 type Notice = { text: string; action?: "login" | "register" | "return" };
 
 const ACTION_LABEL = {
-	login: "Iniciar sesión",
-	register: "Registrarse",
-	return: "Volver a mi sala",
+	get login() { return t("rooms:roomsPage.login"); },
+	get register() { return t("rooms:roomsPage.register"); },
+	get return() { return t("rooms:roomsPage.return"); },
 };
 
 export default function RoomsPage() {
@@ -65,7 +66,7 @@ export default function RoomsPage() {
 			setStep(null);
 		} catch (error: any) {
 			const message =
-				error.response?.data?.error || "No hemos podido entrar en la sala.";
+				error.response?.data?.error || t("rooms:roomsPage.noHemosPodidoEntrarEnLa");
 			if (password) {
 				setPasswordError(message);
 			} else {
@@ -86,17 +87,17 @@ export default function RoomsPage() {
 		}
 	};
 
-	const alreadyInRoom = (toDo: string) =>
+	const alreadyInRoom = (toDo: "crear" | "cambiar") =>
 		setNotice({
 			text: activeRoom
-				? `Ya estás en «${activeRoom.name}». Sal de ella para ${toDo}.`
-				: `Ya estás en una sala. Sal de ella para ${toDo}.`,
+				? t(`rooms:roomsPage.salDeLaSala_${toDo}`, { name: activeRoom.name })
+				: t(`rooms:roomsPage.salDeUnaSala_${toDo}`),
 			action: "return",
 		});
 
 	const onEnter = (room: RoomData) => {
 		setNotice(null);
-		if (activeRoomId) return alreadyInRoom("cambiar de sala");
+		if (activeRoomId) return alreadyInRoom("cambiar");
 		setTarget(room);
 		if (user) askPasswordOrJoin(room);
 		else setStep("guest");
@@ -108,7 +109,7 @@ export default function RoomsPage() {
 		// En espera se entra solo en cuanto llegan los datos: si no han llegado, se piden otra vez
 		else
 			fetchRoomData().catch(() =>
-				setNotice({ text: "No hemos podido abrir tu sala. Vuelve a intentarlo." }),
+				setNotice({ text: t("rooms:roomsPage.noHemosPodidoAbrirTuSala") }),
 			);
 	};
 
@@ -116,16 +117,16 @@ export default function RoomsPage() {
 		setNotice(null);
 		if (!user) {
 			setNotice({
-				text: "Para crear una sala necesitas una cuenta. Para entrar en una, no.",
+				text: t("rooms:roomsPage.paraCrearUnaSalaNecesitasUna"),
 				action: "login",
 			});
 		} else if (isGuest) {
 			setNotice({
-				text: "Los invitados no pueden crear salas. Regístrate para hacerlo.",
+				text: t("rooms:roomsPage.losInvitadosNoPuedenCrearSalas"),
 				action: "register",
 			});
 		} else if (activeRoomId) {
-			alreadyInRoom("crear otra");
+			alreadyInRoom("crear");
 		} else {
 			setShowCreateModal(true);
 		}
@@ -141,19 +142,15 @@ export default function RoomsPage() {
 		if (!isLoadingRooms && rooms.length === 0) {
 			return loadFailed ? (
 				<div className={styles.empty} role="alert">
-					<h2>No podemos cargar las salas</h2>
-					<p>Revisa tu conexión y vuelve a intentarlo.</p>
-					<button type="button" className="ar-btn" onClick={() => fetchRooms(true)}>
-						Reintentar
-					</button>
+					<h2>{t("rooms:roomsPage.noPodemosCargarLasSalas")}</h2>
+					<p>{t("rooms:roomsPage.revisaTuConexionYVuelveA")}</p>
+					<button type="button" className="ar-btn" onClick={() => fetchRooms(true)}>{t("rooms:roomsPage.reintentar")}</button>
 				</div>
 			) : (
 				<div className={styles.empty}>
-					<h2>Todavía no hay nadie</h2>
-					<p>Crea la primera sala y pasa el código a tus amigos.</p>
-					<button type="button" className="ar-btn" onClick={onCreate}>
-						Crear una sala
-					</button>
+					<h2>{t("rooms:roomsPage.todaviaNoHayNadie")}</h2>
+					<p>{t("rooms:roomsPage.creaLaPrimeraSalaYPasa")}</p>
+					<button type="button" className="ar-btn" onClick={onCreate}>{t("rooms:roomsPage.crearUnaSala")}</button>
 				</div>
 			);
 		}
@@ -161,15 +158,13 @@ export default function RoomsPage() {
 		if (!isLoadingRooms && filteredRooms.length === 0) {
 			return (
 				<div className={styles.empty} role="status">
-					<h2>No hay ninguna sala con «{searchQuery.trim()}»</h2>
-					<p>Comprueba el nombre o el código. Puede que ya se haya cerrado.</p>
+					<h2>{t("rooms:roomsPage.noHayNingunaSalaCon", { searchQuery: searchQuery.trim() })}</h2>
+					<p>{t("rooms:roomsPage.compruebaElNombreOElCodigo")}</p>
 					<button
 						type="button"
 						className="ar-btn ar-btn--sec"
 						onClick={() => setSearchQuery("")}
-					>
-						Ver todas
-					</button>
+					>{t("rooms:roomsPage.verTodas")}</button>
 				</div>
 			);
 		}
@@ -193,13 +188,13 @@ export default function RoomsPage() {
 	return (
 		<div className="pb-6">
 			<header className={styles.top}>
-				<h1 className={`ar-titulo ${styles.title}`}>Salas</h1>
+				<h1 className={`ar-titulo ${styles.title}`}>{t("rooms:roomsPage.salas")}</h1>
 				<input
 					id="room-search"
 					type="search"
 					autoComplete="off"
-					placeholder="Nombre o código"
-					aria-label="Buscar sala por nombre o código"
+					placeholder={t("rooms:roomsPage.nombreOCodigo")}
+					aria-label={t("rooms:roomsPage.buscarSalaPorNombreOCodigo")}
 					value={searchQuery}
 					onChange={(e) => setSearchQuery(e.target.value)}
 					className={styles.search}
@@ -210,9 +205,7 @@ export default function RoomsPage() {
 					onClick={onCreate}
 					// Solo mientras se comprueba si sigues en una sala
 					disabled={isValidatingRoom}
-				>
-					Crear una sala
-				</button>
+				>{t("rooms:roomsPage.crearUnaSala")}</button>
 			</header>
 
 			<div ref={noticeRef} className={styles.notice} role="status">
@@ -231,7 +224,7 @@ export default function RoomsPage() {
 						<button
 							type="button"
 							className={styles.close}
-							aria-label="Cerrar aviso"
+							aria-label={t("rooms:roomsPage.cerrarAviso")}
 							onClick={() => setNotice(null)}
 						>
 							×
@@ -240,7 +233,7 @@ export default function RoomsPage() {
 				)}
 			</div>
 
-			<section aria-label="Lista de salas">{renderRooms()}</section>
+			<section aria-label={t("rooms:roomsPage.listaDeSalas")}>{renderRooms()}</section>
 
 			{showCreateModal && user && (
 				<CreateRoomModal onClose={() => setShowCreateModal(false)} user={user} />

@@ -2,6 +2,7 @@
 // La energía que le queda a un trabajador, en una pila: cada punto de estrés le quita un tramo.
 
 import styles from "./EnergyBar.module.css";
+import { t } from "../../../i18n";
 
 export function EnergyBar({ stress, max }: { stress: number; max: number }) {
 	const energy = Math.max(0, max - stress);
@@ -15,7 +16,7 @@ export function EnergyBar({ stress, max }: { stress: number; max: number }) {
 				))}
 			</span>
 			<b className={styles.count}>
-				<span className="sr-only">Energía: </span>
+				<span className="sr-only">{t("game:energyBar.energia")}{" "}</span>
 				{energy}/{max}
 			</b>
 		</>

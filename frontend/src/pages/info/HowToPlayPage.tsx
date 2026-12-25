@@ -9,14 +9,15 @@ import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import PageTitle from "../../components/ui/PageTitle";
 import styles from "./HowToPlayPage.module.css";
+import { t } from "../../i18n";
 
 // Índice del manual: pestañas adhesivas que llevan a cada capítulo
 const CHAPTERS = [
-	{ id: "theme-title", label: "Descripción", color: "#c9d6dc" },
-	{ id: "roles-title", label: "Roles", color: "#fff35c" },
-	{ id: "mechanics-title", label: "Mecánicas", color: "#f3b7a6" },
-	{ id: "flow-title", label: "Turnos", color: "#bfe0c0" },
-	{ id: "board-title", label: "El tablero", color: "#d6c8e6" },
+	{ id: "theme-title", get label() { return t("guide:howToPlayPage.theme_title_label"); }, color: "#c9d6dc" },
+	{ id: "roles-title", get label() { return t("guide:howToPlayPage.roles_title_label"); }, color: "#fff35c" },
+	{ id: "mechanics-title", get label() { return t("guide:howToPlayPage.mechanics_title_label"); }, color: "#f3b7a6" },
+	{ id: "flow-title", get label() { return t("guide:howToPlayPage.flow_title_label"); }, color: "#bfe0c0" },
+	{ id: "board-title", get label() { return t("guide:howToPlayPage.board_title_label"); }, color: "#d6c8e6" },
 ];
 
 // Las imágenes del manual se cargan al acercarse y empujan el contenido:
@@ -97,11 +98,11 @@ export default function HowToPlayPage() {
 	return (
 		<div className={styles.manual}>
 			<PageTitle
-				title="Cómo jugar"
-				kicker="Manual del empleado · Prohibido leerlo en horario laboral"
+				title={t("guide:howToPlayPage.comoJugar")}
+				kicker={t("guide:howToPlayPage.manualDelEmpleadoProhibidoLeerlo")}
 			/>
 
-			<nav className={styles.flags} aria-label="Capítulos del manual">
+			<nav className={styles.flags} aria-label={t("guide:howToPlayPage.capitulosDelManual")}>
 				<ul ref={listRef}>
 					{CHAPTERS.map((chapter) => (
 						<li key={chapter.id}>

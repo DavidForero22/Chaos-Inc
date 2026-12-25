@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { LogoExploded } from "../components/ui/Logo.tsx";
 import styles from "./ErrorLayout.module.css";
+import { t } from "../i18n/index.ts";
 
 interface ErrorLayoutProps {
 	title: string;
@@ -26,11 +27,11 @@ export default function ErrorLayout({
 	title,
 	description,
 	subtitle,
-	buttonText = "Volver al inicio",
+	buttonText = t("common:errorLayout.volverAlInicio"),
 	returnPath = "/",
 	onButtonClick,
 	code,
-	stamp = "Error",
+	stamp = t("common:errorLayout.error"),
 	note,
 }: ErrorLayoutProps) {
 	return (
@@ -59,7 +60,7 @@ export default function ErrorLayout({
 				<LogoExploded className={styles.logo} />
 				<div className={styles.stamp}>
 					{stamp}
-					{code && <small>Ref. {code}</small>}
+					{code && <small>{t("common:errorLayout.ref", { code })}</small>}
 				</div>
 			</div>
 		</section>

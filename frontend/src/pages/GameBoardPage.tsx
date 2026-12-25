@@ -21,6 +21,7 @@ import { useTurnAlert } from "../hooks/game/ui/useTurnAlert.ts";
 import { useGameSounds } from "../hooks/game/ui/useGameSounds.ts";
 import { LogoLoader } from "../components/ui/Logo.tsx";
 import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
+import { t } from "../i18n/index.ts";
 
 export default function GameBoardPage() {
 	const { id } = useParams();
@@ -40,19 +41,17 @@ export default function GameBoardPage() {
 				className="flex flex-col items-center justify-center h-screen bg-[#393e42] text-white"
 				role="status"
 				aria-live="polite"
-				aria-label="Conectando al juego"
+				aria-label={t("game:gameBoardPage.conectandoAlJuego")}
 				aria-busy="true"
 			>
 				<LogoLoader />
-				<h2 className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">
-					Conectando a la mesa...
-				</h2>
+				<h2 className="mt-4 text-xl font-bold text-center tracking-widest uppercase [font-family:var(--ar-titulo)]">{t("game:gameBoardPage.conectandoALaMesa")}</h2>
 			</main>
 		);
 	}
 
 	return (
-		<Office label="Tablero de juego - Sala de caos">
+		<Office label={t("game:gameBoardPage.tableroDeJuegoSalaDeCaos")}>
 			<GameOverlayManager
 				roomId={roomId}
 				me={board.me}
@@ -66,7 +65,7 @@ export default function GameBoardPage() {
 			<PlayerArea />
 
 			<OfficeInfo
-				room={`Sala ${roomId}`}
+				room={t("game:gameBoardPage.sala", { roomId })}
 				round={board.game.round_number}
 				deck={board.game.deck_count}
 			/>

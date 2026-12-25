@@ -8,6 +8,8 @@ import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useAchievementNotificationStore } from "../../store/ui/useAchievementNotificationStore";
 import { piecesOf } from "../character/pieces";
 import styles from "./AchievementNotification.module.css";
+import { t } from "../../i18n";
+import { formatList } from "../../i18n/format.ts";
 
 /** Lo que se queda cada carta: menos si hay más esperando */
 const LAST_MS = 6000;
@@ -27,7 +29,7 @@ function useAchievementInfo(achievementId?: string) {
 		title: achievement?.title ?? achievementId,
 		description: achievement?.technicalDescription ?? "",
 		image: achievement?.image ?? "/achievements/ach_placeholder.webp",
-		reward: pieces.length ? `${pieces.length > 1 ? "Nuevas piezas" : "Nueva pieza"}: ${pieces.join(" y ")}` : "",
+		reward: pieces.length ? t("common:achievementNotification.nuevasPiezas", { count: pieces.length, pieces: formatList(pieces) }) : "",
 	};
 }
 
@@ -65,8 +67,8 @@ function AchievementCard({ info, waiting }: { info: Info; waiting: number }) {
 			onFocus={() => setIsPaused(true)}
 			onBlur={() => setIsPaused(false)}
 		>
-			<p className={styles.head}>Logro desbloqueado</p>
-			<button type="button" className={styles.close} onClick={() => setIsLeaving(true)} aria-label="Cerrar aviso de logro">
+			<p className={styles.head}>{t("common:achievementNotification.logroDesbloqueado")}</p>
+			<button type="button" className={styles.close} onClick={() => setIsLeaving(true)} aria-label={t("common:achievementNotification.cerrarAvisoDeLogro")}>
 				<span aria-hidden="true">×</span>
 			</button>
 			<div className={styles.body}>
@@ -92,10 +94,10 @@ export function AchievementNotification() {
 	const info = useAchievementInfo(current?.achievementId);
 
 	return (
-		<div className={styles.place} role="region" aria-label="Notificaciones de logros">
+		<div className={styles.place} role="region" aria-label={t("common:achievementNotification.notificacionesDeLogros")}>
 			{/* Siempre presente: los lectores de pantalla solo leen los cambios de una región que ya existía */}
 			<p className="sr-only" role="status">
-				{info && `Logro desbloqueado: ${info.title}. ${info.description} ${info.reward}`}
+				{info && t("common:achievementNotification.logroDesbloqueado2", { title: info.title, description: info.description, reward: info.reward })}
 			</p>
 			{info && <AchievementCard key={current.id} info={info} waiting={notifications.length - 1} />}
 		</div>

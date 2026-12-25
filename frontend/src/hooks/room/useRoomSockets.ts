@@ -6,6 +6,7 @@ import { useRoomStore } from "../../store/room/useRoomStore.ts";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import api from "../../api/axios.ts";
 import { logWithTime } from "../../utils/logger";
+import { t } from "../../i18n/index.ts";
 
 /**
  * Este hook vive en un componente global y sigue activo durante la partida. Allí los datos
@@ -46,7 +47,7 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 							.post(`/rooms/${roomId}/report-disconnect`, {
 								disconnected_player_id: user.id,
 								disconnected_player_name:
-									user.username || user.name || "Invitado",
+									user.username || user.name || t("rooms:useRoomSockets.invitado"),
 							})
 							.catch(() => {});
 					}
@@ -56,7 +57,7 @@ export function useRoomSockets({ roomId }: UseRoomSocketsProps) {
 
 					// La administración ha cerrado la sala
 					if (event.room_closed) {
-						useToastStore.getState().showToast("La administración ha cerrado esta sala.", "warn");
+						useToastStore.getState().showToast(t("rooms:useRoomSockets.laAdministracionHaCerradoEsta"), "warn");
 						navigate("/rooms", { replace: true });
 						return;
 					}

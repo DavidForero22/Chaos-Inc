@@ -4,6 +4,7 @@ import { useProfileStore } from "../../../store/profile/useProfileStore.tsx";
 import ModalLayout from "../../ui/Modals/ModalLayout.tsx";
 import styles from "./UserInfo.module.css";
 import GalleryModal from "./gallery/GalleryModal.tsx";
+import { t } from "../../../i18n/index.ts";
 
 export default function ProfileModals() {
 	// ── Store del perfil ──
@@ -44,21 +45,19 @@ export default function ProfileModals() {
 			{/* ── MODAL DE DESVINCULAR CUENTA ── */}
 			{showUnlinkModal && (
 				<ModalLayout
-					title="Desvincular cuenta"
-					danger="Precaución"
-					subtitle={`¿Seguro que quieres quitar ${providerToUnlink?.toUpperCase()}?`}
+					title={t("profile:profileModals.desvincularCuenta")}
+					danger={t("profile:profileModals.precaucion")}
+					subtitle={t("profile:profileModals.seguroQueQuieresQuitar", { providerToUnlink: providerToUnlink?.toUpperCase() })}
 					onClose={() => setShowUnlinkModal(false)}
 					onSubmit={(e) => {
 						e.preventDefault();
 						confirmUnlink();
 					}}
-					submitText="Desvincular"
-					loadingText="Procesando..."
+					submitText={t("profile:profileModals.desvincular")}
+					loadingText={t("profile:profileModals.procesando")}
 				>
 					<div className="py-2 text-center text-sm font-mono text-gray-700">
-						<p>
-							Si desvinculas esta cuenta, ya no podrás iniciar sesión usándola.
-						</p>
+						<p>{t("profile:profileModals.siDesvinculasEstaCuentaYaNo")}</p>
 					</div>
 				</ModalLayout>
 			)}
@@ -66,15 +65,15 @@ export default function ProfileModals() {
 			{/* ── MODAL DE CONTRASEÑA FORZADA ── */}
 			{showForcePasswordModal && (
 				<ModalLayout
-					title="Acción requerida"
-					subtitle="Establece una contraseña de seguridad"
+					title={t("profile:profileModals.accionRequerida")}
+					subtitle={t("profile:profileModals.estableceUnaContrasenaDe")}
 					onClose={closeForcePasswordModal}
 					onSubmit={(e) => {
 						e.preventDefault();
 						confirmUnlink();
 					}}
-					submitText="Guardar y Desvincular"
-					loadingText="Procesando..."
+					submitText={t("profile:profileModals.guardarYDesvincular")}
+					loadingText={t("profile:profileModals.procesando")}
 				>
 					<div className="flex flex-col gap-4 py-2">
 						<div
@@ -82,17 +81,10 @@ export default function ProfileModals() {
 							role="alert"
 							aria-live="assertive"
 						>
-							<p className="text-sm font-bold text-[#b71c1c] text-justify font-mono leading-tight">
-								ALERTA: Esta es tu última cuenta vinculada y no tienes una
-								contraseña establecida. Si desvinculas{" "}
-								{providerToUnlink?.toUpperCase()} ahora, perderás el acceso a
-								esta cuenta.
-							</p>
+							<p className="text-sm font-bold text-[#b71c1c] text-justify font-mono leading-tight">{t("profile:profileModals.alertaEstaEsTuUltimaCuenta", { providerToUnlink: providerToUnlink?.toUpperCase() })}</p>
 						</div>
 						<div className={styles.formGroup}>
-							<label className={styles.label} htmlFor="security-password">
-								NUEVA CONTRASEÑA
-							</label>
+							<label className={styles.label} htmlFor="security-password">{t("profile:profileModals.nuevaContrasena")}</label>
 							<input
 								id="security-password"
 								autoComplete="new-password"
@@ -100,7 +92,7 @@ export default function ProfileModals() {
 								className={`${styles.input} ${unlinkPasswordError ? "border-[#d32f2f]" : ""}`}
 								value={unlinkPassword}
 								onChange={(e) => setUnlinkPassword(e.target.value)}
-								placeholder="Mínimo 8 caracteres"
+								placeholder={t("profile:profileModals.minimo8Caracteres")}
 								required
 								minLength={8}
 								aria-describedby={
@@ -124,9 +116,9 @@ export default function ProfileModals() {
 			{/* ── MODAL CONFIRMAR ELIMINAR AMIGO ── */}
 			{showRemoveFriendModal && (
 				<ModalLayout
-					title="Quitar amigo"
+					title={t("profile:profileModals.quitarAmigo")}
 					danger
-					subtitle={`¿Seguro que quieres eliminar a ${displayUser} de tus amigos?`}
+					subtitle={t("profile:profileModals.seguroQueQuieresEliminarADe", { displayUser })}
 					onClose={() => setShowRemoveFriendModal(false)}
 					onSubmit={(e) => {
 						e.preventDefault();
@@ -134,11 +126,11 @@ export default function ProfileModals() {
 							removeFriend(userRecord.id);
 						}
 					}}
-					submitText="Eliminar"
-					loadingText="Eliminando..."
+					submitText={t("profile:profileModals.eliminar")}
+					loadingText={t("profile:profileModals.eliminando")}
 				>
 					<div className="py-2 text-center text-sm font-mono text-gray-700">
-						<p>Esta acción no se puede deshacer.</p>
+						<p>{t("profile:profileModals.estaAccionNoSePuedeDeshacer")}</p>
 					</div>
 				</ModalLayout>
 			)}

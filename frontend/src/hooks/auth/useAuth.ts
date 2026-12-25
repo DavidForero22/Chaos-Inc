@@ -4,6 +4,7 @@ import { useState } from "react";
 import api, { getCsrfCookie } from "../../api/axios";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import { announceAchievements } from "../../store/ui/useAchievementNotificationStore.ts";
+import { t } from "../../i18n/index.ts";
 
 type RegisterInput = {
 	username: string;
@@ -40,7 +41,7 @@ export function useAuth() {
 		clearError();
 
 		if (input.password !== input.confirmPassword) {
-			setFieldErrors({ confirmPassword: ["Las contraseñas no coinciden."] });
+			setFieldErrors({ confirmPassword: [t("common:useAuth.lasContrasenasNoCoinciden")] });
 			return false;
 		}
 
@@ -59,7 +60,7 @@ export function useAuth() {
 		} catch (err: any) {
 			const errors = err.response?.data?.errors;
 			if (errors) setFieldErrors(errors);
-			else setError(err.response?.data?.message || err.response?.data?.error || "No hemos podido crear la cuenta.");
+			else setError(err.response?.data?.message || err.response?.data?.error || t("common:useAuth.noHemosPodidoCrearLaCuenta"));
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -88,7 +89,7 @@ export function useAuth() {
 			announceAchievements(res.data.newAchievements);
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || err.response?.data?.error || "Credenciales incorrectas.");
+			setError(err.response?.data?.message || err.response?.data?.error || t("common:useAuth.credencialesIncorrectas"));
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -114,7 +115,7 @@ export function useAuth() {
 
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || err.response?.data?.error || "Error al actualizar el perfil.");
+			setError(err.response?.data?.message || err.response?.data?.error || t("common:useAuth.errorAlActualizarElPerfil"));
 			throw err;
 		} finally {
 			setIsLoading(false);

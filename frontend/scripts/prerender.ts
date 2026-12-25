@@ -6,11 +6,14 @@
 // VITE_SITE_URL es la dirección pública (https://dominio). Sin ella no hay sitemap ni direcciones absolutas.
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { DEFAULT_DESCRIPTION, NOT_FOUND, PAGES, SITE_NAME, pathPattern, titleOf, type PageInfo } from "../src/data/app/pages.ts";
+import { NOT_FOUND, PAGES, SITE_NAME, descriptionOf, pathPattern, titleOf, type PageInfo } from "../src/data/app/pages.ts";
+import { DEFAULT_LANGUAGE, startLanguage } from "../src/i18n/index.ts";
 
 // Lo único del navegador que se consulta al cargar los módulos de la web
 const storage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
 Object.assign(globalThis, { localStorage: storage, sessionStorage: storage });
+
+await startLanguage(DEFAULT_LANGUAGE);
 
 const compiled = "../dist-ssr/prerender.js"; // No existe hasta compilar: así TypeScript no lo busca
 const { renderPage } = (await import(compiled)) as { renderPage: (path: string) => Promise<string> };
@@ -70,7 +73,7 @@ const GAME_DATA = {
 
 async function htmlOf(page: PageInfo) {
 	const title = escape(titleOf(page));
-	const description = escape(page.description ?? DEFAULT_DESCRIPTION);
+	const description = escape(descriptionOf(page));
 	const head: string[] = [];
 
 	let html = swap(template, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
@@ -108,6 +111,11 @@ async function htmlOf(page: PageInfo) {
 			for (const file of own.css) if (!html.includes(file)) head.push(`<link rel="preload" as="style" crossorigin href="/${file}">`);
 		}
 		for (const file of own.js) if (!html.includes(file)) head.push(`<link rel="modulepreload" crossorigin href="/${file}">`);
+	}
+
+	// Los textos del idioma por defecto, sin esperar a que el código los pida
+	for (const group of page.file && /^(info|legal)\//.test(page.file) ? ["base", "pages"] : ["base"]) {
+		for (const file of filesOf(`src/locales/${DEFAULT_LANGUAGE}/${group}.ts`).js) if (!html.includes(file)) head.push(`<link rel="modulepreload" crossorigin href="/${file}">`);
 	}
 
 	html = html.replace("</head>", () => `  ${head.join("\n  ")}\n</head>`);

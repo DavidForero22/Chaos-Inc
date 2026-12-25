@@ -2,20 +2,25 @@
 
 import { useLocation } from "react-router-dom";
 import ErrorLayout from "../../layouts/ErrorLayout.tsx";
+import { t } from "../../i18n/index.ts";
 
 export default function AlreadyInAnotherRoomPage() {
 	const location = useLocation();
-	const roomId = location.state?.roomId || "desconocida";
+	const roomId = location.state?.roomId as string | undefined;
 
 	return (
 		<ErrorLayout
-			title="Ya estás en otra sala"
+			title={t("common:alreadyInAnotherRoomPage.yaEstasEnOtraSala")}
 			code="409"
-			stamp="Duplicado"
-			note="¿Tienes un gemelo?"
-			description={`Ya te encuentras en otra sala o partida en curso (Sala: ${roomId}).`}
-			subtitle="¡Decídete en qué sala vas a jugar y deja de hacer tonterías!"
-			buttonText="Volver al menú principal"
+			stamp={t("common:alreadyInAnotherRoomPage.duplicado")}
+			note={t("common:alreadyInAnotherRoomPage.tienesUnGemelo")}
+			description={
+				roomId
+					? t("common:alreadyInAnotherRoomPage.yaTeEncuentrasEnOtraSala", { roomId })
+					: t("common:alreadyInAnotherRoomPage.yaTeEncuentrasSinCodigo")
+			}
+			subtitle={t("common:alreadyInAnotherRoomPage.decideteEnQueSalaVasA")}
+			buttonText={t("common:alreadyInAnotherRoomPage.volverAlMenuPrincipal")}
 			returnPath="/"
 		/>
 	);

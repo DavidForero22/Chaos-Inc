@@ -8,6 +8,7 @@ import { NavLinks } from "./NavLinks";
 import styles from "./Navbar.module.css";
 
 import { FaBars } from "react-icons/fa";
+import { t } from "../../../i18n/index.ts";
 
 const loadLogin = () => import("../Modals/AuthModal/LoginModal.tsx");
 const loadRegister = () => import("../Modals/AuthModal/RegisterModal.tsx");
@@ -117,7 +118,7 @@ export default function Navbar() {
 		<>
 			<nav
 				className={styles.bookmarksContainer}
-				aria-label="Navegación principal"
+				aria-label={t("common:navbar.navegacionPrincipal")}
 			>
 				{/* ── GRUPO DE ESCRITORIO  ── */}
 				<div className={styles.desktopGroup}>
@@ -132,7 +133,7 @@ export default function Navbar() {
 						aria-expanded={isMenuOpen}
 						aria-controls="menu-movil"
 					>
-						<span className={styles.label}><FaBars data-intro-logo="menu" aria-hidden="true" /> Menú</span>
+						<span className={styles.label}><FaBars data-intro-logo="menu" aria-hidden="true" />{" "}{t("common:navbar.menu")}</span>
 					</button>
 
 					{/* Desplegable Móvil */}

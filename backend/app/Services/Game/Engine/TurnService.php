@@ -4,6 +4,7 @@
 namespace App\Services\Game\Engine;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Jobs\AutoEndTurnJob;
@@ -83,7 +84,7 @@ class TurnService
                     app(AchievementTracker::class)->turnStarted($roomId, (int) $nextPlayerId);
 
                     // Recolecta datos para eventos antes de hacer cambios
-                    $logMessage = null;
+                    $log = null;
                     $achievementsToNotify = [];
                     $cardsToDraw = 2;
                     $drewExtra = false;
@@ -116,7 +117,7 @@ class TurnService
                             }
 
                             $playerName = Redis::hget($pInfoKey, 'username') ?: "Jugador {$nextPlayerId}";
-                            $logMessage = __('game.lucked_sucess', ['player' => $playerName]);
+                            $log = [GameLog::line('extra_card', ['player' => $playerName])];
                             RoomLogger::info($roomId, "TurnService.php::advanceTurn: El jugador {$playerName} (ID: {$nextPlayerId}) ha robado una carta extra.");
                         } else {
                             Redis::hset($pStatsKey, 'luck_streak', 0);
@@ -134,7 +135,7 @@ class TurnService
                     if ($drewExtra) {
                         event(new RoomStateUpdated(
                             $roomId,
-                            $logMessage,
+                            $log,
                             null,
                             !empty($achievementsToNotify) ? $achievementsToNotify : null,
                             $nextPlayerId
@@ -217,28 +218,28 @@ class TurnService
         $pHandKey      = "room:{$roomId}:player:{$playerId}:hand";
 
         if (!Redis::exists($roomStateKey)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('game.sala_no_existe'), 404);
         }
 
         $currentTurnId = Redis::hget($roomStateKey, 'current_turn_player_id');
         if ($currentTurnId !== $playerId) {
-            throw new GameException(GameException::NOT_YOUR_TURN, "No es tu turno.", 403);
+            throw new GameException(GameException::NOT_YOUR_TURN, __('game.no_turno'), 403);
         }
 
         if (app(GameFinalizationService::class)->isGameEffectivelyOver($roomId)) {
             throw new GameException(
                 GameException::CANNOT_SKIP_DURING_ENDING,
-                "No puedes saltar turno mientras la partida está a punto de finalizar.",
+                __('game.no_puedes_saltar_turno'),
                 422
             );
         }
 
         if (Redis::exists("room:{$roomId}:pending_attack")) {
-            throw new GameException(GameException::INVALID_ACTION, "Hay un ataque pendiente de resolver.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_pendiente_resolver'), 422);
         }
 
         if (Redis::exists("room:{$roomId}:pending_sabotage")) {
-            throw new GameException(GameException::INVALID_ACTION, "Hay un sabotaje pendiente de resolver.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.hay_sabotaje_pendiente_resolver'), 422);
         }
 
         // Validar límite de cartas en mano (Se mantiene igual)
@@ -257,7 +258,7 @@ class TurnService
         if (count($currentCards) > $maxHandSize) {
             throw new GameException(
                 GameException::INVALID_ACTION,
-                "Debes descartar cartas antes de terminar tu turno. Máximo permitido: {$maxHandSize}.",
+                __('game.debes_descartar_cartas_antes', ['maxHandSize' => $maxHandSize]),
                 422
             );
         }

@@ -2,6 +2,8 @@
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
+import { t } from "../../../../i18n";
+import { ROLE_CONFIG, type DisplayableRole } from "../../../../data/game/roles";
 
 const FONT = "'Courier New', Courier, monospace";
 const FONT_SM = 11;
@@ -13,13 +15,7 @@ const C = {
 	roles: ["#1e3a8a", "#374151", "#b91c1c", "#92400e", "#064e3b", "#4c1d95"],
 };
 
-const ROLE_MAP: Record<string, string> = {
-	intern: "BECARIA",
-	boss: "JEFE",
-	secretary: "SECRETARIO",
-	union: "SINDICATO",
-};
-const tr = (role: string) => ROLE_MAP[role.toLowerCase()] ?? role.toUpperCase();
+const tr = (role: string) => (ROLE_CONFIG[role.toLowerCase() as DisplayableRole]?.label ?? role).toUpperCase();
 
 const TOOLTIP_CSS = `
   font-family: Courier New, Courier, monospace;
@@ -42,13 +38,13 @@ function doughnutDescription(
 	data: DoughnutChartProps["roleDistribution"],
 	total: number,
 ) {
-	if (data.length === 0) return "Sin datos de roles jugados.";
+	if (data.length === 0) return t("profile:doughnutChart.sinDatosDeRolesJugados");
 	return (
-		"Distribución de roles: " +
+		t("profile:doughnutChart.distribucionDeRoles") +
 		data
 			.map((d) => {
 				const pct = total > 0 ? ((d.count / total) * 100).toFixed(0) : 0;
-				return `${tr(d.role)}: ${d.count} partidas (${pct}%)`;
+				return t("profile:doughnutChart.partidas", { role: tr(d.role), count: d.count, pct });
 			})
 			.join("; ")
 	);
@@ -64,7 +60,7 @@ export default function DoughnutChart({
 		tooltip: {
 			trigger: "item",
 			formatter: (params: any) =>
-				`${params.name}<br/>${params.value} partidas · <b>${params.percent}%</b>`,
+				t("profile:doughnutChart.detalle", { name: params.name, count: params.value, percent: params.percent }),
 			confine: false,
 			appendToBody: true,
 			textStyle: { fontFamily: FONT, fontSize: FONT_TT, color: C.dark },
@@ -112,7 +108,7 @@ export default function DoughnutChart({
 
 	return (
 		<div className={styles.chartBlock}>
-			<p className={styles.chartTitle}>— ROLES JUGADOS —</p>
+			<p className={styles.chartTitle}>{t("profile:doughnutChart.rolesJugados")}</p>
 			<div className="sr-only">
 				{doughnutDescription(roleDistribution, totalGames)}
 			</div>

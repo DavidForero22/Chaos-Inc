@@ -6,6 +6,7 @@ import type { GameRecord } from "../../../types/api.ts";
 import { useProfileStats } from "../../../hooks/profile/useProfileStats.ts";
 import styles from "./GraphsProfile.module.css";
 import viewStyles from "../RegisteredProfileView.module.css";
+import { t } from "../../../i18n/index.ts";
 
 // Las gráficas pesan mucho: se descargan la primera vez que se abren
 const AdvancedCharts = lazy(() => import("./graphs/AdvancedCharts"));
@@ -23,45 +24,43 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 
 	return (
 		<section aria-labelledby="stats-title">
-			<h1 className={viewStyles.sectionTitle} id="stats-title">
-				ESTADÍSTICAS DEL JUGADOR
-			</h1>
+			<h1 className={viewStyles.sectionTitle} id="stats-title">{t("profile:graphsProfile.estadisticasDelJugador")}</h1>
 
 			<div className={viewStyles.section}>
 				{/* ── KPIs como lista de definición ── */}
 				<dl className={styles.statsGrid}>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>PARTIDAS JUGADAS:</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.partidasJugadas")}</dt>
 						<dd className={styles.statValue}>{totalGames}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>VICTORIAS REGISTRADAS:</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.victoriasRegistradas")}</dt>
 						<dd className={`${styles.statValue} ${styles.statValueHighlight}`}>
 							{basicStats.wins}
 						</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>JUGADORES ELIMINADOS:</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.jugadoresEliminados")}</dt>
 						<dd className={styles.statValue}>{basicStats.eliminations}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>DERROTAS REGISTRADAS:</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.derrotasRegistradas")}</dt>
 						<dd className={styles.statValue}>{totalGames - basicStats.wins}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>DAÑO INFLIGIDO (TOTAL):</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.danoInfligidoTotal")}</dt>
 						<dd className={styles.statValue}>{basicStats.damage}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>DAÑO RECIBIDO (TOTAL):</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.danoRecibidoTotal")}</dt>
 						<dd className={styles.statValue}>{basicStats.received}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>CARTAS USADAS:</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.cartasUsadas")}</dt>
 						<dd className={styles.statValue}>{basicStats.cards}</dd>
 					</div>
 					<div className={styles.statRow}>
-						<dt className={styles.statLabel}>CURACIÓN APLICADA (TOTAL):</dt>
+						<dt className={styles.statLabel}>{t("profile:graphsProfile.curacionAplicadaTotal")}</dt>
 						<dd className={styles.statValue}>{basicStats.healing}</dd>
 					</div>
 				</dl>
@@ -77,8 +76,8 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 					aria-controls="advanced-stats"
 				>
 					{isExpanded
-						? "[-] CERRAR ESTADÍSTICAS AVANZADAS"
-						: "[+] ABRIR ESTADÍSTICAS AVANZADAS"}
+						? t("profile:graphsProfile.cerrarEstadisticasAvanzadas")
+						: t("profile:graphsProfile.abrirEstadisticasAvanzadas")}
 				</button>
 
 				{/* ── Contenedor expandible con animación fluida ── */}
@@ -86,27 +85,21 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 					id="advanced-stats"
 					className={`${styles.expandableWrapper} ${isExpanded ? styles.open : ""}`}
 					role="region"
-					aria-label="Estadísticas avanzadas"
+					aria-label={t("profile:graphsProfile.estadisticasAvanzadas")}
 					aria-hidden={!isExpanded}
 				>
 					<div className={styles.expandedContentInner}>
 						<div className={styles.chartsContainer}>
 							{totalGames === 0 ? (
 								<div className={styles.noData} role="status" aria-live="polite">
-									<span className={styles.noDataStamp}>SIN DATOS</span>
-									<p className={styles.noDataText}>
-										HISTORIAL VACÍO. NO SE HAN REGISTRADO PARTIDAS PARA GENERAR
-										UN ANÁLISIS.
-									</p>
-									<p className={styles.noDataSub}>
-										[ JUEGA AL MENOS UNA PARTIDA PARA PODER VISUALIZAR GRÁFICOS
-										]
-									</p>
+									<span className={styles.noDataStamp}>{t("profile:graphsProfile.sinDatos")}</span>
+									<p className={styles.noDataText}>{t("profile:graphsProfile.historialVacioNoSeHanRegistrado")}</p>
+									<p className={styles.noDataSub}>{t("profile:graphsProfile.juegaAlMenosUnaPartidaPara")}</p>
 								</div>
 							) : (
 								wasOpened && (
 									<Suspense
-										fallback={<p className={styles.noDataText} role="status">Cargando gráficas…</p>}
+										fallback={<p className={styles.noDataText} role="status">{t("profile:graphsProfile.cargandoGraficas")}</p>}
 									>
 										<AdvancedCharts stats={stats} user={user} />
 									</Suspense>
@@ -118,8 +111,8 @@ export default function GraphsProfile({ games, user }: GraphsProfileProps) {
 
 				<div className="sr-only" aria-live="polite" aria-atomic="true">
 					{isExpanded
-						? "Sección de estadísticas avanzadas abierta."
-						: "Sección de estadísticas avanzadas cerrada."}
+						? t("profile:graphsProfile.seccionDeEstadisticasAvanzadas")
+						: t("profile:graphsProfile.seccionDeEstadisticasAvanzadas2")}
 				</div>
 			</div>
 		</section>

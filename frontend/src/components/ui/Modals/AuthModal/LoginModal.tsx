@@ -6,6 +6,7 @@ import LegalConsent from "../../LegalConsent.tsx";
 import ModalLayout from "../ModalLayout";
 import styles from "../ModalLayout.module.css";
 import { GoogleIcon, DiscordIcon } from "../../AuthIcons";
+import { t } from "../../../../i18n/index.ts";
 
 interface LoginModalProps {
 	onClose: () => void;
@@ -49,15 +50,15 @@ export default function LoginModal({
 
 	return (
 		<ModalLayout
-			title="Acceso"
+			title={t("common:loginModal.acceso")}
 			subtitle={
-				isGuestFlow ? "Inicia sesión para unirte a la sala" : "Identificación del personal"
+				isGuestFlow ? t("common:loginModal.iniciaSesionParaUnirteALa") : t("common:loginModal.identificacionDelPersonal")
 			}
 			onClose={onClose}
 			onSubmit={handleLogin}
 			isLoading={isLoading}
-			submitText="Acceder"
-			loadingText="Verificando..."
+			submitText={t("common:loginModal.acceder")}
+			loadingText={t("common:loginModal.verificando")}
 			disableBackdropClick={isGuestFlow} // Evita cerrar si viene de invitado
 			switchButton={
 				onSwitchToRegister && (
@@ -68,16 +69,12 @@ export default function LoginModal({
 							clearError();
 							onSwitchToRegister();
 						}}
-					>
-						→ Crear cuenta
-					</button>
+					>{t("common:loginModal.crearCuenta")}</button>
 				)
 			}
 		>
 			{registeredEmail && (
-				<p className={styles.success} role="status">
-					Cuenta creada. Escribe tu contraseña para entrar.
-				</p>
+				<p className={styles.success} role="status">{t("common:loginModal.cuentaCreadaEscribeTuContrasena")}</p>
 			)}
 
 			{/* Campo: Correo */}
@@ -89,15 +86,13 @@ export default function LoginModal({
 					<label
 						className={`${styles.label} ${styles.labelFirst}`}
 						htmlFor="login-email"
-					>
-						Correo electrónico
-					</label>
+					>{t("common:loginModal.correoElectronico")}</label>
 					<input
 						className={styles.input}
 						id="login-email"
 						type="text"
 						autoComplete="username"
-						placeholder="Tu correo..."
+						placeholder={t("common:loginModal.tuCorreo")}
 						required
 						autoFocus={!registeredEmail}
 						value={credentials.email}
@@ -115,9 +110,7 @@ export default function LoginModal({
 					2.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="login-password">
-						Contraseña
-					</label>
+					<label className={styles.label} htmlFor="login-password">{t("common:loginModal.contrasena")}</label>
 					<input
 						className={styles.input}
 						id="login-password"
@@ -166,16 +159,14 @@ export default function LoginModal({
 						htmlFor="remember-me"
 						className={styles.label}
 						style={{ cursor: "pointer", margin: 0 }}
-					>
-						Mantener sesión iniciada
-					</label>
+					>{t("common:loginModal.mantenerSesionIniciada")}</label>
 				</div>
 			</div>
 
 			{/* Separador OAuth */}
 			<div className={styles.socialDivider} role="separator">
 				<div className={styles.socialDividerLine} aria-hidden="true" />
-				<span className={styles.socialDividerText}>o continúa con</span>
+				<span className={styles.socialDividerText}>{t("common:loginModal.oContinuaCon")}</span>
 				<div className={styles.socialDividerLine} aria-hidden="true" />
 			</div>
 
@@ -185,27 +176,21 @@ export default function LoginModal({
 					type="button"
 					className={`${styles.btnSocial} ${styles.btnGoogle}`}
 					onClick={() => handleSocialLogin("google")}
-					aria-label="Iniciar sesión con Google"
+					aria-label={t("common:loginModal.iniciarSesionConGoogle")}
 				>
-					<GoogleIcon aria-hidden="true" />
-					Google
-				</button>
+					<GoogleIcon aria-hidden="true" />{t("common:loginModal.google")}</button>
 				<button
 					type="button"
 					className={`${styles.btnSocial} ${styles.btnDiscord}`}
 					onClick={() => handleSocialLogin("discord")}
-					aria-label="Iniciar sesión con Discord"
+					aria-label={t("common:loginModal.iniciarSesionConDiscord")}
 				>
-					<DiscordIcon aria-hidden="true" />
-					Discord
-				</button>
+					<DiscordIcon aria-hidden="true" />{t("common:loginModal.discord")}</button>
 			</div>
 			<LegalConsent />
 
 			<p className="mt-4 italic text-sm text-gray-500
-">
-				Si no recuerdas tu contraseña o correo electrónico, contacta con un administrador.
-			</p>
+">{t("common:loginModal.siNoRecuerdasTuContrasenaO")}</p>
 
 			{/* Mensaje de error */}
 			{error && (

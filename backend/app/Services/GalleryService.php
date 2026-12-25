@@ -69,13 +69,13 @@ class GalleryService
 
             $formatted = [
                 'id' => $extra['id'],
-                'name' => $extra['name'],
+                'name' => __("gallery.extras.{$extra['id']}.name"),
                 'achievements_required' => $extra['achievements_required'],
                 'is_unlocked' => $isUnlocked,
             ];
 
             if ($isUnlocked) {
-                $formatted['description'] = $extra['description'] ?? '';
+                $formatted['description'] = __("gallery.extras.{$extra['id']}.description");
                 // Añadir barra inicial a las rutas de imagen
                 $formatted['image'] = isset($extra['image']) ? '/' . $extra['image'] : null;
                 $formatted['images'] = isset($extra['images'])

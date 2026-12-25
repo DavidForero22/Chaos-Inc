@@ -9,20 +9,20 @@ import { useSettingsStore } from "../../store/ui/useSettingsStore";
 import { playSound } from "../../utils/sounds";
 import { CloseButton, MatchDialog } from "../game/overlays/MatchDialog";
 import styles from "./SettingsButton.module.css";
+import { t } from "../../i18n";
 
 function VolumeSetting() {
 	const volume = useSettingsStore((s) => s.volume);
 	const setSettings = useSettingsStore((s) => s.setSettings);
 	const Icon = volume === 0 ? FaVolumeMute : FaVolumeUp;
-	const text = volume === 0 ? "Silencio" : `${volume} %`;
+	const text = volume === 0 ? t("common:settingsButton.silencio") : `${volume} %`;
 	// Al soltar suena una muestra: el aviso que más se repite
 	const preview = () => void playSound("turn");
 
 	return (
 		<div className={styles.row}>
 			<label htmlFor="ajuste-volumen">
-				<Icon aria-hidden="true" /> Volumen
-			</label>
+				<Icon aria-hidden="true" />{" "}{t("common:settingsButton.volumen")}</label>
 			<output htmlFor="ajuste-volumen">{text}</output>
 			<input
 				id="ajuste-volumen"
@@ -41,8 +41,8 @@ function VolumeSetting() {
 }
 
 const SOUND_CHOICES = [
-	{ onlyAlerts: false, name: "Todos los sonidos", detail: "Los avisos, los logros y los grandes momentos: cuando empieza, te despiden, ganas…" },
-	{ onlyAlerts: true, name: "Solo los avisos", detail: "Cuando te toca, te atacan o se acaba el tiempo." },
+	{ onlyAlerts: false, get name() { return t("common:settingsButton.1_name"); }, get detail() { return t("common:settingsButton.1_detail"); } },
+	{ onlyAlerts: true, get name() { return t("common:settingsButton.2_name"); }, get detail() { return t("common:settingsButton.2_detail"); } },
 ];
 
 function SoundsSetting() {
@@ -52,7 +52,7 @@ function SoundsSetting() {
 
 	return (
 		<fieldset className={styles.choices} disabled={isSilent}>
-			<legend>Qué suena en la partida</legend>
+			<legend>{t("common:settingsButton.queSuenaEnLaPartida")}</legend>
 			{SOUND_CHOICES.map((choice) => (
 				<label key={choice.name}>
 					<input
@@ -73,15 +73,25 @@ function SoundsSetting() {
 
 // TODO: idioma y tema todavía no hacen nada; están a la vista, apagados, para no olvidarlos
 const COMING_SOON = [
-	{ id: "idioma", name: "Idioma", options: ["Español", "Francés"] },
-	{ id: "tema", name: "Tema", options: ["Claro", "Oscuro"] },
+	{ id: "idioma", get name() { return t("common:settingsButton.idioma_name"); }, get options() {
+			return [
+				t("common:settingsButton.idioma_options_1"),
+				t("common:settingsButton.idioma_options_2"),
+			];
+		} },
+	{ id: "tema", get name() { return t("common:settingsButton.tema_name"); }, get options() {
+			return [
+				t("common:settingsButton.tema_options_1"),
+				t("common:settingsButton.tema_options_2"),
+			];
+		} },
 ];
 
 function ComingSoonSettings() {
 	return COMING_SOON.map(({ id, name, options }) => (
 		<fieldset key={id} className={styles.soon} disabled>
 			<legend>
-				{name} <small>Próximamente</small>
+				{name} <small>{t("common:settingsButton.proximamente")}</small>
 			</legend>
 			<div className={styles.segments}>
 				{options.map((option, i) => (
@@ -105,8 +115,8 @@ export function SettingsButton({ className }: { className?: string }) {
 				type="button"
 				className={className}
 				onClick={() => setIsOpen(true)}
-				title="Configuración"
-				aria-label="Configuración"
+				title={t("common:settingsButton.configuracion")}
+				aria-label={t("common:settingsButton.configuracion")}
 				aria-haspopup="dialog"
 				aria-expanded={isOpen}
 			>
@@ -116,7 +126,7 @@ export function SettingsButton({ className }: { className?: string }) {
 			{isOpen && (
 				<MatchDialog onClose={handleClose} labelledBy="ajustes-titulo" className={styles.sheet}>
 					<div className={styles.head}>
-						<h2 id="ajustes-titulo">Configuración</h2>
+						<h2 id="ajustes-titulo">{t("common:settingsButton.configuracion")}</h2>
 						<CloseButton onClick={handleClose} />
 					</div>
 					<div className={styles.options}>

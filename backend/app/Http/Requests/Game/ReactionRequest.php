@@ -22,6 +22,6 @@ class ReactionRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['reaction.*' => 'Reacción no válida.', 'card_id.*' => 'El identificador de la carta no es válido.'];
+        return ['reaction.*' => __('forms.reaccion_no_valida'), 'card_id.*' => __('forms.identificador_carta_no_valido')];
     }
 }

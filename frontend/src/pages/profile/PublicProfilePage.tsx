@@ -17,6 +17,7 @@ import { ProfileProvider } from "../../store/profile/useProfileStore";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { useFriends } from "../../hooks/auth/useFriends";
+import { t } from "../../i18n";
 
 /** Con key, al pasar de un perfil a otro no se ve el anterior mientras carga el nuevo */
 export default function PublicProfilePage() {
@@ -104,8 +105,8 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 	if (loadFailed) {
 		return (
 			<div className="pb-6">
-				<PageTitle title="Perfil" />
-				<LoadError title="No podemos cargar este perfil" onRetry={refreshUserData} />
+				<PageTitle title={t("profile:publicProfilePage.perfil")} />
+				<LoadError title={t("profile:publicProfilePage.noPodemosCargarEstePerfil")} onRetry={refreshUserData} />
 			</div>
 		);
 	}
@@ -124,7 +125,7 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 		} catch (e: any) {
 			useToastStore
 				.getState()
-				.showToast(e.response?.data?.message || "No hemos podido borrar tu cuenta.", "danger");
+				.showToast(e.response?.data?.message || t("profile:publicProfilePage.noHemosPodidoBorrarTuCuenta"), "danger");
 		}
 	};
 

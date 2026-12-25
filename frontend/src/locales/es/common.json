@@ -1,0 +1,350 @@
+{
+	"app": {
+		"cargandoPagina": "Cargando página..."
+	},
+	"axios": {
+		"demasiadosIntentosEsperaUn": "Demasiados intentos. Espera un momento y vuelve a probar.",
+		"tuCuentaEstaSuspendida": "Tu cuenta está suspendida.",
+		"vasMuyRapidoEsperaUnMomento": "Vas muy rápido. Espera un momento."
+	},
+	"footer": {
+		"1_label": "Inicio",
+		"2_label": "Salas",
+		"3_label": "Clasificación",
+		"4_label": "Cómo jugar",
+		"5_label": "Saber más",
+		"chaosResources": "Chaos Resources",
+		"unJuegoDeRolesOcultosDe": "Un juego de roles ocultos de 15 a 30 minutos para 3 a 6 personas.",
+		"seccionesDelPieDePagina": "Secciones del pie de página",
+		"secciones": "Secciones",
+		"contacto": "Contacto",
+		"linkedin": "LinkedIn",
+		"github": "GitHub",
+		"chaosResources2": "© {{getFullYear}} Chaos Resources",
+		"informacionLegal": "Información legal"
+	},
+	"achievementNotification": {
+		"logroDesbloqueado": "Logro desbloqueado",
+		"cerrarAvisoDeLogro": "Cerrar aviso de logro",
+		"notificacionesDeLogros": "Notificaciones de logros",
+		"logroDesbloqueado2": "Logro desbloqueado: {{title}}. {{description}} {{reward}}",
+		"nuevasPiezas_one": "Nueva pieza: {{pieces}}",
+		"nuevasPiezas_other": "Nuevas piezas: {{pieces}}"
+	},
+	"announcementBanner": {
+		"mantenimiento": "Mantenimiento.",
+		"ahoraMismoNoSePuedenCrear": "Ahora mismo no se pueden crear salas ni unirse a ellas. Volvemos enseguida.",
+		"importante": "Importante.",
+		"aviso": "Aviso.",
+		"ocultarAviso": "Ocultar aviso"
+	},
+	"globalLoader": {
+		"cargandoContenidoPorFavorEspera": "Cargando contenido, por favor espera",
+		"cargando": "CARGANDO..."
+	},
+	"legalConsent": {
+		"alCrearUnaCuentaOEntrar": "Al crear una cuenta o entrar como invitado confirmas que tienes al menos {{MIN_AGE}} años y aceptas las <0>normas de uso</0>. Consulta también la <1>política de privacidad</1>."
+	},
+	"loadError": {
+		"revisaTuConexionYVuelveA": "Revisa tu conexión y vuelve a intentarlo.",
+		"reintentar": "Reintentar"
+	},
+	"loginModal": {
+		"acceso": "Acceso",
+		"iniciaSesionParaUnirteALa": "Inicia sesión para unirte a la sala",
+		"identificacionDelPersonal": "Identificación del personal",
+		"acceder": "Acceder",
+		"verificando": "Verificando...",
+		"crearCuenta": "→ Crear cuenta",
+		"cuentaCreadaEscribeTuContrasena": "Cuenta creada. Escribe tu contraseña para entrar.",
+		"correoElectronico": "Correo electrónico",
+		"tuCorreo": "Tu correo...",
+		"contrasena": "Contraseña",
+		"mantenerSesionIniciada": "Mantener sesión iniciada",
+		"oContinuaCon": "o continúa con",
+		"iniciarSesionConGoogle": "Iniciar sesión con Google",
+		"google": "Google",
+		"iniciarSesionConDiscord": "Iniciar sesión con Discord",
+		"discord": "Discord",
+		"siNoRecuerdasTuContrasenaO": "Si no recuerdas tu contraseña o correo electrónico, contacta con un administrador."
+	},
+	"registerModal": {
+		"registro": "Registro",
+		"registrateParaUnirteALaSala": "Regístrate para unirte a la sala",
+		"solicitudDeAltaDeEmpleado": "Solicitud de alta de empleado",
+		"registrarse": "Registrarse",
+		"procesando": "Procesando...",
+		"yaTengoCuenta": "← Ya tengo cuenta",
+		"nombreDeUsuario": "Nombre de Usuario *",
+		"escribeTuNombre": "Escribe tu nombre...",
+		"n330Caracteres": "3-30 caracteres.",
+		"correoElectronico": "Correo Electrónico *",
+		"escribeTuCorreo": "Escribe tu correo...",
+		"contrasena": "Contraseña *",
+		"minimo8Caracteres": "Mínimo 8 caracteres.",
+		"confirmarContrasena": "Confirmar Contraseña *",
+		"oRegistrateCon": "o regístrate con",
+		"registrarseConGoogle": "Registrarse con Google",
+		"google": "Google",
+		"registrarseConDiscord": "Registrarse con Discord",
+		"discord": "Discord"
+	},
+	"modalLayout": {
+		"cerrar": "Cerrar",
+		"precaucionNoSePuedeDeshacer": "Precaución · No se puede deshacer",
+		"aceptar": "Aceptar",
+		"cancelar": "Cancelar",
+		"procesando": "Procesando...",
+		"chaosResources": "Chaos Resources"
+	},
+	"navLinks": {
+		"inicio": "Inicio",
+		"salas": "Salas",
+		"clasificacion": "Clasificación",
+		"comoJugar": "Cómo Jugar",
+		"saberMas": "Saber Más",
+		"accionesDeUsuario": "Acciones de usuario",
+		"admin": "Admin",
+		"invitado": "Invitado",
+		"perfil": "Perfil",
+		"opcionesDeAutenticacion": "Opciones de autenticación",
+		"registrarse": "Registrarse",
+		"iniciarSesion": "Iniciar Sesión"
+	},
+	"navbar": {
+		"navegacionPrincipal": "Navegación principal",
+		"menu": "Menú"
+	},
+	"settingsButton": {
+		"silencio": "Silencio",
+		"volumen": "Volumen",
+		"1_name": "Todos los sonidos",
+		"1_detail": "Los avisos, los logros y los grandes momentos: cuando empieza, te despiden, ganas…",
+		"2_name": "Solo los avisos",
+		"2_detail": "Cuando te toca, te atacan o se acaba el tiempo.",
+		"queSuenaEnLaPartida": "Qué suena en la partida",
+		"idioma_name": "Idioma",
+		"idioma_options_1": "Español",
+		"idioma_options_2": "Inglés",
+		"tema_name": "Tema",
+		"tema_options_1": "Claro",
+		"tema_options_2": "Oscuro",
+		"proximamente": "Próximamente",
+		"configuracion": "Configuración"
+	},
+	"skeleton": {
+		"cargandoPagina": "Cargando página",
+		"cargandoPerfil": "Cargando perfil"
+	},
+	"toast": {
+		"error": "Error: ",
+		"advertencia": "Advertencia: ",
+		"exito": "Éxito: ",
+		"informacion": "Información: ",
+		"cerrarNotificacion": "Cerrar notificación"
+	},
+	"legal": {
+		"1_label": "Aviso legal",
+		"2_label": "Privacidad y cookies",
+		"3_label": "Normas de uso",
+		"4_label": "Accesibilidad"
+	},
+	"pages": {
+		"home_name": "Inicio",
+		"home_title": "Chaos Resources: juego de cartas online de roles ocultos",
+		"home_description": "Juego de cartas online y gratuito para 3 a 6 personas. Roles ocultos, partidas de 15 a 30 minutos y una oficina donde todos mienten. Juega desde el navegador.",
+		"rooms_name": "Salas",
+		"rooms_description": "Entra en una sala abierta o crea la tuya, pública o con contraseña, y juega a Chaos Resources con otras 2 a 5 personas.",
+		"leaderboard_name": "Clasificación",
+		"leaderboard_description": "Los diez jugadores con más experiencia de Chaos Resources, el juego de cartas online de roles ocultos.",
+		"how_to_play_name": "Cómo jugar",
+		"how_to_play_description": "Las reglas de Chaos Resources explicadas con ejemplos: roles y objetivos, estrés, alcance, tipos de carta, turnos y el tablero.",
+		"know_more_name": "Saber más",
+		"know_more_description": "Cómo nació Chaos Resources, su historial de versiones y los artistas que han dibujado los roles y los logros.",
+		"legal_name": "Aviso legal",
+		"legal_description": "Quién está detrás de Chaos Resources, de quién son las ilustraciones y qué hacer si algo vulnera tus derechos.",
+		"privacy_name": "Privacidad y cookies",
+		"privacy_description": "Qué datos guarda Chaos Resources, para qué, durante cuánto tiempo, qué cookies usa y cómo ejercer tus derechos.",
+		"rules_name": "Normas de uso",
+		"rules_description": "Qué está permitido y qué no al jugar a Chaos Resources, y cómo funcionan las denuncias y las sanciones.",
+		"accessibility_name": "Accesibilidad",
+		"accessibility_description": "Qué puedes hacer con teclado y lector de pantalla en Chaos Resources, qué puede dar problemas y cómo avisar.",
+		"rooms_id_name": "Entrando en la sala",
+		"rooms_id_title": "Te han invitado a una partida - Chaos Resources",
+		"rooms_id_description": "Entra en la sala y juega desde el navegador, sin instalar nada. Se puede jugar como invitado.",
+		"game_id_name": "Partida",
+		"profile_name": "Perfil",
+		"profile_userId_name": "Perfil",
+		"archivo_name": "Archivo",
+		"admin_name": "Administración",
+		"pruebas_partida_name": "Banco de pruebas",
+		"room_not_found_name": "Sala no encontrada",
+		"social_error_name": "Fallo de credenciales",
+		"unauthorized_name": "Acceso denegado",
+		"user_not_found_name": "Usuario no encontrado",
+		"room_full_name": "Sala completa",
+		"game_already_started_name": "Partida en curso",
+		"already_in_another_room_name": "Ya estás en otra sala",
+		"name": "Página no encontrada",
+		"defaultDescription": "Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?"
+	},
+	"useAuth": {
+		"lasContrasenasNoCoinciden": "Las contraseñas no coinciden.",
+		"noHemosPodidoCrearLaCuenta": "No hemos podido crear la cuenta.",
+		"credencialesIncorrectas": "Credenciales incorrectas.",
+		"errorAlActualizarElPerfil": "Error al actualizar el perfil."
+	},
+	"errorLayout": {
+		"volverAlInicio": "Volver al inicio",
+		"error": "Error",
+		"ref": "Ref. {{code}}"
+	},
+	"notebookLayout": {
+		"saltarAlContenido": "Saltar al contenido",
+		"archivoGeneralNoSacarDeLa": "Archivo general · No sacar de la oficina",
+		"volverAlInicioDeLaPagina": "Volver al inicio de la página",
+		"volverArriba": "Volver arriba"
+	},
+	"mainMenuPage": {
+		"1_name": "Oswaldo Calzas",
+		"1_desk": "Despacho principal",
+		"1_role": "Jefe",
+		"2_name": "Gusi Baboncia",
+		"2_desk": "Mesa junto al fax",
+		"2_role": "Secretario",
+		"3_name": "Torete y Samuel",
+		"3_desk": "Sala de descanso",
+		"3_role": "Sindicato",
+		"4_name": "Petrana",
+		"4_desk": "Junto a la fotocopiadora",
+		"4_role": "Becaria",
+		"deLosCreadoresDeUhmmLa": "De los creadores de... Uhmm... La verdad es que soy programador backend, no game designer (?)",
+		"sobreviveALaReestructuracion": "Sobrevive a la <0>reestructuración</0>",
+		"unJuegoDeRolesOcultosDe": "Un juego de roles ocultos de 15 a 30 minutos. <0>El Jefe es el único que enseña su rol.</0> El resto miente: quien se presenta como Secretario puede ser la Becaria que quiere su despacho.",
+		"verSalas": "Ver salas <0>→</0>",
+		"leerElManual": "Leer el manual",
+		"juegoDeCartasOnlinePara3": "Juego de cartas online para 3 a 6 personas. Gratis, sin instalar nada y sin cuenta: puedes entrar como invitado.",
+		"oswaldoCalzasElJefeConUn": "Oswaldo Calzas, el Jefe, con un puro y un fajo de billetes",
+		"oswaldoCalzas": "Oswaldo Calzas",
+		"personajes": "Personajes",
+		"unoDeEstosMiente": "Uno de estos miente...",
+		"esteJuegoHaSidoCreadoPor": "Este juego ha sido creado por una única persona y se encuentra en desarrollo, por lo que podrían presentarse errores imprevistos. Agradecería que se me comunicasen estos fallos o cualquier sugerencia en lugar de maldecir a mis ancestros :)."
+	},
+	"accountRequiredPage": {
+		"identificate": "Identifícate",
+		"sinPerfil": "Sin perfil",
+		"daleAlFrenoMadaleno": "Dale al freno, madaleno",
+		"debesTenerUnaCuentaActivaPara": "Debes tener una cuenta activa para consultar perfiles.",
+		"noSeasCotillaYCreateUna": "¡No seas cotilla y créate una cuenta!",
+		"crearUnaCuenta": "Crear una cuenta"
+	},
+	"alreadyInAnotherRoomPage": {
+		"yaEstasEnOtraSala": "Ya estás en otra sala",
+		"duplicado": "Duplicado",
+		"tienesUnGemelo": "¿Tienes un gemelo?",
+		"yaTeEncuentrasEnOtraSala": "Ya te encuentras en otra sala o partida en curso (Sala: {{roomId}}).",
+		"decideteEnQueSalaVasA": "¡Decídete en qué sala vas a jugar y deja de hacer tonterías!",
+		"volverAlMenuPrincipal": "Volver al menú principal",
+		"yaTeEncuentrasSinCodigo": "Ya te encuentras en otra sala o partida en curso."
+	},
+	"gameAlreadyStartedPage": {
+		"partidaEnCurso": "Partida en curso",
+		"fueraDePlazo": "Fuera de plazo",
+		"llegasTarde": "Llegas tarde.",
+		"laPartidaYaHaComenzadoY": "La partida ya ha comenzado y no se admiten nuevos jugadores.",
+		"quienSeFueASevillaPerdio": "Quien se fue a Sevilla perdió su silla.",
+		"buscarOtraSala": "Buscar otra sala"
+	},
+	"pageNotFoundPage": {
+		"paginaNoEncontrada": "Página no encontrada",
+		"noConsta": "No consta",
+		"seguroQueExistia": "¿Seguro que existía?",
+		"noSeHaPodidoAccederA": "No se ha podido acceder a la página solicitada.",
+		"esPosibleQueLaPaginaSe": "Es posible que la página se haya eliminado, no exista o que nuestros servidores hayan volado por los aires.",
+		"volverAlInicio": "Volver al inicio"
+	},
+	"roomFullPage": {
+		"salaCompleta": "Sala completa",
+		"completo": "Completo",
+		"cogeNumero": "Coge número.",
+		"laSalaALaQueIntentas": "La sala a la que intentas acceder ha alcanzado su capacidad máxima.",
+		"todasLasPlazasEstanOcupadas": "Todas las plazas están ocupadas. Prueba a buscar otra sala o espera a que quede un hueco libre. La paciencia es una virtud, agente.",
+		"buscarOtraSala": "Buscar otra sala"
+	},
+	"roomNotFoundPage": {
+		"salaNoEncontrada": "Sala no encontrada",
+		"noConsta": "No consta",
+		"hueleACafe": "Huele a café…",
+		"noSeHaPodidoAccederA": "No se ha podido acceder a la sala solicitada.",
+		"esPosibleQueLaPartidaHaya": "Es posible que la partida haya terminado, la sala se haya borrado o que accidentalmente a alguien se le cayera el café en el servidor.",
+		"volverABuscarSala": "Volver a buscar sala"
+	},
+	"socialLinkingErrorPage": {
+		"esteCorreoElectronicoYaEsta": "Este correo electrónico ya está registrado en el perfil de otro usuario.",
+		"estaCredencialDeAccesoYaEsta": "Esta credencial de acceso ya está asignada a otro usuario.",
+		"elProveedorExternoHaRechazadoLa": "El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo.",
+		"verificaTuCorreoEnGoogleO": "Verifica tu correo en Google o Discord y vuelve a intentarlo.",
+		"yaExisteUnaCuentaConEste": "Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil.",
+		"tuCuentaEstaSuspendidaSiCrees": "Tu cuenta está suspendida. Si crees que es un error, escríbenos desde la sección de contacto.",
+		"seHaProducidoUnErrorInesperado": "Se ha producido un error inesperado al conectar cuentas.",
+		"falloDeCredenciales": "Fallo de credenciales",
+		"rechazado": "Rechazado",
+		"noNosMiresAsi": "No nos mires así.",
+		"quizasLaCulpaNoSeaNuestra": "Quizás la culpa no sea nuestra, no nos mires así.",
+		"volverAlInicio": "Volver al inicio",
+		"volverAlPerfil": "Volver al perfil"
+	},
+	"unauthorizedPage": {
+		"accesoDenegado": "Acceso denegado",
+		"denegado": "Denegado",
+		"confidencial": "Confidencial.",
+		"noTienesPermisosParaAccederA": "No tienes permisos para acceder a esta página.",
+		"noTePreocupesAquiSoloHay": "No te preocupes, aquí solo hay fotos de pingüinos y babuinos, ningún dato que necesites consultar.",
+		"volverAlMenuPrincipal": "Volver al menú principal"
+	},
+	"userNotFoundPage": {
+		"usuarioNoEncontrado": "Usuario no encontrado",
+		"baja": "Baja",
+		"niEnNomina": "Ni en nómina.",
+		"noSeHaPodidoAccederAl": "No se ha podido acceder al perfil solicitado.",
+		"esPosibleQueElPerfilHaya": "Es posible que el perfil haya sido eliminado, el usuario nunca haya existido, o que el casero nos haya cortado la luz.",
+		"volverAlMenuPrincipal": "Volver al menú principal"
+	},
+	"secretRoomPage": {
+		"creadoPorDavid": "Creado por David",
+		"aFinalesDeLosSetentaAtari": "A finales de los setenta, Atari no firmaba los juegos con el nombre de quien los hacía. Warren Robinett escondió el suyo en una habitación de «Adventure» a la que solo se llegaba con un punto gris.",
+		"estaEsLaDeChaosResources": "Esta es la de Chaos Resources. No se lo cuentes a nadie de la oficina.",
+		"paraGuardarElLogroDeEsta": "Para guardar el logro de esta habitación necesitas entrar con una cuenta registrada.",
+		"salirSinHacerRuido": "Salir sin hacer ruido"
+	},
+	"useNotificationStore": {
+		"ronda": "Ronda {{round_number}}",
+		"rondaTuTurno": "Ronda {{round_number}}, tu turno",
+		"rondaTurnoDe": "Ronda {{round_number}}, turno de {{name}}"
+	},
+	"experience": {
+		"principiante": "Principiante",
+		"veterano": "Veterano",
+		"prejubilado": "Prejubilado"
+	},
+	"leaderboardPage": {
+		"losQueMasTragan": "Los que más tragan",
+		"cuadroDeMeritosLosInvitadosNo": "Cuadro de méritos · Los invitados no constan",
+		"losEmpleadosMasDedicadosDeChaos": "Los empleados más dedicados de Chaos Resources. Asciende acumulando experiencia en las partidas y demuestra quién manda realmente en la oficina.",
+		"cargandoClasificacionDeEmpleados": "Cargando clasificación de empleados",
+		"noPodemosCargarLaClasificacion": "No podemos cargar la clasificación",
+		"aunNoHayExpedientesRegistradosEn": "Aún no hay expedientes registrados en la base de datos.",
+		"empleadoDelMesPuesto1": "Empleado del mes · Puesto 1",
+		"nivelXp": "Nivel {{level}} · {{total_xp}} XP",
+		"pto": "Pto.",
+		"empleado": "Empleado",
+		"nivel": "Nivel",
+		"xp": "XP",
+		"puesto": "Puesto",
+		"tu": " (tú)",
+		"experiencia": "Experiencia"
+	},
+	"matchDialog": {
+		"cerrar": "Cerrar"
+	}
+}

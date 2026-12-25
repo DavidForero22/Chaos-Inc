@@ -11,6 +11,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
 use App\Services\Game\Engine\TurnService;
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Support\RoomLogger;
 
 class AutoEndTurnJob implements ShouldQueue
@@ -86,11 +87,7 @@ class AutoEndTurnJob implements ShouldQueue
 
             RoomLogger::info($this->roomId, "AutoEndTurnJob.php: Saltando automáticamente el turno de {$playerName}");
 
-            $mensaje = __('game.time_out', [
-                'player' => $playerName
-            ]);
-
-            event(new RoomStateUpdated($this->roomId, $mensaje));
+            event(new RoomStateUpdated($this->roomId, [GameLog::line('time_out', ['player' => $playerName])]));
         }
     }
 }

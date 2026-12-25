@@ -21,9 +21,9 @@ class JoinRoomRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'password.string' => 'La contraseña no tiene un formato válido.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'password.max' => 'La contraseña no puede superar 128 caracteres.',
+            'password.string' => __('forms.contrasena_no_tiene_formato'),
+            'password.min' => __('forms.contrasena_debe_tener_menos'),
+            'password.max' => __('forms.contrasena_no_puede_superar'),
         ];
     }
 }

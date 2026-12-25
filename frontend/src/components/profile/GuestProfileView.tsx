@@ -6,6 +6,8 @@ import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import { Character } from "../character/Character.tsx";
 import { EditCharacterButton } from "../character/EditCharacterButton.tsx";
 import styles from "./GuestViews.module.css";
+import { RichText } from "../../i18n/RichText.tsx";
+import { t } from "../../i18n/index.ts";
 
 interface GuestProfileViewProps {
 	onLogout: () => void;
@@ -29,40 +31,27 @@ export default function GuestProfileView({ onLogout }: GuestProfileViewProps) {
 				{user}
 			</h1>
 
-			<p id="guest-profile-desc" className={styles.subtitle}>
-				Acceso temporal — Sin perfil permanente
-			</p>
+			<p id="guest-profile-desc" className={styles.subtitle}>{t("profile:guestProfileView.accesoTemporalSinPerfil")}</p>
 
 			<EditCharacterButton className={`ar-btn ar-btn--sm ${styles.edit}`}>
-				<FaPen aria-hidden="true" /> Editar personaje
-			</EditCharacterButton>
+				<FaPen aria-hidden="true" />{" "}{t("profile:guestProfileView.editarPersonaje")}</EditCharacterButton>
 
-			<div className={styles.message}>
-				Estás en modo invitado. Tu sesión es temporal y no se registra
-				historial de partidas ni estadísticas. Para obtener un perfil
-				permanente, regístrate con una cuenta.
-			</div>
+			<div className={styles.message}>{t("profile:guestProfileView.estasEnModoInvitadoTuSesion")}</div>
 
 			<div
 				className={styles.warning}
 				role="alert"
 				aria-live="assertive"
 				aria-atomic="true"
-			>
-				<strong>Aviso:</strong> Las cuentas de invitado y todos sus datos
-				asociados son eliminados automáticamente{" "}
-				<strong>al día siguiente</strong> de su creación.
-			</div>
+			><RichText text="profile:guestProfileView.avisoLasCuentasDeInvitadoY" parts={[<strong />, <strong />]} /></div>
 
 			<div className={styles.actions}>
 				<button
 					className={styles.logoutBtn}
 					onClick={onLogout}
 					type="button"
-					aria-label="Cerrar sesión - eliminar cuenta de invitado"
-				>
-					[ CERRAR SESIÓN ]
-				</button>
+					aria-label={t("profile:guestProfileView.cerrarSesionEliminarCuentaDe")}
+				>{t("profile:guestProfileView.cerrarSesion")}</button>
 			</div>
 		</div>
 	);

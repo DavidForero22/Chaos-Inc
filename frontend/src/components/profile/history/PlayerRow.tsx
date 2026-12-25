@@ -4,6 +4,7 @@ import type { GameParticipant } from "../../../types/api";
 import styles from "./PlayerRow.module.css";
 import { ROLE_LABELS } from "../../../data/game/roles";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
+import { t } from "../../../i18n";
 
 interface PlayerRowProps {
 	player: GameParticipant;
@@ -20,7 +21,7 @@ export function PlayerRow({ player }: PlayerRowProps) {
 		>
 			<span className={styles.playerName} role="cell">
 				{player.isGuest ? (
-					`${player.displayName} (INVITADO)${isUser ? " (TÚ)" : ""}`
+					`${player.displayName} ${t("profile:playerRow.invitado")}${isUser ? t("profile:playerRow.tu") : ""}`
 				) : (
 					<>
 						<Link
@@ -29,7 +30,7 @@ export function PlayerRow({ player }: PlayerRowProps) {
 						>
 							{player.displayName}
 						</Link>
-						{isUser && <span className={styles.youIndicator}> (TÚ)</span>}
+						{isUser && <span className={styles.youIndicator}>{" "}{t("profile:playerRow.tu2")}</span>}
 					</>
 				)}
 			</span>

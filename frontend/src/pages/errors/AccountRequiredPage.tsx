@@ -5,6 +5,7 @@ import { useState } from "react";
 import ErrorLayout from "../../layouts/ErrorLayout.tsx";
 import LoginModal from "../../components/ui/Modals/AuthModal/LoginModal.tsx";
 import RegisterModal from "../../components/ui/Modals/AuthModal/RegisterModal.tsx";
+import { t } from "../../i18n/index.ts";
 
 export default function AccountRequiredPage() {
 	const [authView, setAuthView] = useState<"login" | "register" | null>(null);
@@ -12,13 +13,13 @@ export default function AccountRequiredPage() {
 	return (
 		<>
 			<ErrorLayout
-				title="Identifícate"
+				title={t("common:accountRequiredPage.identificate")}
 				code="401"
-				stamp="Sin perfil"
-				note="Dale al freno, madaleno"
-				description="Debes tener una cuenta activa para consultar perfiles."
-				subtitle="¡No seas cotilla y créate una cuenta!"
-				buttonText="Crear una cuenta"
+				stamp={t("common:accountRequiredPage.sinPerfil")}
+				note={t("common:accountRequiredPage.daleAlFrenoMadaleno")}
+				description={t("common:accountRequiredPage.debesTenerUnaCuentaActivaPara")}
+				subtitle={t("common:accountRequiredPage.noSeasCotillaYCreateUna")}
+				buttonText={t("common:accountRequiredPage.crearUnaCuenta")}
 				onButtonClick={() => setAuthView("register")}
 			/>
 

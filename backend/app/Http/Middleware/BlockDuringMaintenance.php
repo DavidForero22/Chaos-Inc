@@ -20,7 +20,7 @@ class BlockDuringMaintenance
             return response()->json([
                 'errorType' => 'MAINTENANCE',
                 'message'   => Setting::getValue('maintenance_message')
-                    ?: 'Estamos haciendo mantenimiento. Vuelve a intentarlo en unos minutos.',
+                    ?: __('common.estamos_haciendo_mantenimiento_vuelve'),
             ], 503);
         }
 

@@ -373,13 +373,15 @@ En [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts), añad
 ```ts
 {
     id: "ach_triple_kill",
-    title: "BIG SHOT",
-    technicalDescription: "Elimina a 3 jugadores en una misma partida.",
-    lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
+    get title() { return t("achievements:achievements.ach_triple_kill_title"); },
+    get technicalDescription() { return t("achievements:achievements.ach_triple_kill_technicalDescription"); },
+    get lore() { return t("achievements:achievements.ach_triple_kill_lore"); },
     image: "/achievements/ach_11.webp",
     active: true,
 },
 ```
+
+Los tres textos se escriben en `frontend/src/locales/es/achievements.json` (y en los demás idiomas que haya). `bun run check:texts` avisa si falta alguno.
 
 | Campo | Descripción |
 | --- | --- |

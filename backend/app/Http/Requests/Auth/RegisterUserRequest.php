@@ -24,24 +24,24 @@ class RegisterUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.required' => 'El nombre de usuario es obligatorio.',
-            'username.string' => 'El nombre de usuario no tiene un formato válido.',
-            'username.min' => 'El nombre de usuario debe tener al menos 3 caracteres.',
-            'username.max' => 'El nombre de usuario no puede superar 30 caracteres.',
-            'username.unique' => 'El nombre de usuario ya está en uso.',
+            'username.required' => __('forms.nombre_usuario_obligatorio'),
+            'username.string' => __('forms.nombre_usuario_no_tiene'),
+            'username.min' => __('forms.nombre_usuario_debe_tener'),
+            'username.max' => __('forms.nombre_usuario_no_puede'),
+            'username.unique' => __('forms.nombre_usuario_ya_esta'),
 
-            'email.required' => 'El correo electrónico es obligatorio.',
-            'email.string' => 'El correo electrónico no tiene un formato válido.',
-            'email.email' => 'El correo electrónico no tiene un formato válido.',
-            'email.min' => 'El correo electrónico debe tener al menos 5 caracteres.',
-            'email.max' => 'El correo electrónico no puede superar 255 caracteres.',
-            'email.unique' => 'El correo electrónico ya está en uso.',
+            'email.required' => __('forms.correo_electronico_obligatorio'),
+            'email.string' => __('forms.correo_electronico_no_tiene'),
+            'email.email' => __('forms.correo_electronico_no_tiene'),
+            'email.min' => __('forms.correo_electronico_debe_tener'),
+            'email.max' => __('forms.correo_electronico_no_puede'),
+            'email.unique' => __('forms.correo_electronico_ya_esta'),
 
-            'password.required' => 'La contraseña es obligatoria.',
-            'password.string' => 'La contraseña no tiene un formato válido.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-            'password.max' => 'La contraseña no puede superar 128 caracteres.',
-            'password.confirmed' => 'Las contraseñas no coinciden.',
+            'password.required' => __('forms.contrasena_obligatoria'),
+            'password.string' => __('forms.contrasena_no_tiene_formato'),
+            'password.min' => __('forms.contrasena_debe_tener_menos'),
+            'password.max' => __('forms.contrasena_no_puede_superar'),
+            'password.confirmed' => __('forms.contrasenas_no_coinciden'),
         ];
     }
 }

@@ -5,6 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { CHANGELOG_DATA } from "../../data/app/versions";
 import styles from "./VersionTower.module.css";
+import { t } from "../../i18n";
+import { formatDate } from "../../i18n/format.ts";
 
 /** Lo que dura la apertura en VersionTower.module.css, con algo de margen */
 const OPENING_MS = 600;
@@ -14,7 +16,7 @@ const floorId = (version: string) => `v${version}`;
 /** «22-12-2026» → fecha para máquinas y para personas */
 function parseDate(date: string) {
 	const iso = date.split("-").reverse().join("-");
-	const text = new Date(`${iso}T12:00:00`).toLocaleDateString("es-ES", {
+	const text = formatDate(`${iso}T12:00:00`, {
 		day: "numeric",
 		month: "long",
 		year: "numeric",
@@ -105,9 +107,7 @@ export default function VersionTower() {
 
 	return (
 		<div className={styles.tower}>
-			<div className={styles.sign} aria-hidden="true">
-				Chaos Resources
-			</div>
+			<div className={styles.sign} aria-hidden="true">{t("about:versionTower.chaosResources")}</div>
 			<div className={styles.roof} aria-hidden="true" />
 
 			<div className={styles.building}>
@@ -157,7 +157,7 @@ export default function VersionTower() {
 											className={`${styles.content} ${release.notes.length ? "" : styles.single}`}
 										>
 											<section>
-												<h4>Qué cambió</h4>
+												<h4>{t("about:versionTower.queCambio")}</h4>
 												<ul>
 													{release.changes.map((change) => (
 														<li key={change}>{change}</li>
@@ -166,7 +166,7 @@ export default function VersionTower() {
 											</section>
 											{release.notes.length > 0 && (
 												<section>
-													<h4>Notas de desarrollo</h4>
+													<h4>{t("about:versionTower.notasDeDesarrollo")}</h4>
 													{release.quote && (
 														<blockquote className={styles.quote}>«{release.quote}»</blockquote>
 													)}
@@ -178,11 +178,10 @@ export default function VersionTower() {
 											<button
 												type="button"
 												className={`ar-btn ar-btn--sm ar-btn--sec ${styles.collapse}`}
-												aria-label={`Contraer la versión ${release.version}`}
+												aria-label={t("about:versionTower.contraerLaVersion", { version: release.version })}
 												onClick={() => collapse(release.id)}
 											>
-												<FaChevronUp aria-hidden="true" /> Contraer
-											</button>
+												<FaChevronUp aria-hidden="true" />{" "}{t("about:versionTower.contraer")}</button>
 										</div>
 									</div>
 								</div>

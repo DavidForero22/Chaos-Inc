@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { useToastStore } from "../../../store/ui/useToastStore";
 import styles from "./Toast.module.css";
+import { t } from "../../../i18n";
 
 export function Toast() {
 	const { isVisible, message, type, hideToast } = useToastStore();
@@ -37,13 +38,13 @@ export function Toast() {
 	const getAriaLabel = () => {
 		switch (type) {
 			case "danger":
-				return "Error: ";
+				return t("common:toast.error");
 			case "warn":
-				return "Advertencia: ";
+				return t("common:toast.advertencia");
 			case "success":
-				return "Éxito: ";
+				return t("common:toast.exito");
 			default:
-				return "Información: ";
+				return t("common:toast.informacion");
 		}
 	};
 
@@ -78,10 +79,10 @@ export function Toast() {
 				<button
 					onClick={hideToast}
 					className="text-black/60 hover:text-black/80 transition-colors p-1 rounded"
-					title="Cerrar notificación"
+					title={t("common:toast.cerrarNotificacion")}
 					tabIndex={isVisible ? 0 : -1}
 					disabled={!isVisible}
-					aria-label="Cerrar notificación"
+					aria-label={t("common:toast.cerrarNotificacion")}
 				>
 					<FaTimes aria-hidden="true" />
 				</button>

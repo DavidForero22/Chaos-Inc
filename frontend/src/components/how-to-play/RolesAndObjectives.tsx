@@ -1,5 +1,8 @@
 // src/components/how-to-play/RolesAndObjectives.tsx
 
+import { RichText } from "../../i18n/RichText.tsx";
+import { t } from "../../i18n";
+
 interface RoleCardProps {
 	role: string;
 	objective: string;
@@ -77,9 +80,7 @@ function RoleCard({
 				>
 					{role}
 				</h3>
-				<p className="text-gray-900 font-bold mb-2 text-lg leading-tight">
-					Objetivo: {objective}
-				</p>
+				<p className="text-gray-900 font-bold mb-2 text-lg leading-tight">{t("guide:rolesAndObjectives.objetivo", { objective })}</p>
 				<p className="text-gray-700 text-base leading-snug">{description}</p>
 			</div>
 		</article>
@@ -89,49 +90,43 @@ function RoleCard({
 export default function RolesAndObjectives() {
 	return (
 		<section aria-labelledby="roles-title">
-			<h2 id="roles-title" className="text-2xl font-bold mb-4 text-gray-800">
-				2. Roles y Objetivos
-			</h2>
-			<p className="mb-8 text-gray-700">
-				La partida se basa en la desconfianza. Excepto el <strong>Jefe</strong>,
-				cuya identidad es pública desde el inicio, el resto de empleados
-				mantienen su rol oculto.
-			</p>
+			<h2 id="roles-title" className="text-2xl font-bold mb-4 text-gray-800">{t("guide:rolesAndObjectives.n2RolesYObjetivos")}</h2>
+			<p className="mb-8 text-gray-700"><RichText text="guide:rolesAndObjectives.laPartidaSeBasaEnLa" parts={[<strong />]} /></p>
 			<div className="space-y-8 sm:space-y-5">
 				<RoleCard
-					role="Jefe"
-					shortName="Jefe"
+					role={t("guide:rolesAndObjectives.jefe")}
+					shortName={t("guide:rolesAndObjectives.jefe")}
 					iconName="boss"
 					colorTheme="yellow"
-					objective="Eliminar a todos los Sindicalistas y a la Becaria."
-					description="El CEO de la empresa, Oswaldo Calzas. Su identidad es pública y todos saben quién es. Su misión es seguir manteniendo su empresa a flote, acabando con el Sindicato de trabajadores y con la astuta Becaria."
+					objective={t("guide:rolesAndObjectives.eliminarATodosLosSindicalistasY")}
+					description={t("guide:rolesAndObjectives.elCeoDeLaEmpresaOswaldo")}
 				/>
 
 				<RoleCard
-					role="Secretario"
-					shortName="Secr."
+					role={t("guide:rolesAndObjectives.secretario")}
+					shortName={t("guide:rolesAndObjectives.secr")}
 					iconName="secretary"
 					colorTheme="blue"
-					objective="Proteger al Jefe."
-					description="El lacayo del Jefe, Gusi Baboncia. Su lealtad a la empresa es incuestionable y hará todo lo necesario con tal de mantener su puesto. Gana la partida si el Jefe sobrevive, incluso si él mismo ha sido derrotado."
+					objective={t("guide:rolesAndObjectives.protegerAlJefe")}
+					description={t("guide:rolesAndObjectives.elLacayoDelJefeGusiBaboncia")}
 				/>
 
 				<RoleCard
-					role="Sindicato"
-					shortName="Sind."
+					role={t("guide:rolesAndObjectives.sindicato")}
+					shortName={t("guide:rolesAndObjectives.sind")}
 					iconName="union"
 					colorTheme="red"
-					objective="Eliminar al Jefe."
-					description="Defensores de los derechos de los trabajadores, Torete y Samuel. Conocen todos los trapos sucios de Chaos Resources y no tienen otro deseo que el cierre de la empresa. Su único objetivo es tener la cabeza del jefe. No les interesa acabar con el secretario o la becaria."
+					objective={t("guide:rolesAndObjectives.eliminarAlJefe")}
+					description={t("guide:rolesAndObjectives.defensoresDeLosDerechosDeLos")}
 				/>
 
 				<RoleCard
-					role="Becaria"
-					shortName="Bec."
+					role={t("guide:rolesAndObjectives.becaria")}
+					shortName={t("guide:rolesAndObjectives.bec")}
 					iconName="intern"
 					colorTheme="green"
-					objective="Ser el único superviviente."
-					description="La novata de la oficina, Petrana. No cobra, trabaja 14 horas y está harta. Su plan es dejar que los demás se destruyan entre sí para, al final, quedarse con la empresa. Debe evitar que el sindicato gane para poder enfrentarse al secretario y al jefe."
+					objective={t("guide:rolesAndObjectives.serElUnicoSuperviviente")}
+					description={t("guide:rolesAndObjectives.laNovataDeLaOficinaPetrana")}
 				/>
 			</div>{" "}
 		</section>

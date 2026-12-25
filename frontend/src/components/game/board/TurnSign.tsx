@@ -9,6 +9,7 @@ import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useTimerStore } from "../../../store/game/useTimerStore.ts";
 import { formatClock } from "../lab/GameLabContext.ts";
 import styles from "./TurnSign.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface TurnSignProps {
 	showBossWaiting: boolean;
@@ -49,7 +50,7 @@ export function TurnSign({
 
 	const isMe = (id: string | null | undefined) => !!id && String(id) === String(myId);
 	const nameOf = (id: string | null | undefined) =>
-		game.opponents.find((o) => String(o.id) === String(id))?.name ?? "Alguien";
+		game.opponents.find((o) => String(o.id) === String(id))?.name ?? t("game:turnSign.alguien");
 
 	const isMyTurn = isMe(game.current_turn);
 	const selected = me.cards.find((c) => c.id === selectedCardId);
@@ -59,20 +60,20 @@ export function TurnSign({
 	// Lo que te toca resolver a ti
 	const mine = active([
 		me.combat_state.is_defending_single && {
-			title: isMyTurn ? "¡Te están atacando!" : `¡${nameOf(game.current_turn)} te ataca!`,
-			detail: canDodge ? "Usa Evasión o asume el daño" : "No tienes con qué esquivarlo",
+			title: isMyTurn ? t("game:turnSign.teEstanAtacando") : t("game:turnSign.teAtaca", { current_turn: nameOf(game.current_turn) }),
+			detail: canDodge ? t("game:turnSign.usaEvasionOAsumeElDano") : t("game:turnSign.noTienesConQueEsquivarlo"),
 			tone: "urgent",
 			seconds: singleAttack,
 		},
 		me.combat_state.is_defending_multi && {
-			title: "¡Ataque masivo!",
-			detail: canDodge ? "Usa Evasión o asume el daño" : "No tienes con qué esquivarlo",
+			title: t("game:turnSign.ataqueMasivo"),
+			detail: canDodge ? t("game:turnSign.usaEvasionOAsumeElDano") : t("game:turnSign.noTienesConQueEsquivarlo"),
 			tone: "urgent",
 			seconds: multiAttack,
 		},
 		me.conditions.must_discard && {
-			title: "¡Te han saboteado!",
-			detail: "Descarta una carta",
+			title: t("game:turnSign.teHanSaboteado"),
+			detail: t("game:turnSign.descartaUnaCarta"),
 			tone: "urgent",
 			seconds: sabotage,
 		},
@@ -80,16 +81,16 @@ export function TurnSign({
 
 	// Lo que para o cambia la partida para todos
 	const critical = active([
-		showEndingWaiting && { title: "La partida se cancela", detail: "Por abandono, en 10 segundos", tone: "urgent" },
-		showBossWaiting && { title: "El Jefe se ha desconectado", detail: "Esperando sucesión", tone: "urgent" },
+		showEndingWaiting && { title: t("game:turnSign.laPartidaSeCancela"), detail: t("game:turnSign.porAbandonoEn10Segundos"), tone: "urgent" },
+		showBossWaiting && { title: t("game:turnSign.elJefeSeHaDesconectado"), detail: t("game:turnSign.esperandoSucesion"), tone: "urgent" },
 		showActingBossWaiting && {
-			title: "El Jefe en funciones no responde",
-			detail: "Esperando reconexión",
+			title: t("game:turnSign.elJefeEnFuncionesNoResponde"),
+			detail: t("game:turnSign.esperandoReconexion"),
 			tone: "urgent",
 		},
 		showInheritanceBanner && {
-			title: "Hay un nuevo Jefe",
-			detail: "Alguien ha heredado el cargo en secreto",
+			title: t("game:turnSign.hayUnNuevoJefe"),
+			detail: t("game:turnSign.alguienHaHeredadoElCargoEn"),
 			tone: "urgent",
 		},
 	]);
@@ -97,38 +98,38 @@ export function TurnSign({
 	// Lo que está resolviendo otro: va debajo del turno
 	const pendingMulti = game.pending_multi_attack_targets ?? [];
 	const others = [
-		pendingMulti.length > 0 && !pendingMulti.some(isMe) && "Ataque masivo en curso en la oficina",
+		pendingMulti.length > 0 && !pendingMulti.some(isMe) && t("game:turnSign.ataqueMasivoEnCursoEnLa"),
 		game.pending_single_attack_target &&
 			!isMe(game.pending_single_attack_target) &&
-			`${nameOf(game.pending_single_attack_target)} está decidiendo si asume el ataque`,
+			t("game:turnSign.estaDecidiendoSiAsumeElAtaque", { pending_single_attack_target: nameOf(game.pending_single_attack_target) }),
 		game.player_pending_sabotage &&
 			!isMe(game.player_pending_sabotage) &&
-			`${nameOf(game.player_pending_sabotage)} tiene que descartar una carta`,
+			t("game:turnSign.tieneQueDescartarUnaCarta", { player_pending_sabotage: nameOf(game.player_pending_sabotage) }),
 		game.player_in_luck_challenge &&
 			!isMe(game.player_in_luck_challenge) &&
-			`${nameOf(game.player_in_luck_challenge)} intenta encontrar el baño`,
+			t("game:turnSign.intentaEncontrarElBano", { player_in_luck_challenge: nameOf(game.player_in_luck_challenge) }),
 	].filter((text): text is string => !!text);
 
 	const turn = (): Message => {
-		if (!game.current_turn) return { title: "Fin de la partida" };
+		if (!game.current_turn) return { title: t("game:turnSign.finDeLaPartida") };
 		if (!isMyTurn) {
 			return {
-				title: `Juega ${nameOf(game.current_turn)}`,
-				detail: others[0] ?? (me.is_dead ? "Estás despedido, pero puedes mirar" : "Espera tu turno"),
+				title: t("game:turnSign.juega", { current_turn: nameOf(game.current_turn) }),
+				detail: others[0] ?? (me.is_dead ? t("game:turnSign.estasDespedidoPeroPuedesMirar") : t("game:turnSign.esperaTuTurno")),
 			};
 		}
 		const say = (title: string, detail?: string): Message => ({ title, detail, tone: "mine" });
-		if (isInfoMode) return say("¿Qué hace esa carta?", "Pulsa una para leerla");
-		if (isSacrificeMode && !sacrificeCardId) return say("Elige qué sacrificas", `Es el precio de usar ${selected?.name ?? "una carta caótica"}`);
-		if (isDiscardMode) return say("¿Qué descartas?", "Marca cartas o pasivas y confirma");
-		if (selected?.card_id === 12) return say("¿Qué pasiva quitas?", "Pulsa la pasiva de un rival");
+		if (isInfoMode) return say(t("game:turnSign.queHaceEsaCarta"), t("game:turnSign.pulsaUnaParaLeerla"));
+		if (isSacrificeMode && !sacrificeCardId) return say(t("game:turnSign.eligeQueSacrificas"), t("game:turnSign.elPrecioDeUsar", { card: selected?.name ?? t("game:turnSign.unaCartaCaotica") }));
+		if (isDiscardMode) return say(t("game:turnSign.queDescartas"), t("game:turnSign.marcaCartasOPasivasYConfirma"));
+		if (selected?.card_id === 12) return say(t("game:turnSign.quePasivaQuitas"), t("game:turnSign.pulsaLaPasivaDeUnRival"));
 		if (selected?.target === "opponent") {
-			return say("¿A quién se la juegas?", selected.card_id === 1 ? `${selected.name}: tu alcance es ${me.perks.vision_range ?? 1}` : selected.name);
+			return say(t("game:turnSign.aQuienSeLaJuegas"), selected.card_id === 1 ? t("game:turnSign.tuAlcanceEs", { name: selected.name, vision_range: me.perks.vision_range ?? 1 }) : selected.name);
 		}
-		if (selected) return say(selected.name, "Pulsa «Usar carta» para jugarla");
-		if (others[0]) return say("Tu turno", others[0]);
-		if (spare > 0) return say("Tu turno", `Te ${spare === 1 ? "sobra 1 carta" : `sobran ${spare} cartas`}: juega o descarta`);
-		return say("Tu turno", "Juega una carta o termina");
+		if (selected) return say(selected.name, t("game:turnSign.pulsaUsarCartaParaJugarla"));
+		if (others[0]) return say(t("game:turnSign.tuTurno"), others[0]);
+		if (spare > 0) return say(t("game:turnSign.tuTurno"), t("game:turnSign.teSobran", { count: spare }));
+		return say(t("game:turnSign.tuTurno"), t("game:turnSign.juegaUnaCartaOTermina"));
 	};
 
 	// Si la partida se cancela, da igual lo demás; si no, primero lo que te toca a ti
@@ -139,10 +140,10 @@ export function TurnSign({
 	const ownClock = message.seconds !== undefined;
 	const seconds = ownClock ? message.seconds : queue.length === 0 ? turnTimeLeft : null;
 	const paused = !ownClock && isTurnPaused;
-	const clock = paused ? "Pausa" : seconds == null ? null : ownClock ? `${seconds} s` : formatClock(seconds);
+	const clock = paused ? t("game:turnSign.pausa") : seconds == null ? null : ownClock ? `${seconds} s` : formatClock(seconds);
 
 	return (
-		<section aria-label="Anuncios de la partida" className={`${styles.sign} ${message.tone ? styles[message.tone] : ""} ${isHandOpen ? styles.raised : ""}`} key={message.tone === "urgent" ? message.title : "turno"}>
+		<section aria-label={t("game:turnSign.anunciosDeLaPartida")} className={`${styles.sign} ${message.tone ? styles[message.tone] : ""} ${isHandOpen ? styles.raised : ""}`} key={message.tone === "urgent" ? message.title : "turno"}>
 			<div className={styles.text} role={message.tone === "urgent" ? "alert" : "status"}>
 				<p className={styles.title}>{message.title}</p>
 				{message.detail && (
@@ -151,7 +152,7 @@ export function TurnSign({
 						{waiting > 0 && (
 							<span className={styles.more}>
 								{" "}
-								(+{waiting} {waiting === 1 ? "aviso" : "avisos"})
+								{t("game:turnSign.masAvisos", { count: waiting })}
 							</span>
 						)}
 					</p>

@@ -16,6 +16,7 @@ import { StateNote } from "../ui/StateNote.tsx";
 import { EnergyBar } from "../ui/EnergyBar.tsx";
 import { PerkSlot } from "./PerkSlot.tsx";
 import styles from "./PlayerStats.module.css";
+import { t } from "../../../i18n/index.ts";
 
 export function PlayerStats({ me }: { me: MyData }) {
 	const { roleConfig, displayPerks, myRange } = usePlayerStats(me);
@@ -32,16 +33,16 @@ export function PlayerStats({ me }: { me: MyData }) {
 	else if (me.stress >= me.max_stress - 1) mood = "agobiado";
 
 	const states = [
-		me.is_dead && { label: "Despedido", hint: "Estás eliminado de la partida." },
+		me.is_dead && { label: t("game:playerStats.despedido"), hint: t("game:playerStats.estasEliminadoDeLaPartida") },
 		me.conditions.is_blocked && {
-			label: "Bloqueado",
-			hint: "Te han puesto laxante en el café. Al empezar tu turno eliges entre cuatro puertas: si es el baño, juegas; si no, pierdes el turno.",
+			label: t("game:playerStats.bloqueado"),
+			hint: t("game:playerStats.teHanPuestoLaxanteEnEl"),
 			icon: <IoIosLock aria-hidden="true" />,
 		},
-		me.conditions.skip_next_turn && { label: "Penalizado", hint: "Perderás tu próximo turno por inactividad." },
+		me.conditions.skip_next_turn && { label: t("game:playerStats.penalizado"), hint: t("game:playerStats.perderasTuProximoTurnoPor") },
 		me.conditions.acting_boss && {
-			label: "Interino",
-			hint: "El Jefe se ha desconectado y ocupas su puesto hasta que vuelva.",
+			label: t("game:playerStats.enFunciones"),
+			hint: t("game:playerStats.elJefeSeHaDesconectadoY"),
 			good: true,
 		},
 	].filter((state) => !!state);
@@ -52,7 +53,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 			card_id: 0,
 			type: "perk",
 			target: "none",
-			base_name: "Pasiva",
+			base_name: t("game:playerStats.pasiva"),
 			name: perk.name ?? perk.title,
 			description: perk.title,
 			lore: perk.lore ?? "",
@@ -62,12 +63,12 @@ export function PlayerStats({ me }: { me: MyData }) {
 
 	return (
 		<section
-			aria-label="Estadísticas de tu personaje"
+			aria-label={t("game:playerStats.estadisticasDeTuPersonaje")}
 			data-lab-player={me.id}
 			className={`${styles.sheet} ${me.is_dead ? styles.dead : ""}`}
 		>
 			{states.length > 0 && (
-				<ul className={styles.states} aria-label="Tus estados">
+				<ul className={styles.states} aria-label={t("game:playerStats.tusEstados")}>
 					{states.map((state) => (
 						<li key={state.label}>
 							<StateNote
@@ -87,7 +88,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 				<div className={styles.who}>
 					<h2 className={styles.name}>{me.name}</h2>
 					<p className={styles.role} style={{ color: ROLE_INK[me.role] }}>
-						<span className="sr-only">Rol: </span>
+						<span className="sr-only">{t("game:playerStats.rol")}{" "}</span>
 						{roleConfig.label}
 					</p>
 				</div>
@@ -98,26 +99,26 @@ export function PlayerStats({ me }: { me: MyData }) {
 			</div>
 
 			<div className={styles.row}>
-				<span>Alcance</span>
+				<span>{t("game:playerStats.alcance")}</span>
 				<b>{myRange}</b>
 			</div>
 
 			<div className={styles.row} role="status">
-				<span>Cartas</span>
+				<span>{t("game:playerStats.cartas")}</span>
 				<b className={isOver ? styles.over : ""}>
 					{cards}/{me.max_hand_size}
-					{isOver && <span className="sr-only">. Te sobran cartas.</span>}
+					{isOver && <span className="sr-only">{t("game:playerStats.teSobranCartas")}</span>}
 				</b>
 			</div>
 
 			<div className={styles.row}>
-				<span className={styles.perkLabel}>Pasivas</span>
+				<span className={styles.perkLabel}>{t("game:playerStats.pasivas")}</span>
 				{perks.length === 0 ? (
 					<span>
-						<span className="sr-only">Ninguna</span>
+						<span className="sr-only">{t("game:playerStats.ninguna")}</span>
 					</span>
 				) : (
-					<ul className={styles.perks} aria-label="Tus pasivas equipadas">
+					<ul className={styles.perks} aria-label={t("game:playerStats.tusPasivasEquipadas")}>
 						{perks.map((perk) => (
 							<li key={perk.id}>
 								<PerkSlot perk={perk} isUnderSabotage={me.conditions.must_discard} onInfo={showInfo} />

@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Services\Game\Engine\AchievementTracker;
 use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
@@ -58,8 +59,7 @@ class ResolveLuckChallengeJob implements ShouldQueue
         Redis::del($challengeKey);
 
         RoomLogger::info($this->roomId, "ResolveLuckChallengeJob.php: Tiempo agotado para {$playerName}. Saltando turno.");
-        $msg = __('game.challenge_timeoit', ['player' => $playerName]);
-        event(new RoomStateUpdated($this->roomId, $msg));
+        event(new RoomStateUpdated($this->roomId, [GameLog::line('challenge_timeout', ['player' => $playerName])]));
 
         app(AchievementTracker::class)->turnLost($this->roomId, (int) $this->playerId);
         $turnService->advanceTurn($this->roomId);

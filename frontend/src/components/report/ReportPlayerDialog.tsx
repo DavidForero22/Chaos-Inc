@@ -6,13 +6,14 @@ import api from "../../api/axios";
 import { useToastStore } from "../../store/ui/useToastStore";
 import ModalLayout from "../ui/Modals/ModalLayout";
 import styles from "../ui/Modals/ModalLayout.module.css";
+import { t } from "../../i18n";
 
 const REASONS = [
-	{ v: "insults", label: "Insultos o acoso" },
-	{ v: "cheating", label: "Trampas" },
-	{ v: "abandon", label: "Abandona las partidas" },
-	{ v: "name", label: "Nombre ofensivo" },
-	{ v: "other", label: "Otro motivo" },
+	{ v: "insults", get label() { return t("profile:reportPlayerDialog.1_label"); } },
+	{ v: "cheating", get label() { return t("profile:reportPlayerDialog.2_label"); } },
+	{ v: "abandon", get label() { return t("profile:reportPlayerDialog.3_label"); } },
+	{ v: "name", get label() { return t("profile:reportPlayerDialog.4_label"); } },
+	{ v: "other", get label() { return t("profile:reportPlayerDialog.5_label"); } },
 ];
 
 interface Props {
@@ -47,12 +48,12 @@ export default function ReportPlayerDialog({ reportedName, reportedUserId, gameI
 				},
 				{ hideLoader: true } as any,
 			);
-			showToast(res.data?.message ?? "Denuncia enviada.", "success");
+			showToast(res.data?.message ?? t("profile:reportPlayerDialog.denunciaEnviada"), "success");
 			onClose();
 		} catch (err: any) {
 			const data = err?.response?.data;
 			const first = data?.errors ? (Object.values(data.errors)[0] as string[])?.[0] : null;
-			setError(first ?? data?.message ?? "No se ha podido enviar la denuncia.");
+			setError(first ?? data?.message ?? t("profile:reportPlayerDialog.noSeHaPodidoEnviarLa"));
 		} finally {
 			setBusy(false);
 		}
@@ -60,17 +61,15 @@ export default function ReportPlayerDialog({ reportedName, reportedUserId, gameI
 
 	return (
 		<ModalLayout
-			title="Denunciar"
+			title={t("profile:reportPlayerDialog.denunciar")}
 			subtitle={reportedName}
 			onClose={onClose}
 			onSubmit={submit}
 			isLoading={busy}
-			submitText="Enviar denuncia"
-			loadingText="Enviando…"
+			submitText={t("profile:reportPlayerDialog.enviarDenuncia")}
+			loadingText={t("profile:reportPlayerDialog.enviando")}
 		>
-			<label className={styles.label} htmlFor="report-reason">
-				Motivo
-			</label>
+			<label className={styles.label} htmlFor="report-reason">{t("profile:reportPlayerDialog.motivo")}</label>
 			<select id="report-reason" className={styles.input} value={reason} onChange={(e) => setReason(e.target.value)}>
 				{REASONS.map((r) => (
 					<option key={r.v} value={r.v}>
@@ -79,9 +78,7 @@ export default function ReportPlayerDialog({ reportedName, reportedUserId, gameI
 				))}
 			</select>
 
-			<label className={`${styles.label} ${styles.labelSpaced}`} htmlFor="report-comment">
-				Qué ha pasado (opcional)
-			</label>
+			<label className={`${styles.label} ${styles.labelSpaced}`} htmlFor="report-comment">{t("profile:reportPlayerDialog.queHaPasadoOpcional")}</label>
 			<textarea
 				id="report-comment"
 				className={styles.input}
@@ -89,10 +86,10 @@ export default function ReportPlayerDialog({ reportedName, reportedUserId, gameI
 				onChange={(e) => setComment(e.target.value)}
 				maxLength={500}
 				rows={3}
-				placeholder="Cuéntalo en pocas palabras."
+				placeholder={t("profile:reportPlayerDialog.cuentaloEnPocasPalabras")}
 				style={{ resize: "vertical", lineHeight: 1.4 }}
 			/>
-			<p className={styles.hint}>Solo lo verá la administración. Las denuncias falsas también se revisan.</p>
+			<p className={styles.hint}>{t("profile:reportPlayerDialog.soloLoVeraLaAdministracionLas")}</p>
 			{error && (
 				<p className={styles.error} role="alert">
 					{error}

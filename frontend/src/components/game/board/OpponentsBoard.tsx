@@ -11,6 +11,7 @@ import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { returnFocusToHand } from "../../../utils/gameFocus.ts";
 import { OpponentCard } from "./OpponentCard.tsx";
 import styles from "./OpponentsBoard.module.css";
+import { t } from "../../../i18n/index.ts";
 
 /** Qué asientos se ocupan según cuántos rivales haya */
 const SEATS: Record<number, number[]> = {
@@ -59,7 +60,7 @@ export function OpponentsBoard() {
 	const seats = SEATS[Math.min(opponents.length, 5)] ?? [];
 
 	return (
-		<ul ref={listRef} className={styles.rivals} aria-label="Rivales, en el orden en que se sientan">
+		<ul ref={listRef} className={styles.rivals} aria-label={t("game:opponentsBoard.rivalesEnElOrdenEnQue")}>
 			{opponents.map((player, i) => (
 				<li key={player.id} className={`${styles.seat} ${styles[`seat${seats[i] ?? 2}`]}`}>
 					<OpponentCard

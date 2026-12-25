@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { loadTexts } from "../../i18n/index.ts";
 import { afterIntro } from "../../intro/afterIntro";
 import { playSound, soundEndsIn } from "../../utils/sounds";
 
@@ -48,5 +49,5 @@ export const useAchievementNotificationStore =
 /** Avisa de los logros conseguidos fuera de la partida, cuando la animación de inicio ya no los tapa */
 export function announceAchievements(ids?: string[]) {
 	if (!ids?.length) return;
-	void afterIntro().then(() => ids.forEach((id) => useAchievementNotificationStore.getState().addAchievementNotification(id)));
+	void Promise.all([afterIntro(), loadTexts("play")]).then(() => ids.forEach((id) => useAchievementNotificationStore.getState().addAchievementNotification(id)));
 }

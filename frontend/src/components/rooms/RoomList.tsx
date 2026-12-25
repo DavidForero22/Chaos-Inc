@@ -6,6 +6,7 @@ import { isRoomFull, isRoomJoinable } from "../../hooks/lobby/useLobby";
 import { Character } from "../character/Character";
 import { RoomsSkeleton } from "./RoomsSkeleton";
 import styles from "./RoomList.module.css";
+import { t } from "../../i18n";
 
 interface RoomListProps {
 	rooms: RoomData[];
@@ -16,11 +17,11 @@ interface RoomListProps {
 }
 
 function roomState(room: RoomData, isMine: boolean) {
-	if (isMine) return "Estás aquí";
-	if (room.status !== "waiting") return "En partida";
-	if (isRoomFull(room)) return "Completa";
+	if (isMine) return t("rooms:roomList.estasAqui");
+	if (room.status !== "waiting") return t("rooms:roomList.enPartida");
+	if (isRoomFull(room)) return t("rooms:roomList.completa");
 	const seats = room.max_players - (room.players?.length ?? 0);
-	return seats === 1 ? "Queda 1 sitio" : `Quedan ${seats} sitios`;
+	return t("rooms:roomList.quedanSitios", { count: seats });
 }
 
 const Chair = () => (
@@ -88,18 +89,17 @@ export default function RoomList({
 						<div className={styles.info}>
 							<h2 className={styles.name}>{room.name}</h2>
 							<p className={styles.players}>
-								<span className="sr-only">Jugadores: </span>
+								<span className="sr-only">{t("rooms:roomList.jugadores")}{" "}</span>
 								{players.map((player) => player.name).join(", ")}
 							</p>
 							<p className={styles.facts}>
 								<strong>{roomState(room, isMine)}</strong>
 								{room.is_private && (
 									<strong>
-										<Lock /> Con clave
-									</strong>
+										<Lock />{" "}{t("rooms:roomList.conClave")}</strong>
 								)}
-								{room.is_debug && <strong>Pruebas</strong>}
-								<span>{room.turn_timeout} s por turno</span>
+								{room.is_debug && <strong>{t("rooms:roomList.pruebas")}</strong>}
+								<span>{t("rooms:roomList.sPorTurno", { turn_timeout: room.turn_timeout })}</span>
 							</p>
 							{(isMine || canEnter) && (
 								<button
@@ -107,8 +107,8 @@ export default function RoomList({
 									className={`ar-btn ${styles.enter}`}
 									onClick={() => (isMine ? onReturn(room) : onEnter(room))}
 								>
-									{isMine ? "Volver" : "Entrar"}
-									<span className="sr-only"> a {room.name}</span>
+									{isMine ? t("rooms:roomList.volver") : t("rooms:roomList.entrar")}
+									<span className="sr-only">{" "}{t("rooms:roomList.a", { name: room.name })}</span>
 								</button>
 							)}
 						</div>

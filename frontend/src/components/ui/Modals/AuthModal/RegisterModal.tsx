@@ -7,6 +7,7 @@ import LoginModal from "./LoginModal.tsx";
 import styles from "../ModalLayout.module.css";
 import LegalConsent from "../../LegalConsent.tsx";
 import { GoogleIcon, DiscordIcon } from "../../AuthIcons.tsx";
+import { t } from "../../../../i18n/index.ts";
 
 const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -82,15 +83,15 @@ export default function RegisterModal({
 
 	return (
 		<ModalLayout
-			title="Registro"
+			title={t("common:registerModal.registro")}
 			subtitle={
-				isGuestFlow ? "Regístrate para unirte a la sala" : "Solicitud de alta de empleado"
+				isGuestFlow ? t("common:registerModal.registrateParaUnirteALaSala") : t("common:registerModal.solicitudDeAltaDeEmpleado")
 			}
 			onClose={onClose}
 			onSubmit={handleRegister}
 			isLoading={isLoading}
-			submitText="Registrarse"
-			loadingText="Procesando..."
+			submitText={t("common:registerModal.registrarse")}
+			loadingText={t("common:registerModal.procesando")}
 			disableBackdropClick={isGuestFlow} // Bloquea cerrar haciendo clic fuera
 			switchButton={
 				onSwitchToLogin && (
@@ -101,9 +102,7 @@ export default function RegisterModal({
 							clearError();
 							onSwitchToLogin();
 						}}
-					>
-						← Ya tengo cuenta
-					</button>
+					>{t("common:registerModal.yaTengoCuenta")}</button>
 				)
 			}
 		>
@@ -116,15 +115,13 @@ export default function RegisterModal({
 					<label
 						className={`${styles.label} ${styles.labelFirst}`}
 						htmlFor="register-username"
-					>
-						Nombre de Usuario *
-					</label>
+					>{t("common:registerModal.nombreDeUsuario")}</label>
 					<input
 						className={styles.input}
 						id="register-username"
 						autoComplete="nickname"
 						type="text"
-						placeholder="Escribe tu nombre..."
+						placeholder={t("common:registerModal.escribeTuNombre")}
 						required
 						minLength={3}
 						maxLength={30}
@@ -138,9 +135,7 @@ export default function RegisterModal({
 						aria-describedby="register-username-error username-hint"
 					/>
 					{errorOf("username")}
-					<p id="username-hint" className={styles.hint}>
-						3-30 caracteres.
-					</p>
+					<p id="username-hint" className={styles.hint}>{t("common:registerModal.n330Caracteres")}</p>
 				</div>
 			</div>
 
@@ -150,15 +145,13 @@ export default function RegisterModal({
 					2.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="register-email">
-						Correo Electrónico *
-					</label>
+					<label className={styles.label} htmlFor="register-email">{t("common:registerModal.correoElectronico")}</label>
 					<input
 						className={styles.input}
 						id="register-email"
 						autoComplete="email"
 						type="email"
-						placeholder="Escribe tu correo..."
+						placeholder={t("common:registerModal.escribeTuCorreo")}
 						minLength={3}
 						maxLength={255}
 						required
@@ -180,9 +173,7 @@ export default function RegisterModal({
 					3.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="register-password">
-						Contraseña *
-					</label>
+					<label className={styles.label} htmlFor="register-password">{t("common:registerModal.contrasena")}</label>
 					<input
 						className={styles.input}
 						id="register-password"
@@ -201,9 +192,7 @@ export default function RegisterModal({
 						aria-describedby="register-password-error password-hint"
 					/>
 					{errorOf("password")}
-					<p id="password-hint" className={styles.hint}>
-						Mínimo 8 caracteres.
-					</p>
+					<p id="password-hint" className={styles.hint}>{t("common:registerModal.minimo8Caracteres")}</p>
 				</div>
 			</div>
 
@@ -213,9 +202,7 @@ export default function RegisterModal({
 					4.
 				</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="register-confirm-password">
-						Confirmar Contraseña *
-					</label>
+					<label className={styles.label} htmlFor="register-confirm-password">{t("common:registerModal.confirmarContrasena")}</label>
 					<input
 						className={styles.input}
 						id="register-confirm-password"
@@ -240,7 +227,7 @@ export default function RegisterModal({
 			{/* Separador OAuth */}
 			<div className={styles.socialDivider} role="separator">
 				<div className={styles.socialDividerLine} aria-hidden="true" />
-				<span className={styles.socialDividerText}>o regístrate con</span>
+				<span className={styles.socialDividerText}>{t("common:registerModal.oRegistrateCon")}</span>
 				<div className={styles.socialDividerLine} aria-hidden="true" />
 			</div>
 
@@ -250,20 +237,16 @@ export default function RegisterModal({
 					type="button"
 					className={`${styles.btnSocial} ${styles.btnGoogle}`}
 					onClick={() => handleSocialLogin("google")}
-					aria-label="Registrarse con Google"
+					aria-label={t("common:registerModal.registrarseConGoogle")}
 				>
-					<GoogleIcon aria-hidden="true" />
-					Google
-				</button>
+					<GoogleIcon aria-hidden="true" />{t("common:registerModal.google")}</button>
 				<button
 					type="button"
 					className={`${styles.btnSocial} ${styles.btnDiscord}`}
 					onClick={() => handleSocialLogin("discord")}
-					aria-label="Registrarse con Discord"
+					aria-label={t("common:registerModal.registrarseConDiscord")}
 				>
-					<DiscordIcon aria-hidden="true" />
-					Discord
-				</button>
+					<DiscordIcon aria-hidden="true" />{t("common:registerModal.discord")}</button>
 			</div>
 
 			<LegalConsent />

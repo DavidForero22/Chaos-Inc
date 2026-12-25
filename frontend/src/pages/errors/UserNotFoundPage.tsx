@@ -1,17 +1,18 @@
 // src/pages/errors/UserNotFoundPage.tsx
 
 import ErrorLayout from "../../layouts/ErrorLayout.tsx";
+import { t } from "../../i18n/index.ts";
 
 export default function UserNotFoundPage() {
 	return (
 		<ErrorLayout
-			title="Usuario no encontrado"
+			title={t("common:userNotFoundPage.usuarioNoEncontrado")}
 			code="404"
-			stamp="Baja"
-			note="Ni en nómina."
-			description="No se ha podido acceder al perfil solicitado."
-			subtitle="Es posible que el perfil haya sido eliminado, el usuario nunca haya existido, o que el casero nos haya cortado la luz."
-			buttonText="Volver al menú principal"
+			stamp={t("common:userNotFoundPage.baja")}
+			note={t("common:userNotFoundPage.niEnNomina")}
+			description={t("common:userNotFoundPage.noSeHaPodidoAccederAl")}
+			subtitle={t("common:userNotFoundPage.esPosibleQueElPerfilHaya")}
+			buttonText={t("common:userNotFoundPage.volverAlMenuPrincipal")}
 			returnPath="/"
 		/>
 	);

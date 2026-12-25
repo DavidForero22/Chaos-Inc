@@ -1,5 +1,8 @@
+import { useLanguage } from "../../i18n/useLanguage";
 import { useMemo } from "react";
 import type { GameRecord } from "../../types/api.ts";
+import { t } from "../../i18n/index.ts";
+import { CARD_NAMES } from "../../data/game/cards";
 
 export interface BasicStats {
 	wins: number;
@@ -64,6 +67,7 @@ export function useProfileStats(
 	games: GameRecord[],
 	user: string | null | undefined,
 ): ProfileStats {
+	const language = useLanguage();
 	return useMemo(() => {
 		if (!user || games.length === 0) return EMPTY;
 
@@ -142,12 +146,12 @@ export function useProfileStats(
 		// ── Top 5 cartas ──────────────────────────────────────────────
 		const cardTotals: Record<number, { count: number; name: string }> = {};
 		myGames.forEach(({ me }) => {
-			me.cardUsages?.forEach(({ cardId, name, timesPlayed }) => {
+			me.cardUsages?.forEach(({ cardId, timesPlayed }) => {
 				if (!cardTotals[cardId]) {
-					// Si es la primera vez que vemos esta carta, inicializamos su contador y guardamos su nombre
+					// El nombre sale del id: la partida lo guarda en español
 					cardTotals[cardId] = {
 						count: 0,
-						name: name ?? `Carta #${cardId}`,
+						name: CARD_NAMES[cardId] ?? t("profile:useProfileStats.carta", { cardId }),
 					};
 				}
 				// Sumamos los usos
@@ -176,5 +180,6 @@ export function useProfileStats(
 			aliveDeadData,
 			totalGames: n,
 		};
-	}, [games, user]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- los textos se leen al calcularlo
+	}, [games, user, language]);
 }

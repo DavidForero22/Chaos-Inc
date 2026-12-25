@@ -52,7 +52,7 @@ class ContentStatsService
 
             return [
                 'id'         => (int) $id,
-                'name'       => $card['base_name'] ?? $card['display_name'] ?? "Carta #{$id}",
+                'name'       => $card['base_name'] ?? "Carta #{$id}",
                 'type'       => $card['type'] ?? null,
                 'image'      => $card['image'] ?? null,
                 'category'   => $card['category'] ?? null,

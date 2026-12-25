@@ -56,7 +56,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
-            'message' => 'Usuario registrado correctamente. Por favor, inicie sesión.'
+            'message' => __('auth.usuario_registrado_correctamente_favor')
         ], 201);
     }
 
@@ -69,7 +69,7 @@ class AuthController extends Controller
         return response()->json([
             'user' => new UserResource($user),
             'newAchievements' => $this->achievementService->evaluateLoginAchievements($user),
-            'message' => 'Inicio de sesión correcto.'
+            'message' => __('auth.inicio_sesion_correcto')
         ], 200);
     }
 
@@ -87,7 +87,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => new UserResource($user),
-            'message' => 'Invitado conectado.'
+            'message' => __('auth.invitado_conectado')
         ], 201);
     }
 
@@ -97,7 +97,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Sesión cerrada correctamente'], 200);
+        return response()->json(['message' => __('auth.sesion_cerrada_correctamente')], 200);
     }
 
     public function logoutAll(Request $request)
@@ -108,11 +108,11 @@ class AuthController extends Controller
         if ($user->password !== null) {
             $request->validate(
                 ['password' => 'required|string|max:128'],
-                ['password.*' => 'Escribe tu contraseña.']
+                ['password.*' => __('auth.escribe_contrasena')]
             );
 
             if (!Hash::check($request->input('password'), $user->password)) {
-                throw ValidationException::withMessages(['password' => 'La contraseña no es correcta.']);
+                throw ValidationException::withMessages(['password' => __('auth.contrasena_no_correcta')]);
             }
         }
 
@@ -121,6 +121,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Se han cerrado todas tus sesiones.'], 200);
+        return response()->json(['message' => __('auth.han_cerrado_todas_tus')], 200);
     }
 }

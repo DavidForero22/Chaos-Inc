@@ -14,6 +14,7 @@ import { FaArrowUp } from "react-icons/fa";
 import { SkeletonPage, SkeletonProfile } from "../components/ui/Skeleton/Skeleton";
 import { RoomsPageSkeleton } from "../components/rooms/RoomsSkeleton";
 import { useFestivity } from "../hooks/ui/useFestivity";
+import { t } from "../i18n";
 
 /** El mismo esqueleto que usa la página al pedir sus datos, para que no se vean dos seguidos */
 function PageSkeleton() {
@@ -70,9 +71,7 @@ export default function NotebookLayout() {
 					e.preventDefault();
 					focusContent();
 				}}
-			>
-				Saltar al contenido
-			</a>
+			>{t("common:notebookLayout.saltarAlContenido")}</a>
 
 			{festive && <festive.decorations.DeskLight festivity={festive.festivity} />}
 
@@ -103,9 +102,7 @@ export default function NotebookLayout() {
 					</main>
 
 					{/* ── Rótulo de la carpeta (decorativo) ── */}
-					<span className={styles.folderLabel} aria-hidden="true">
-						Archivo general · No sacar de la oficina
-					</span>
+					<span className={styles.folderLabel} aria-hidden="true">{t("common:notebookLayout.archivoGeneralNoSacarDeLa")}</span>
 				</div>
 			</div>
 
@@ -117,8 +114,8 @@ export default function NotebookLayout() {
 				className={`${styles.scrollToTopBtn} ${
 					showScrollTop ? styles.visible : styles.hidden
 				} ${festive ? styles.shaped : ""}`}
-				aria-label="Volver al inicio de la página"
-				title="Volver arriba"
+				aria-label={t("common:notebookLayout.volverAlInicioDeLaPagina")}
+				title={t("common:notebookLayout.volverArriba")}
 			>
 				{festive && <festive.decorations.ButtonShape festivity={festive.festivity} />}
 				<FaArrowUp className={styles.arrow} aria-hidden="true" />

@@ -14,13 +14,14 @@ import AccountPanel from "./information/AccountPanel";
 import ProfileModals from "./information/ProfileModals";
 import GraphsProfile from "./stats/GraphsProfile";
 import GameHistory from "./history/GameHistory";
+import { t } from "../../i18n/index.ts";
 
 const TAB_LABELS: Record<ProfileTab, string> = {
-	achievements: "Logros",
-	friends: "Amigos",
-	stats: "Estadísticas",
-	history: "Historial",
-	account: "Cuenta",
+	get achievements() { return t("profile:registeredProfileView.achievements"); },
+	get friends() { return t("profile:registeredProfileView.friends"); },
+	get stats() { return t("profile:registeredProfileView.stats"); },
+	get history() { return t("profile:registeredProfileView.history"); },
+	get account() { return t("profile:registeredProfileView.account"); },
 };
 
 export default function RegisteredProfileView() {
@@ -72,11 +73,11 @@ export default function RegisteredProfileView() {
 	return (
 		<div
 			className={styles.profile}
-			aria-label={notMyProfile ? `Perfil de ${displayUser}` : "Mi perfil"}
+			aria-label={notMyProfile ? t("profile:registeredProfileView.perfilDe", { displayUser }) : t("profile:registeredProfileView.miPerfil")}
 		>
 			<ProfileHeader />
 
-			<div className={styles.tabs} role="tablist" aria-label="Secciones del perfil">
+			<div className={styles.tabs} role="tablist" aria-label={t("profile:registeredProfileView.seccionesDelPerfil")}>
 				{tabs.map((tab) => (
 					<button
 						key={tab}
@@ -97,7 +98,7 @@ export default function RegisteredProfileView() {
 						{tab === "friends" && !notMyProfile && pendingReceivedCount > 0 && (
 							<span className={styles.badge}>
 								{pendingReceivedCount}
-								<span className="sr-only"> solicitudes pendientes</span>
+								<span className="sr-only">{" "}{t("profile:registeredProfileView.solicitudesPendientes")}</span>
 							</span>
 						)}
 					</button>

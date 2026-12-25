@@ -7,6 +7,7 @@ import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useLobbySocket } from "./useLobbySockets";
+import { t } from "../../i18n";
 
 export const isRoomFull = (room: RoomData) =>
 	(room.players?.length ?? 0) >= room.max_players;
@@ -120,7 +121,7 @@ export function useLobby() {
 
 	// Unirse a una sala
 	const handleJoinRoom = async (roomId: string, password: string = "") => {
-		startLoading("Entrando a la sala...");
+		startLoading(t("rooms:useLobby.entrandoALaSala"));
 		try {
 			const response = await api.post(`/rooms/${roomId}/join`, {
 				password,

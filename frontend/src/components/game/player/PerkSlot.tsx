@@ -4,6 +4,7 @@
 import type { PerkSlot as Perk } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import styles from "./PlayerStats.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface PerkSlotProps {
 	perk: Perk;
@@ -24,11 +25,11 @@ export function PerkSlot({ perk, isUnderSabotage = false, onInfo }: PerkSlotProp
 			onClick={() => (canDiscard ? toggleDiscardPerk(perk.id) : onInfo(perk))}
 			aria-label={
 				canDiscard
-					? `${isMarked ? "Desmarcar" : "Marcar"} pasiva ${name} para descartar`
-					: `Ver información de la pasiva: ${name}`
+					? t(isMarked ? "game:perkSlot.desmarcarPasiva" : "game:perkSlot.marcarPasiva", { name })
+					: t("game:perkSlot.verInformacionDeLaPasiva", { name })
 			}
 			aria-pressed={canDiscard ? isMarked : undefined}
-			title={canDiscard ? "Marcar esta pasiva para descartar" : perk.title}
+			title={canDiscard ? t("game:perkSlot.marcarEstaPasivaParaDescartar") : perk.title}
 			className={`${styles.perk} ${canDiscard ? styles.discardable : ""} ${canDiscard && isMarked ? styles.marked : ""}`}
 		>
 			<img src={perk.image} alt="" draggable={false} />

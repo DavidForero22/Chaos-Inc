@@ -2,6 +2,8 @@
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
+import { t } from "../../../../i18n";
+import { ROLE_CONFIG, type DisplayableRole } from "../../../../data/game/roles";
 
 const FONT = "'Courier New', Courier, monospace";
 const FONT_SM = 11;
@@ -13,13 +15,7 @@ const C = {
 	roles: ["#1e3a8a", "#374151", "#b91c1c", "#92400e", "#064e3b", "#4c1d95"],
 };
 
-const ROLE_MAP: Record<string, string> = {
-	intern: "BECARIA",
-	boss: "JEFE",
-	secretary: "SECRETARIO",
-	union: "SINDICATO",
-};
-const tr = (role: string) => ROLE_MAP[role.toLowerCase()] ?? role.toUpperCase();
+const tr = (role: string) => (ROLE_CONFIG[role.toLowerCase() as DisplayableRole]?.label ?? role).toUpperCase();
 
 const TOOLTIP_CSS = `
   font-family: Courier New, Courier, monospace;
@@ -38,11 +34,11 @@ interface WinrateChartProps {
 }
 
 function winrateDescription(data: WinrateChartProps["winrateByRole"]) {
-	if (data.length === 0) return "Sin datos de eficacia por rol.";
+	if (data.length === 0) return t("profile:winrateChart.sinDatosDeEficaciaPorRol");
 	return (
-		"Eficacia por rol: " +
+		t("profile:winrateChart.eficaciaPorRol") +
 		data
-			.map((d) => `${tr(d.role)}: ${d.winrate}% en ${d.total} partidas`)
+			.map((d) => t("profile:winrateChart.enPartidas", { role: tr(d.role), winrate: d.winrate, total: d.total }))
 			.join("; ")
 	);
 }
@@ -56,7 +52,7 @@ export default function WinrateChart({ winrateByRole }: WinrateChartProps) {
 			axisPointer: { type: "shadow" },
 			formatter: (params: any) => {
 				const p = params[0];
-				return `${p.name}<br/>Winrate: <b>${p.value}%</b>`;
+				return t("profile:winrateChart.detalle", { name: p.name, value: p.value });
 			},
 			confine: false,
 			appendToBody: true,
@@ -98,7 +94,7 @@ export default function WinrateChart({ winrateByRole }: WinrateChartProps) {
 					label: {
 						show: true,
 						position: "right",
-						formatter: `${r.winrate}% · ${r.total}p`,
+						formatter: t("profile:winrateChart.barra", { winrate: r.winrate, total: r.total }),
 						fontSize: FONT_XS,
 						fontFamily: FONT,
 						fontWeight: 700,
@@ -112,7 +108,7 @@ export default function WinrateChart({ winrateByRole }: WinrateChartProps) {
 
 	return (
 		<div className={styles.chartBlock}>
-			<p className={styles.chartTitle}>— EFICACIA POR ROL —</p>
+			<p className={styles.chartTitle}>{t("profile:winrateChart.eficaciaPorRol2")}</p>
 			<div className="sr-only">{winrateDescription(winrateByRole)}</div>
 			<div aria-hidden="true">
 				<Chart

@@ -65,14 +65,14 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.unique' => 'Este nombre de usuario ya está en uso por otro jugador.',
-            'email.email'     => 'Por favor, proporciona una dirección de correo electrónico válida.',
-            'email.unique'    => 'Este correo electrónico ya está vinculado a otra cuenta.',
-            'current_password.*' => 'Escribe tu contraseña actual correctamente para cambiar el correo o la contraseña.',
-            'password.max'    => 'La contraseña no puede superar 128 caracteres.',
-            'password.min'    => 'La contraseña debe tener al menos 8 caracteres.',
-            'role.in'         => 'El rol seleccionado no es válido.',
-            'activeAchievements.array' => 'El formato de los logros no es válido.',
+            'username.unique' => __('forms.este_nombre_usuario_ya_esta'),
+            'email.email'     => __('forms.favor_proporciona_direccion_correo'),
+            'email.unique'    => __('forms.este_correo_electronico_ya_esta'),
+            'current_password.*' => __('forms.escribe_contrasena_actual_correctamente'),
+            'password.max'    => __('forms.contrasena_no_puede_superar'),
+            'password.min'    => __('forms.contrasena_debe_tener_menos'),
+            'role.in'         => __('forms.rol_seleccionado_no_valido'),
+            'activeAchievements.array' => __('forms.formato_logros_no_valido'),
         ];
     }
 }

@@ -2,6 +2,7 @@
 import Chart from "./Chart";
 import type { EChartsOption } from "echarts";
 import styles from "../GraphsProfile.module.css";
+import { t } from "../../../../i18n";
 
 const FONT = "'Courier New', Courier, monospace";
 const FONT_SM = 11;
@@ -20,12 +21,12 @@ const TOOLTIP_CSS = `
   line-height: 1.7;
 `;
 
-const RADAR_LABELS = [
-	"DAÑO\nINFLIGIDO",
-	"PASIVAS\nEQUIPADAS",
-	"CARTAS\nROBADAS",
-	"CURACIÓN\nREALIZADA",
-	"ATAQUES\nESQUIVADOS",
+const radarLabels = () => [
+	t("profile:radarChart.eje_1"),
+	t("profile:radarChart.eje_2"),
+	t("profile:radarChart.eje_3"),
+	t("profile:radarChart.eje_4"),
+	t("profile:radarChart.eje_5"),
 ];
 
 interface RadarChartProps {
@@ -42,11 +43,11 @@ interface RadarChartProps {
 
 function radarDescription(basicStats: RadarChartProps["basicStats"]) {
 	return [
-		`Daño infligido: ${basicStats.damage}`,
-		`Pasivas equipadas: ${basicStats.passives}`,
-		`Cartas robadas: ${basicStats.cardsStolen}`,
-		`Curación realizada: ${basicStats.healing}`,
-		`Ataques esquivados: ${basicStats.dodgedAttacks}`,
+		t("profile:radarChart.danoInfligido", { damage: basicStats.damage }),
+		t("profile:radarChart.pasivasEquipadas", { passives: basicStats.passives }),
+		t("profile:radarChart.cartasRobadas", { cardsStolen: basicStats.cardsStolen }),
+		t("profile:radarChart.curacionRealizada", { healing: basicStats.healing }),
+		t("profile:radarChart.ataquesEsquivados", { dodgedAttacks: basicStats.dodgedAttacks }),
 	].join(". ");
 }
 
@@ -62,11 +63,11 @@ export default function RadarChart({
 			trigger: "item",
 			formatter: () => {
 				const rows: [string, number][] = [
-					["DAÑO INFLIGIDO", basicStats.damage],
-					["PASIVAS EQUIPADAS", basicStats.passives],
-					["CARTAS ROBADAS", basicStats.cardsStolen],
-					["CURACIÓN REALIZADA", basicStats.healing],
-					["ATAQUES ESQUIVADOS", basicStats.dodgedAttacks],
+					[t("profile:radarChart.danoInfligido2"), basicStats.damage],
+					[t("profile:radarChart.pasivasEquipadas2"), basicStats.passives],
+					[t("profile:radarChart.cartasRobadas2"), basicStats.cardsStolen],
+					[t("profile:radarChart.curacionRealizada2"), basicStats.healing],
+					[t("profile:radarChart.ataquesEsquivados2"), basicStats.dodgedAttacks],
 				];
 				return rows
 					.map(([label, val]) => `${label}: <b>${val}</b>`)
@@ -78,7 +79,7 @@ export default function RadarChart({
 			extraCssText: TOOLTIP_CSS,
 		},
 		radar: {
-			indicator: RADAR_LABELS.map((name) => ({ name, max: 100 })),
+			indicator: radarLabels().map((name) => ({ name, max: 100 })),
 			shape: "polygon",
 			splitNumber: 4,
 			radius: "60%",
@@ -116,7 +117,7 @@ export default function RadarChart({
 
 	return (
 		<div className={styles.chartBlock}>
-			<p className={styles.chartTitle}>— PERFIL DE JUGADOR —</p>
+			<p className={styles.chartTitle}>{t("profile:radarChart.perfilDeJugador")}</p>
 			<div className="sr-only">{radarDescription(basicStats)}</div>
 			<div aria-hidden="true">
 				<Chart

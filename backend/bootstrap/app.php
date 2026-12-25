@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+        // Antes que nada: los mensajes de error también van en el idioma de quien pregunta
+        $middleware->prepend(\App\Http\Middleware\SetLocale::class);
+
         $middleware->statefulApi();
 
         // Detrás del proxy inverso: usar la IP real del cliente (afecta al límite de peticiones)
@@ -46,6 +49,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // El mensaje de Laravel está en inglés y nombra clases internas
         $exceptions->render(fn(NotFoundHttpException $e, Request $request) => $e->getPrevious() instanceof ModelNotFoundException && $request->expectsJson()
-            ? response()->json(['message' => 'No lo hemos encontrado. Puede que ya no exista.'], 404)
+            ? response()->json(['message' => __('common.no_encontrado')], 404)
             : null);
     })->create();

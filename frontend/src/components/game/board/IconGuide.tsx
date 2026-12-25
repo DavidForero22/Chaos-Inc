@@ -8,6 +8,7 @@ import { GUIDE_ITEMS, type GuideItem } from "../../../data/ui/iconGuide";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import { CloseButton, MatchDialog } from "../overlays/MatchDialog";
 import styles from "./IconGuide.module.css";
+import { t } from "../../../i18n";
 
 const EFFECTS = GUIDE_ITEMS.filter((item) => item.group === "effect");
 const TARGETS = GUIDE_ITEMS.filter((item) => item.group === "target");
@@ -41,8 +42,8 @@ export function IconGuide() {
 				type="button"
 				onClick={() => setActiveModal(isOpen ? "none" : "guide")}
 				className={styles.guideButton}
-				title="Guía de Iconos"
-				aria-label="Abrir guía de iconos"
+				title={t("game:iconGuide.guiaDeIconos")}
+				aria-label={t("game:iconGuide.abrirGuiaDeIconos")}
 				aria-haspopup="dialog"
 				aria-expanded={isOpen}
 			>
@@ -56,12 +57,12 @@ export function IconGuide() {
 					className={styles.sheet}
 				>
 					<div className={styles.head}>
-						<h2 id="icon-guide-title">Qué significa cada icono</h2>
+						<h2 id="icon-guide-title">{t("game:iconGuide.queSignificaCadaIcono")}</h2>
 						<CloseButton onClick={handleClose} />
 					</div>
 					<div className={styles.groups}>
-						<IconList title="Qué hace la carta" items={EFFECTS} />
-						<IconList title="A quién afecta" items={TARGETS} />
+						<IconList title={t("game:iconGuide.queHaceLaCarta")} items={EFFECTS} />
+						<IconList title={t("game:iconGuide.aQuienAfecta")} items={TARGETS} />
 					</div>
 				</MatchDialog>
 			)}

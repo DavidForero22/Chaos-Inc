@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
+import { t } from "../../../i18n/index.ts";
 
 /** Se recuerda mientras no se recargue la web, también entre partidas */
 let dismissed = false;
@@ -59,19 +60,13 @@ function RotateDialog({ onDismiss }: { onDismiss: () => void }) {
 					d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
 				/>
 			</svg>
-			<h2 id="rotate-title" className="text-2xl font-black uppercase tracking-widest mb-4">
-				Mejor en horizontal
-			</h2>
-			<p id="rotate-text" className="text-lg opacity-80">
-				Gira tu dispositivo para ver la mesa entera.
-			</p>
+			<h2 id="rotate-title" className="text-2xl font-black uppercase tracking-widest mb-4">{t("game:orientationWarning.mejorEnHorizontal")}</h2>
+			<p id="rotate-text" className="text-lg opacity-80">{t("game:orientationWarning.giraTuDispositivoParaVerLa")}</p>
 			<button
 				type="button"
 				onClick={onDismiss}
 				className="mt-8 px-5 py-3 border-2 border-[#d2d4d1] font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-			>
-				Seguir en vertical
-			</button>
+			>{t("game:orientationWarning.seguirEnVertical")}</button>
 		</div>
 	);
 }

@@ -5,6 +5,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./Skeleton.module.css";
+import { t } from "../../../i18n";
 
 type Size = number | string;
 
@@ -109,7 +110,7 @@ export function SkeletonGrid({
 }
 
 /** Página genérica: título, entradilla y unos párrafos */
-export function SkeletonPage({ label = "Cargando página" }: { label?: string }) {
+export function SkeletonPage({ label = t("common:skeleton.cargandoPagina") }: { label?: string }) {
 	return (
 		<SkeletonRegion label={label} className={styles.page}>
 			<Skel w={180} h={12} />
@@ -130,7 +131,7 @@ export function SkeletonPage({ label = "Cargando página" }: { label?: string })
 
 /** Ficha de perfil: polaroid, nombre, nivel, separadores y contenido */
 export function SkeletonProfile({
-	label = "Cargando perfil",
+	label = t("common:skeleton.cargandoPerfil"),
 }: {
 	label?: string;
 }) {

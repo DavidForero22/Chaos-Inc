@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ModalLayout from "../ui/Modals/ModalLayout";
+import { t } from "../../i18n";
 
 interface RoomPasswordBoardProps {
 	roomId: string;
@@ -27,16 +28,14 @@ export default function RoomPasswordBoard({
 
 	return (
 		<ModalLayout
-			title="Sala privada"
-			subtitle={`Clave de acceso para la sala: ${roomId}`}
+			title={t("rooms:roomPasswordModal.salaPrivada")}
+			subtitle={t("rooms:roomPasswordModal.claveDeAccesoParaLaSala", { roomId })}
 			onClose={onCancel}
 			onSubmit={handleSubmit}
-			submitText="Entrar"
+			submitText={t("rooms:roomPasswordModal.entrar")}
 		>
 			<div>
-				<label htmlFor="room-password">
-					Ingresa la contraseña para unirte a la sala
-				</label>
+				<label htmlFor="room-password">{t("rooms:roomPasswordModal.ingresaLaContrasenaParaUnirteA")}</label>
 				<input
 					id="room-password"
 					autoComplete="off"

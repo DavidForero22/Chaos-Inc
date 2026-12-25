@@ -6,6 +6,7 @@ import { usePlayerActions } from "../../../hooks/game/players/usePlayerActions.t
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { returnFocusToHand } from "../../../utils/gameFocus.ts";
 import styles from "./PlayerActions.module.css";
+import { t } from "../../../i18n/index.ts";
 
 export function PlayerActions() {
 	const actions = usePlayerActions();
@@ -81,9 +82,7 @@ export function PlayerActions() {
 					}}
 					disabled={isGlobalLoading}
 					aria-busy={isGlobalLoading}
-				>
-					Asumir daño
-				</button>
+				>{t("game:playerActions.asumirDano")}</button>
 			);
 		}
 
@@ -94,9 +93,7 @@ export function PlayerActions() {
 						<button type="button" className={styles.button} onClick={() => {
 								clearDiscardSelection();
 								returnFocusToHand();
-							}} disabled={isGlobalLoading}>
-							Cancelar
-						</button>
+							}} disabled={isGlobalLoading}>{t("game:playerActions.cancelar")}</button>
 					)}
 					<button
 						type="button"
@@ -105,7 +102,7 @@ export function PlayerActions() {
 						disabled={isConfirmDisabled}
 						aria-busy={isGlobalLoading}
 					>
-						{isGlobalLoading ? "Un momento…" : marked > 0 ? `Descartar ${marked}` : "Descartar"}
+						{isGlobalLoading ? t("game:playerActions.unMomento") : marked > 0 ? t("game:playerActions.descartar", { marked }) : t("game:playerActions.descartar2")}
 					</button>
 				</>
 			);
@@ -114,13 +111,9 @@ export function PlayerActions() {
 		if (selectedCard) {
 			return (
 				<>
-					<button type="button" className={styles.button} onClick={cancelCard}>
-						Cancelar
-					</button>
+					<button type="button" className={styles.button} onClick={cancelCard}>{t("game:playerActions.cancelar")}</button>
 					{selectedCard.target !== "opponent" && (
-						<button type="button" className={`${styles.button} ${styles.main}`} onClick={() => handleUseCard().then(returnFocusToHand)} disabled={!canUseCard}>
-							Usar carta
-						</button>
+						<button type="button" className={`${styles.button} ${styles.main}`} onClick={() => handleUseCard().then(returnFocusToHand)} disabled={!canUseCard}>{t("game:playerActions.usarCarta")}</button>
 					)}
 				</>
 			);
@@ -135,7 +128,7 @@ export function PlayerActions() {
 					disabled={isGlobalLoading || isDead}
 					aria-pressed={isInfoMode}
 				>
-					{isInfoMode ? "Dejar de ver" : "Ver carta"}
+					{isInfoMode ? t("game:playerActions.dejarDeVer") : t("game:playerActions.verCarta")}
 				</button>
 				<button
 					type="button"
@@ -145,9 +138,7 @@ export function PlayerActions() {
 						returnFocusToHand();
 					}}
 					disabled={!canDiscard || isInfoMode || isDead}
-				>
-					Descartar
-					{spare > 0 && canDiscard && <small>{spare === 1 ? "Te sobra 1" : `Te sobran ${spare}`}</small>}
+				>{t("game:playerActions.descartar2")}{spare > 0 && canDiscard && <small>{t("game:playerActions.teSobran", { count: spare })}</small>}
 				</button>
 				<button
 					type="button"
@@ -159,16 +150,14 @@ export function PlayerActions() {
 						void endTurn().then(returnFocusToHand);
 					}}
 					disabled={!canEndTurn || isInfoMode || isDead}
-					title={isOverLimit ? "Debes descartar cartas antes de terminar tu turno" : undefined}
-				>
-					Terminar turno
-				</button>
+					title={isOverLimit ? t("game:playerActions.debesDescartarCartasAntesDe") : undefined}
+				>{t("game:playerActions.terminarTurno")}</button>
 			</>
 		);
 	};
 
 	return (
-		<section aria-label="Controles principales del turno" className={styles.actions}>
+		<section aria-label={t("game:playerActions.controlesPrincipalesDelTurno")} className={styles.actions}>
 			{renderButtons()}
 		</section>
 	);

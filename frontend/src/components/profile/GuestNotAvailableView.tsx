@@ -2,6 +2,8 @@
 // Accesibilidad comprobada: SI
 
 import styles from "./GuestViews.module.css";
+import { RichText } from "../../i18n/RichText.tsx";
+import { t } from "../../i18n";
 
 interface GuestNotAvailableViewProps {
 	username: string;
@@ -15,7 +17,7 @@ export default function GuestNotAvailableView({
 			className={styles.wrapper}
 			role="alert"
 			aria-live="assertive"
-			aria-label="Perfil no disponible"
+			aria-label={t("profile:guestNotAvailableView.perfilNoDisponible")}
 		>
 			<div className={styles.icon} aria-hidden="true">
 				⚠
@@ -23,20 +25,11 @@ export default function GuestNotAvailableView({
 
 			<h1 className={styles.title}>{username}</h1>
 
-			<p className={styles.subtitle}>
-				Perfil no disponible — Cuenta de invitado
-			</p>
+			<p className={styles.subtitle}>{t("profile:guestNotAvailableView.perfilNoDisponibleCuentaDe")}</p>
 
-			<div className={styles.message}>
-				El usuario <strong>{username}</strong> es una cuenta de invitado
-				temporal.
-			</div>
+			<div className={styles.message}><RichText text="profile:guestNotAvailableView.elUsuarioEsUnaCuentaDe" values={{ username }} parts={[<strong />]} /></div>
 
-			<div className={styles.description}>
-				Las cuentas de invitado no disponen de perfil público, historial de
-				partidas ni estadísticas permanentes. Estos perfiles son eliminados
-				automáticamente y no pueden ser consultados por otros usuarios.
-			</div>
+			<div className={styles.description}>{t("profile:guestNotAvailableView.lasCuentasDeInvitadoNoDisponen")}</div>
 		</div>
 	);
 }

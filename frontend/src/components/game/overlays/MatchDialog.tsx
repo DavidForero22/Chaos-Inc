@@ -8,6 +8,7 @@ import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useTimerStore } from "../../../store/game/useTimerStore.ts";
 import styles from "./MatchDialog.module.css";
+import { t } from "../../../i18n/index.ts";
 
 interface MatchDialogProps {
 	children: ReactNode;
@@ -81,11 +82,11 @@ function PendingStrip({ onRespond }: { onRespond: () => void }) {
 	if (!me) return null;
 
 	const pending = me.combat_state.is_defending_single
-		? { text: "¡Te están atacando!", seconds: singleAttackSecondsLeft }
+		? { text: t("game:matchDialog.teEstanAtacando"), seconds: singleAttackSecondsLeft }
 		: me.combat_state.is_defending_multi
-			? { text: "¡Ataque masivo!", seconds: multiAttackSecondsLeft }
+			? { text: t("game:matchDialog.ataqueMasivo"), seconds: multiAttackSecondsLeft }
 			: me.conditions.must_discard
-				? { text: "¡Descarta una carta!", seconds: sabotageSecondsLeft }
+				? { text: t("game:matchDialog.descartaUnaCarta"), seconds: sabotageSecondsLeft }
 				: null;
 
 	if (!pending) return null;
@@ -94,13 +95,9 @@ function PendingStrip({ onRespond }: { onRespond: () => void }) {
 		<div className={styles.strip}>
 			<p role="alert">{pending.text}</p>
 			{pending.seconds !== null && (
-				<span className={styles.seconds} role="timer">
-					{pending.seconds} s
-				</span>
+				<span className={styles.seconds} role="timer">{t("game:matchDialog.s", { seconds: pending.seconds })}</span>
 			)}
-			<button type="button" onClick={onRespond}>
-				Responder
-			</button>
+			<button type="button" onClick={onRespond}>{t("game:matchDialog.responder")}</button>
 		</div>
 	);
 }
@@ -111,8 +108,8 @@ export function CloseButton({ onClick }: { onClick: () => void }) {
 			type="button"
 			className={styles.close}
 			onClick={onClick}
-			aria-label="Cerrar"
-			title="Cerrar"
+			aria-label={t("common:matchDialog.cerrar")}
+			title={t("common:matchDialog.cerrar")}
 		>
 			<span aria-hidden="true">×</span>
 		</button>

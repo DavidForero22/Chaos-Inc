@@ -7,6 +7,7 @@ import { IoGameController } from "react-icons/io5";
 import { LogoMark } from "../Logo.tsx";
 import styles from "./Navbar.module.css";
 import { GoPersonFill } from "react-icons/go";
+import { t } from "../../../i18n/index.ts";
 
 interface NavLinksProps {
 	isMobile?: boolean;
@@ -51,7 +52,7 @@ export function NavLinks({
 				className={getLinkClass(styles.tabHome)}
 				onClick={onItemClick}
 			>
-				<span className={styles.label}><LogoMark className={styles.logo} data-intro-logo={isMobile ? undefined : "logo"} /> Inicio</span>
+				<span className={styles.label}><LogoMark className={styles.logo} data-intro-logo={isMobile ? undefined : "logo"} />{" "}{t("common:navLinks.inicio")}</span>
 			</NavLink>
 
 			<NavLink
@@ -59,7 +60,7 @@ export function NavLinks({
 				className={getLinkClass(styles.tabRooms)}
 				onClick={onItemClick}
 			>
-				<span className={styles.label}><IoGameController aria-hidden="true" /> Salas</span>
+				<span className={styles.label}><IoGameController aria-hidden="true" />{" "}{t("common:navLinks.salas")}</span>
 			</NavLink>
 
 			<NavLink
@@ -67,7 +68,7 @@ export function NavLinks({
 				className={getLinkClass(styles.tabLeaderboard)}
 				onClick={onItemClick}
 			>
-				<span className={styles.label}><FaTrophy aria-hidden="true" /> Clasificación</span>
+				<span className={styles.label}><FaTrophy aria-hidden="true" />{" "}{t("common:navLinks.clasificacion")}</span>
 			</NavLink>
 
 			<NavLink
@@ -75,7 +76,7 @@ export function NavLinks({
 				className={getLinkClass(styles.tabHowTo)}
 				onClick={onItemClick}
 			>
-				<span className={styles.label}><FaBook aria-hidden="true" /> Cómo Jugar</span>
+				<span className={styles.label}><FaBook aria-hidden="true" />{" "}{t("common:navLinks.comoJugar")}</span>
 			</NavLink>
 
 			<NavLink
@@ -83,7 +84,7 @@ export function NavLinks({
 				className={getLinkClass(styles.tabKnow)}
 				onClick={onItemClick}
 			>
-				<span className={styles.label}><FaQuestion aria-hidden="true" /> Saber Más</span>
+				<span className={styles.label}><FaQuestion aria-hidden="true" />{" "}{t("common:navLinks.saberMas")}</span>
 			</NavLink>
 
 			{/* ── Zona de Perfil o Autenticación ── */}
@@ -91,7 +92,7 @@ export function NavLinks({
 				<div
 					className={isMobile ? styles.mobileUserGroup : styles.userGroup}
 					role="group"
-					aria-label="Acciones de usuario"
+					aria-label={t("common:navLinks.accionesDeUsuario")}
 				>
 					{role === "admin" && !isGuest && (
 						<NavLink
@@ -99,7 +100,7 @@ export function NavLinks({
 							className={getLinkClass(styles.tabAdmin)}
 							onClick={onItemClick}
 						>
-							<span className={styles.label}><FaFolder aria-hidden="true" /> Admin</span>
+							<span className={styles.label}><FaFolder aria-hidden="true" />{" "}{t("common:navLinks.admin")}</span>
 						</NavLink>
 					)}
 					<NavLink
@@ -108,14 +109,14 @@ export function NavLinks({
 						className={getLinkClass(styles.tabProfile)}
 						onClick={onItemClick}
 					>
-						<span className={styles.label}><GoPersonFill aria-hidden="true" /> {isGuest ? "Invitado" : "Perfil"}</span>
+						<span className={styles.label}><GoPersonFill aria-hidden="true" /> {isGuest ? t("common:navLinks.invitado") : t("common:navLinks.perfil")}</span>
 					</NavLink>
 				</div>
 			) : (
 				<div
 					className={isMobile ? styles.mobileUserGroup : styles.authGroup}
 					role="group"
-					aria-label="Opciones de autenticación"
+					aria-label={t("common:navLinks.opcionesDeAutenticacion")}
 				>
 					<button
 						onClick={() => {
@@ -128,7 +129,7 @@ export function NavLinks({
 								: `${styles.bookmark} ${styles.tabRegister}`
 						}
 					>
-						<span className={styles.label}>Registrarse</span>
+						<span className={styles.label}>{t("common:navLinks.registrarse")}</span>
 					</button>
 					<button
 						onClick={() => {
@@ -141,7 +142,7 @@ export function NavLinks({
 								: `${styles.bookmark} ${styles.tabLogin}`
 						}
 					>
-						<span className={styles.label}>Iniciar Sesión</span>
+						<span className={styles.label}>{t("common:navLinks.iniciarSesion")}</span>
 					</button>
 				</div>
 			)}

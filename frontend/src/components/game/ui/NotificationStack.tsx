@@ -11,6 +11,7 @@ import { IoHandLeftSharp } from "react-icons/io5";
 
 // Importamos el nuevo CSS
 import styles from "./NotificationStack.module.css";
+import { t } from "../../../i18n";
 
 const ICON_MAP: Record<string, React.ElementType> = {
 	attack: RiSwordFill,
@@ -70,7 +71,7 @@ export function NotificationStack() {
 		<div
 			className={styles.stack}
 			role="region"
-			aria-label="Notificaciones del juego"
+			aria-label={t("game:notificationStack.notificacionesDelJuego")}
 		>
 			{notifications.map((notif) => (
 				<NotificationItem key={notif.id} notif={notif} />

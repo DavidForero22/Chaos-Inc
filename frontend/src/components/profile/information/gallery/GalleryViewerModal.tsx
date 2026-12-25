@@ -5,6 +5,7 @@ import AnimatedOverlay from "../../../../layouts/site-overlay/AnimatedOverlay.ts
 import { useModalOverlay } from "../../../../hooks/ui/useModalOverlay.ts";
 import { useDialogFocus } from "../../../../hooks/ui/useDialogFocus.ts";
 import styles from "./GalleryViewerModal.module.css";
+import { t } from "../../../../i18n/index.ts";
 
 interface GalleryViewerModalProps {
 	title: string;
@@ -53,7 +54,7 @@ export default function GalleryViewerModal({
 					type="button"
 					className={styles.closeBtn}
 					onClick={closeAnimated}
-					aria-label="Cerrar visor"
+					aria-label={t("profile:galleryViewerModal.cerrarVisor")}
 				>
 					✕
 				</button>
@@ -61,7 +62,7 @@ export default function GalleryViewerModal({
 				<div className={styles.imageArea}>
 					<img
 						src={images[page]}
-						alt={last > 0 ? `${title}, página ${page + 1} de ${last + 1}` : title}
+						alt={last > 0 ? t("profile:galleryViewerModal.paginaDe", { title, page: page + 1, last: last + 1 }) : title}
 						className={styles.viewerImage}
 					/>
 					{last > 0 && (
@@ -70,7 +71,7 @@ export default function GalleryViewerModal({
 								type="button"
 								onClick={() => goTo(-1)}
 								aria-disabled={page === 0}
-								aria-label="Página anterior"
+								aria-label={t("profile:galleryViewerModal.paginaAnterior")}
 								className={styles.pageBtn}
 							>
 								←
@@ -82,7 +83,7 @@ export default function GalleryViewerModal({
 								type="button"
 								onClick={() => goTo(1)}
 								aria-disabled={page === last}
-								aria-label="Página siguiente"
+								aria-label={t("profile:galleryViewerModal.paginaSiguiente")}
 								className={styles.pageBtn}
 							>
 								→

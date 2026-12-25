@@ -7,12 +7,13 @@ import { useNotificationStore } from "../ui/useNotificationStore";
 import { useGameStore } from "../game/useGameStore";
 import { useGameActions } from "../game/useGameActions";
 import { useGameUIStore } from "../game/useGameUIStore";
+import { t } from "../../i18n";
 
 export type AttemptJoinResult =
 	| "JOINED"
 	| "PASSWORD_REQUIRED"
 	| "ERROR"
-	| { type: string; message: string; status?: number };
+	| { type: string; message: string; status?: number; otherRoomId?: string };
 
 const getRoleRevealKey = (roomId: string) => `role_reveal_shown:${roomId}`;
 
@@ -215,7 +216,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 					needsPassword: true,
 					isJoining: false,
 					passwordError:
-						type === "INCORRECT_PASSWORD" ? "Contraseña incorrecta." : "",
+						type === "INCORRECT_PASSWORD" ? t("rooms:useRoomStore.contrasenaIncorrecta") : "",
 				});
 				return "PASSWORD_REQUIRED";
 			}
@@ -225,6 +226,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 				type: type || "ERROR",
 				message: errorMsg,
 				status: error.response?.status,
+				otherRoomId: error.response?.data?.otherRoomId,
 			};
 		}
 	},

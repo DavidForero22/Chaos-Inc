@@ -330,13 +330,15 @@ In [`data/app/achievements.ts`](../frontend/src/data/app/achievements.ts):
 ```ts
 {
     id: "ach_triple_kill",
-    title: "BIG SHOT",
-    technicalDescription: "Elimina a 3 jugadores en una misma partida.",
-    lore: "¡¡¡¡MIRA CÓMO VUELO, MADRE!!!!",
+    get title() { return t("achievements:achievements.ach_triple_kill_title"); },
+    get technicalDescription() { return t("achievements:achievements.ach_triple_kill_technicalDescription"); },
+    get lore() { return t("achievements:achievements.ach_triple_kill_lore"); },
     image: "/achievements/ach_11.webp",
     active: true,
 },
 ```
+
+The three texts are written in `frontend/src/locales/es/achievements.json` (and in every other language). `bun run check:texts` warns if one is missing.
 
 | Field | Description |
 | --- | --- |

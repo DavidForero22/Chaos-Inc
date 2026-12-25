@@ -24,29 +24,29 @@ class GameActionService
         $roomStateKey = "room:{$roomId}:state";
 
         if (!Redis::exists($roomStateKey)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('game.sala_no_existe'), 404);
         }
 
         $currentTurn = Redis::hget($roomStateKey, 'current_turn_player_id');
         if ($currentTurn !== $playerId) {
-            throw new GameException(GameException::NOT_YOUR_TURN, "No es tu turno.", 403);
+            throw new GameException(GameException::NOT_YOUR_TURN, __('game.no_turno'), 403);
         }
 
         if (Redis::exists("room:{$roomId}:pending_attack")) {
-            throw new GameException(GameException::INVALID_ACTION, "Hay un ataque pendiente de resolver.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_pendiente_resolver'), 422);
         }
 
         if (Redis::exists("room:{$roomId}:pending_sabotage")) {
-            throw new GameException(GameException::INVALID_ACTION, "Hay un sabotaje pendiente de resolver.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.hay_sabotaje_pendiente_resolver'), 422);
         }
 
         $pendingMulti = json_decode(Redis::get("room:{$roomId}:pending_multi_attack") ?? 'null', true);
         if (!empty($pendingMulti) && ($pendingMulti['attacker'] ?? null) === $playerId) {
-            throw new GameException(GameException::INVALID_ACTION, "Hay un ataque masivo pendiente de resolver.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_masivo_pendiente'), 422);
         }
 
         if (!Redis::sismember("room:{$roomId}:players", $targetId)) {
-            throw new GameException(GameException::INVALID_TARGET, "El jugador objetivo no está en la sala.", 404);
+            throw new GameException(GameException::INVALID_TARGET, __('game.jugador_objetivo_no_esta'), 404);
         }
 
         $handKey = "room:{$roomId}:player:{$playerId}:hand";
@@ -54,13 +54,13 @@ class GameActionService
 
         $card = $cards->firstWhere('id', $cardId);
         if (!$card) {
-            throw new GameException(GameException::CARD_NOT_IN_HAND, "No tienes esa carta en tu mano.", 422);
+            throw new GameException(GameException::CARD_NOT_IN_HAND, __('game.no_tienes_esa_carta'), 422);
         }
 
         $cardBaseId = $card['card_id'];
 
         if ($sacrificeCardId === $cardId) {
-            throw new GameException(GameException::INVALID_ACTION, "No puedes sacrificar la misma carta que juegas.", 422);
+            throw new GameException(GameException::INVALID_ACTION, __('game.no_puedes_sacrificar_misma'), 422);
         }
 
         // Match de validación
@@ -83,7 +83,7 @@ class GameActionService
             17 => $this->cardValidationService->validateChaoticRevive($roomId, $playerId, $targetId, $sacrificeCardId),
 
             // La Evasión (3) solo se usa como reacción; cualquier otra carta sin regla tampoco se gasta
-            default => throw new GameException(GameException::INVALID_ACTION, "Esta carta no se puede jugar ahora.", 422),
+            default => throw new GameException(GameException::INVALID_ACTION, __('game.esta_carta_no_puede'), 422),
         };
 
         // ── REGISTRO DE ESTADÍSTICAS ──

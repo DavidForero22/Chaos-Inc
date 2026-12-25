@@ -75,9 +75,6 @@ Cada entrada de `config/game/cards.php` (dentro de la clave `cards`) tiene este 
     'type'         => 'attack',
     'target'       => 'opponent',
     'base_name'    => 'Ataque',
-    'display_name' => 'Ataque',
-    'description'  => 'Inflige 1 punto de estrés a un oponente vivo dentro de tu rango de visión.',
-    'lore'         => 'Al contable le cayó una grapadora en la cabeza.',
     'icons'        => ['opponent', 'attack'],
     'count'        => 28,
     'image'        => 'attack.png',
@@ -91,13 +88,12 @@ Cada entrada de `config/game/cards.php` (dentro de la clave `cards`) tiene este 
 | `type` | `attack` \| `heal` \| `default` \| `perk` | Clasificación mecánica. Define el color del borde en el frontend y el tipo de notificación. Es un `enum` en MySQL. |
 | `target` | `self` \| `opponent` \| `opponents` \| `all` \| `none` | A quién afecta. El **frontend** lo usa para decidir si la carta se juega con un botón («usar») o eligiendo a un rival. El servidor **no** lo consulta. |
 | `base_name` | texto | Nombre «mecánico» de la carta. Se guarda en la base de datos y se usa en analíticas. |
-| `display_name` | texto | Nombre que ve el jugador. |
-| `description` | texto | Descripción de la regla. |
-| `lore` | texto | Texto de ambientación humorístico. |
 | `icons` | lista | Iconos de la carta (ver abajo). |
 | `count` | entero | **Copias en el mazo.** Se ignora en las cartas caóticas. |
 | `image` | nombre de archivo | Imagen en `frontend/public/cards/`. |
 | `category` | `normal` \| `chaotic` | Las caóticas no entran al mazo base y exigen un sacrificio. |
+
+Los textos que ve el jugador (`name`, `description` y `lore`) están en `backend/lang/{idioma}/cards.php`, por `id`. `CardTexts` los añade al enviar la carta, en el idioma de cada jugador; no se guardan en Redis.
 
 ### Valores admitidos
 
@@ -216,7 +212,7 @@ Cada carta física del mazo es una **instancia** con su propio identificador. El
 | --- | --- |
 | `id` | Identificador **único de la copia** (`uniqid("{card_id}_", true)`). Es lo que envía el cliente al jugar, descartar o reaccionar. |
 | `card_id` | ID del catálogo. Es lo que usa la lógica del juego (`match`, comprobaciones de evasión…). |
-| `name` | Copia de `display_name`. |
+| `name` | No se guarda: se añade al enviar la carta, junto a `description` y `lore`. |
 | Resto | Copia de los datos del catálogo en el momento de construir el mazo. |
 
 Consecuencias:

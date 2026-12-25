@@ -9,6 +9,7 @@ import LoginModal from "../ui/Modals/AuthModal/LoginModal.tsx";
 import RegisterModal from "../ui/Modals/AuthModal/RegisterModal.tsx";
 import LegalConsent from "../ui/LegalConsent.tsx";
 import { DiscordIcon, GoogleIcon } from "../ui/AuthIcons";
+import { t } from "../../i18n/index.ts";
 
 interface GuestNameModalProps {
 	onClose: () => void;
@@ -32,7 +33,7 @@ export default function GuestNameModal({
 	const handleGuestSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		if (username.trim().length < 2) {
-			setError("Escribe un nombre de al menos 2 caracteres.");
+			setError(t("rooms:guestNameModal.escribeUnNombreDeAlMenos"));
 			return;
 		}
 
@@ -53,7 +54,7 @@ export default function GuestNameModal({
 
 			onSuccess();
 		} catch (err: any) {
-			setError(err.response?.data?.message || err.response?.data?.error || "No hemos podido entrar. Vuelve a intentarlo.");
+			setError(err.response?.data?.message || err.response?.data?.error || t("rooms:guestNameModal.noHemosPodidoEntrarVuelveA"));
 		} finally {
 			setLoading(false);
 		}
@@ -89,13 +90,13 @@ export default function GuestNameModal({
 	if (view === "guest_input") {
 		return (
 			<ModalLayout
-				title="Pase temporal"
-				subtitle="Juega sin cuenta con un nombre provisional"
+				title={t("rooms:guestNameModal.paseTemporal")}
+				subtitle={t("rooms:guestNameModal.juegaSinCuentaConUnNombre")}
 				onClose={() => setView("menu")}
 				onSubmit={handleGuestSubmit}
 				isLoading={loading}
-				submitText="Entrar a la Sala"
-				loadingText="Autorizando..."
+				submitText={t("rooms:guestNameModal.entrarALaSala")}
+				loadingText={t("rooms:guestNameModal.autorizando")}
 				disableBackdropClick={true}
 			>
 				<div className={styles.fieldRow}>
@@ -106,15 +107,13 @@ export default function GuestNameModal({
 						<label
 							htmlFor="guest-username"
 							className={`${styles.label} ${styles.labelFirst}`}
-						>
-							Nombre Temporal
-						</label>
+						>{t("rooms:guestNameModal.nombreTemporal")}</label>
 						<input
 							id="guest-username"
 							autoComplete="nickname"
 							className={styles.input}
 							type="text"
-							placeholder="Ingresa tu nombre..."
+							placeholder={t("rooms:guestNameModal.ingresaTuNombre")}
 							value={username}
 							onChange={(e) => setUsername(e.target.value)}
 							required
@@ -124,9 +123,7 @@ export default function GuestNameModal({
 							minLength={2}
 							maxLength={15}
 						/>
-						<p id="guest-hint" className={styles.hint}>
-							Los progresos no se guardarán al finalizar la jornada.
-						</p>
+						<p id="guest-hint" className={styles.hint}>{t("rooms:guestNameModal.losProgresosNoSeGuardaranAl")}</p>
 					</div>
 				</div>
 				{error && (
@@ -141,17 +138,15 @@ export default function GuestNameModal({
 	// Vista Principal del Menú
 	return (
 		<ModalLayout
-			title="Identificación"
-			subtitle="Necesitas una cuenta o un pase temporal para entrar"
+			title={t("rooms:guestNameModal.identificacion")}
+			subtitle={t("rooms:guestNameModal.necesitasUnaCuentaOUnPase")}
 			onClose={onClose}
 			hideSubmit={true}
 		>
 			<p
 				className={styles.hint}
 				style={{ textAlign: "center", marginBottom: "2rem" }}
-			>
-				Para acceder a la sala, por favor seleccione un método de registro:
-			</p>
+			>{t("rooms:guestNameModal.paraAccederALaSalaPor")}</p>
 
 			<div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
 				{/* ── BOTONES DE INICIO Y REGISTRO ── */}
@@ -160,56 +155,48 @@ export default function GuestNameModal({
 						type="button"
 						onClick={() => setView("login")}
 						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
-					>
-						Iniciar Sesión
-					</button>
+					>{t("rooms:guestNameModal.iniciarSesion")}</button>
 					<button
 						type="button"
 						onClick={() => setView("register")}
 						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
-					>
-						Crear Cuenta
-					</button>
+					>{t("rooms:guestNameModal.crearCuenta")}</button>
 				</div>
 
 				<div
 					className={styles.socialDivider}
 					role="separator"
-					aria-label="o registrate con"
+					aria-label={t("rooms:guestNameModal.oRegistrateCon")}
 				>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
-					<span className={styles.socialDividerText}>o registrate con </span>
+					<span className={styles.socialDividerText}>{t("rooms:guestNameModal.oRegistrateCon")}{" "}</span>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
 				</div>
 
 				<div className={styles.socialButtons}>
 					<button
 						type="button"
-						aria-label="Iniciar sesión con Google"
+						aria-label={t("rooms:guestNameModal.iniciarSesionConGoogle")}
 						className={`${styles.btnSocial} ${styles.btnGoogle}`}
 						onClick={() => handleSocialLogin("google")}
 					>
-						<GoogleIcon aria-hidden="true" />
-						Google
-					</button>
+						<GoogleIcon aria-hidden="true" />{t("rooms:guestNameModal.google")}</button>
 					<button
 						type="button"
-						aria-label="Iniciar sesión con Discord"
+						aria-label={t("rooms:guestNameModal.iniciarSesionConDiscord")}
 						className={`${styles.btnSocial} ${styles.btnDiscord}`}
 						onClick={() => handleSocialLogin("discord")}
 					>
-						<DiscordIcon aria-hidden="true" />
-						Discord
-					</button>
+						<DiscordIcon aria-hidden="true" />{t("rooms:guestNameModal.discord")}</button>
 				</div>
 
 				<div
 					className={styles.socialDivider}
 					role="separator"
-					aria-label="o si lo prefieres"
+					aria-label={t("rooms:guestNameModal.oSiLoPrefieres")}
 				>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
-					<span className={styles.socialDividerText}>o si lo prefieres</span>
+					<span className={styles.socialDividerText}>{t("rooms:guestNameModal.oSiLoPrefieres")}</span>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
 				</div>
 
@@ -217,9 +204,7 @@ export default function GuestNameModal({
 					type="button"
 					onClick={() => setView("guest_input")}
 					className="px-6 py-3 bg-transparent border-2 border-[#8f9e9b] text-[#8f9e9b] hover:border-[#393e42] hover:text-[#393e42] font-bold uppercase text-sm transition-all rounded-sm w-full"
-				>
-					Entrar como Invitado Temporal
-				</button>
+				>{t("rooms:guestNameModal.entrarComoInvitadoTemporal")}</button>
 			</div>
 			<LegalConsent />
 		</ModalLayout>

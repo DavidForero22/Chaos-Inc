@@ -4,6 +4,7 @@
 namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
+use App\Support\GameLog;
 use App\Jobs\ResolveMultiAttackJob;
 use App\Jobs\ResolveSabotageJob;
 use App\Jobs\ResolveSingleAttackJob;
@@ -260,9 +261,7 @@ class CardEffectService
             // Emitir evento para que el frontend actualice escudos rotos y muestre temporizadores
             event(new RoomStateUpdated(
                 $roomId,
-                __('game.multi_attack_started', [
-                    'attacker' => $attackerName
-                ])
+                [GameLog::line('multi_attack_started', ['attacker' => $attackerName])]
             ));
         } else {
             // No hay nadie que deba decidir. Resolvemos al instante.
@@ -271,9 +270,7 @@ class CardEffectService
                 'username'
             ) ?? "Player {$playerId}";
 
-            $logMessage = __('game.attacked_all_resolved', [
-                'attacker' => $attackerName
-            ]);
+            $log = [GameLog::line('attacked_all_resolved', ['attacker' => $attackerName])];
 
             if (!empty($shieldUsers)) {
                 $shieldNames = [];
@@ -285,14 +282,12 @@ class CardEffectService
                     ) ?? "Player {$shieldUserId}";
                 }
 
-                $logMessage .= ' ' . __('game.shields_broken', [
-                    'shielders' => implode(', ', $shieldNames)
-                ]);
+                $log[] = GameLog::line('shields_broken', ['shielders' => $shieldNames]);
             }
 
             app(AchievementTracker::class)->massAttackResolved($roomId, $playerId, count($shieldUsers));
 
-            event(new RoomStateUpdated($roomId, $logMessage));
+            event(new RoomStateUpdated($roomId, $log));
         }
     }
 

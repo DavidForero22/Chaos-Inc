@@ -5,10 +5,11 @@ import { useAuthStore } from "../../../store/auth/useAuthStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
 import ProfileActions from "./ProfileActions";
 import styles from "./ProfileActions.module.css";
+import { t } from "../../../i18n";
 
 const PROVIDERS = [
-	{ id: "google", label: "Google" },
-	{ id: "discord", label: "Discord" },
+	{ id: "google", get label() { return t("profile:accountPanel.google_label"); } },
+	{ id: "discord", get label() { return t("profile:accountPanel.discord_label"); } },
 ] as const;
 
 export default function AccountPanel() {
@@ -26,9 +27,7 @@ export default function AccountPanel() {
 	return (
 		<div className={styles.account}>
 			<section className={styles.card} aria-labelledby="linked-heading">
-				<h2 id="linked-heading" className={styles.cardTitle}>
-					Cuentas vinculadas
-				</h2>
+				<h2 id="linked-heading" className={styles.cardTitle}>{t("profile:accountPanel.cuentasVinculadas")}</h2>
 				<ul className={styles.providers}>
 					{PROVIDERS.map(({ id, label }) => {
 						const on = isLinked(id);
@@ -36,14 +35,14 @@ export default function AccountPanel() {
 							<li key={id} className={styles.provider}>
 								<span className={styles.providerName}>{label}</span>
 								<span className={on ? styles.stateOn : styles.stateOff}>
-									{on ? "Vinculada" : "Sin vincular"}
+									{on ? t("profile:accountPanel.vinculada") : t("profile:accountPanel.sinVincular")}
 								</span>
 								<button
 									type="button"
 									className={`ar-btn ar-btn--sm ${on ? "ar-btn--sec" : ""}`}
 									onClick={() => handleProviderClick(id, on)}
 								>
-									{on ? `Desvincular` : `Vincular`}
+									{on ? t("profile:accountPanel.desvincular") : t("profile:accountPanel.vincular")}
 									<span className="sr-only"> {label}</span>
 								</button>
 							</li>

@@ -3,6 +3,7 @@
 
 namespace App\Events;
 
+use App\Support\GameLog;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -14,7 +15,8 @@ class RoomStateUpdated implements ShouldBroadcastNow
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public string $roomId;
-    public ?string $logMessage;
+    /** Texto suelto (solo depuración) o frases de GameLog::line() */
+    public string|array|null $log;
     public ?array $cardAction;
     public ?array $achievementsUnlocked;
     public ?string $playerDrewExtraCard;
@@ -23,7 +25,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
 
     public function __construct(
         string $roomId,
-        ?string $logMessage = null,
+        string|array|null $log = null,
         ?array $cardAction = null,
         ?array $achievementsUnlocked = null,
         ?string $playerDrewExtraCard = null,
@@ -31,7 +33,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
         bool $roomClosed = false
     ) {
         $this->roomId = $roomId;
-        $this->logMessage = $logMessage;
+        $this->log = $log;
         $this->cardAction = $cardAction;
         $this->achievementsUnlocked = $achievementsUnlocked;
         $this->playerDrewExtraCard = $playerDrewExtraCard;
@@ -43,7 +45,8 @@ class RoomStateUpdated implements ShouldBroadcastNow
     {
         return [
             'roomId'                    => $this->roomId,
-            'log_message'               => $this->logMessage,
+            'log_lines'                 => is_array($this->log) ? $this->log : null,
+            'log_message'               => is_array($this->log) ? GameLog::text($this->log) : $this->log,
             'card_action'               => $this->cardAction,
             'achievement_notifications' => $this->achievementsUnlocked,
             'player_drew_extra_card'    => $this->playerDrewExtraCard,

@@ -39,7 +39,7 @@ class EnsureAccountActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return response()->json(['message' => 'Tu sesión se ha cerrado. Vuelve a entrar.'], 401);
+            return response()->json(['message' => __('auth.sesion_ha_cerrado_vuelve')], 401);
         }
 
         // Última conexión: como mucho una escritura cada 5 minutos por usuario

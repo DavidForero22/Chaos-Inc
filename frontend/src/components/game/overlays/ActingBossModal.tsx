@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { playSound } from "../../../utils/sounds.ts";
 import { MatchDialog } from "./MatchDialog.tsx";
 import styles from "./ActingBossModal.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 interface ActingBossModalProps {
 	onClose: () => void;
@@ -23,33 +25,17 @@ export function ActingBossModal({ onClose }: ActingBossModalProps) {
 		>
 			<div className={styles.content}>
 				<div className={styles.head}>
-					<p className={styles.sender}>Chaos Resources, Recursos Humanos</p>
-					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-						Interino
-					</span>
+					<p className={styles.sender}>{t("game:actingBossModal.chaosResourcesRecursosHumanos")}</p>
+					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">{t("game:actingBossModal.enFunciones")}</span>
 				</div>
-				<h2 id="acting-boss-title" className={styles.title}>
-					Ahora eres el Jefe
-				</h2>
-				<p id="acting-boss-desc">
-					El Jefe se ha desconectado y ocupas su puesto{" "}
-					<span className="ar-marca">hasta que vuelva</span>. Los demás saben que
-					alguien ha heredado, pero no quién.
-				</p>
+				<h2 id="acting-boss-title" className={styles.title}>{t("game:actingBossModal.ahoraEresElJefe")}</h2>
+				<p id="acting-boss-desc"><RichText text="game:actingBossModal.elJefeSeHaDesconectadoY" parts={[<span className="ar-marca" />]} /></p>
 				<ul className={styles.changes}>
-					<li>
-						<strong>Cuentas como Jefe:</strong> mientras dure, ganas con su bando.
-					</li>
-					<li>
-						<strong>Aguantas más:</strong> tu límite de estrés pasa de 4 a 5.
-					</li>
-					<li>
-						<strong>Una carta más</strong> en la mano al terminar el turno.
-					</li>
+					<li><RichText text="game:actingBossModal.cuentasComoJefeMientrasDureGanas" parts={[<strong />]} /></li>
+					<li><RichText text="game:actingBossModal.aguantasMasTuLimiteDeEstres" parts={[<strong />]} /></li>
+					<li><RichText text="game:actingBossModal.unaCartaMasEnLaMano" parts={[<strong />]} /></li>
 				</ul>
-				<button type="button" className="ar-btn" onClick={onClose}>
-					Aceptar el puesto
-				</button>
+				<button type="button" className="ar-btn" onClick={onClose}>{t("game:actingBossModal.aceptarElPuesto")}</button>
 			</div>
 		</MatchDialog>
 	);

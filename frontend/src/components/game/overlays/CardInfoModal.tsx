@@ -7,20 +7,22 @@ import type { CardInstance } from "../../../types/live-game.ts";
 import { useCompactScreen } from "../../../hooks/ui/useCompactScreen.ts";
 import { CloseButton, MatchDialog } from "./MatchDialog.tsx";
 import styles from "./CardInfoModal.module.css";
+import { RichText } from "../../../i18n/RichText.tsx";
+import { t } from "../../../i18n/index.ts";
 
 // Mapa de traducción para los tipos de carta
 const TYPE_MAP: Record<string, string> = {
-	attack: "Ataque",
-	heal: "Curación",
-	perk: "Pasiva",
-	default: "Utilidad",
+	get attack() { return t("game:cardInfoModal.attack"); },
+	get heal() { return t("game:cardInfoModal.heal"); },
+	get perk() { return t("game:cardInfoModal.perk"); },
+	get default() { return t("game:cardInfoModal.default"); },
 };
 
 const TARGET_MAP: Record<string, string> = {
-	self: "tú",
-	opponent: "un rival",
-	opponents: "todos los rivales",
-	all: "todos los jugadores",
+	get self() { return t("game:cardInfoModal.self"); },
+	get opponent() { return t("game:cardInfoModal.opponent"); },
+	get opponents() { return t("game:cardInfoModal.opponents"); },
+	get all() { return t("game:cardInfoModal.all"); },
 };
 
 const TYPE_CLASS: Record<string, string> = {
@@ -51,7 +53,7 @@ export function CardInfoModal({ card, onClose }: CardInfoModalProps) {
 			<div className={styles.head}>
 				<h2 id={`${id}-title`}>{card.name}</h2>
 				<span className={styles.type}>
-					<span className="sr-only">Tipo de carta: </span>
+					<span className="sr-only">{t("game:cardInfoModal.tipoDeCarta")}{" "}</span>
 					{TYPE_MAP[card.type] || card.type}
 				</span>
 				<CloseButton onClick={onClose} />
@@ -69,17 +71,14 @@ export function CardInfoModal({ card, onClose }: CardInfoModalProps) {
 					</p>
 					{TARGET_MAP[card.target] && (
 						<p>
-							<strong>Afecta a:</strong> {TARGET_MAP[card.target]}
+							<strong>{t("game:cardInfoModal.afectaA")}</strong> {TARGET_MAP[card.target]}
 						</p>
 					)}
 					{isChaotic && (
-						<p className={styles.warning}>
-							<strong>Carta caótica.</strong> Para jugarla debes sacrificar otra
-							carta de tu mano que no sea caótica.
-						</p>
+						<p className={styles.warning}><RichText text="game:cardInfoModal.cartaCaoticaParaJugarlaDebes" parts={[<strong />]} /></p>
 					)}
 					<p className={styles.lore}>
-						{card.lore || "Una carta misteriosa con poderes desconocidos."}
+						{card.lore || t("game:cardInfoModal.unaCartaMisteriosaConPoderes")}
 					</p>
 				</div>
 			</div>

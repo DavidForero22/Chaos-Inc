@@ -73,9 +73,6 @@ flowchart LR
     'type'         => 'attack',
     'target'       => 'opponent',
     'base_name'    => 'Ataque',
-    'display_name' => 'Ataque',
-    'description'  => 'Inflige 1 punto de estrés a un oponente vivo dentro de tu rango de visión.',
-    'lore'         => 'Al contable le cayó una grapadora en la cabeza.',
     'icons'        => ['opponent', 'attack'],
     'count'        => 28,
     'image'        => 'attack.png',
@@ -89,9 +86,6 @@ flowchart LR
 | `type` | `attack` \| `heal` \| `default` \| `perk` | Mechanical classification. Sets the border colour and notification type. A MySQL `enum`. |
 | `target` | `self` \| `opponent` \| `opponents` \| `all` \| `none` | Who it affects. The **frontend** uses it to decide between a "use" button and picking a rival. The server does **not** read it. |
 | `base_name` | text | "Mechanical" name. Stored in the database and used in analytics. |
-| `display_name` | text | Name the player sees. |
-| `description` | text | Rule description. |
-| `lore` | text | Humorous flavour text. |
 | `icons` | list | Card icons (below). |
 | `count` | integer | **Copies in the deck.** Ignored for chaotic cards. |
 | `image` | file name | Image in `frontend/public/cards/`. |
@@ -214,7 +208,7 @@ The catalogue describes *what* a card is; an instance is *one specific copy*:
 | --- | --- |
 | `id` | **Unique copy** identifier (`uniqid("{card_id}_", true)`). What the client sends to play, discard or react. |
 | `card_id` | Catalogue ID, used by the game logic. |
-| `name` | Copy of `display_name`. |
+| `name` | Not stored: added when the card is sent, with `description` and `lore`, from `backend/lang/{language}/cards.php`. |
 | Rest | Copy of the catalogue data at the time the deck was built. |
 
 - **The instance is copied when the deck is built.** Changing the catalogue does not affect matches that already have a deck in Redis.

@@ -1,12 +1,13 @@
 <?php
 
 return [
+    // Pasivas que se pueden descartar y la carta de la que sale su nombre
     'allowed_keys' => [
-        'has_shield'            => 'Escudo',
-        'vision_bonus'          => 'Visión',
-        'has_distance'          => 'Lejanía',
-        'has_storage'           => 'Almacén',
-        'has_luck'              => 'Suerte',
-        'has_potato_launcher'   => 'Lanzapatatas 3000',
+        'has_shield'            => 5,
+        'vision_bonus'          => 10,
+        'has_distance'          => 11,
+        'has_storage'           => 13,
+        'has_luck'              => 14,
+        'has_potato_launcher'   => 16,
     ]
 ];

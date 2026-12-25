@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ExportService
 {
     private const ROLE_LABELS = [
-        'boss' => 'Jefe', 'secretary' => 'Secretariado', 'intern' => 'Becaria',
+        'boss' => 'Jefe', 'secretary' => 'Secretario', 'intern' => 'Becaria',
         'union' => 'Sindicato', 'canceled' => 'Cancelada',
     ];
 

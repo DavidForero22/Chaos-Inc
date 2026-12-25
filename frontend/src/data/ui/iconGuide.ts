@@ -9,6 +9,7 @@ import { IoHandLeftSharp } from "react-icons/io5";
 import { BsBackpack2Fill } from "react-icons/bs";
 import { ImTarget } from "react-icons/im";
 import { HiUsers } from "react-icons/hi";
+import { t } from "../../i18n";
 
 export interface GuideItem {
 	icon: IconType;
@@ -21,68 +22,68 @@ export interface GuideItem {
 export const GUIDE_ITEMS: GuideItem[] = [
 	{
 		icon: RiSwordFill,
-		name: "Atacar",
-		desc: "Aumenta el estrés del objetivo.",
+		get name() { return t("game:iconGuideItems.1_name"); },
+		get desc() { return t("game:iconGuideItems.1_desc"); },
 		group: "effect",
 	},
 	{
 		icon: GiHealthNormal,
-		name: "Curar",
-		desc: "Reduce tu propio estrés.",
+		get name() { return t("game:iconGuideItems.2_name"); },
+		get desc() { return t("game:iconGuideItems.2_desc"); },
 		group: "effect",
 	},
 	{
 		icon: FaRunning,
-		name: "Esquivar",
-		desc: "Evade el próximo ataque entrante.",
+		get name() { return t("game:iconGuideItems.3_name"); },
+		get desc() { return t("game:iconGuideItems.3_desc"); },
 		group: "effect",
 	},
 	{
 		icon: IoIosLock,
-		name: "Bloquear",
-		desc: "Bloquea el siguiente turno del objetivo.",
+		get name() { return t("game:iconGuideItems.4_name"); },
+		get desc() { return t("game:iconGuideItems.4_desc"); },
 		group: "effect",
 	},
 	{
 		icon: IoHandLeftSharp,
-		name: "Robar",
-		desc: "Roba una carta de la mano del objetivo.",
+		get name() { return t("game:iconGuideItems.5_name"); },
+		get desc() { return t("game:iconGuideItems.5_desc"); },
 		group: "effect",
 	},
 	{
 		icon: FaTrash,
-		name: "Descartar",
-		desc: "Obliga a descartar cartas.",
+		get name() { return t("game:iconGuideItems.6_name"); },
+		get desc() { return t("game:iconGuideItems.6_desc"); },
 		group: "effect",
 	},
 	{
 		icon: BsBackpack2Fill,
-		name: "Pasiva",
-		desc: "Habilidad pasiva.",
+		get name() { return t("game:iconGuideItems.7_name"); },
+		get desc() { return t("game:iconGuideItems.7_desc"); },
 		group: "effect",
 	},
 	{
 		icon: FaUser,
-		name: "Tú",
-		desc: "La carta solo te afecta a ti.",
+		get name() { return t("game:iconGuideItems.8_name"); },
+		get desc() { return t("game:iconGuideItems.8_desc"); },
 		group: "target",
 	},
 	{
 		icon: ImTarget,
-		name: "Rival",
-		desc: "Requiere seleccionar a un objetivo.",
+		get name() { return t("game:iconGuideItems.9_name"); },
+		get desc() { return t("game:iconGuideItems.9_desc"); },
 		group: "target",
 	},
 	{
 		icon: HiUsers,
-		name: "Rivales",
-		desc: "Afecta al resto de jugadores.",
+		get name() { return t("game:iconGuideItems.10_name"); },
+		get desc() { return t("game:iconGuideItems.10_desc"); },
 		group: "target",
 	},
 	{
 		icon: FaUsers,
-		name: "Todos",
-		desc: "Afecta a todos en la partida.",
+		get name() { return t("game:iconGuideItems.11_name"); },
+		get desc() { return t("game:iconGuideItems.11_desc"); },
 		group: "target",
 	},
 ];

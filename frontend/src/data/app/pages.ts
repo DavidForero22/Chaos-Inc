@@ -3,6 +3,8 @@
 // Al compilar (scripts/prerender.ts) salen de aquí el HTML de cada página, el sitemap, robots.txt y las
 // rutas que conoce Nginx: una ruta de App.tsx que falte en esta lista detiene la compilación.
 
+import { t } from "../../i18n";
+
 export interface PageInfo {
 	/** Ruta tal como está en App.tsx */
 	path: string;
@@ -21,78 +23,76 @@ export interface PageInfo {
 
 export const SITE_NAME = "Chaos Resources";
 
-export const DEFAULT_DESCRIPTION =
-	"Una oficina al borde del colapso, un Jefe en el punto de mira y compañeros que mienten. ¿Sobrevivirás?";
+export const descriptionOf = (page: PageInfo) => page.description ?? t("common:pages.defaultDescription");
 
 export const PAGES: PageInfo[] = [
 	{
 		path: "/",
-		name: "Inicio",
-		title: "Chaos Resources: juego de cartas online de roles ocultos",
-		description:
-			"Juego de cartas online y gratuito para 3 a 6 personas. Roles ocultos, partidas de 15 a 30 minutos y una oficina donde todos mienten. Juega desde el navegador.",
+		get name() { return t("common:pages.home_name"); },
+		get title() { return t("common:pages.home_title"); },
+		get description() { return t("common:pages.home_description"); },
 		index: true,
 		file: "MainMenuPage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/rooms",
-		name: "Salas",
-		description: "Entra en una sala abierta o crea la tuya, pública o con contraseña, y juega a Chaos Resources con otras 2 a 5 personas.",
+		get name() { return t("common:pages.rooms_name"); },
+		get description() { return t("common:pages.rooms_description"); },
 		index: true,
 		file: "rooms/RoomsPage.tsx",
 	},
 	{
 		path: "/leaderboard",
-		name: "Clasificación",
-		description: "Los diez jugadores con más experiencia de Chaos Resources, el juego de cartas online de roles ocultos.",
+		get name() { return t("common:pages.leaderboard_name"); },
+		get description() { return t("common:pages.leaderboard_description"); },
 		index: true,
 		file: "leaderboard/LeaderboardPage.tsx",
 	},
 	{
 		path: "/how-to-play",
-		name: "Cómo jugar",
-		description: "Las reglas de Chaos Resources explicadas con ejemplos: roles y objetivos, estrés, alcance, tipos de carta, turnos y el tablero.",
+		get name() { return t("common:pages.how_to_play_name"); },
+		get description() { return t("common:pages.how_to_play_description"); },
 		index: true,
 		file: "info/HowToPlayPage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/know-more",
-		name: "Saber más",
-		description: "Cómo nació Chaos Resources, su historial de versiones y los artistas que han dibujado los roles y los logros.",
+		get name() { return t("common:pages.know_more_name"); },
+		get description() { return t("common:pages.know_more_description"); },
 		index: true,
 		file: "info/KnowMorePage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/legal",
-		name: "Aviso legal",
-		description: "Quién está detrás de Chaos Resources, de quién son las ilustraciones y qué hacer si algo vulnera tus derechos.",
+		get name() { return t("common:pages.legal_name"); },
+		get description() { return t("common:pages.legal_description"); },
 		index: true,
 		file: "legal/LegalNoticePage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/privacy",
-		name: "Privacidad y cookies",
-		description: "Qué datos guarda Chaos Resources, para qué, durante cuánto tiempo, qué cookies usa y cómo ejercer tus derechos.",
+		get name() { return t("common:pages.privacy_name"); },
+		get description() { return t("common:pages.privacy_description"); },
 		index: true,
 		file: "legal/PrivacyPage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/rules",
-		name: "Normas de uso",
-		description: "Qué está permitido y qué no al jugar a Chaos Resources, y cómo funcionan las denuncias y las sanciones.",
+		get name() { return t("common:pages.rules_name"); },
+		get description() { return t("common:pages.rules_description"); },
 		index: true,
 		file: "legal/RulesPage.tsx",
 		prerender: true,
 	},
 	{
 		path: "/accessibility",
-		name: "Accesibilidad",
-		description: "Qué puedes hacer con teclado y lector de pantalla en Chaos Resources, qué puede dar problemas y cómo avisar.",
+		get name() { return t("common:pages.accessibility_name"); },
+		get description() { return t("common:pages.accessibility_description"); },
 		index: true,
 		file: "legal/AccessibilityPage.tsx",
 		prerender: true,
@@ -101,26 +101,26 @@ export const PAGES: PageInfo[] = [
 	// Fuera de buscadores
 	{
 		path: "/rooms/:id",
-		name: "Entrando en la sala",
-		title: "Te han invitado a una partida - Chaos Resources",
-		description: "Entra en la sala y juega desde el navegador, sin instalar nada. Se puede jugar como invitado.",
+		get name() { return t("common:pages.rooms_id_name"); },
+		get title() { return t("common:pages.rooms_id_title"); },
+		get description() { return t("common:pages.rooms_id_description"); },
 	},
-	{ path: "/game/:id", name: "Partida" },
-	{ path: "/profile", name: "Perfil" },
-	{ path: "/profile/:userId", name: "Perfil" },
-	{ path: "/archivo", name: "Archivo" },
-	{ path: "/admin", name: "Administración" },
-	{ path: "/pruebas/partida", name: "Banco de pruebas" },
-	{ path: "/room-not-found", name: "Sala no encontrada" },
-	{ path: "/social-error", name: "Fallo de credenciales" },
-	{ path: "/unauthorized", name: "Acceso denegado" },
-	{ path: "/user-not-found", name: "Usuario no encontrado" },
-	{ path: "/room-full", name: "Sala completa" },
-	{ path: "/game-already-started", name: "Partida en curso" },
-	{ path: "/already-in-another-room", name: "Ya estás en otra sala" },
+	{ path: "/game/:id", get name() { return t("common:pages.game_id_name"); } },
+	{ path: "/profile", get name() { return t("common:pages.profile_name"); } },
+	{ path: "/profile/:userId", get name() { return t("common:pages.profile_userId_name"); } },
+	{ path: "/archivo", get name() { return t("common:pages.archivo_name"); } },
+	{ path: "/admin", get name() { return t("common:pages.admin_name"); } },
+	{ path: "/pruebas/partida", get name() { return t("common:pages.pruebas_partida_name"); } },
+	{ path: "/room-not-found", get name() { return t("common:pages.room_not_found_name"); } },
+	{ path: "/social-error", get name() { return t("common:pages.social_error_name"); } },
+	{ path: "/unauthorized", get name() { return t("common:pages.unauthorized_name"); } },
+	{ path: "/user-not-found", get name() { return t("common:pages.user_not_found_name"); } },
+	{ path: "/room-full", get name() { return t("common:pages.room_full_name"); } },
+	{ path: "/game-already-started", get name() { return t("common:pages.game_already_started_name"); } },
+	{ path: "/already-in-another-room", get name() { return t("common:pages.already_in_another_room_name"); } },
 ];
 
-export const NOT_FOUND: PageInfo = { path: "", name: "Página no encontrada" };
+export const NOT_FOUND: PageInfo = { path: "", get name() { return t("common:pages.name"); } };
 
 /** «/rooms/:id» como expresión regular: vale para el navegador y para Nginx */
 export const pathPattern = (path: string) => `^${path.replace(/:\w+/g, "[^/]+")}$`;

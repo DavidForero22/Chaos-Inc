@@ -40,8 +40,9 @@ class LiveRoomService
         if ($currentRoom && $currentRoom !== $roomId) {
             throw new RoomException(
                 RoomException::ALREADY_IN_ANOTHER_ROOM,
-                "Ya estás en otra partida en curso (Sala: {$currentRoom}).",
-                400
+                __('rooms.ya_estas_otra_partida', ['currentRoom' => $currentRoom]),
+                400,
+                ['otherRoomId' => $currentRoom]
             );
         }
 
@@ -55,7 +56,7 @@ class LiveRoomService
             }
             throw new RoomException(
                 RoomException::ROOM_NOT_FOUND,
-                "La sala no existe o la partida ha finalizado.",
+                __('rooms.sala_no_existe_partida'),
                 404
             );
         }
@@ -119,11 +120,11 @@ class LiveRoomService
         }
 
         if (!Redis::exists($roomInfoKey)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala con ID {$roomId} no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('rooms.sala_id_no_existe', ['roomId' => $roomId]), 404);
         }
 
         if (!Redis::sismember("room:{$roomId}:players", $playerId)) {
-            throw new RoomException(RoomException::NOT_IN_ROOM, "El jugador {$playerId} no está en esta sala.", 409);
+            throw new RoomException(RoomException::NOT_IN_ROOM, __('rooms.jugador_no_esta_esta', ['playerId' => $playerId]), 409);
         }
 
         // Obtener nombre para el log
@@ -150,26 +151,26 @@ class LiveRoomService
         $roomInfoKey = "room:{$roomId}:info";
 
         if (!Redis::exists($roomInfoKey)) {
-            throw new RoomException(RoomException::ROOM_NOT_FOUND, "La sala no existe.", 404);
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('rooms.sala_no_existe'), 404);
         }
 
         $ownerId = (string) Redis::hget($roomInfoKey, 'owner_id');
         $adminId = (string) $adminId;
 
         if ($ownerId !== $adminId) {
-            throw new RoomException(RoomException::NOT_LEADER, "Solo el lider de la sala puede expulsar a jugadores.", 403);
+            throw new RoomException(RoomException::NOT_LEADER, __('rooms.solo_lider_sala_puede'), 403);
         }
 
         if (Redis::hget("room:{$roomId}:state", 'status') !== 'waiting') {
-            throw new GameException(GameException::GAME_ALREADY_STARTED, "No se puede expulsar a nadie con la partida en curso.", 409);
+            throw new GameException(GameException::GAME_ALREADY_STARTED, __('rooms.no_puede_expulsar_nadie'), 409);
         }
 
         if ($adminId === $playerToKickId) {
-            throw new RoomException(RoomException::CANNOT_KICK_SELF, "No te puedes expulsar a ti mismo.", 422);
+            throw new RoomException(RoomException::CANNOT_KICK_SELF, __('rooms.no_te_puedes_expulsar'), 422);
         }
 
         if (!Redis::sismember("room:{$roomId}:players", (string) $playerToKickId)) {
-            throw new RoomException(RoomException::NOT_IN_ROOM, "El jugador a expulsar no está en la sala.", 404);
+            throw new RoomException(RoomException::NOT_IN_ROOM, __('rooms.jugador_expulsar_no_esta'), 404);
         }
 
         Redis::srem("room:{$roomId}:players", $playerToKickId);
@@ -192,17 +193,17 @@ class LiveRoomService
         $this->ensurePlayerNotInOtherRooms($playerId, $roomId);
 
         if ($room['status'] === 'in_game') {
-            throw new GameException(GameException::GAME_ALREADY_STARTED, "La partida ya ha empezado.", 403);
+            throw new GameException(GameException::GAME_ALREADY_STARTED, __('rooms.partida_ya_ha_empezado'), 403);
         }
 
         if ($room['is_private'] === '1') {
-            if (!$password) throw new RoomException(RoomException::PASSWORD_REQUIRED, "Esta sala está protegida con contraseña.", 403);
-            if (!Hash::check($password, $room['password'])) throw new RoomException(RoomException::INCORRECT_PASSWORD, "Contraseña incorrecta.", 403);
+            if (!$password) throw new RoomException(RoomException::PASSWORD_REQUIRED, __('rooms.esta_sala_esta_protegida'), 403);
+            if (!Hash::check($password, $room['password'])) throw new RoomException(RoomException::INCORRECT_PASSWORD, __('rooms.contrasena_incorrecta'), 403);
         }
 
         $currentPlayersCount = Redis::scard("room:{$roomId}:players");
         if ($currentPlayersCount >= $room['max_players']) {
-            throw new RoomException(RoomException::ROOM_FULL, "La sala está llena.", 409);
+            throw new RoomException(RoomException::ROOM_FULL, __('rooms.sala_esta_llena'), 409);
         }
     }
 
@@ -213,8 +214,9 @@ class LiveRoomService
             if ($activeRoomId !== $currentRoomId && Redis::sismember("room:{$activeRoomId}:players", $playerId)) {
                 throw new RoomException(
                     RoomException::ALREADY_IN_ANOTHER_ROOM,
-                    "Ya estás en otra sala/partida.",
-                    403
+                    __('rooms.ya_estas_otra_salapartida'),
+                    403,
+                    ['otherRoomId' => $activeRoomId]
                 );
             }
         }
