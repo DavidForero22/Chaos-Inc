@@ -7,9 +7,9 @@
 	/* Sitio para el borne */
 	margin-right: calc(3 * var(--u));
 	padding: calc(2 * var(--u));
-	border: calc(2.5 * var(--u)) solid var(--negro);
+	border: calc(2.5 * var(--u)) solid var(--ar-negro);
 	border-radius: calc(5 * var(--u));
-	background: var(--hueso);
+	background: var(--ar-hueso);
 }
 
 .battery::after {
@@ -20,7 +20,7 @@
 	left: calc(100% + 2 * var(--u));
 	width: calc(4 * var(--u));
 	border-radius: 0 calc(2 * var(--u)) calc(2 * var(--u)) 0;
-	background: var(--negro);
+	background: var(--ar-negro);
 }
 
 .battery i {

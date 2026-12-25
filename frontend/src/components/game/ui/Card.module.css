@@ -6,11 +6,11 @@
 	width: var(--carta);
 	height: var(--carta-alto);
 	overflow: hidden;
-	border: calc(4 * var(--u)) solid var(--negro);
+	border: calc(4 * var(--u)) solid var(--ar-negro);
 	border-radius: calc(5 * var(--u));
-	background: var(--hueso);
+	background: var(--ar-hueso);
 	box-shadow: calc(-3 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
-	color: var(--negro);
+	color: var(--ar-negro);
 	user-select: none;
 	-webkit-tap-highlight-color: transparent;
 	transition: translate 0.15s ease;
@@ -22,7 +22,7 @@
 	place-items: center;
 	height: calc(42 * var(--u));
 	padding: 0 calc(3 * var(--u)) calc(2 * var(--u));
-	border-bottom: calc(3 * var(--u)) solid var(--negro);
+	border-bottom: calc(3 * var(--u)) solid var(--ar-negro);
 	background: var(--tipo);
 	color: #fff;
 	font: 400 var(--carta-letra, calc(20 * var(--u))) / 0.95 var(--rotulo);

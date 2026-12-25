@@ -9,10 +9,10 @@
 .button {
 	min-height: max(44px, calc(46 * var(--u)));
 	padding: 0 calc(6 * var(--u));
-	border: calc(4 * var(--u)) solid var(--negro);
-	background: var(--hueso);
+	border: calc(4 * var(--u)) solid var(--ar-negro);
+	background: var(--ar-hueso);
 	box-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.4);
-	color: var(--negro);
+	color: var(--ar-rotulo);
 	font: 400 max(16px, calc(23 * var(--u))) / 1 var(--rotulo);
 	white-space: nowrap;
 	cursor: pointer;
@@ -47,6 +47,7 @@
 
 .main {
 	background: var(--amarillo);
+	color: var(--ar-negro);
 }
 
 .danger {

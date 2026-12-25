@@ -24,6 +24,15 @@
 	inset: 0;
 }
 
+/* Con la mesa a oscuras, los focos y tintes de fiesta alumbran menos */
+:root[data-tema="oscuro"] .light {
+	opacity: 0.6;
+}
+
+:root[data-tema="oscuro"] .dawn {
+	opacity: 0.35;
+}
+
 /* Los focos se repiten para que las páginas largas también los tengan */
 .light {
 	background-size: 100% 1650px;

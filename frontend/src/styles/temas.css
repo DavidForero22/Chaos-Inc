@@ -1,0 +1,154 @@
+/* =====================================================
+   TEMAS — los colores de la web, en claro y en oscuro
+   El tema va en <html data-tema="claro|oscuro">: lo pone el script de index.html.
+   Sin atributo se ve el claro. Los componentes usan las variables y no saben qué tema hay.
+   ===================================================== */
+
+/* --- Claro: oficina de día --- */
+:root {
+	color-scheme: light;
+
+	/* Color */
+	--ar-tinta: #1f2326;
+	--ar-tinta-2: #50575c;
+	--ar-papel: #fdfcf8;
+	--ar-papel-2: #f5f2e9;
+	--ar-ficha: #fbfaf5;
+	--ar-hilo: #b9a97f;
+	--ar-carton: #dfba86;
+	--ar-copia: #f8e9a6;
+	--ar-teal: #1f5a5e;
+	--ar-teal-osc: #143e41;
+	--ar-sello: #b0221b;
+	--ar-boli-rojo: #c4261d;
+	--ar-boli-azul: #1d3f8f;
+	--ar-marca: #fff35c;
+	--ar-aviso: #fbeceb;
+
+	/* Superficies y campos */
+	--ar-superficie: #ffffff;
+	--ar-campo: #ffffff;
+	--ar-campo-apagado: #eaddc5;
+	--ar-papel-3: #e2dccd;
+	--ar-canto: #d9d3c3;
+	--ar-canto-2: #cfc8b6;
+	--ar-foto: #a9c0c6;
+	--ar-exito: #eaf3e4;
+
+	/* Separadores y texto apagado */
+	--ar-linea: #cccccc;
+	--ar-linea-2: #c2bcae;
+	--ar-tinta-3: #8a8f93;
+
+	/* Rellenos. Las tintas de arriba son para texto; para pintar un fondo se usan estos.
+	   «relleno» se invierte con el tema; los de color llevan siempre texto blanco */
+	--ar-btn-1: #1f5a5e;
+	--ar-btn-2: #143e41;
+	--ar-btn-canto: #0c2a2c;
+	--ar-relleno: #1f2326;
+	--ar-sobre-relleno: #ffffff;
+	--ar-relleno-gris: #4f565b;
+	--ar-relleno-teal: #1f5a5e;
+	--ar-relleno-sello: #b0221b;
+	--ar-relleno-rojo: #c4261d;
+	--ar-relleno-jefe: #7a5200;
+	--ar-relleno-secre: #1f4e8c;
+	--ar-relleno-sind: #a8201a;
+	--ar-relleno-beca: #2f6420;
+
+	/* Dibujos: contorno, placas de la mesa y el texto que se escribe sobre ellas */
+	--ar-negro: #16140f;
+	--ar-hueso: #fbf6e6;
+	--ar-rotulo: #16140f;
+
+	/* No cambian con el tema: para lo que va sobre un color fijo */
+	--ar-tinta-fija: #1f2326;
+	--ar-papel-fijo: #f3f1ea;
+
+	/* Tinta de cada rol (contraste ≥ 6:1 sobre el papel) */
+	--ar-jefe: #7a5200;
+	--ar-secre: #1f4e8c;
+	--ar-sind: #a8201a;
+	--ar-beca: #2f6420;
+
+	/* Fondo suave de cada rol y tipo de carta («Cómo jugar») */
+	--ar-fondo-jefe: #fefce8;
+	--ar-fondo-secre: #eff6ff;
+	--ar-fondo-sind: #fef2f2;
+	--ar-fondo-beca: #f0fdf4;
+	--ar-fondo-gris: #f3f4f6;
+	--ar-fondo-caos: #faf5ff;
+	--ar-caos: #6a2a86;
+
+	/* Lo que hay detrás de un retrato y de un esquema dibujado en negro */
+	--ar-placa: #ffffff;
+	--ar-lamina: transparent;
+}
+
+/* --- Oscuro: oficina de noche --- */
+:root[data-tema="oscuro"] {
+	color-scheme: dark;
+
+	/* Color */
+	--ar-tinta: #efe7d8;
+	--ar-tinta-2: #b9ae9b;
+	--ar-papel: #2c2824;
+	--ar-papel-2: #25211e;
+	--ar-ficha: #322d28;
+	--ar-hilo: #8d8069;
+	--ar-carton: #5a4229;
+	--ar-copia: #4b4020;
+	--ar-teal: #7cc6c3;
+	--ar-teal-osc: #a5dbd8;
+	--ar-sello: #ff8071;
+	--ar-boli-rojo: #ff8b7d;
+	--ar-boli-azul: #a3bdf7;
+	--ar-marca: rgba(226, 190, 48, 0.42);
+	--ar-aviso: #4a2522;
+
+	/* Superficies y campos */
+	--ar-superficie: #3a342e;
+	--ar-campo: #1d1a17;
+	--ar-campo-apagado: #332d26;
+	--ar-papel-3: #1f1c19;
+	--ar-canto: #211d19;
+	--ar-canto-2: #191613;
+	--ar-foto: #5d7780;
+	--ar-exito: #2a3a24;
+
+	/* Separadores y texto apagado */
+	--ar-linea: rgba(239, 231, 216, 0.24);
+	--ar-linea-2: rgba(239, 231, 216, 0.24);
+	--ar-tinta-3: #ada28e;
+
+	/* Rellenos. Los de color son los del claro: llevan texto blanco y no se aclaran */
+	--ar-btn-1: #2a777b;
+	--ar-btn-2: #1f5d61;
+	--ar-btn-canto: #0b2628;
+	--ar-relleno: #efe7d8;
+	--ar-sobre-relleno: #231f1c;
+
+	/* Dibujos: contorno, placas de la mesa y el texto que se escribe sobre ellas */
+	--ar-negro: #0e0c0a;
+	--ar-hueso: #342e29;
+	--ar-rotulo: #efe7d8;
+
+	/* Tinta de cada rol */
+	--ar-jefe: #ecbd57;
+	--ar-secre: #96bcf4;
+	--ar-sind: #ff9487;
+	--ar-beca: #98d181;
+
+	/* Fondo suave de cada rol y tipo de carta («Cómo jugar») */
+	--ar-fondo-jefe: #3d331c;
+	--ar-fondo-secre: #232f42;
+	--ar-fondo-sind: #422623;
+	--ar-fondo-beca: #283622;
+	--ar-fondo-gris: #3a3d42;
+	--ar-fondo-caos: #352a42;
+	--ar-caos: #cdb3ee;
+
+	/* Lo que hay detrás de un retrato y de un esquema dibujado en negro */
+	--ar-placa: #a89c84;
+	--ar-lamina: #e6dcc8;
+}

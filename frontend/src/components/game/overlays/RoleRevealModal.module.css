@@ -254,7 +254,7 @@
 		grid-row: 1 / -1;
 		align-self: center;
 		padding: 0.75rem 0.75rem 0.9rem;
-		background: #fff;
+		background: var(--ar-superficie);
 		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 		transform: rotate(-0.6deg);
 	}

@@ -146,8 +146,8 @@ export default function AnnouncementsSection() {
 								<div
 									style={{
 										padding: "8px 12px",
-										background: level === "warning" ? "#f6d36b" : "var(--ar-teal)",
-										color: level === "warning" ? "var(--ar-tinta)" : "#fff",
+										background: level === "warning" ? "#f6d36b" : "var(--ar-relleno-teal)",
+										color: level === "warning" ? "var(--ar-tinta-fija)" : "#fff",
 										fontWeight: 600,
 										fontSize: ".9rem",
 									}}

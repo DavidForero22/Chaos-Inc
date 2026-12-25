@@ -89,15 +89,30 @@
 	cursor: not-allowed;
 }
 
-/* --- Idioma y tema: todavía sin función --- */
-.soon {
+/* --- Tema, e idioma todavía sin función --- */
+.soon,
+.theme {
 	min-width: 0;
 	padding: 0 1.4rem 1.3rem;
 }
 
-.soon legend {
+.soon legend,
+.theme legend {
 	padding-bottom: 0.5rem;
 	font-weight: 700;
+}
+
+.theme .segments {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.theme .segments label {
+	cursor: pointer;
+}
+
+.theme .segments label:has(:focus-visible) {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 2px;
 }
 
 .soon small {
@@ -132,6 +147,6 @@
 }
 
 .segments label:has(:checked) {
-	background: var(--ar-tinta-2);
+	background: var(--ar-relleno-gris);
 	color: #fff;
 }

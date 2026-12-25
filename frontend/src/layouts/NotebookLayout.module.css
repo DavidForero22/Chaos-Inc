@@ -2,28 +2,11 @@
    NOTEBOOK LAYOUT — CSS Module
    ===================================================== */
 
-/* --- VARIABLES PROPIAS DEL NOTEBOOK --- */
-:root {
-	--nb-paper: #d2d4d1;
-	--nb-lines: rgba(146, 158, 156, 0.35);
-	--nb-loin: #393e42;
-	--ng-text: #393e42;
-	--nb-margin: rgba(220, 50, 50, 0.2);
-
-	--nb-tab-home: #cbbe34;
-	--nb-tab-home-text: #393e42;
-	--nb-tab-rooms: var(--ar-teal);
-	--nb-tab-rooms-text: #d2d4d1;
-	--nb-tab-know: #999184;
-	--nb-tab-know-text: #393e42;
-	--nb-tab-howto: #86b648;
-	--nb-tab-howto-text: #333638;
-	--nb-tab-profile: #393e42;
-	--nb-tab-profile-text: #d2d4d1;
-}
-
 /* --- WRAPPER DE PÁGINA (La mesa de madera con luz de flexo) --- */
 .pageWrapper {
+	/* La luz sobre la madera, la misma en escritorio y móvil: la lámpara y el ambiente */
+	--luz: radial-gradient(ellipse 70% 60% at 30% 0%, rgba(255, 250, 235, 0.75), transparent 70%);
+	--ambiente: linear-gradient(rgba(255, 243, 220, 0.5), rgba(250, 232, 202, 0.42));
 	position: relative;
 	min-height: 100vh;
 	display: flex;
@@ -34,20 +17,25 @@
 	font-size: 1.05rem;
 	color: var(--ar-tinta);
 	background:
-		radial-gradient(ellipse 60% 45% at 32% 4%, rgba(255, 226, 160, 0.32), transparent 70%),
-		radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(20, 10, 0, 0.55)),
+		var(--luz),
+		var(--ambiente),
 		url("/background_1.webp");
 	/* En pantallas ultraanchas la madera se estira: repetida se vería la junta */
 	background-size: auto, auto, max(100%, 1920px);
 	overflow-x: clip;
 }
 
+:root[data-tema="oscuro"] .pageWrapper {
+	--luz: radial-gradient(ellipse 52% 46% at 32% 0%, rgba(255, 196, 104, 0.34), transparent 72%);
+	--ambiente: linear-gradient(rgba(14, 14, 22, 0.74), rgba(9, 9, 15, 0.86));
+}
+
 /* En el móvil solo se ve el borde izquierdo de la madera: el mismo trozo, recortado */
 @media (max-width: 768px) {
 	.pageWrapper {
 		background-image:
-			radial-gradient(ellipse 60% 45% at 32% 4%, rgba(255, 226, 160, 0.32), transparent 70%),
-			radial-gradient(ellipse 120% 90% at 50% 40%, transparent 45%, rgba(20, 10, 0, 0.55)),
+			var(--luz),
+			var(--ambiente),
 			url("/background_1-movil.webp");
 		background-size: auto, auto, 768px;
 	}
@@ -60,7 +48,7 @@
 	left: 8px;
 	z-index: 100;
 	padding: 12px 18px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 1rem var(--ar-titulo);
 	border: 3px solid var(--ar-teal);
@@ -81,6 +69,19 @@
 
 /* --- CARPETA DE CARTÓN --- */
 .notebookContainer {
+	--carton-luz: #e8c897;
+	--carton-sombra: #d3ab73;
+	--carton-canto: #b08a58;
+	--solapa: #ebcb9b;
+	--solapa-2: #e2bd89;
+	--solapa-brillo: rgba(255, 255, 255, 0.3);
+	--taladro: var(--carton-canto);
+	--taladro-2: var(--ar-carton);
+	--sombra: 0 22px 36px -14px rgba(92, 58, 20, 0.5), 0 6px 12px rgba(92, 58, 20, 0.2);
+	--sombra-hoja: 0 1px 2px rgba(92, 58, 20, 0.25), 0 6px 14px -6px rgba(92, 58, 20, 0.35);
+	/* Lo que cae sobre la hoja: de día le quita grano; de noche, la luz de la lámpara */
+	--luz-hoja: linear-gradient(rgba(253, 252, 248, 0.62), rgba(248, 246, 239, 0.62));
+	--grano-hoja: var(--luz-hoja), var(--ar-grano);
 	position: relative;
 	display: flex;
 	width: 100%;
@@ -89,13 +90,26 @@
 	background:
 		var(--ar-fibra),
 		var(--ar-grano),
-		linear-gradient(170deg, #d1a56d, var(--ar-carton) 40%, #b98b52);
+		linear-gradient(170deg, var(--carton-luz), var(--ar-carton) 40%, var(--carton-sombra));
 	box-shadow:
-		0 2px 0 #8d6436,
-		0 24px 40px -10px rgba(0, 0, 0, 0.75),
-		0 8px 14px rgba(0, 0, 0, 0.35);
+		0 2px 0 var(--carton-canto),
+		var(--sombra);
 	isolation: isolate;
 	z-index: 10;
+}
+
+:root[data-tema="oscuro"] .notebookContainer {
+	--carton-luz: #6d5133;
+	--carton-sombra: #463320;
+	--carton-canto: #2c1f12;
+	--solapa: #72563a;
+	--solapa-2: #654b30;
+	--solapa-brillo: rgba(255, 220, 160, 0.22);
+	--taladro: #2a1c0f;
+	--taladro-2: #4a3520;
+	--sombra: 0 24px 44px -8px #000, 0 8px 14px rgba(0, 0, 0, 0.5);
+	--sombra-hoja: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+	--luz-hoja: radial-gradient(ellipse 70% 480px at 28% 0, rgba(255, 205, 130, 0.09), transparent);
 }
 
 /* Borde superior de la carpeta: tapa la parte baja de las pestañas */
@@ -111,9 +125,9 @@
 	background:
 		var(--ar-fibra),
 		var(--ar-grano),
-		linear-gradient(#d3a86f, #cfa269);
+		linear-gradient(var(--solapa), var(--solapa-2));
 	box-shadow:
-		inset 0 1px 0 rgba(255, 255, 255, 0.3),
+		inset 0 1px 0 var(--solapa-brillo),
 		0 2px 3px -1px rgba(80, 50, 15, 0.35);
 	pointer-events: none;
 }
@@ -143,11 +157,9 @@
 	min-height: 700px;
 	line-height: 1.55;
 	background:
-		var(--ar-grano),
+		var(--grano-hoja),
 		linear-gradient(var(--ar-papel), var(--ar-papel-2));
-	box-shadow:
-		0 1px 2px rgba(0, 0, 0, 0.3),
-		0 6px 14px -6px rgba(0, 0, 0, 0.45);
+	box-shadow: var(--sombra-hoja);
 	animation: sacarHoja 0.28s ease-out;
 }
 
@@ -171,7 +183,7 @@
 
 .notebookPaper::after {
 	transform: translate(6px, 4px);
-	background-color: #e2dccd;
+	background-color: var(--ar-papel-3);
 }
 
 /* Taladros del margen */
@@ -181,7 +193,7 @@
 	width: 20px;
 	height: 20px;
 	border-radius: 50%;
-	background: radial-gradient(circle at 50% 40%, #8d6436, var(--ar-carton) 75%);
+	background: radial-gradient(circle at 50% 40%, var(--taladro), var(--taladro-2) 75%);
 	box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
 	pointer-events: none;
 }
@@ -191,105 +203,6 @@
 		transform: translateY(18px);
 		opacity: 0;
 	}
-}
-
-/* --- ÁREA DE USUARIO (Top-right del papel) --- */
-.userArea {
-	position: absolute;
-	top: 1.2rem;
-	right: 2rem;
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	z-index: 30;
-}
-
-.userBadge {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	font-size: 0.75rem;
-	font-weight: bold;
-	letter-spacing: 0.5px;
-	color: var(--ng-text);
-	text-decoration: none;
-	opacity: 0.7;
-	transition: opacity 0.2s;
-}
-
-.userBadge:hover {
-	opacity: 1;
-}
-
-.userAvatar {
-	width: 28px;
-	height: 28px;
-	border-radius: 50%;
-	background-color: var(--nb-loin);
-	color: var(--nb-paper);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 0.65rem;
-	font-weight: bold;
-	border: 1.5px solid var(--nb-loin);
-}
-
-.authButtons {
-	display: flex;
-	gap: 0.5rem;
-}
-
-.authBtn {
-	font-family: var(--ar-maquina);
-	font-size: 0.7rem;
-	font-weight: bold;
-	letter-spacing: 0.5px;
-	text-transform: uppercase;
-	padding: 4px 10px;
-	border: 1.5px solid var(--nb-loin);
-	border-radius: 3px;
-	cursor: pointer;
-	transition: all 0.15s ease;
-	background: transparent;
-	color: var(--ng-text);
-}
-
-.authBtn:hover {
-	background-color: var(--nb-loin);
-	color: var(--nb-paper);
-}
-
-.authBtnPrimary {
-	background-color: var(--nb-loin);
-	color: var(--nb-paper);
-}
-
-.authBtnPrimary:hover {
-	opacity: 0.85;
-}
-
-/* --- FOOTER EN LA PARED --- */
-.wallFooter {
-	margin-top: 3rem;
-	text-align: center;
-	color: rgba(210, 212, 209, 0.45);
-	font-family: var(--ar-maquina);
-	font-size: 0.78rem;
-	font-weight: bold;
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
-	max-width: 800px;
-}
-
-.wallFooter a {
-	color: inherit;
-	text-decoration: none;
-	transition: color 0.2s;
-}
-
-.wallFooter a:hover {
-	color: rgba(210, 212, 209, 0.75);
 }
 
 /* =====================================================
@@ -304,7 +217,7 @@
 	height: 56px;
 	border: 0;
 	border-radius: 50%;
-	background-color: var(--ar-teal);
+	background-color: var(--ar-btn-1);
 	color: #fff;
 	display: flex;
 	justify-content: center;
@@ -321,7 +234,7 @@
 }
 
 .scrollToTopBtn:hover {
-	background-color: var(--ar-teal-osc);
+	background-color: var(--ar-btn-2);
 }
 
 .scrollToTopBtn:focus-visible {

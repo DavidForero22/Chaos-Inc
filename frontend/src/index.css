@@ -1,6 +1,33 @@
 @import "tailwindcss";
 @import "./styles/fuentes.css";
 @import "./styles/archivo.css";
+@import "./styles/temas.css";
+
+/* Los colores de temas.css como clases: bg-jefe-fondo, text-tinta… Cambian con el tema */
+@theme inline {
+	--color-tinta: var(--ar-tinta);
+	--color-tinta-2: var(--ar-tinta-2);
+	--color-superficie: var(--ar-superficie);
+	--color-relleno-gris: var(--ar-relleno-gris);
+	--color-teal: var(--ar-teal);
+	--color-sello: var(--ar-sello);
+	--color-aviso: var(--ar-aviso);
+	--color-exito: var(--ar-exito);
+	--color-copia: var(--ar-copia);
+	--color-jefe: var(--ar-jefe);
+	--color-jefe-fondo: var(--ar-fondo-jefe);
+	--color-secre: var(--ar-secre);
+	--color-secre-fondo: var(--ar-fondo-secre);
+	--color-sind: var(--ar-sind);
+	--color-sind-fondo: var(--ar-fondo-sind);
+	--color-beca: var(--ar-beca);
+	--color-beca-fondo: var(--ar-fondo-beca);
+	--color-caos: var(--ar-caos);
+	--color-caos-fondo: var(--ar-fondo-caos);
+	--color-gris-fondo: var(--ar-fondo-gris);
+	--color-placa: var(--ar-placa);
+	--color-lamina: var(--ar-lamina);
+}
 
 /* Las imágenes no llevan clases. Sin esto, borrar una con el servidor en marcha rompe los estilos */
 @source not "../public";

@@ -154,12 +154,12 @@ export default function GuestNameModal({
 					<button
 						type="button"
 						onClick={() => setView("login")}
-						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
+						className="flex-1 px-4 py-3 bg-relleno-gris hover:brightness-90 text-white font-bold uppercase text-sm transition-all rounded-sm text-center"
 					>{t("rooms:guestNameModal.iniciarSesion")}</button>
 					<button
 						type="button"
 						onClick={() => setView("register")}
-						className="flex-1 px-4 py-3 bg-[#393e42] hover:bg-[#2a2d30] text-[#d2d4d1] font-bold uppercase text-sm transition-all rounded-sm text-center"
+						className="flex-1 px-4 py-3 bg-relleno-gris hover:brightness-90 text-white font-bold uppercase text-sm transition-all rounded-sm text-center"
 					>{t("rooms:guestNameModal.crearCuenta")}</button>
 				</div>
 
@@ -203,7 +203,7 @@ export default function GuestNameModal({
 				<button
 					type="button"
 					onClick={() => setView("guest_input")}
-					className="px-6 py-3 bg-transparent border-2 border-[#8f9e9b] text-[#8f9e9b] hover:border-[#393e42] hover:text-[#393e42] font-bold uppercase text-sm transition-all rounded-sm w-full"
+					className="px-6 py-3 bg-transparent border-2 border-tinta-2 text-tinta-2 hover:border-tinta hover:text-tinta font-bold uppercase text-sm transition-all rounded-sm w-full"
 				>{t("rooms:guestNameModal.entrarComoInvitadoTemporal")}</button>
 			</div>
 			<LegalConsent />

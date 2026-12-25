@@ -5,10 +5,10 @@
 	justify-content: center;
 	width: 40px;
 	height: 40px;
-	border: 2px solid #404040;
+	border: 2px solid var(--ar-negro);
 	border-radius: 6px;
-	background-color: var(--ar-tinta);
-	color: #a3a3a3;
+	background-color: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
 	cursor: pointer;
 	transition: all 0.2s ease;
@@ -16,8 +16,8 @@
 
 .logButton:hover {
 	border-color: var(--ar-tinta-2);
-	background-color: #393e42;
-	color: #3b82f6;
+	background-color: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .sheet {
@@ -47,14 +47,14 @@
 	padding: 0 0.85rem;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 3px;
-	background: #fff;
+	background: var(--ar-superficie);
 	font: 700 0.95rem / 1 var(--ar-titulo);
 	cursor: pointer;
 }
 
 .filter[aria-pressed="true"] {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .list {

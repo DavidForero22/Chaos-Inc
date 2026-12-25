@@ -3,14 +3,20 @@
    ===================================================== */
 
 .tower {
-	--negro: #16140f;
+	--planta: #40535d;
+	--planta-encima: #547080;
 	--luz: #f6c62f;
 	--abrir: 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
 	max-width: 860px;
 	margin: 0 auto;
-	color: var(--negro);
+	color: var(--ar-negro);
 	/* La página ya sujeta la planta pulsada; el navegador no debe corregir además por su cuenta */
 	overflow-anchor: none;
+}
+
+:root[data-tema="oscuro"] .tower {
+	--planta: #2b3942;
+	--planta-encima: #374953;
 }
 
 .sign {
@@ -21,30 +27,30 @@
 	white-space: nowrap;
 	text-transform: uppercase;
 	color: #ffdf6b;
-	background: var(--negro);
+	background: var(--ar-negro);
 }
 
 .roof {
 	height: 24px;
 	margin: 0 -18px;
 	background: #5e3a20;
-	border: 4px solid var(--negro);
+	border: 4px solid var(--ar-negro);
 }
 
 .building {
 	position: relative;
 	display: grid;
 	grid-template-columns: 70px minmax(0, 1fr);
-	border: solid var(--negro);
+	border: solid var(--ar-negro);
 	border-width: 0 4px;
 }
 
 /* --- Ascensor --- */
 .shaft {
 	position: relative;
-	background: linear-gradient(90deg, transparent calc(50% - 1.5px), var(--negro) 0 calc(50% + 1.5px), transparent 0),
+	background: linear-gradient(90deg, transparent calc(50% - 1.5px), var(--ar-negro) 0 calc(50% + 1.5px), transparent 0),
 		#2a3338;
-	border-right: 4px solid var(--negro);
+	border-right: 4px solid var(--ar-negro);
 }
 
 .cabin {
@@ -58,7 +64,7 @@
 	margin-left: -22px;
 	overflow: hidden;
 	background: linear-gradient(#fff3b8, var(--luz));
-	border: 3px solid var(--negro);
+	border: 3px solid var(--ar-negro);
 	transition: transform var(--abrir);
 }
 
@@ -66,7 +72,7 @@
 .cabin i {
 	width: 50%;
 	background: #d6dedc;
-	border: 1px solid var(--negro);
+	border: 1px solid var(--ar-negro);
 	transition: transform 0.15s;
 }
 
@@ -103,9 +109,9 @@
 	padding: 14px 22px;
 	text-align: left;
 	color: #fff;
-	background: #40535d;
+	background: var(--planta);
 	border: 0;
-	border-bottom: 4px solid var(--negro);
+	border-bottom: 4px solid var(--ar-negro);
 	cursor: pointer;
 	scroll-margin-top: 1rem;
 	transition:
@@ -114,11 +120,11 @@
 }
 
 .floor:hover {
-	background: #547080;
+	background: var(--planta-encima);
 }
 
 .open .floor {
-	color: var(--negro);
+	color: var(--ar-negro);
 	background: var(--luz);
 }
 
@@ -128,7 +134,7 @@
 }
 
 .open .floor:focus-visible {
-	outline-color: var(--negro);
+	outline-color: var(--ar-negro);
 }
 
 .version {
@@ -179,7 +185,8 @@
 	padding: 22px 24px 26px;
 	line-height: 1.55;
 	background: var(--ar-ficha);
-	border-bottom: 4px solid var(--negro);
+	border-bottom: 4px solid var(--ar-negro);
+	color: var(--ar-rotulo);
 }
 
 .single {
@@ -215,7 +222,7 @@
 .quote {
 	margin: 4px 0 18px;
 	padding: 14px 0 12px;
-	border: solid var(--negro);
+	border: solid var(--ar-rotulo);
 	border-width: 3px 0;
 	font: 700 clamp(1.45rem, 5vw, 1.9rem) / 1.12 var(--ar-titulo);
 	color: var(--ar-sello);
@@ -254,16 +261,16 @@
 	place-items: end center;
 	height: 92px;
 	background: #5e3a20;
-	border: solid var(--negro);
+	border: solid var(--ar-negro);
 	border-width: 0 4px;
 }
 
 .door {
 	width: 96px;
 	height: 74px;
-	background: linear-gradient(90deg, transparent calc(50% - 2px), var(--negro) 0 calc(50% + 2px), transparent 0),
+	background: linear-gradient(90deg, transparent calc(50% - 2px), var(--ar-negro) 0 calc(50% + 2px), transparent 0),
 		linear-gradient(#ffdf6b, var(--luz));
-	border: 4px solid var(--negro);
+	border: 4px solid var(--ar-negro);
 	border-bottom: 0;
 }
 

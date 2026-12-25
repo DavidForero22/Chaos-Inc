@@ -31,7 +31,7 @@
 
 .input:focus {
 	box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.2);
-	background-color: #fff;
+	background-color: var(--ar-campo);
 }
 
 .input:focus-visible {
@@ -40,8 +40,8 @@
 }
 
 .inputDisabled {
-	background-color: #eaddc5;
-	color: #888;
+	background-color: var(--ar-campo-apagado);
+	color: var(--ar-tinta-3);
 	border-style: dashed;
 	cursor: not-allowed;
 }

@@ -42,6 +42,11 @@
 	background: var(--ar-subrayado) 0 0 / var(--ar-subrayado-ancho, 100%) 100% var(--ar-subrayado-repite, no-repeat);
 }
 
+:root[data-tema="oscuro"] .title em::after {
+	/* La raya, también la de temporada, está dibujada para papel claro */
+	filter: brightness(1.4);
+}
+
 /* --- Entradilla + foto --- */
 .cover {
 	display: grid;
@@ -81,8 +86,16 @@
 		0 18px 30px -10px rgba(0, 0, 0, 0.55);
 }
 
+:root[data-tema="oscuro"] .photo {
+	background: #3d3731;
+}
+
 .print {
 	position: relative;
+}
+
+:root[data-tema="oscuro"] .print {
+	filter: brightness(0.88);
 }
 
 .print > img:first-child {
@@ -162,8 +175,10 @@
 }
 
 .badge {
+	--ranura: #c9c6be;
+	--fondo-foto: #ece4d1;
 	position: relative;
-	background: #fff;
+	background: var(--ar-superficie);
 	border-radius: 9px;
 	padding: 24px 14px 14px;
 	box-shadow:
@@ -175,6 +190,11 @@
 	gap: 12px;
 	align-items: center;
 	transition: transform 0.18s;
+}
+
+:root[data-tema="oscuro"] .badge {
+	--ranura: #1c1916;
+	--fondo-foto: var(--ar-placa);
 }
 
 .badge:hover {
@@ -191,7 +211,7 @@
 	height: 8px;
 	margin-left: -23px;
 	border-radius: 4px;
-	background: #c9c6be;
+	background: var(--ranura);
 	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
@@ -199,7 +219,7 @@
 	width: 72px;
 	height: 76px;
 	object-fit: contain;
-	background: #ece4d1;
+	background: var(--fondo-foto);
 	border-radius: 4px;
 	padding: 4px;
 }

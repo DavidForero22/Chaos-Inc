@@ -40,6 +40,13 @@
 }
 
 .box {
+	--cartulina: #efe0b8;
+	--cartulina-2: #d9bd8c;
+	--barra: var(--ar-relleno);
+	--barra-tinta: var(--ar-sobre-relleno);
+	--suelo: #5f7378;
+	--premio: #ebe0f7;
+	--premio-2: #dccfea;
 	--fuera: translateY(100%);
 	animation: enter 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 	position: relative;
@@ -53,6 +60,16 @@
 	outline: none;
 }
 
+:root[data-tema="oscuro"] .box {
+	--barra: #1d1a17;
+	--barra-tinta: var(--ar-tinta);
+	--cartulina: #4c3c29;
+	--cartulina-2: #382c20;
+	--suelo: #3f4f55;
+	--premio: #493a5c;
+	--premio-2: #3a3047;
+}
+
 .top {
 	grid-area: top;
 	display: flex;
@@ -60,8 +77,8 @@
 	justify-content: space-between;
 	gap: 8px;
 	padding: calc(8px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px));
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--barra);
+	color: var(--barra-tinta);
 }
 
 .top h2 {
@@ -91,11 +108,16 @@
 }
 
 .back:hover {
-	background: #fff;
+	background: var(--ar-superficie);
 }
 
 .random {
-	background: var(--ar-marca);
+	background: #fff35c;
+}
+
+/* El dado es amarillo en los dos temas, y su tinta también */
+.top .random {
+	color: var(--ar-tinta-fija);
 }
 
 .random:hover {
@@ -129,7 +151,7 @@
 	grid-area: stage;
 	min-height: 0;
 	padding-top: 6px;
-	background: linear-gradient(var(--ar-cristal) 80%, #14100f 80%, #14100f calc(80% + 3px), #5f7378 calc(80% + 3px));
+	background: linear-gradient(var(--ar-foto) 80%, #14100f 80%, #14100f calc(80% + 3px), var(--suelo) calc(80% + 3px));
 }
 
 .figure {
@@ -161,13 +183,13 @@
 	min-height: 46px;
 	padding: 0 14px;
 	border-radius: 7px 7px 0 0;
-	background: #d9bd8c;
+	background: var(--cartulina-2);
 	font: 700 1rem / 1 var(--ar-titulo);
 	cursor: pointer;
 }
 
 .tabs [aria-selected="true"] {
-	background: #efe0b8;
+	background: var(--cartulina);
 	box-shadow: inset 0 4px 0 var(--ar-sello);
 }
 
@@ -177,7 +199,7 @@
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	padding: 12px;
-	background: #efe0b8;
+	background: var(--cartulina);
 }
 
 .grid {
@@ -193,7 +215,7 @@
 	gap: 5px;
 	padding: 6px 4px 8px;
 	border-radius: 4px;
-	background: #fff;
+	background: var(--ar-superficie);
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 	font: 700 0.9rem / 1.1 var(--ar-titulo);
 	cursor: pointer;
@@ -211,11 +233,11 @@
 /* Piezas que hay que ganarse: en morado, y con candado y apagadas hasta conseguirlas */
 .grid .special {
 	position: relative;
-	background: #ebe0f7;
+	background: var(--premio);
 }
 
 .grid .locked {
-	background: #dccfea;
+	background: var(--premio-2);
 	color: var(--ar-tinta-2);
 }
 
@@ -232,8 +254,8 @@
 	height: 26px;
 	padding: 6px;
 	border-radius: 50%;
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .how {
@@ -280,7 +302,7 @@
 
 .colors [aria-pressed="true"] span {
 	box-shadow:
-		0 0 0 3px #fff,
+		0 0 0 3px var(--ar-superficie),
 		0 0 0 6px var(--ar-sello);
 }
 
@@ -303,7 +325,7 @@
 }
 
 .top button:focus-visible {
-	outline-color: #fff;
+	outline-color: var(--barra-tinta);
 	outline-offset: 2px;
 }
 
@@ -386,7 +408,7 @@
 	height: 112px;
 	margin-bottom: 8px;
 	border-radius: 4px;
-	background: var(--ar-cristal);
+	background: var(--ar-foto);
 }
 
 .compare figure:first-child svg {
@@ -404,7 +426,7 @@
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
 	padding: 14px 20px 20px;
-	border-top: 1px solid rgba(31, 35, 38, 0.18);
+	border-top: 1px solid color-mix(in srgb, var(--ar-tinta) 18%, transparent);
 }
 
 .askActions button {

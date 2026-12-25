@@ -1,6 +1,26 @@
 /* Álbum de cromos: tapas de cuero, dos hojas y separadores con el progreso */
 
 .book {
+	--tapa: #3e2a1f;
+	--tapa-borde: #5b4030;
+	--separador: #d4c4a8;
+	--separador-encima: #e3d5bb;
+	--separador-tinta: #3e2a1f;
+	--barra: rgba(62, 42, 31, 0.22);
+	--pliegue: rgba(62, 42, 31, 0.45);
+	--acento: #8f4310;
+	--acento-vivo: #a84c12;
+	--tinta-media: #5e4e39;
+	--tinta-media-2: #6e5c44;
+	--tinta-suave: #7b6a52;
+	--caotica: #6a2a86;
+	--hueco: #a4937a;
+	--borde: #b9a88a;
+	--raya: #d9ccb2;
+	--lamina: #eef3f5;
+	--encima: #f6ecd6;
+	--encima-2: #f1e4c8;
+	--elegida: #ffe3b8;
 	--foil: linear-gradient(
 		115deg,
 		#ffd9ec,
@@ -18,11 +38,34 @@
 	display: flex;
 	flex-direction: column;
 	border-radius: 12px;
-	background: #3e2a1f;
+	background: var(--tapa);
 	box-shadow:
-		inset 0 0 0 2px #5b4030,
+		inset 0 0 0 2px var(--tapa-borde),
 		0 18px 30px rgba(0, 0, 0, 0.4);
 	outline: none;
+}
+
+:root[data-tema="oscuro"] .book {
+	--tapa: #2a1c14;
+	--tapa-borde: #4a3427;
+	--separador: #54432f;
+	--separador-encima: #64513a;
+	--separador-tinta: #e6d9c0;
+	--barra: rgba(255, 240, 210, 0.2);
+	--pliegue: rgba(0, 0, 0, 0.5);
+	--acento: #f0a868;
+	--acento-vivo: #dd8a45;
+	--tinta-media: #c8bba4;
+	--tinta-media-2: #c6b9a3;
+	--tinta-suave: #b0a28a;
+	--caotica: var(--ar-caos);
+	--hueco: #857860;
+	--borde: #6d5f4a;
+	--raya: #4f463a;
+	--lamina: #cbd2d3;
+	--encima: #40382f;
+	--encima-2: #483e33;
+	--elegida: #573f28;
 }
 
 /* --- Tapa: título, separadores y cerrar --- */
@@ -56,15 +99,15 @@
 	padding: 8px 14px 7px;
 	border: 0;
 	border-radius: 8px 8px 0 0;
-	background: #d4c4a8;
-	color: #3e2a1f;
+	background: var(--separador);
+	color: var(--separador-tinta);
 	font: 700 1.1rem / 1.45 var(--ar-titulo);
 	text-align: left;
 	cursor: pointer;
 }
 
 .tab:hover:not(.tabOn, :disabled) {
-	background: #e3d5bb;
+	background: var(--separador-encima);
 }
 
 .tab:disabled {
@@ -73,7 +116,7 @@
 
 .tabOn {
 	background: var(--ar-ficha);
-	color: #8f4310;
+	color: var(--acento);
 }
 
 .count {
@@ -84,14 +127,14 @@
 	grid-column: 1 / -1;
 	height: 5px;
 	border-radius: 3px;
-	background: rgba(62, 42, 31, 0.22);
+	background: var(--barra);
 	overflow: hidden;
 }
 
 .bar span {
 	display: block;
 	height: 100%;
-	background: #a84c12;
+	background: var(--acento-vivo);
 }
 
 .close {
@@ -143,13 +186,13 @@
 	gap: 10px;
 	padding: 16px 20px 12px 16px;
 	border-radius: 8px 0 0 8px;
-	box-shadow: inset -22px 0 24px -20px rgba(62, 42, 31, 0.45);
+	box-shadow: inset -22px 0 24px -20px var(--pliegue);
 }
 
 .rightPage {
 	padding: 18px 22px 10px 30px;
 	border-radius: 0 8px 8px 0;
-	box-shadow: inset 22px 0 24px -20px rgba(62, 42, 31, 0.45);
+	box-shadow: inset 22px 0 24px -20px var(--pliegue);
 }
 
 .fullPage {
@@ -167,7 +210,7 @@
 	gap: 18px;
 	text-align: center;
 	font: 700 1.1rem / 1.4 var(--ar-texto);
-	color: #8f4310;
+	color: var(--acento);
 }
 
 .skeletonPages {
@@ -187,16 +230,16 @@
 .filters button {
 	height: 44px;
 	padding: 0 13px;
-	border: 1.5px solid #b9a88a;
+	border: 1.5px solid var(--borde);
 	border-radius: 22px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 0.94rem / 1 var(--ar-titulo);
 	cursor: pointer;
 }
 
 .filters button:hover {
-	background: #f6ecd6;
+	background: var(--encima);
 }
 
 .filters .filterOn,
@@ -226,7 +269,7 @@
 	padding: 0 10px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 4px;
-	background: #fff;
+	background: var(--ar-campo);
 	color: inherit;
 	font: inherit;
 }

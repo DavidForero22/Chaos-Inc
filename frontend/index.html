@@ -31,6 +31,26 @@
   <meta name="twitter:image" content="/og-preview.jpg" />
   <meta name="twitter:image:alt" content="Chaos Resources, juego de cartas online para 3-6 jugadores, con el Jefe, el Secretario, el Sindicalista y la Becaria" />
 
+  <!-- Color de la barra del navegador: el de la mesa en cada tema. Lo cambia ponerTema -->
+  <meta name="theme-color" content="#8f6c42" />
+
+  <!-- Tema claro u oscuro (src/styles/temas.css), antes de pintar para que no haya destello.
+       La web usa esta misma función al cambiarlo (src/hooks/ui/useTheme.ts) -->
+  <script>
+    // TODO: pasar a true en la fase 5 de docs/plan-temas.md. Enseña el selector y hace que «auto» siga al
+    // dispositivo. Hasta entonces «auto» es claro, para no enseñar un oscuro a medias
+    window.temasListos = false;
+    window.ponerTema = function (tema) {
+      var oscuro = tema === "oscuro" || (tema !== "claro" && temasListos
+        && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+      document.querySelector('meta[name="theme-color"]').content = oscuro ? "#2b231e" : "#8f6c42";
+    };
+    try {
+      ponerTema((JSON.parse(localStorage.getItem("ajustes")) || {}).tema);
+    } catch (e) { ponerTema("auto"); /* sin almacenamiento o con los ajustes dañados */ }
+  </script>
+
   <!-- Animación de inicio (src/intro): una vez por sesión, y nunca al entrar directamente en una sala, una partida,
        la administración o al volver de un inicio de sesión. El fondo evita ver la página a medias hasta que empieza -->
   <style>

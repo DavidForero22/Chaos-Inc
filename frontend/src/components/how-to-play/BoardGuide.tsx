@@ -6,8 +6,8 @@ import { t } from "../../i18n";
 export default function BoardLayout() {
 	return (
 		<section aria-labelledby="board-title">
-			<h2 id="board-title" className="text-2xl font-bold mb-4 text-gray-800">{t("guide:boardGuide.n5ElTableroDeJuego")}</h2>
-			<p className="mb-6 text-gray-700">{t("guide:boardGuide.todoBuenEmpleadoDebeConocerSu")}</p>
+			<h2 id="board-title" className="text-2xl font-bold mb-4 text-tinta">{t("guide:boardGuide.n5ElTableroDeJuego")}</h2>
+			<p className="mb-6 text-tinta">{t("guide:boardGuide.todoBuenEmpleadoDebeConocerSu")}</p>
 
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.aJugadores")}</h3>
 			<div className="mb-8 flex justify-center">
@@ -21,7 +21,7 @@ export default function BoardLayout() {
 				/>
 			</div>
 
-			<p className="text-gray-700 pt-1">{t("guide:boardGuide.elRestoDeJugadoresDeLa")}</p>
+			<p className="text-tinta pt-1">{t("guide:boardGuide.elRestoDeJugadoresDeLa")}</p>
 
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.bInformacionPersonal")}</h3>
 			<div className="mb-8 flex justify-center">
@@ -35,7 +35,7 @@ export default function BoardLayout() {
 				/>
 			</div>
 
-			<p className="text-gray-700 pt-1">{t("guide:boardGuide.seMuestraTuInformacionCualEs")}</p>
+			<p className="text-tinta pt-1">{t("guide:boardGuide.seMuestraTuInformacionCualEs")}</p>
 
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.cTuMano")}</h3>
 			<div className="mb-8 flex justify-center">
@@ -49,7 +49,7 @@ export default function BoardLayout() {
 				/>
 			</div>
 
-			<p className="text-gray-700 pt-1"><RichText text="guide:boardGuide.tusCartasDisponiblesEncimaTienes" parts={[<strong />, <strong />, <strong />]} /></p>
+			<p className="text-tinta pt-1"><RichText text="guide:boardGuide.tusCartasDisponiblesEncimaTienes" parts={[<strong />, <strong />, <strong />]} /></p>
 
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.dMenu")}</h3>
 			<div className="mb-8 flex justify-center">
@@ -63,7 +63,7 @@ export default function BoardLayout() {
 				/>
 			</div>
 
-			<p className="text-gray-700 pt-1">{t("guide:boardGuide.botonesParaSalirDeLaPartida")}</p>
+			<p className="text-tinta pt-1">{t("guide:boardGuide.botonesParaSalirDeLaPartida")}</p>
 
 			<h3 className="font-bold mt-7 mb-3">{" "}{t("guide:boardGuide.eEstadoDeLaSala")}</h3>
 			<div className="mb-8 flex justify-center">
@@ -77,7 +77,7 @@ export default function BoardLayout() {
 				/>
 			</div>
 
-			<p className="text-gray-700 pt-1">{t("guide:boardGuide.informacionGeneralDeLaPartida")}</p>
+			<p className="text-tinta pt-1">{t("guide:boardGuide.informacionGeneralDeLaPartida")}</p>
 		</section>
 	);
 }

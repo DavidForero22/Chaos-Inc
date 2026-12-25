@@ -1,6 +1,6 @@
 /* Ventana de los noventa */
 .window {
-	--luz: #fff var(--ar-tinta) var(--ar-tinta) #fff;
+	--luz: #fff var(--ar-tinta-fija) var(--ar-tinta-fija) #fff;
 	width: min(540px, 100vw - 2rem);
 	border: 3px solid;
 	border-color: var(--luz);
@@ -43,7 +43,7 @@
 
 .close:active,
 .button:active {
-	border-color: var(--ar-tinta) #fff #fff var(--ar-tinta);
+	border-color: var(--ar-tinta-fija) #fff #fff var(--ar-tinta-fija);
 }
 
 .body {

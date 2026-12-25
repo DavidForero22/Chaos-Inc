@@ -25,7 +25,7 @@
 	align-items: flex-end;
 	padding: 14px 16px;
 	margin-bottom: 14px;
-	background: var(--ar-grano), #f8f1de;
+	background: var(--ar-grano), var(--cartulina-3);
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
@@ -56,7 +56,7 @@
 	text-transform: none;
 	letter-spacing: 0;
 	color: var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-campo);
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
 }
@@ -77,7 +77,7 @@
 .chip {
 	min-height: 40px;
 	border: 2px solid var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	padding: 6px 11px;
 	font: 700 0.75rem var(--ar-titulo);
@@ -88,8 +88,8 @@
 }
 
 .chip[aria-pressed="true"] {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .gameList {
@@ -104,8 +104,8 @@
 	padding: 10px 15px;
 	font: 700 0.7rem var(--ar-maquina);
 	text-transform: uppercase;
-	background-color: var(--ar-tinta);
-	color: var(--ar-ficha);
+	background-color: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 	letter-spacing: 1px;
 }
 

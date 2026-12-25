@@ -39,7 +39,7 @@
 	align-items: center;
 	gap: 12px;
 	padding: 10px 0;
-	border-bottom: 1px dashed #cbbf9f;
+	border-bottom: 1px dashed var(--cartulina-linea);
 }
 
 .providerName {
@@ -80,7 +80,7 @@
 }
 
 .warningBox {
-	background: #fbe9e6;
+	background: var(--ar-aviso);
 	padding: 14px 16px;
 	box-shadow: inset 4px 0 0 var(--ar-sello);
 }
@@ -92,7 +92,7 @@
 }
 
 .confirmDelete {
-	background: var(--ar-sello);
+	background: var(--ar-relleno-sello);
 	box-shadow:
 		0 3px 0 #6e140f,
 		0 6px 10px -4px rgba(0, 0, 0, 0.45);

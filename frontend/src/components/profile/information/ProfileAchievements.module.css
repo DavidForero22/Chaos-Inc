@@ -31,7 +31,7 @@
 
 .chip {
 	border: 2px solid var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	padding: 6px 11px;
 	font: 700 0.75rem var(--ar-titulo);
@@ -48,8 +48,8 @@
 }
 
 .chip[aria-pressed="true"] {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .chip:focus-visible {
@@ -77,12 +77,16 @@
 	padding: 0;
 	border: 0;
 	border-radius: 0;
-	background: #fff center / cover no-repeat;
+	background: var(--ar-superficie) center / cover no-repeat;
 	box-shadow:
 		0 0 0 2px var(--ar-tinta),
 		0 2px 4px rgba(0, 0, 0, 0.2);
 	cursor: pointer;
 	transition: transform 0.12s;
+}
+
+:root[data-tema="oscuro"] .sticker {
+	box-shadow: 0 0 0 2px var(--ar-negro), 0 0 0 3px #6d6355;
 }
 
 button.sticker:hover,
@@ -99,15 +103,23 @@ button.sticker:focus-visible,
 }
 
 .upcoming {
+	--raya: #e4dece;
+	--apagado: #a79c80;
 	cursor: default;
 	background: repeating-linear-gradient(
 		45deg,
 		var(--ar-papel-2) 0 6px,
-		#e4dece 6px 12px
+		var(--raya) 6px 12px
 	);
 	box-shadow: 0 0 0 2px var(--ar-hilo);
 	font: 700 1.4rem var(--ar-titulo);
-	color: #a79c80;
+	color: var(--apagado);
+}
+
+:root[data-tema="oscuro"] .upcoming {
+	--raya: #3a342c;
+	--apagado: #a3977f;
+	box-shadow: 0 0 0 2px #6d6355;
 }
 
 .empty {
@@ -192,7 +204,7 @@ button.sticker:focus-visible,
 
 .bar {
 	height: 12px;
-	background: #fff;
+	background: var(--ar-campo);
 	box-shadow: inset 0 0 0 2px var(--ar-tinta);
 }
 

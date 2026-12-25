@@ -27,7 +27,7 @@
 }
 
 .pageBtn:disabled {
-	color: #aaa;
+	color: var(--ar-tinta-3);
 	cursor: not-allowed;
 }
 

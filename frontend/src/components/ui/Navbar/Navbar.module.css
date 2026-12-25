@@ -22,6 +22,8 @@
 /* --- PESTAÑA BASE: plástico de color --- */
 .bookmark {
 	--tab: #b9b3a6;
+	--brillo: rgba(255, 255, 255, 0.35);
+	--relieve: rgba(255, 255, 255, 0.35);
 	pointer-events: all;
 	white-space: nowrap;
 	position: relative;
@@ -35,11 +37,16 @@
 	text-decoration: none;
 	cursor: pointer;
 	box-shadow:
-		inset 0 2px 0 rgba(255, 255, 255, 0.35),
+		inset 0 2px 0 var(--brillo),
 		inset 0 -6px 8px -6px rgba(0, 0, 0, 0.35),
 		0 -2px 6px rgba(0, 0, 0, 0.18);
 	transform: translateY(5px);
 	transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+
+:root[data-tema="oscuro"] .bookmark {
+	--brillo: rgba(255, 255, 255, 0.16);
+	--relieve: rgba(0, 0, 0, 0.4);
 }
 
 /* Texto impreso directamente sobre el plástico */
@@ -55,7 +62,7 @@
 	font: 700 0.88rem / 1 var(--ar-titulo);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+	text-shadow: 0 1px 0 var(--relieve);
 }
 
 /* En el plástico oscuro el texto va en claro */
@@ -122,7 +129,35 @@
 	--tab: #d9d5cc;
 }
 .tabRegister {
-	--tab: var(--ar-teal);
+	--tab: var(--ar-relleno-teal);
+}
+
+/* De noche, el mismo plástico con menos luz */
+:root[data-tema="oscuro"] .tabHome,
+:root[data-tema="oscuro"] .mobileMenuTab {
+	--tab: #4c606b;
+}
+:root[data-tema="oscuro"] .tabRooms {
+	--tab: #28686a;
+}
+:root[data-tema="oscuro"] .tabLeaderboard {
+	--tab: #70651b;
+}
+:root[data-tema="oscuro"] .tabHowTo {
+	--tab: #4b6826;
+}
+:root[data-tema="oscuro"] .tabKnow {
+	--tab: #5e574b;
+}
+:root[data-tema="oscuro"] .tabProfile {
+	--tab: #6b5952;
+}
+:root[data-tema="oscuro"] .tabAdmin {
+	--tab: #7d463e;
+}
+:root[data-tema="oscuro"] .tabLogin,
+:root[data-tema="oscuro"] .settingsTab {
+	--tab: #4a453e;
 }
 
 /* --- GRUPOS DE LA DERECHA (perfil o acceso) --- */
@@ -224,9 +259,14 @@
 	padding-left: 30px;
 }
 
+:root[data-tema="oscuro"] .mobileItemActive {
+	--ar-marca: rgba(226, 190, 48, 0.34);
+	background-blend-mode: normal;
+}
+
 .mobileItem:hover,
 .mobileItem:focus-visible {
-	background-color: rgba(57, 62, 66, 0.158);
+	background-color: color-mix(in srgb, var(--ar-tinta) 14%, transparent);
 }
 
 .mobileItemActive {
@@ -244,7 +284,7 @@
 	display: flex;
 	flex-direction: column;
 	width: 100%;
-	border-top: 2px dashed rgba(57, 62, 66, 0.3);
+	border-top: 2px dashed color-mix(in srgb, var(--ar-tinta) 30%, transparent);
 	margin-top: 4px;
 	padding-top: 4px;
 }

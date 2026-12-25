@@ -61,7 +61,7 @@
 	max-width: calc(420 * var(--u));
 	padding: calc(28 * var(--u));
 	border: 3px dashed #c9d3d6;
-	color: var(--ar-papel);
+	color: var(--ar-papel-fijo);
 	font: 400 calc(26 * var(--u)) / 1.1 var(--rotulo);
 	text-align: center;
 }
@@ -114,7 +114,7 @@
 	padding: 0;
 	border: 0;
 	border-radius: calc(5 * var(--u));
-	background: var(--negro);
+	background: var(--ar-negro);
 	opacity: 0;
 	visibility: hidden;
 	translate: 0 -50%;
@@ -164,11 +164,11 @@
 	width: var(--pestana);
 	height: 100%;
 	padding: 0;
-	border: calc(3 * var(--u)) solid var(--negro);
+	border: calc(3 * var(--u)) solid var(--ar-negro);
 	border-radius: calc(5 * var(--u));
-	background: var(--ar-grano), var(--hueso);
+	background: var(--ar-grano), var(--ar-hueso);
 	box-shadow: calc(-3 * var(--u)) calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
-	color: var(--negro);
+	color: var(--ar-rotulo);
 	font: 400 max(13px, calc(17 * var(--u))) / 1.05 var(--rotulo);
 	cursor: pointer;
 	animation: asoma 0.25s ease;
@@ -182,6 +182,7 @@
 .open:hover {
 	background: var(--amarillo);
 	translate: 0 calc(-4 * var(--u));
+	color: var(--ar-negro);
 }
 
 /* --- Desplegada sobre la mesa --- */
@@ -228,9 +229,9 @@
 	width: 44px;
 	height: 44px;
 	padding: 0;
-	border: 3px solid var(--negro);
-	background: var(--hueso);
-	color: var(--negro);
+	border: 3px solid var(--ar-negro);
+	background: var(--ar-hueso);
+	color: var(--ar-rotulo);
 	font: 900 20px / 1 var(--normal);
 	cursor: pointer;
 	animation: aparece 0.3s ease;
@@ -239,6 +240,7 @@
 
 .close:hover {
 	background: var(--amarillo);
+	color: var(--ar-negro);
 }
 
 .arrow:focus-visible,

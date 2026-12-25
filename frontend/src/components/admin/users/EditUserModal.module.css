@@ -80,7 +80,7 @@
 	padding: 8px 10px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
-	background-color: #fff;
+	background-color: var(--ar-campo);
 	color: var(--ar-tinta);
 	font: 500 1rem var(--ar-texto);
 	box-sizing: border-box;
@@ -151,7 +151,7 @@
 	padding: 6px 11px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 3px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 0.84rem var(--ar-titulo);
 	cursor: pointer;
@@ -193,7 +193,7 @@
 	padding: 5px 11px;
 	border: 2px solid rgba(31, 35, 38, 0.25);
 	border-radius: 20px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 600 0.86rem var(--ar-texto);
 	cursor: pointer;
@@ -209,8 +209,8 @@
 
 .filters button[aria-pressed="true"] {
 	border-color: var(--ar-tinta);
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .filters i {
@@ -233,7 +233,7 @@
 
 .filters .dot_revoke {
 	border-color: var(--ar-sello);
-	background: repeating-linear-gradient(45deg, var(--ar-sello) 0 2px, #fff 2px 5px);
+	background: repeating-linear-gradient(45deg, var(--ar-sello) 0 2px, var(--ar-superficie) 2px 5px);
 }
 
 .search {
@@ -302,7 +302,7 @@
 	aspect-ratio: 1;
 	padding: 4px;
 	border-radius: 4px;
-	background: #fff;
+	background: var(--ar-superficie);
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 	outline: 3px solid transparent;
 	outline-offset: 1px;
@@ -345,7 +345,7 @@
 	width: 27px;
 	height: 27px;
 	border-radius: 50%;
-	background: var(--ar-teal);
+	background: var(--ar-relleno-teal);
 	color: #fff;
 	font-size: 0.76rem;
 	box-shadow: 0 0 0 2px #fff;
@@ -391,7 +391,7 @@
 }
 
 .grant .badge {
-	background: var(--ar-beca);
+	background: var(--ar-relleno-beca);
 }
 
 /* Marcado para quitar: torcido, sin color y rayado en rojo */
@@ -414,7 +414,7 @@
 }
 
 .revoke .badge {
-	background: var(--ar-sello);
+	background: var(--ar-relleno-sello);
 }
 
 @keyframes glow {

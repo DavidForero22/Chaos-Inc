@@ -66,7 +66,7 @@ export function underline(festivity: Festivity) {
 
 /* --- BOTÓN «volver arriba»: cambia la silueta, no el color ni el tamaño --- */
 
-const DARK = "var(--ar-teal-osc)";
+const DARK = "var(--ar-btn-2)";
 const PALE = "#4a8b8c";
 
 export const BUTTON_SHAPE: Record<Festivity, string> = {

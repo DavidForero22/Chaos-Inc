@@ -71,18 +71,37 @@ function SoundsSetting() {
 	);
 }
 
-// TODO: idioma y tema todavía no hacen nada; están a la vista, apagados, para no olvidarlos
+const THEME_CHOICES = [
+	{ tema: "auto", get name() { return t("common:settingsButton.tema_options_auto"); } },
+	{ tema: "claro", get name() { return t("common:settingsButton.tema_options_1"); } },
+	{ tema: "oscuro", get name() { return t("common:settingsButton.tema_options_2"); } },
+] as const;
+
+function ThemeSetting() {
+	const current = useSettingsStore((s) => s.tema);
+	const setSettings = useSettingsStore((s) => s.setSettings);
+
+	return (
+		<fieldset className={styles.theme}>
+			<legend>{t("common:settingsButton.tema_name")}</legend>
+			<div className={styles.segments}>
+				{THEME_CHOICES.map(({ tema, name }) => (
+					<label key={tema}>
+						<input type="radio" name="ajuste-tema" checked={current === tema} onChange={() => setSettings({ tema })} />
+						{name}
+					</label>
+				))}
+			</div>
+		</fieldset>
+	);
+}
+
+// TODO: el idioma todavía no hace nada; está a la vista, apagado, para no olvidarlo
 const COMING_SOON = [
 	{ id: "idioma", get name() { return t("common:settingsButton.idioma_name"); }, get options() {
 			return [
 				t("common:settingsButton.idioma_options_1"),
 				t("common:settingsButton.idioma_options_2"),
-			];
-		} },
-	{ id: "tema", get name() { return t("common:settingsButton.tema_name"); }, get options() {
-			return [
-				t("common:settingsButton.tema_options_1"),
-				t("common:settingsButton.tema_options_2"),
 			];
 		} },
 ];
@@ -132,6 +151,7 @@ export function SettingsButton({ className }: { className?: string }) {
 					<div className={styles.options}>
 						<VolumeSetting />
 						<SoundsSetting />
+						{window.temasListos && <ThemeSetting />}
 						<ComingSoonSettings />
 					</div>
 				</MatchDialog>

@@ -17,8 +17,8 @@
 	align-items: center;
 	gap: 8px;
 	padding: calc(7 * var(--u)) calc(11 * var(--u));
-	border: 3px solid var(--negro);
-	background: var(--hueso);
+	border: 3px solid var(--ar-negro);
+	background: var(--ar-hueso);
 	box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 	font-weight: 700;
 	line-height: 1.15;
@@ -40,6 +40,7 @@
 
 .perk {
 	background: var(--amarillo);
+	color: var(--ar-negro);
 }
 
 .achievement {

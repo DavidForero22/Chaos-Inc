@@ -189,7 +189,7 @@ export default function LoginModal({
 			</div>
 			<LegalConsent />
 
-			<p className="mt-4 italic text-sm text-gray-500
+			<p className="mt-4 italic text-sm text-tinta-2
 ">{t("common:loginModal.siNoRecuerdasTuContrasenaO")}</p>
 
 			{/* Mensaje de error */}

@@ -56,7 +56,7 @@ export default function ProfileModals() {
 					submitText={t("profile:profileModals.desvincular")}
 					loadingText={t("profile:profileModals.procesando")}
 				>
-					<div className="py-2 text-center text-sm font-mono text-gray-700">
+					<div className="py-2 text-center text-sm font-mono text-tinta">
 						<p>{t("profile:profileModals.siDesvinculasEstaCuentaYaNo")}</p>
 					</div>
 				</ModalLayout>
@@ -77,11 +77,11 @@ export default function ProfileModals() {
 				>
 					<div className="flex flex-col gap-4 py-2">
 						<div
-							className="border-2 border-[#d32f2f] bg-[#d32f2f]/10 p-3"
+							className="border-2 border-sello bg-aviso p-3"
 							role="alert"
 							aria-live="assertive"
 						>
-							<p className="text-sm font-bold text-[#b71c1c] text-justify font-mono leading-tight">{t("profile:profileModals.alertaEstaEsTuUltimaCuenta", { providerToUnlink: providerToUnlink?.toUpperCase() })}</p>
+							<p className="text-sm font-bold text-sello text-justify font-mono leading-tight">{t("profile:profileModals.alertaEstaEsTuUltimaCuenta", { providerToUnlink: providerToUnlink?.toUpperCase() })}</p>
 						</div>
 						<div className={styles.formGroup}>
 							<label className={styles.label} htmlFor="security-password">{t("profile:profileModals.nuevaContrasena")}</label>
@@ -89,7 +89,7 @@ export default function ProfileModals() {
 								id="security-password"
 								autoComplete="new-password"
 								type="password"
-								className={`${styles.input} ${unlinkPasswordError ? "border-[#d32f2f]" : ""}`}
+								className={`${styles.input} ${unlinkPasswordError ? "border-sello" : ""}`}
 								value={unlinkPassword}
 								onChange={(e) => setUnlinkPassword(e.target.value)}
 								placeholder={t("profile:profileModals.minimo8Caracteres")}
@@ -102,7 +102,7 @@ export default function ProfileModals() {
 							{unlinkPasswordError && (
 								<p
 									id="password-error"
-									className="text-[#d32f2f] text-xs font-bold mt-1 font-mono"
+									className="text-sello text-xs font-bold mt-1 font-mono"
 									role="alert"
 								>
 									{unlinkPasswordError}
@@ -129,7 +129,7 @@ export default function ProfileModals() {
 					submitText={t("profile:profileModals.eliminar")}
 					loadingText={t("profile:profileModals.eliminando")}
 				>
-					<div className="py-2 text-center text-sm font-mono text-gray-700">
+					<div className="py-2 text-center text-sm font-mono text-tinta">
 						<p>{t("profile:profileModals.estaAccionNoSePuedeDeshacer")}</p>
 					</div>
 				</ModalLayout>

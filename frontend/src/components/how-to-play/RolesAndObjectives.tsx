@@ -21,28 +21,28 @@ function RoleCard({
 }: RoleCardProps) {
 	const themeStyles = {
 		yellow: {
-			bg: "bg-yellow-50",
-			borderLeft: "border-yellow-600",
-			borderImg: "border-yellow-600",
-			textTitle: "text-yellow-800",
+			bg: "bg-jefe-fondo",
+			borderLeft: "border-jefe",
+			borderImg: "border-jefe",
+			textTitle: "text-jefe",
 		},
 		blue: {
-			bg: "bg-blue-50",
-			borderLeft: "border-blue-600",
-			borderImg: "border-blue-600",
-			textTitle: "text-blue-800",
+			bg: "bg-secre-fondo",
+			borderLeft: "border-secre",
+			borderImg: "border-secre",
+			textTitle: "text-secre",
 		},
 		red: {
-			bg: "bg-red-50",
-			borderLeft: "border-red-600",
-			borderImg: "border-red-600",
-			textTitle: "text-red-800",
+			bg: "bg-sind-fondo",
+			borderLeft: "border-sind",
+			borderImg: "border-sind",
+			textTitle: "text-sind",
 		},
 		green: {
-			bg: "bg-green-50",
-			borderLeft: "border-green-600",
-			borderImg: "border-green-600",
-			textTitle: "text-green-800",
+			bg: "bg-beca-fondo",
+			borderLeft: "border-beca",
+			borderImg: "border-beca",
+			textTitle: "text-beca",
 		},
 	};
 
@@ -61,7 +61,7 @@ function RoleCard({
 		>
 			<div className="relative w-24 h-24 shrink-0 mx-auto sm:mx-0">
 				<div
-					className={`absolute inset-0 bg-white rounded-full border-4 ${currentTheme.borderImg} shadow-inner`}
+					className={`absolute inset-0 bg-placa rounded-full border-4 ${currentTheme.borderImg} shadow-inner`}
 				></div>
 
 				<img
@@ -80,8 +80,8 @@ function RoleCard({
 				>
 					{role}
 				</h3>
-				<p className="text-gray-900 font-bold mb-2 text-lg leading-tight">{t("guide:rolesAndObjectives.objetivo", { objective })}</p>
-				<p className="text-gray-700 text-base leading-snug">{description}</p>
+				<p className="text-tinta font-bold mb-2 text-lg leading-tight">{t("guide:rolesAndObjectives.objetivo", { objective })}</p>
+				<p className="text-tinta text-base leading-snug">{description}</p>
 			</div>
 		</article>
 	);
@@ -90,8 +90,8 @@ function RoleCard({
 export default function RolesAndObjectives() {
 	return (
 		<section aria-labelledby="roles-title">
-			<h2 id="roles-title" className="text-2xl font-bold mb-4 text-gray-800">{t("guide:rolesAndObjectives.n2RolesYObjetivos")}</h2>
-			<p className="mb-8 text-gray-700"><RichText text="guide:rolesAndObjectives.laPartidaSeBasaEnLa" parts={[<strong />]} /></p>
+			<h2 id="roles-title" className="text-2xl font-bold mb-4 text-tinta">{t("guide:rolesAndObjectives.n2RolesYObjetivos")}</h2>
+			<p className="mb-8 text-tinta"><RichText text="guide:rolesAndObjectives.laPartidaSeBasaEnLa" parts={[<strong />]} /></p>
 			<div className="space-y-8 sm:space-y-5">
 				<RoleCard
 					role={t("guide:rolesAndObjectives.jefe")}

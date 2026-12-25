@@ -59,8 +59,8 @@
 }
 
 .navItem[aria-current="page"] {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 	border-left-color: var(--ar-marca);
 }
 
@@ -74,7 +74,7 @@
 	min-width: 21px;
 	padding: 2px 6px;
 	border-radius: 10px;
-	background: var(--ar-sello);
+	background: var(--ar-relleno-sello);
 	color: #fff;
 	font: 700 0.68rem var(--ar-maquina);
 	text-align: center;
@@ -366,7 +366,7 @@
 	margin-left: 8px;
 	padding: 2px 6px;
 	border-radius: 2px;
-	background: var(--ar-teal);
+	background: var(--ar-relleno-teal);
 	color: #fff;
 	font: 700 0.64rem var(--ar-maquina);
 	letter-spacing: 0.05em;
@@ -425,7 +425,7 @@
 	width: 32px;
 	height: 32px;
 	overflow: hidden;
-	background: var(--ar-cristal);
+	background: var(--ar-foto);
 	font: 700 0.72rem var(--ar-titulo);
 	color: rgba(60, 45, 20, 0.7);
 }
@@ -516,7 +516,7 @@ button.chip {
 	padding: 7px 10px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
-	background: #fff;
+	background: var(--ar-campo);
 	color: var(--ar-tinta);
 	font: 500 0.92rem var(--ar-texto);
 	letter-spacing: 0;
@@ -551,7 +551,7 @@ button.chip {
 	padding: 6px 11px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 0.74rem var(--ar-titulo);
 	letter-spacing: 0.03em;
@@ -560,8 +560,8 @@ button.chip {
 }
 
 .chipBtn[aria-pressed="true"] {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .iconBtn {
@@ -578,7 +578,7 @@ button.chip {
 
 .iconBtn:hover {
 	border-color: var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-superficie);
 }
 
 .summary {

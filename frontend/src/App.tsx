@@ -11,6 +11,7 @@ import { GlobalLoader } from "./components/ui/GlobalLoader.tsx";
 import { LogoLoader } from "./components/ui/Logo.tsx";
 import NotebookLayout from "./layouts/NotebookLayout.tsx";
 import { useSessionGuard } from "./hooks/useSessionGuard.ts";
+import { useTheme } from "./hooks/ui/useTheme.ts";
 import { AchievementNotification } from "./components/ui/AchievementNotification.tsx";
 import AdminGuard from "./components/admin/AdminGuard.tsx";
 import { Toast } from "./components/ui/Toast/Toast.tsx";
@@ -68,6 +69,7 @@ const PageTransitionLoader = () => (
 
 function App() {
 	useSessionGuard();
+	useTheme();
 	// Al cambiar de idioma se vuelve a pintar la web entera, con los textos nuevos
 	useTranslation();
 

@@ -33,7 +33,7 @@
 	display: block;
 	font: 700 0.82rem / 1 var(--ar-titulo);
 	letter-spacing: 0.03em;
-	color: var(--ar-tinta);
+	color: var(--ar-tinta-fija);
 	text-decoration: none;
 	padding: 12px 10px 12px 22px;
 	text-align: right;
@@ -43,6 +43,10 @@
 	transition:
 		transform 0.15s,
 		box-shadow 0.15s;
+}
+
+:root[data-tema="oscuro"] .flags a:not([aria-current]) {
+	filter: brightness(0.8);
 }
 
 /* Asoma cuando la hoja ya está quieta: mientras se mueve no puede quedar por detrás de ella */
@@ -64,7 +68,7 @@
 	font-size: 0.95rem;
 	transform: translateX(0);
 	box-shadow:
-		inset -8px 0 0 var(--ar-tinta),
+		inset -8px 0 0 var(--ar-tinta-fija),
 		3px 3px 4px rgba(0, 0, 0, 0.4);
 	padding-right: 18px;
 }
@@ -87,6 +91,11 @@
 	flex-direction: column;
 	gap: 2rem;
 	padding-right: 2rem;
+}
+
+:root[data-tema="oscuro"] .body img[src^="/guide/"] {
+	/* Capturas hechas en claro */
+	filter: brightness(0.88);
 }
 
 .body hr {
@@ -152,8 +161,8 @@
 		transform: none;
 		padding: 16px 14px;
 		box-shadow:
-			inset 0 -7px 0 var(--ar-tinta),
-			inset 0 0 0 2px var(--ar-tinta);
+			inset 0 -7px 0 var(--ar-tinta-fija),
+			inset 0 0 0 2px var(--ar-tinta-fija);
 	}
 
 	/* Hueco para que la tira no tape el título al saltar */

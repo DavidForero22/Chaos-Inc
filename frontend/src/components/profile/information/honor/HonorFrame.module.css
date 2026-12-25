@@ -15,6 +15,10 @@
 	pointer-events: none;
 }
 
+:root[data-tema="oscuro"] .drawing {
+	filter: brightness(0.72);
+}
+
 .drawing svg {
 	position: absolute;
 	inset: 0;

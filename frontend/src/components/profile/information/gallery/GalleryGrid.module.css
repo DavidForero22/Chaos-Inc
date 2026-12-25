@@ -34,7 +34,7 @@
 }
 
 .item:hover {
-	background: #f6ecd6;
+	background: var(--encima);
 }
 
 .item:focus-visible {
@@ -44,8 +44,8 @@
 
 .selected,
 .selected:hover {
-	background: #ffe3b8;
-	box-shadow: 0 0 0 2px #a84c12;
+	background: var(--elegida);
+	box-shadow: 0 0 0 2px var(--acento-vivo);
 }
 
 .picture {
@@ -54,10 +54,14 @@
 	grid-template: 100% / 100%;
 	place-items: center;
 	overflow: hidden;
-	border: 4px solid #fff;
+	border: 4px solid var(--ar-superficie);
 	border-radius: 8px;
-	background-color: #eef3f5;
+	background-color: var(--lamina);
 	box-shadow: 0 1px 4px rgba(62, 42, 31, 0.38);
+}
+
+:root[data-tema="oscuro"] .picture {
+	filter: brightness(0.9);
 }
 
 .picture img {
@@ -78,15 +82,15 @@
 
 .number {
 	font: 400 0.8125rem / 1 var(--ar-texto);
-	color: #6e5c44;
+	color: var(--tinta-media-2);
 }
 
 /* Hueco sin cromo */
 .locked .picture {
 	background: none;
-	border: 2px dashed #a4937a;
+	border: 2px dashed var(--hueco);
 	box-shadow: none;
-	color: #7b6a52;
+	color: var(--tinta-suave);
 }
 
 .locked .name {
@@ -110,7 +114,7 @@
 	right: -3px;
 	padding: 4px 7px 3px;
 	border-radius: 3px;
-	background: var(--ar-sello);
+	background: var(--ar-relleno-sello);
 	color: #fff;
 	font: 700 0.8125rem / 1 var(--ar-titulo);
 	transform: rotate(5deg);

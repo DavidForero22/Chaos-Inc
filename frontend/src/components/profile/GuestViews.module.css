@@ -1,14 +1,23 @@
 /* src/components/profile/GuestViews.module.css */
 
 .wrapper {
+	--alerta: #d32f2f;
+	--nota: #7a6f1a;
+	--nota-fuerte: #5c5314;
 	max-width: 600px;
 	margin: 3rem auto;
 	padding: 2.5rem;
 	border: 2px solid var(--ar-tinta);
-	background-color: rgba(255, 255, 255, 0.5);
+	background-color: color-mix(in srgb, var(--ar-superficie) 50%, transparent);
 	font-family: var(--ar-maquina);
 	color: var(--ar-tinta);
 	text-align: center;
+}
+
+:root[data-tema="oscuro"] .wrapper {
+	--alerta: var(--ar-sello);
+	--nota: var(--ar-jefe);
+	--nota-fuerte: #f6d58c;
 }
 
 .icon {
@@ -19,8 +28,8 @@
 .photo {
 	width: 150px;
 	margin: 0 auto 1.25rem;
-	border: 8px solid #fff;
-	background: var(--ar-cristal);
+	border: 8px solid var(--ar-superficie);
+	background: var(--ar-foto);
 	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
 	transform: rotate(-3deg);
 }
@@ -47,7 +56,7 @@
 	color: var(--ar-tinta-2);
 	margin: 0 0 1.5rem 0;
 	padding-bottom: 1.25rem;
-	border-bottom: 2px solid rgba(57, 62, 66, 0.2);
+	border-bottom: 2px solid color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
 }
@@ -58,12 +67,12 @@
 	margin: 0 0 1rem 0;
 	line-height: 1.5;
 	text-align: left;
-	border-left: 3px solid #ffeb3b;
+	border-left: 3px solid var(--ar-marca);
 	padding-left: 1rem;
 }
 
 .message strong {
-	color: #d32f2f;
+	color: var(--alerta);
 }
 
 .description {
@@ -81,19 +90,19 @@
 	border: 1.5px solid rgba(203, 190, 52, 0.5);
 	background-color: rgba(203, 190, 52, 0.06);
 	font-size: 0.75rem;
-	color: #7a6f1a;
+	color: var(--nota);
 	line-height: 1.6;
 	text-align: left;
 }
 
 .warning strong {
-	color: #5c5314;
+	color: var(--nota-fuerte);
 }
 
 .actions {
 	margin-top: 1.5rem;
 	padding-top: 1.25rem;
-	border-top: 2px solid rgba(57, 62, 66, 0.2);
+	border-top: 2px solid color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 }
 
 .logoutBtn {
@@ -111,7 +120,7 @@
 
 .logoutBtn:hover {
 	background-color: #d32f2f;
-	color: var(--ar-ficha);
+	color: var(--ar-papel-fijo);
 	border-color: #d32f2f;
 }
 

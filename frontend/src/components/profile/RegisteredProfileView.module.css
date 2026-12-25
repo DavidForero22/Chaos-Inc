@@ -1,10 +1,21 @@
 /* Perfil registrado — carpeta con separadores (sistema «Archivo de empresa») */
 
 .profile {
-	--cartulina: #efe0bd;
-	--cartulina-2: #d9c39a;
+	--cartulina: #f7ebcd;
+	--cartulina-2: #e6d3ac;
+	--cartulina-3: #f8f1de;
+	--cartulina-tinta: #3f464a;
+	--cartulina-linea: #cbbf9f;
 	color: var(--ar-tinta);
 	font-family: var(--ar-texto);
+}
+
+:root[data-tema="oscuro"] .profile {
+	--cartulina: #4c3c29;
+	--cartulina-2: #382c20;
+	--cartulina-3: #3d3021;
+	--cartulina-tinta: #cbbfa9;
+	--cartulina-linea: #6d5d48;
 }
 
 /* --- Separadores --- */
@@ -26,7 +37,7 @@
 	letter-spacing: 0.05em;
 	border-radius: 8px 8px 0 0;
 	background: var(--cartulina-2);
-	color: #3f464a; /* 4,5:1 sobre la cartulina oscura */
+	color: var(--cartulina-tinta); /* 4,5:1 sobre la cartulina oscura */
 	transform: translateY(4px);
 	transition: transform 0.12s;
 }
@@ -48,7 +59,7 @@
 }
 
 .badge {
-	background: var(--ar-sello);
+	background: var(--ar-relleno-sello);
 	color: #fff;
 	font: 700 0.65rem var(--ar-titulo);
 	border-radius: 9px;

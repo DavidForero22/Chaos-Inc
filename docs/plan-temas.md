@@ -2,7 +2,7 @@
 
 Plan para que la web tenga un tema claro («oficina de día») y uno oscuro («oficina de noche»), y para conectar el selector que ya aparece apagado en Configuración.
 
-> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. Todavía no hay nada programado.
+> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. **Estado:** fases 1, 2 y 3 hechas; sigue la fase 4.
 > Diseño de referencia: [lienzo con las pantallas en los dos temas](https://claude.ai/artifact/Ya4LSFYKMipgX71x5hUpea) (privado). Sus valores están en el [anexo](#anexo-estilos-del-prototipo), así que el plan no depende de él.
 
 ---
@@ -74,6 +74,19 @@ Este bloque necesita su propio `try`: si `ajustes` está dañado, no debe impedi
 
 La clave es separar los dos oficios del verde azulado y de las tintas: `--ar-teal` queda para texto y enlaces, y `--ar-btn-*` o `--ar-relleno-*` para fondos.
 
+Al hacer la fase 1 salieron otras que el tema oscuro también tiene que definir (están todas en `temas.css`):
+
+| Variable | Para qué | En oscuro |
+| --- | --- | --- |
+| `--ar-relleno-rojo`, `--ar-relleno-gris` | Rojo de avisos y peligro; gris de etiquetas. Con texto blanco | No se aclaran |
+| `--ar-hueso`, `--ar-rotulo` | Placas de la mesa y el texto que se escribe en ellas | Se invierten juntas |
+| `--ar-tinta-fija`, `--ar-papel-fijo` | Texto sobre un color que no cambia, como el amarillo | No cambian nunca |
+| `--ar-tinta-3` | Texto de ejemplo y controles apagados | `#ada28e` |
+| `--ar-linea-2`, `--ar-papel-3`, `--ar-canto`, `--ar-canto-2` | Otro separador, la hoja de detrás y los cantos de las ventanas | Decididos en `temas.css`; revisar en pantalla |
+| `--ar-campo-apagado`, `--ar-exito` | Campo bloqueado y mensaje de éxito | Decididos en `temas.css`; revisar en pantalla |
+
+`--ar-foto` sustituye a `--ar-cristal`. Los colores que solo usa un componente son variables al principio de su hoja (`--cartulina`, `--pared`, `--acento`…), para cambiarlos ahí. Las barras y puntos sin texto siguen usando la tinta, porque en oscuro conviene que se aclaren.
+
 ### Paleta existente en cada tema
 
 | Variable | Hoy | Claro | Oscuro |
@@ -96,7 +109,6 @@ La clave es separar los dos oficios del verde azulado y de las tintas: `--ar-tea
 | `--ar-marca` | `#fff35c` | igual | `rgba(226,190,48,.42)` |
 | `--ar-ficha` * | `#fbfaf5` | igual | `#322d28` |
 | `--ar-hilo` * | `#b9a97f` | igual | `#8d8069` |
-| `--ar-cristal` * | `#a9c0c6` | igual | `#5d7780` |
 | `--ar-aviso` * | `#fbeceb` | igual | `#4a2522` |
 
 \* El valor oscuro es una propuesta: no se definió como variable en el prototipo y hay que verlo en pantalla.
@@ -105,22 +117,22 @@ La clave es separar los dos oficios del verde azulado y de las tintas: `--ar-tea
 
 ## 4. Fases
 
-Cada fase se entrega por separado. El selector no se activa hasta terminar la 5; mientras tanto, el oscuro se prueba escribiendo `document.documentElement.dataset.tema = "oscuro"` en la consola.
+Cada fase se entrega por separado. El selector no se activa hasta terminar la 5; mientras tanto, el oscuro se prueba escribiendo `document.documentElement.dataset.tema = "oscuro"` en la consola, o `localStorage.ajustes = '{"tema":"oscuro"}'` y recargando para que se quede.
 
 ### Antes de empezar
 
-- [ ] **Unir `traduccion-fase-1` a `dev`.** Esa rama cambia 172 archivos de `frontend/src`, entre ellos el selector, los ajustes, las gráficas y «Cómo jugar», justo lo que toca este plan.
-- [ ] Guardar capturas de todas las pantallas, en escritorio y móvil, para comparar.
+- [x] **Unir `traduccion-fase-1` a `dev`.** Esa rama cambia 172 archivos de `frontend/src`, entre ellos el selector, los ajustes, las gráficas y «Cómo jugar», justo lo que toca este plan.
+- [x] Guardar capturas de todas las pantallas, en escritorio y móvil, para comparar.
 
 ### Fase 1 · Ordenar los colores, sin cambio visible
 
 Es la fase más larga y la que más riesgo quita.
 
-- [ ] Crear en `archivo.css` las variables nuevas con los valores de hoy.
-- [ ] Repasar los 51 fondos pintados con tintas y pasarlos a `--ar-relleno-*` o `--ar-btn-*`.
-- [ ] Cambiar los 43 fondos blancos por `--ar-superficie` o `--ar-campo`.
-- [ ] Sustituir los hexadecimales que sean papel, tinta, línea o sombra. Los que forman parte de un dibujo se quedan.
-- [ ] Unificar `--negro` y `--hueso`, y borrar las variables `--nb-*` que nadie use en [`NotebookLayout`](../frontend/src/layouts/NotebookLayout.module.css).
+- [x] Crear en `archivo.css` las variables nuevas con los valores de hoy.
+- [x] Repasar los 51 fondos pintados con tintas y pasarlos a `--ar-relleno-*` o `--ar-btn-*`.
+- [x] Cambiar los 43 fondos blancos por `--ar-superficie` o `--ar-campo`.
+- [x] Sustituir los hexadecimales que sean papel, tinta, línea o sombra. Los que forman parte de un dibujo se quedan.
+- [x] Unificar `--negro` y `--hueso`, y borrar las variables `--nb-*` que nadie use en [`NotebookLayout`](../frontend/src/layouts/NotebookLayout.module.css).
 
 Orden por colores escritos a mano: partida (159), perfil (117), piezas comunes (42), sala de espera (27), estructura (21), páginas (21), editor de personaje (15), versiones (13) y salas (8). La administración (34) va en la fase 5.
 
@@ -128,24 +140,28 @@ Orden por colores escritos a mano: partida (159), perfil (117), piezas comunes (
 
 ### Fase 2 · Montar los temas
 
-- [ ] Crear `temas.css` con las dos paletas, `color-scheme` en cada una, e importarlo en [`index.css`](../frontend/src/index.css) después de `archivo.css`.
-- [ ] Añadir `tema` a [`useSettingsStore`](../frontend/src/store/ui/useSettingsStore.ts): valor por defecto, validación al leer y **también al guardar**, porque `setSettings` escribe una lista cerrada de campos.
-- [ ] Crear `hooks/ui/useTheme.ts`: aplica el atributo, escucha los cambios del dispositivo si está en «Automático» y los de otras pestañas (evento `storage`).
-- [ ] Añadir el script de `index.html` y una etiqueta `theme-color` que siga al tema.
-- [ ] Sacar «Tema» de `COMING_SOON` en [`SettingsButton`](../frontend/src/components/ui/SettingsButton.tsx) y dejar su sustituto listo, sin mostrarlo.
+- [x] Crear `temas.css` con las dos paletas, `color-scheme` en cada una, e importarlo en [`index.css`](../frontend/src/index.css) después de `archivo.css`.
+- [x] Añadir `tema` a [`useSettingsStore`](../frontend/src/store/ui/useSettingsStore.ts): valor por defecto, validación al leer y **también al guardar**, porque `setSettings` escribe una lista cerrada de campos.
+- [x] Crear `hooks/ui/useTheme.ts`: aplica el atributo, escucha los cambios del dispositivo si está en «Automático» y los de otras pestañas (evento `storage`).
+- [x] Añadir el script de `index.html` y una etiqueta `theme-color` que siga al tema.
+- [x] Sacar «Tema» de `COMING_SOON` en [`SettingsButton`](../frontend/src/components/ui/SettingsButton.tsx) y dejar su sustituto listo, sin mostrarlo.
 
 **Hecho cuando:** el atributo cambia todas las variables, se recuerda al recargar y no hay destello.
 
+Los colores salieron de `archivo.css`: ahora están solo en `temas.css`. El script de `index.html` define `ponerTema`, la única función que decide y aplica el tema, y `temasListos`, el interruptor que enseña el selector y hace que «Automático» siga al dispositivo. Está en `false` para que nadie vea el oscuro a medias.
+
 ### Fase 3 · La carpeta: páginas públicas y perfil
 
-- [ ] Mesa, cartón, papel y pestañas. En el móvil la madera es otra imagen (`background_1-movil.webp`): la luz va en las dos reglas.
-- [ ] Piezas comunes: botones, sello, cinta, fluorescente, ventanas, avisos y pantallas de carga.
-- [ ] Inicio, Salas, Clasificación, Saber más, páginas legales, errores y sala secreta.
-- [ ] Perfil: cabecera, logros, amigos, historial, cuenta, galería, editor de personaje y vista de invitado.
-- [ ] «Cómo jugar»: cambiar las clases de Tailwind por colores del archivo, declarados en `@theme inline` para poder escribir `bg-jefe-fondo`. Los esquemas en blanco y negro llevan una placa crema en oscuro.
-- [ ] Adornos de temporada: revisarlos sobre fondo oscuro. No están en el prototipo.
+- [x] Mesa, cartón, papel y pestañas. En el móvil la madera es otra imagen (`background_1-movil.webp`): la luz va en las dos reglas.
+- [x] Piezas comunes: botones, sello, cinta, fluorescente, ventanas, avisos y pantallas de carga.
+- [x] Inicio, Salas, Clasificación, Saber más, páginas legales, errores y sala secreta.
+- [x] Perfil: cabecera, logros, amigos, historial, cuenta, galería, editor de personaje y vista de invitado.
+- [x] «Cómo jugar»: cambiar las clases de Tailwind por colores del archivo, declarados en `@theme inline` para poder escribir `bg-jefe-fondo`. Los esquemas en blanco y negro llevan una placa crema en oscuro.
+- [x] Adornos de temporada: revisarlos sobre fondo oscuro. No están en el prototipo.
 
 **Hecho cuando:** todas las páginas de la carpeta se leen bien en los dos temas, en escritorio y móvil.
+
+Medido con capturas a 1440 y 390 px, comparando cada texto con los píxeles que tiene detrás. Quedan fuera, a propósito, los logros y piezas bloqueados y la referencia pequeña del sello de las páginas de error. Los ajustes propios de cada componente van en un bloque `:root[data-tema="oscuro"]`, justo detrás de la regla que cambian.
 
 ### Fase 4 · Gráficas y partida
 
@@ -161,7 +177,7 @@ Orden por colores escritos a mano: partida (159), perfil (117), piezas comunes (
 
 - [ ] Sala de control y ventana de usuario. Hasta aquí, su contenedor fija las variables del claro.
 - [ ] Atenuar la animación de inicio y su color de fondo en `index.html`.
-- [ ] Mostrar el selector con Automático, Claro y Oscuro, y quitar «Próximamente» de «Tema».
+- [ ] Poner `temasListos` a `true` en `index.html`: muestra el selector con Automático, Claro y Oscuro, y quitar «Próximamente» de «Tema».
 - [ ] Añadir el tema a la lista de datos guardados en el navegador de la [página de privacidad](../frontend/src/pages/legal/PrivacyPage.tsx).
 - [ ] Documentar en el README del frontend, en los dos idiomas, cómo se eligen los colores. Añadir los textos nuevos a los archivos de idioma.
 

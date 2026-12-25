@@ -38,7 +38,7 @@
 .col {
 	min-width: 0;
 	padding: 22px 24px 20px;
-	border-right: 1.5px dashed rgba(31, 35, 38, 0.22);
+	border-right: 1.5px dashed color-mix(in srgb, var(--ar-tinta) 22%, transparent);
 }
 
 .col:nth-child(3) {
@@ -146,7 +146,7 @@
 	.brand {
 		grid-column: 1 / -1;
 		border-right: 0;
-		border-bottom: 1.5px dashed rgba(31, 35, 38, 0.22);
+		border-bottom: 1.5px dashed color-mix(in srgb, var(--ar-tinta) 22%, transparent);
 	}
 
 	.col {

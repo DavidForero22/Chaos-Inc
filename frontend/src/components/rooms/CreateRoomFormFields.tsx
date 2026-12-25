@@ -100,7 +100,7 @@ export default function CreateRoomFormFields({
 							<span
 								style={{
 									fontSize: "0.8rem",
-									color: "#393e42",
+									color: "var(--ar-tinta)",
 									fontWeight: "bold",
 								}}
 							>{t("rooms:createRoomFormFields.salaPrivada")}</span>
@@ -130,7 +130,7 @@ export default function CreateRoomFormFields({
 								<span
 									style={{
 										fontSize: "0.8rem",
-										color: "#393e42",
+										color: "var(--ar-tinta)",
 										fontWeight: "bold",
 									}}
 								>{t("rooms:createRoomFormFields.mantenerContrasena")}</span>
@@ -179,7 +179,7 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>3.</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="max-players">{t("rooms:createRoomFormFields.aforoMaximoPermitido")}{" "}<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
+					<label className={styles.label} htmlFor="max-players">{t("rooms:createRoomFormFields.aforoMaximoPermitido")}{" "}<span style={{ color: "var(--ar-teal)", fontSize: "0.9rem" }}>
 							{t("rooms:createRoomFormFields.jugadores", { count: formData.max_players })}
 						</span>
 					</label>
@@ -188,7 +188,7 @@ export default function CreateRoomFormFields({
 						type="range"
 						min="3"
 						max="6"
-						style={{ width: "100%", marginTop: "8px", accentColor: "#295c60" }}
+						style={{ width: "100%", marginTop: "8px", accentColor: "var(--ar-teal)" }}
 						value={formData.max_players}
 						onChange={(e) =>
 							setFormData({
@@ -204,7 +204,7 @@ export default function CreateRoomFormFields({
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum}>4.</span>
 				<div className={styles.fieldWrap}>
-					<label className={styles.label} htmlFor="turn-timeout">{t("rooms:createRoomFormFields.tiempoLimiteDeTurno")}{" "}<span style={{ color: "#295c60", fontSize: "0.9rem" }}>
+					<label className={styles.label} htmlFor="turn-timeout">{t("rooms:createRoomFormFields.tiempoLimiteDeTurno")}{" "}<span style={{ color: "var(--ar-teal)", fontSize: "0.9rem" }}>
 							{/* Mostrar el valor en segundos */}
 							{t("rooms:createRoomFormFields.segundos", { count: formData.turn_timeout })}
 						</span>
@@ -215,7 +215,7 @@ export default function CreateRoomFormFields({
 						min="60"
 						max="120"
 						step="5"
-						style={{ width: "100%", marginTop: "8px", accentColor: "#295c60" }}
+						style={{ width: "100%", marginTop: "8px", accentColor: "var(--ar-teal)" }}
 						value={formData.turn_timeout}
 						onChange={(e) =>
 							setFormData({
@@ -248,12 +248,12 @@ export default function CreateRoomFormFields({
 								onChange={(e) =>
 									setFormData({ ...formData, is_debug: e.target.checked })
 								}
-								style={{ cursor: "pointer", width: "24px", height: "24px", accentColor: "#b45309" }}
+								style={{ cursor: "pointer", width: "24px", height: "24px", accentColor: "var(--ar-jefe)" }}
 							/>
 							<span
 								style={{
 									fontSize: "0.8rem",
-									color: "#b45309",
+									color: "var(--ar-jefe)",
 									fontWeight: "bold",
 								}}
 							>{t("rooms:createRoomFormFields.partidaDePruebas")}</span>
@@ -261,7 +261,7 @@ export default function CreateRoomFormFields({
 						{formData.is_debug && (
 							<p
 								className={styles.hint}
-								style={{ color: "#b45309", marginTop: "6px" }}
+								style={{ color: "var(--ar-jefe)", marginTop: "6px" }}
 							>{t("rooms:createRoomFormFields.tendrasAccesoAlMenuDeDepuracion")}</p>
 						)}
 					</div>

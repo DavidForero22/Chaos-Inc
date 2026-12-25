@@ -9,8 +9,12 @@
 	padding: 36px 32px 0;
 	overflow: hidden;
 	background: linear-gradient(#20303f, #48636f 70%, #c98f56);
-	border: 3px solid #16140f;
+	border: 3px solid var(--ar-negro);
 	border-bottom-width: 14px;
+}
+
+:root[data-tema="oscuro"] .city {
+	background: linear-gradient(#0a1018, #17232e 65%, #4a3426);
 }
 
 .city > * {
@@ -103,7 +107,7 @@
 	aspect-ratio: 4 / 3;
 	object-fit: cover;
 	background: #d9d3c4;
-	border: 3px solid #16140f;
+	border: 3px solid var(--ar-negro);
 }
 
 .link {

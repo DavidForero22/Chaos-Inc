@@ -28,10 +28,10 @@ export function Toast() {
 
 	// Colores de fondo (sin cambios funcionales)
 	const bgColors = {
-		info: "bg-gray-100 border-gray-400 text-gray-800",
-		success: "bg-green-100 border-green-500 text-green-800",
-		warn: "bg-yellow-100 border-yellow-500 text-yellow-800",
-		danger: "bg-red-100 border-red-500 text-red-800",
+		info: "bg-superficie border-tinta-2 text-tinta",
+		success: "bg-exito border-beca text-beca",
+		warn: "bg-copia border-jefe text-jefe",
+		danger: "bg-aviso border-sello text-sello",
 	};
 
 	// Roles y etiquetas según el tipo de notificación
@@ -78,7 +78,7 @@ export function Toast() {
 				{/* Botón de cerrar */}
 				<button
 					onClick={hideToast}
-					className="text-black/60 hover:text-black/80 transition-colors p-1 rounded"
+					className="opacity-75 hover:opacity-100 transition-opacity p-1 rounded"
 					title={t("common:toast.cerrarNotificacion")}
 					tabIndex={isVisible ? 0 : -1}
 					disabled={!isVisible}

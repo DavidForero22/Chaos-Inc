@@ -7,7 +7,7 @@
 	padding: 48px 20px 56px;
 	text-align: center;
 	border: 3px solid var(--ar-tinta);
-	background: rgba(255, 255, 255, 0.45);
+	background: color-mix(in srgb, var(--ar-superficie) 45%, transparent);
 }
 
 .box h2 {

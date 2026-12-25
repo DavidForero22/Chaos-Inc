@@ -10,8 +10,8 @@
 	width: calc(390 * var(--u));
 	min-height: calc(76 * var(--u));
 	padding: calc(8 * var(--u)) calc(16 * var(--u));
-	border: calc(4 * var(--u)) solid var(--negro);
-	background: var(--ar-grano), var(--hueso);
+	border: calc(4 * var(--u)) solid var(--ar-negro);
+	background: var(--ar-grano), var(--ar-hueso);
 	box-shadow: calc(4 * var(--u)) calc(6 * var(--u)) 0 rgba(0, 0, 0, 0.35);
 	translate: -50% 0;
 	pointer-events: none;
@@ -57,6 +57,7 @@
 
 .mine {
 	background: var(--ar-grano), var(--amarillo);
+	color: var(--ar-negro);
 }
 
 .urgent {

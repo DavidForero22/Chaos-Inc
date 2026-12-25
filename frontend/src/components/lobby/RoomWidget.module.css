@@ -1,6 +1,5 @@
 /* La ventana de tu sala, en pequeño. A la izquierda: la derecha es de «volver arriba». */
 .widget {
-	--negro: #16140f;
 	position: fixed;
 	z-index: 50;
 	left: 20px;
@@ -10,9 +9,9 @@
 	gap: 14px;
 	max-width: min(440px, calc(100vw - 92px));
 	padding: 8px 12px;
-	color: var(--negro);
+	color: var(--ar-negro);
 	background: linear-gradient(#ffdf6b, #f6c62f);
-	border: 3px solid var(--negro);
+	border: 3px solid var(--ar-negro);
 	box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.6);
 	animation: up 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }

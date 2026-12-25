@@ -33,11 +33,15 @@
 	grid-template: 100% / 100%;
 	place-items: center;
 	overflow: hidden;
-	border: 8px solid #fff;
+	border: 8px solid var(--ar-superficie);
 	border-radius: 14px;
-	background-color: #eef3f5;
+	background-color: var(--lamina);
 	box-shadow: 0 3px 12px rgba(62, 42, 31, 0.35);
 	transform: rotate(-1.2deg);
+}
+
+:root[data-tema="oscuro"] .photo {
+	filter: brightness(0.92);
 }
 
 .photo img {
@@ -58,9 +62,9 @@
 
 .locked {
 	background: none;
-	border: 3px dashed #a4937a;
+	border: 3px dashed var(--hueco);
 	box-shadow: none;
-	color: #7b6a52;
+	color: var(--tinta-suave);
 }
 
 .chaotic {
@@ -118,14 +122,14 @@
 .howTo {
 	margin: 0 0 2px;
 	font-weight: 700;
-	color: #8f4310;
+	color: var(--acento);
 }
 
 .meta {
 	margin: auto 0 0;
 	padding-top: 6px;
 	font-size: 0.94rem;
-	color: #5e4e39;
+	color: var(--tinta-media);
 }
 
 /* --- Pasar de cromo --- */
@@ -135,7 +139,7 @@
 	justify-content: space-between;
 	gap: 8px;
 	padding-top: 6px;
-	border-top: 1.5px solid #d9ccb2;
+	border-top: 1.5px solid var(--raya);
 }
 
 .nav > span {
@@ -165,7 +169,7 @@
 
 .nav button:hover:not(:disabled),
 .back:hover {
-	background: #f1e4c8;
+	background: var(--encima-2);
 }
 
 .nav button:disabled {

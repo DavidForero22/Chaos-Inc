@@ -48,7 +48,7 @@
 	height: 9px;
 	margin-right: 8px;
 	border-radius: 50%;
-	background: var(--ar-tinta);
+	background: var(--ar-tinta-fija);
 	box-shadow: inset 0 0 0 2px #e9c98f;
 }
 
@@ -61,8 +61,8 @@
 	flex: 1;
 	background: var(--ar-grano), var(--ar-papel);
 	box-shadow:
-		0 2px 0 #d9d3c3,
-		0 4px 0 #cfc8b6,
+		0 2px 0 var(--ar-canto),
+		0 4px 0 var(--ar-canto-2),
 		0 8px 14px rgba(0, 0, 0, 0.22);
 	z-index: 1;
 }
@@ -101,7 +101,7 @@
 
 .closeBtn:hover {
 	border-color: var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-superficie);
 }
 
 .closeBtn:focus-visible {
@@ -112,7 +112,7 @@
 /* --- Cinta de precaución (acciones que no se pueden deshacer) --- */
 .dangerBand {
 	padding: 7px 22px 6px;
-	background: repeating-linear-gradient(-45deg, var(--ar-sello) 0 12px, #8e1a14 12px 24px);
+	background: repeating-linear-gradient(-45deg, var(--ar-relleno-sello) 0 12px, #8e1a14 12px 24px);
 	color: #fff;
 	font: 700 0.74rem var(--ar-maquina);
 	letter-spacing: 0.12em;
@@ -168,7 +168,7 @@
 	overflow-y: auto;
 	padding: 12px 24px 8px;
 	scrollbar-width: thin;
-	scrollbar-color: rgba(31, 35, 38, 0.35) transparent;
+	scrollbar-color: color-mix(in srgb, var(--ar-tinta) 35%, transparent) transparent;
 }
 
 .footer {
@@ -179,7 +179,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding: 14px 24px 20px;
-	border-top: 2px dashed rgba(31, 35, 38, 0.2);
+	border-top: 2px dashed color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 }
 
 .switchWrap {
@@ -224,7 +224,7 @@
 	padding: 9px 11px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
-	background: #fff;
+	background: var(--ar-campo);
 	color: var(--ar-tinta);
 	font: 500 0.98rem var(--ar-texto);
 	box-sizing: border-box;
@@ -232,7 +232,7 @@
 }
 
 .input::placeholder {
-	color: #8a8f93;
+	color: var(--ar-tinta-3);
 }
 
 .input:focus {
@@ -260,7 +260,7 @@
 	margin-bottom: 12px;
 	padding: 8px 10px;
 	border-left: 4px solid var(--ar-beca);
-	background: #eaf3e4;
+	background: var(--ar-exito);
 	color: var(--ar-beca);
 	font-size: 0.95rem;
 	font-weight: 600;
@@ -340,22 +340,22 @@
 }
 
 .btnSecondary {
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	box-shadow: inset 0 0 0 2px currentColor;
 }
 
 .btnPrimary {
 	color: #fff;
-	background: linear-gradient(var(--ar-teal), var(--ar-teal-osc));
+	background: linear-gradient(var(--ar-btn-1), var(--ar-btn-2));
 	box-shadow:
-		0 3px 0 #0c2a2c,
+		0 3px 0 var(--ar-btn-canto),
 		0 6px 10px -4px rgba(0, 0, 0, 0.45),
 		inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .btnDanger {
-	background: linear-gradient(var(--ar-boli-rojo), #8e1a14);
+	background: linear-gradient(var(--ar-relleno-rojo), #8e1a14);
 	box-shadow:
 		0 3px 0 #5a0f0b,
 		0 6px 10px -4px rgba(0, 0, 0, 0.45),
@@ -397,7 +397,7 @@
 .socialDividerLine {
 	flex: 1;
 	height: 0;
-	border-top: 2px dashed rgba(31, 35, 38, 0.25);
+	border-top: 2px dashed color-mix(in srgb, var(--ar-tinta) 25%, transparent);
 }
 
 .socialDividerText {
@@ -423,7 +423,7 @@
 	padding: 8px 12px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 0.85rem var(--ar-titulo);
 	letter-spacing: 0.04em;
@@ -510,7 +510,7 @@
 	.sheet {
 		overflow-y: auto;
 		scrollbar-width: thin;
-		scrollbar-color: rgba(31, 35, 38, 0.35) transparent;
+		scrollbar-color: color-mix(in srgb, var(--ar-tinta) 35%, transparent) transparent;
 	}
 
 	/* La X acompaña al desplazarse */

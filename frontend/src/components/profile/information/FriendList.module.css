@@ -56,7 +56,7 @@
 	align-items: center;
 	gap: 8px;
 	padding: 5px 0;
-	border-bottom: 1px dashed rgba(0, 0, 0, 0.2);
+	border-bottom: 1px dashed color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 	font-size: 0.9rem;
 }
 
@@ -72,7 +72,7 @@
 
 .smallBtn {
 	border: 2px solid var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-superficie);
 	color: var(--ar-tinta);
 	font: 700 0.68rem var(--ar-titulo);
 	text-transform: uppercase;
@@ -82,8 +82,8 @@
 }
 
 .smallBtnOk {
-	background: var(--ar-teal);
-	border-color: var(--ar-teal);
+	background: var(--ar-relleno-teal);
+	border-color: var(--ar-relleno-teal);
 	color: #fff;
 }
 
@@ -94,7 +94,7 @@
 	gap: 12px;
 	align-items: flex-end;
 	padding: 14px 16px;
-	background: var(--ar-grano), #f8f1de;
+	background: var(--ar-grano), var(--cartulina-3);
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 	margin-bottom: 12px;
 }
@@ -126,7 +126,7 @@
 	text-transform: none;
 	letter-spacing: 0;
 	color: var(--ar-tinta);
-	background: #fff;
+	background: var(--ar-campo);
 	border: 2px solid var(--ar-tinta);
 	border-radius: 2px;
 }
@@ -197,7 +197,7 @@
 	width: 46px;
 	height: 46px;
 	overflow: hidden;
-	background: var(--ar-cristal);
+	background: var(--ar-foto);
 }
 
 .avatarSm {
@@ -254,7 +254,7 @@
 .remove:hover,
 .remove:focus-visible {
 	border-color: var(--ar-sello);
-	background: #fff;
+	background: var(--ar-superficie);
 }
 
 .remove:focus-visible {
@@ -263,11 +263,18 @@
 }
 
 .removing {
+	--raya: #f6efe0;
+	--raya-2: #efe6d2;
 	background: repeating-linear-gradient(
 		-45deg,
-		#f6efe0 0 8px,
-		#efe6d2 8px 16px
+		var(--raya) 0 8px,
+		var(--raya-2) 8px 16px
 	);
+}
+
+:root[data-tema="oscuro"] .removing {
+	--raya: #3a342c;
+	--raya-2: #2f2a24;
 }
 
 .removing .name {

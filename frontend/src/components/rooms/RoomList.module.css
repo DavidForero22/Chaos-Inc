@@ -4,7 +4,9 @@
    ===================================================== */
 
 .corridor {
-	--negro: #16140f;
+	--pared: #e3dece;
+	--suelo: #b07a4b;
+	--persiana: var(--ar-papel-2);
 	--luz: #f6c62f;
 	--noche: #33424d;
 	--madera: #a8683a;
@@ -16,8 +18,16 @@
 	margin: 0;
 	padding: 20px 20px 40px;
 	list-style: none;
-	border: 3px solid var(--negro);
-	background: linear-gradient(#cfc8b4 0 calc(100% - 74px), var(--negro) 0 calc(100% - 71px), #8b5a34 0);
+	border: 3px solid var(--ar-negro);
+	background: linear-gradient(var(--pared) 0 calc(100% - 74px), var(--ar-negro) 0 calc(100% - 71px), var(--suelo) 0);
+}
+
+:root[data-tema="oscuro"] .corridor {
+	--pared: #45423e;
+	--suelo: #4b301c;
+	--persiana: #7a7468;
+	--noche: #1b252d;
+	--madera: #6f4426;
 }
 
 .room {
@@ -26,7 +36,7 @@
 	flex-direction: column;
 	min-width: 0;
 	background: var(--ar-ficha);
-	border: 3px solid var(--negro);
+	border: 3px solid var(--ar-negro);
 	transition: transform 0.15s;
 }
 
@@ -44,7 +54,11 @@
 	padding: 0 10px 20px;
 	overflow: hidden;
 	background: linear-gradient(#ffdf6b, var(--luz));
-	border-bottom: 3px solid var(--negro);
+	border-bottom: 3px solid var(--ar-negro);
+}
+
+:root[data-tema="oscuro"] .window {
+	filter: brightness(0.9);
 }
 
 /* La mesa, por delante de la gente */
@@ -54,7 +68,7 @@
 	inset: auto 0 0;
 	height: 30px;
 	background: var(--madera);
-	border-top: 3px solid var(--negro);
+	border-top: 3px solid var(--ar-negro);
 }
 
 /* La persiana, que baja al empezar la partida */
@@ -63,7 +77,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: 1;
-	background: repeating-linear-gradient(var(--ar-papel-2) 0 9px, var(--negro) 9px 11px, transparent 11px 17px);
+	background: repeating-linear-gradient(var(--persiana) 0 9px, var(--ar-negro) 9px 11px, transparent 11px 17px);
 	transform: translateY(-101%);
 	transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1);
 }
@@ -89,7 +103,7 @@
 	flex-basis: 96px;
 	margin: 0 -5px;
 	fill: #fff6cf;
-	stroke: var(--negro);
+	stroke: var(--ar-negro);
 	stroke-width: 4;
 	stroke-dasharray: 7 6;
 }

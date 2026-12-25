@@ -21,19 +21,19 @@
 }
 
 .info {
-	background: var(--ar-teal);
+	background: var(--ar-relleno-teal);
 	color: #fff;
 }
 
 .warning {
 	background: #f6d36b;
-	color: var(--ar-tinta);
+	color: var(--ar-tinta-fija);
 }
 
 .maintenance {
 	background: repeating-linear-gradient(-45deg, #f6d36b 0 14px, #f1c84a 14px 28px);
-	color: var(--ar-tinta);
-	border-left: 6px solid var(--ar-tinta);
+	color: var(--ar-tinta-fija);
+	border-left: 6px solid var(--ar-tinta-fija);
 }
 
 .icon {

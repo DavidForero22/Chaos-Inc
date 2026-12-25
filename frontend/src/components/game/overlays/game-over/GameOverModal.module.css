@@ -172,8 +172,8 @@
 }
 
 .readBtn:hover {
-	background: var(--ar-tinta);
-	color: #fff;
+	background: var(--ar-relleno);
+	color: var(--ar-sobre-relleno);
 }
 
 .facts {
@@ -181,7 +181,7 @@
 	display: flex;
 	gap: 1.7rem;
 	padding-top: 0.7rem;
-	border-top: 1px solid rgba(31, 35, 38, 0.35);
+	border-top: 1px solid color-mix(in srgb, var(--ar-tinta) 35%, transparent);
 }
 
 .facts dt {
@@ -229,7 +229,7 @@
 	height: 12px;
 	border: 2px solid var(--ar-tinta);
 	border-radius: 3px;
-	background: #fff;
+	background: var(--ar-campo);
 	overflow: hidden;
 }
 
@@ -255,7 +255,7 @@
 }
 
 .staff ul {
-	border-bottom: 1px solid rgba(31, 35, 38, 0.2);
+	border-bottom: 1px solid color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 }
 
 .staff li {
@@ -264,7 +264,7 @@
 	align-items: center;
 	column-gap: 0.5rem;
 	min-height: 40px;
-	border-top: 1px solid rgba(31, 35, 38, 0.2);
+	border-top: 1px solid color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 }
 
 .staff .me {
@@ -274,7 +274,7 @@
 .face {
 	width: 36px;
 	height: 36px;
-	background: var(--ar-cristal);
+	background: var(--ar-foto);
 }
 
 .player {
@@ -286,7 +286,7 @@
 .role {
 	padding: 0.15rem 0 0.2rem;
 	border-radius: 3px;
-	background: var(--ar-tinta-2);
+	background: var(--ar-relleno-gris);
 	color: #fff;
 	font-size: 0.82rem;
 	font-weight: 700;
@@ -295,19 +295,19 @@
 }
 
 .boss {
-	background: var(--ar-jefe);
+	background: var(--ar-relleno-jefe);
 }
 
 .secretary {
-	background: var(--ar-secre);
+	background: var(--ar-relleno-secre);
 }
 
 .intern {
-	background: var(--ar-beca);
+	background: var(--ar-relleno-beca);
 }
 
 .union {
-	background: var(--ar-sind);
+	background: var(--ar-relleno-sind);
 }
 
 .fate {
@@ -503,7 +503,7 @@
 		gap: 0.85rem;
 		min-height: 0;
 		padding: 1rem 0 0.9rem 1.7rem;
-		border-left: 1px solid rgba(31, 35, 38, 0.35);
+		border-left: 1px solid color-mix(in srgb, var(--ar-tinta) 35%, transparent);
 		overflow-y: auto;
 	}
 
@@ -526,7 +526,7 @@
 		grid-column: 2;
 		padding: 0.6rem 0 0.3rem 1.7rem;
 		border-top: 0;
-		border-left: 1px solid rgba(31, 35, 38, 0.35);
+		border-left: 1px solid color-mix(in srgb, var(--ar-tinta) 35%, transparent);
 	}
 }
 
