@@ -175,10 +175,10 @@ export default function GuestNameModal({
 				<div
 					className={styles.socialDivider}
 					role="separator"
-					aria-label="o registrate con"
+					aria-label="o regístrate con"
 				>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
-					<span className={styles.socialDividerText}>o registrate con </span>
+					<span className={styles.socialDividerText}>o regístrate con </span>
 					<div className={styles.socialDividerLine} aria-hidden="true" />
 				</div>
 

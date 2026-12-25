@@ -198,6 +198,7 @@ class PlayerHandService
         $discardedNames = [];
 
         $allowedPerks = config('game.perks.allowed_keys') ?? [];
+        $cardNames = array_column(config('game.cards.cards', []), 'display_name', 'id');
 
         foreach ($perksToDiscard as $perkKey) {
             if (array_key_exists($perkKey, $allowedPerks)) {
@@ -207,7 +208,7 @@ class PlayerHandService
                     Redis::hset($playerStatsKey, 'luck_streak', 0);
                 }
 
-                $discardedNames[] = $allowedPerks[$perkKey];
+                $discardedNames[] = $cardNames[$allowedPerks[$perkKey]] ?? $perkKey;
             }
         }
 

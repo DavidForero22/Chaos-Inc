@@ -20,7 +20,7 @@ Step-by-step guide to add a card to Chaos Resources from start to finish: config
 | Backend | `LiveGameService`, `PlayActionRequest`, `config/game/perks.php`, `MyDataResource`, `GameDataResource` | For a new **passive**. |
 | Backend | `GameReactionService`, a new *job*, resources | If another player must **respond**. |
 | Frontend | `public/cards/{image}` | **Always**. |
-| Frontend | `data/game/cardNotifications.ts` | **Always**. |
+| Frontend | `data/game/cards.ts` and `data/game/cardNotifications.ts` | **Always**. |
 | Frontend | `hooks/game/players/useCardPlayability.ts` and `useOpponentTargeting.ts` | If the card has usage conditions. |
 | Frontend | `data/game/perks.ts`, `data/game/passiveCards.ts`, `types/live-game.ts`, … | For a new **passive**. |
 
@@ -197,18 +197,23 @@ In Docker deployments the entrypoint runs `migrate --force --seed` on every star
 
 Add the file named in `image` to [`frontend/public/cards/`](../frontend/public/cards/) (PNG, same proportions).
 
-### 7.2 Notification (mandatory)
+### 7.2 Name and notification (mandatory)
 
-In [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts). **Without it, playing the card produces no notification or log line.**
+Add the name to `CARD_NAMES` in [`data/game/cards.ts`](../frontend/src/data/game/cards.ts), matching the server's `display_name`: notifications and passives read it from there.
 
 ```ts
-18: { type: "heal", name: "Café Doble", icon: "heal", scope: "self" },
+18: "Café Doble",
+```
+
+Then add the card in [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts). **Without it, playing the card produces no notification or log line.**
+
+```ts
+18: { type: "heal", icon: "heal", scope: "self" },
 ```
 
 | Field | Values |
 | --- | --- |
 | `type` | `attack` \| `heal` \| `perk` \| `default`: picks the message template in `useGameEventParser`. |
-| `name` | Name shown in the message. |
 | `icon` | Notification icon. |
 | `scope` | `single` \| `all` \| `opponents` \| `self`. |
 
@@ -242,7 +247,7 @@ A passive keeps state in `room:{id}:player:{pid}:perks`. Example: `has_headphone
 **Backend**
 
 1. [`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php): initialise the key to 0.
-2. [`config/game/perks.php`](../backend/config/game/perks.php): add to `allowed_keys` (lets you discard it).
+2. [`config/game/perks.php`](../backend/config/game/perks.php): add to `allowed_keys` with its card `id` (lets you discard it).
 3. [`PlayActionRequest`](../backend/app/Http/Requests/Game/PlayActionRequest.php): add to the `in:` rule of `perk_key` (lets *Cutback* target it).
 4. [`MyDataResource`](../backend/app/Http/Resources/MyDataResource.php) and [`GameDataResource`](../backend/app/Http/Resources/GameDataResource.php): expose it with `CastHelper::toBool`.
 5. [`CardValidationService::checkPerkLimit`](../backend/app/Services/Game/Engine/CardValidationService.php): count it and call it from the card's validation; block equipping it twice.
@@ -314,7 +319,7 @@ Windows and timings are described in [`rooms.md`](rooms.md#64-reactions).
 | 4 | `GameActionService` | Branch `18` in both `match` blocks. |
 | 5 | Database | `db:seed --class=CardSeeder` and restart `backend`, `worker`, `reverb`. |
 | 6 | `public/cards/double_coffee.png` | Image. |
-| 7 | `cardNotifications.ts` | `18: { type: "heal", … }`. |
+| 7 | `cards.ts` and `cardNotifications.ts` | `18: "Café Doble"` and `18: { type: "heal", … }`. |
 | 8 | `useCardPlayability.ts` | Disabled if `me.stress <= 0`. |
 
 A **passive variant**, "Headphones" (`has_headphones`, *immune to Sabotage*), would add the [8.1](#81-new-passive) registrations and a check in `validateSabotage`.
@@ -335,7 +340,7 @@ A **passive variant**, "Headphones" (`has_headphones`, *immune to Sabotage*), wo
 **Frontend**
 
 - [ ] Image in `public/cards/`.
-- [ ] Entry in `cardNotifications.ts`.
+- [ ] Name in `cards.ts` and entry in `cardNotifications.ts`.
 - [ ] Conditions in `useCardPlayability.ts` (and targeting).
 - [ ] Passive: types, `perks.ts`, `passiveCards.ts` and counts.
 - [ ] New icon: `CardIconType`, `ICON_MAP` in `Card.tsx` and `iconGuide.ts`.

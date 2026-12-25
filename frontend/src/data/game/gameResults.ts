@@ -56,12 +56,12 @@ export const RESULT_CONFIG: Record<
 		ha aprovechado el vacío de poder para inscribir su nombre en las escrituras notariales y proclamarse CEO legítima. Según filtraciones internas, sus primeras 
 		medidas urgentes han sido reorientar la actividad comercial —pasando de la consultoría  a la fabricación de sartenes para zurdos— y autorizar el libre acceso
 		de los becarios a los baños. Mientras tanto, antiguos empleados aseguran haber avistado a Oswaldo Calzas y Gusi 
-		Baboncia, ex-altos cargos de la empresa, subsistiendo a base de hacer malabares en los semáforos de la provincia de Jaén.`,
+		Baboncia, ex altos cargos de la empresa, subsistiendo a base de hacer malabares en los semáforos de la provincia de Jaén.`,
 		winners: ["intern"],
 	},
 	canceled: {
 		name: "Partida Cancelada",
-		unlockHint: "Quedate en una partida que se cancele por falta de jugadores.",
+		unlockHint: "Quédate en una partida que se cancele por falta de jugadores.",
 		headline: "¡NUNCA PASA NADA!",
 		image: "/game-result/game_result_cancelled.jpg",
 		subtitle: "También en la sección del tiempo: Nublado",

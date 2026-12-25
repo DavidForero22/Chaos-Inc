@@ -20,7 +20,7 @@ Guía paso a paso para añadir una carta a Chaos Resources, de principio a fin: 
 | Backend | `LiveGameService`, `PlayActionRequest`, `config/game/perks.php`, `MyDataResource`, `GameDataResource` | Si es una **pasiva** nueva. |
 | Backend | `GameReactionService`, un *Job* nuevo, recursos | Si requiere una **respuesta** de otro jugador. |
 | Frontend | `public/cards/{imagen}` | **Siempre**. |
-| Frontend | `data/game/cardNotifications.ts` | **Siempre**. |
+| Frontend | `data/game/cards.ts` y `data/game/cardNotifications.ts` | **Siempre**. |
 | Frontend | `hooks/game/players/useCardPlayability.ts` y `useOpponentTargeting.ts` | Si la carta tiene condiciones de uso. |
 | Frontend | `data/game/perks.ts`, `data/game/passiveCards.ts`, `types/live-game.ts`, … | Si es una **pasiva** nueva. |
 
@@ -211,18 +211,23 @@ Después, **reinicia los procesos de larga duración** para que lean el catálog
 
 Añade el archivo con el nombre indicado en `image` a [`frontend/public/cards/`](../frontend/public/cards/) (PNG, mismo formato y proporción que las existentes). Se sirve como `/cards/{image}` en la mano, en la galería y en los modales de información.
 
-### 7.2 Notificación (obligatorio)
+### 7.2 Nombre y notificación (obligatorio)
+
+En [`data/game/cards.ts`](../frontend/src/data/game/cards.ts) añade el nombre a `CARD_NAMES`, igual que el `display_name` del servidor: de ahí lo toman los avisos y las pasivas.
+
+```ts
+18: "Café Doble",
+```
 
 En [`data/game/cardNotifications.ts`](../frontend/src/data/game/cardNotifications.ts) añade la carta al diccionario. **Sin esta entrada, jugar la carta no genera ninguna notificación ni línea en el registro** para el resto de jugadores.
 
 ```ts
-18: { type: "heal", name: "Café Doble", icon: "heal", scope: "self" },
+18: { type: "heal", icon: "heal", scope: "self" },
 ```
 
 | Campo | Valores |
 | --- | --- |
 | `type` | `attack` \| `heal` \| `perk` \| `default`: elige la plantilla de mensaje en `useGameEventParser`. |
-| `name` | Nombre que aparece en el mensaje. |
 | `icon` | Icono de la notificación (`attack`, `heal`, `dodge`, `block`, `steal`, `discard`, `perk`, `all`…). |
 | `scope` | `single` \| `all` \| `opponents` \| `self`: ajusta la redacción. |
 
@@ -265,7 +270,7 @@ Una pasiva guarda su estado en el hash `room:{id}:player:{pid}:perks`. Ejemplo: 
 **Backend**
 
 1. [`LiveGameService::assignRolesAndCards`](../backend/app/Services/Game/LiveGameService.php): inicializar la clave a 0 en el hash `perks` al crear al jugador.
-2. [`config/game/perks.php`](../backend/config/game/perks.php): añadirla a `allowed_keys` (`'has_headphones' => 'Auriculares'`). Esto permite descartarla voluntariamente.
+2. [`config/game/perks.php`](../backend/config/game/perks.php): añadirla a `allowed_keys` (`'has_headphones' => 18`, el `id` de su carta). Esto permite descartarla voluntariamente.
 3. [`PlayActionRequest`](../backend/app/Http/Requests/Game/PlayActionRequest.php): añadirla a la regla `in:` de `perk_key`. Esto permite que *Recorte* la elija como objetivo.
 4. [`MyDataResource`](../backend/app/Http/Resources/MyDataResource.php) y [`GameDataResource`](../backend/app/Http/Resources/GameDataResource.php): exponerla en el bloque `perks` (propio y de oponentes), con `CastHelper::toBool`.
 5. [`CardValidationService::checkPerkLimit`](../backend/app/Services/Game/Engine/CardValidationService.php): sumarla al recuento de huecos y llamar a `checkPerkLimit` desde la validación de la carta. Además, impedir equiparla si ya se tiene.
@@ -274,7 +279,7 @@ Una pasiva guarda su estado en el hash `room:{id}:player:{pid}:perks`. Ejemplo: 
 **Frontend**
 
 1. [`types/live-game.ts`](../frontend/src/types/live-game.ts): añadir `has_headphones: boolean` a `PlayerPerks`.
-2. [`data/game/perks.ts`](../frontend/src/data/game/perks.ts): entrada en `PERKS_DICTIONARY` (icono, título, `cardType` = **id de la carta**, nombre y *lore*).
+2. [`data/game/perks.ts`](../frontend/src/data/game/perks.ts): entrada en `PERKS_DICTIONARY` (icono, título, `cardType` = **id de la carta**, del que sale el nombre, y *lore*).
 3. [`data/game/passiveCards.ts`](../frontend/src/data/game/passiveCards.ts): añadir el ID a `PASSIVE_CARD_IDS`.
 4. [`useCardPlayability.ts`](../frontend/src/hooks/game/players/useCardPlayability.ts): sumarla a `myActivePerksCount`, a `anyOpponentHasPerks` (para *Recorte*) y deshabilitar la carta si ya está equipada.
 5. [`usePlayerActions.ts`](../frontend/src/hooks/game/players/usePlayerActions.ts): sumarla a `hasEquippedPerks` para poder abrir el modo descarte.
@@ -341,7 +346,7 @@ Las **salas de depuración** (`is_debug`, solo administradores) permiten probar 
 | 4 | `GameActionService` | `18 => …validateDoubleHeal(…)` y `18 => …applyDoubleHeal(…)` en los dos `match`. |
 | 5 | Base de datos | `php artisan db:seed --class=CardSeeder` y reiniciar `backend`, `worker`, `reverb`. |
 | 6 | `public/cards/double_coffee.png` | Imagen. |
-| 7 | `cardNotifications.ts` | `18: { type: "heal", name: "Café Doble", icon: "heal", scope: "self" }`. |
+| 7 | `cards.ts` y `cardNotifications.ts` | `18: "Café Doble"` y `18: { type: "heal", icon: "heal", scope: "self" }`. |
 | 8 | `useCardPlayability.ts` | Deshabilitada si `me.stress <= 0`. |
 
 **Y una variante pasiva**, «Auriculares» (`has_headphones`, *«Inmune al Sabotaje»*), añadiría además los registros de la sección [8.1](#81-pasiva-nueva) y una comprobación en `validateSabotage` que rechace sabotear a quien tenga la pasiva.
@@ -362,7 +367,7 @@ Las **salas de depuración** (`is_debug`, solo administradores) permiten probar 
 **Frontend**
 
 - [ ] Imagen en `public/cards/`.
-- [ ] Entrada en `cardNotifications.ts`.
+- [ ] Nombre en `cards.ts` y entrada en `cardNotifications.ts`.
 - [ ] Condiciones de uso en `useCardPlayability.ts` (y de objetivo, si procede).
 - [ ] Si es pasiva: tipos, `perks.ts`, `passiveCards.ts` y recuentos de pasivas.
 - [ ] Si usa un icono nuevo: `CardIconType`, `ICON_MAP` de `Card.tsx` y `iconGuide.ts`.

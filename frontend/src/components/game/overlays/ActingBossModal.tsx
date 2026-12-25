@@ -25,7 +25,7 @@ export function ActingBossModal({ onClose }: ActingBossModalProps) {
 				<div className={styles.head}>
 					<p className={styles.sender}>Chaos Resources, Recursos Humanos</p>
 					<span className={`ar-sello ${styles.stamp}`} aria-hidden="true">
-						Interino
+						En funciones
 					</span>
 				</div>
 				<h2 id="acting-boss-title" className={styles.title}>

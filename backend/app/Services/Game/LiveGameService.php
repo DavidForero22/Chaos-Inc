@@ -96,7 +96,7 @@ class LiveGameService
         }
 
         if (($snapshot->state['status'] ?? null) === 'waiting') {
-            throw new GameException(GameException::GAME_NOT_STARTED, "La partida no ha empezado todavia.", 400);
+            throw new GameException(GameException::GAME_NOT_STARTED, "La partida no ha empezado todavía.", 400);
         }
 
         if (empty($snapshot->player($playerId)['info'])) {

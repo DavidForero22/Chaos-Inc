@@ -1,6 +1,7 @@
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
 import { useGameStore } from "../../../store/game/useGameStore";
 import { useAuth } from "../../auth/useAuth";
+import { CARD_NAMES } from "../../../data/game/cards";
 import { CARD_NOTIFICATION_DICT } from "../../../data/game/cardNotifications";
 
 export function useGameEventParser() {
@@ -22,6 +23,7 @@ export function useGameEventParser() {
 
 		const cardInfo = CARD_NOTIFICATION_DICT[cardId];
 		if (!cardInfo) return;
+		const cardName = CARD_NAMES[cardId];
 
 		/**
 		 * Resolver ID a Nombre
@@ -57,8 +59,8 @@ export function useGameEventParser() {
 			case "attack":
 				if (cardInfo.scope === "opponents") {
 					message = isMeSource
-						? `Has usado ${cardInfo.name}`
-						: `¡${sourceName} te ha atacado con ${cardInfo.name}!`;
+						? `Has usado ${cardName}`
+						: `¡${sourceName} te ha atacado con ${cardName}!`;
 				} else {
 					if (isLethal) {
 						// Si hay muerte
@@ -77,8 +79,8 @@ export function useGameEventParser() {
 			case "heal":
 				if (cardInfo.scope === "all") {
 					message = isMeSource
-						? `Has usado ${cardInfo.name} (Todos se curan)`
-						: `${sourceName} usó ${cardInfo.name} (Todos se curan)`;
+						? `Has usado ${cardName} (Todos se curan)`
+						: `${sourceName} usó ${cardName} (Todos se curan)`;
 				} else {
 					// Verificar si la carta es específicamente la de Resurrección
 					const isRevive = cardId === 17;
@@ -102,27 +104,27 @@ export function useGameEventParser() {
 				break;
 
 			case "perk":
-				if (isMeSource) message = `Has equipado ${cardInfo.name}`;
-				else message = `${sourceName} equipó ${cardInfo.name}`;
+				if (isMeSource) message = `Has equipado ${cardName}`;
+				else message = `${sourceName} equipó ${cardName}`;
 				break;
 
 			case "default":
 			default:
 				if (cardInfo.scope === "all" || cardInfo.scope === "opponents") {
 					message = isMeSource
-						? `Has usado ${cardInfo.name}`
-						: `${sourceName} usó ${cardInfo.name}`;
+						? `Has usado ${cardName}`
+						: `${sourceName} usó ${cardName}`;
 				} else {
 					if (isMeTarget)
-						message = `¡${sourceName} usó ${cardInfo.name} contra ti!`;
+						message = `¡${sourceName} usó ${cardName} contra ti!`;
 					else if (isMeSource)
 						message = targetId
-							? `Usaste ${cardInfo.name} en ${targetName}`
-							: `Usaste ${cardInfo.name}`;
+							? `Usaste ${cardName} en ${targetName}`
+							: `Usaste ${cardName}`;
 					else
 						message = targetId
-							? `${sourceName} usó ${cardInfo.name} en ${targetName}`
-							: `${sourceName} usó ${cardInfo.name}`;
+							? `${sourceName} usó ${cardName} en ${targetName}`
+							: `${sourceName} usó ${cardName}`;
 				}
 				break;
 		}

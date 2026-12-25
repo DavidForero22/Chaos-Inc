@@ -15,10 +15,10 @@ return [
     'healed_all'            => ':player ha curado a todos los jugadores.',
     'sabotaged'             => ':player ha saboteado a :target, obligándole a descartar una carta.',
     'vision_equipped'       => ':player se ha equipado visión.',
-    'distance_equipped'     => ':player se ha equipado lejania.',
+    'distance_equipped'     => ':player se ha equipado lejanía.',
     'attack_auto_resolved'  => ':player no respondió a tiempo al ataque, ha sido dañado.',
     'cleaned'               => ':player le ha quitado :perkKey a :target.',
-    'storaged'              => ':player se ha equipado almacen.',
+    'storaged'              => ':player se ha equipado almacén.',
     'lucked'                => ':player se ha equipado suerte.',
     'lucked_sucess'         => ':player tuvo suerte y tomó una carta extra.',
     

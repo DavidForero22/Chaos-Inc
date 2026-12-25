@@ -40,7 +40,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 		},
 		me.conditions.skip_next_turn && { label: "Penalizado", hint: "Perderás tu próximo turno por inactividad." },
 		me.conditions.acting_boss && {
-			label: "Interino",
+			label: "En funciones",
 			hint: "El Jefe se ha desconectado y ocupas su puesto hasta que vuelva.",
 			good: true,
 		},

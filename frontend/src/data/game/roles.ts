@@ -10,7 +10,7 @@ export type DisplayableRole = Exclude<DisplayRole, "hidden">;
  */
 export const ROLE_LABELS: Record<DisplayableRole, string> = {
 	boss: "Jefe",
-	secretary: "Secretariado",
+	secretary: "Secretario",
 	intern: "Becaria",
 	union: "Sindicato",
 };
@@ -29,7 +29,7 @@ export const ROLE_CONFIG: Record<
 	}
 > = {
 	boss: {
-		label: "Jefe",
+		label: ROLE_LABELS.boss,
 		color: "text-yellow-400",
 		image: "/roles/role_reveal_boss.webp",
 		goal: "Elimina al Sindicato y a la Becaria.",
@@ -38,7 +38,7 @@ export const ROLE_CONFIG: Record<
 		unlockHint: "Comienza una partida jugando como Jefe",
 	},
 	secretary: {
-		label: "Secretario",
+		label: ROLE_LABELS.secretary,
 		color: "text-blue-400",
 		image: "/roles/role_reveal_secretary.webp",
 		goal: "Protege al Jefe: si él gana, tú ganas.",
@@ -47,7 +47,7 @@ export const ROLE_CONFIG: Record<
 		unlockHint: "Comienza una partida jugando como Secretario",
 	},
 	intern: {
-		label: "Becaria",
+		label: ROLE_LABELS.intern,
 		color: "text-green-400",
 		image: "/roles/role_reveal_intern.webp",
 		goal: "Sé la última en pie.",
@@ -56,7 +56,7 @@ export const ROLE_CONFIG: Record<
 		unlockHint: "Comienza una partida jugando como Becaria",
 	},
 	union: {
-		label: "Sindicato",
+		label: ROLE_LABELS.union,
 		color: "text-red-400",
 		image: "/roles/role_reveal_union.webp",
 		goal: "Elimina al Jefe.",

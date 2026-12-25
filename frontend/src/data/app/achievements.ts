@@ -20,7 +20,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: "ach_win_intern",
 		title: "El Lobo de Chaos Resources",
 		technicalDescription: "Gana una partida como Becaria.",
-		lore: "Ya no tendrás que revisar cada dia si te han puesto pegamento ultra fuerte en tu taza de café.",
+		lore: "Ya no tendrás que revisar cada día si te han puesto pegamento ultra fuerte en tu taza de café.",
 		image: "/achievements/ach_1.webp",
 		active: true,
 	},
@@ -44,7 +44,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: "ach_win_unionist",
 		title: "Abajo con el Trabajo",
 		technicalDescription: "Gana una partida como Sindicalista.",
-		lore: "Casualmente a nadie le parecia buena idea hacer una huelga japonesa. Se nota la cultura española...",
+		lore: "Casualmente a nadie le parecía buena idea hacer una huelga japonesa. Se nota la cultura española...",
 		image: "/achievements/ach_4.webp",
 		active: true,
 	},
@@ -61,7 +61,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: "ach_inherited_boss",
 		title: "Heredero del Poder",
 		technicalDescription:
-			"Gana una partida habiendo sido ascendido a Jefe Heredado.",
+			"Gana una partida habiendo sido ascendido a Jefe en funciones.",
 		lore: "Finalmente podrás enchufar a tus primos en la empresa, la tía Juana ya estaba empezando a insistir demasiado.",
 		image: "/achievements/ach_6.webp",
 		active: true,
@@ -71,7 +71,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Sin Bolsillos",
 		technicalDescription:
 			"Gana una partida sin haber equipado ninguna habilidad pasiva.",
-		lore: "Las pasivas están sobrevaloradas, no necesitas mas que habilidad y mentalidad de tiburon.",
+		lore: "Las pasivas están sobrevaloradas, no necesitas más que habilidad y mentalidad de tiburón.",
 		image: "/achievements/ach_7.webp",
 		active: true,
 	},
@@ -89,7 +89,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Pecho de Hierro",
 		technicalDescription:
 			"Gana una partida sin haber esquivado o bloqueado ningún ataque.",
-		lore: "Despues de tantos años en el gimnasio, que te lancen un microondas ya ni te afecta.",
+		lore: "Después de tantos años en el gimnasio, que te lancen un microondas ya ni te afecta.",
 		image: "/achievements/ach_9_sketch.webp",
 		active: true,
 	},
@@ -115,7 +115,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: "Desgraciado Mal-pagado",
 		technicalDescription:
 			"Lanza un ataque masivo en una partida de 6 personas y que todos lo esquiven o bloqueen.",
-		lore: "La verdad... No se qué decirte, tienes una suerte horrible.",
+		lore: "La verdad... No sé qué decirte, tienes una suerte horrible.",
 		image: "/achievements/provisional/ach_failed_mass_attack.svg",
 		active: true,
 	},
