@@ -139,7 +139,7 @@
 }
 
 .perk:focus-visible {
-	outline: 3px solid var(--azul);
+	outline: 3px solid var(--foco);
 	outline-offset: 2px;
 }
 
@@ -162,7 +162,7 @@
 }
 
 .hit:focus-visible {
-	outline: 4px solid var(--azul);
+	outline: 4px solid var(--foco);
 	outline-offset: 3px;
 }
 
@@ -186,6 +186,7 @@
 }
 
 .valid {
+	--foco: var(--azul);
 	--placa: #d6e6ff;
 	--canto: var(--azul);
 	color: var(--ar-negro);
@@ -213,6 +214,7 @@
 }
 
 .invalid {
+	--foco: var(--azul);
 	--placa: #8b9698;
 	--canto: #5a6467;
 	color: var(--ar-negro);
@@ -223,6 +225,7 @@
 }
 
 .turn {
+	--foco: var(--azul);
 	--placa: #ffe777;
 	--canto: #c79d0a;
 	color: var(--ar-negro);

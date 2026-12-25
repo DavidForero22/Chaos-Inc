@@ -8,6 +8,7 @@
 	--luz: #f6c62f;
 	--mesa: #a8683a;
 	--mesa-luz: #c07f4a;
+	--foco: #0b2f8a;
 	--mesa-canto: #6d3f20;
 	--marco: #c3cccb;
 	--lider: #8a5a00;
@@ -22,6 +23,7 @@
 :root[data-tema="oscuro"] .room {
 	--mesa: #6a4125;
 	--mesa-luz: #7a4c2d;
+	--foco: #8fb8ff;
 	--mesa-canto: #3a2212;
 	--marco: #59605f;
 	--lider: var(--ar-jefe);
@@ -134,7 +136,7 @@
 
 .tool:focus-visible,
 .seat:focus-visible {
-	outline: 4px solid #1f63e6;
+	outline: 4px solid var(--foco);
 	outline-offset: 2px;
 }
 
@@ -304,6 +306,7 @@ button.seat {
 	padding: 18px 18px 24px;
 	color: #fff;
 	background: #3a2415;
+	--foco: #8fb8ff;
 	border-top: 4px solid var(--ar-negro);
 }
 

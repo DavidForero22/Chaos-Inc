@@ -70,6 +70,10 @@
 	border-bottom-style: solid;
 }
 
+:root[data-tema="oscuro"] .profileLink:hover {
+	--ar-marca: rgba(226, 190, 48, 0.1);
+}
+
 .textCenter {
 	text-align: center;
 }

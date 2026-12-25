@@ -358,7 +358,7 @@
 }
 
 .table tbody .rowMe:hover {
-	background: color-mix(in srgb, var(--ar-teal) 18%, transparent);
+	background: color-mix(in srgb, var(--ar-teal) 14%, transparent);
 }
 
 .meTag {

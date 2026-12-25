@@ -2,6 +2,8 @@
    mengua con la pantalla, así la mesa conserva sus proporciones en cualquier tamaño. */
 .office {
 	--rojo-texto: #a01c15;
+	/* Contorno del foco con teclado */
+	--foco: #0b2f8a;
 	--pared: #c3d5db;
 	--color-suelo: #8b9da3;
 	--zocalo: #9fb5bd;
@@ -43,6 +45,7 @@
 
 :root[data-tema="oscuro"] .office {
 	--rojo-texto: #ff9487;
+	--foco: #8fb8ff;
 	--pared: #27343d;
 	--color-suelo: #1a2125;
 	--zocalo: #36454e;
@@ -146,7 +149,7 @@
 
 .tools > button:focus-visible,
 .tools > a:focus-visible {
-	outline: 4px solid var(--azul);
+	outline: 4px solid var(--foco);
 	outline-offset: 2px;
 }
 

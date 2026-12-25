@@ -247,7 +247,7 @@
 .arrow:focus-visible,
 .open:focus-visible,
 .close:focus-visible {
-	outline: 4px solid var(--azul);
+	outline: 4px solid var(--foco);
 	outline-offset: 2px;
 }
 

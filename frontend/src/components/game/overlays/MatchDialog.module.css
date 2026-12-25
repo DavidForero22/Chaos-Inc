@@ -46,6 +46,10 @@
 	outline-offset: -3px;
 }
 
+.sheet :global(.ar-btn):focus-visible {
+	outline-color: var(--ar-papel-fijo);
+}
+
 .close {
 	flex: none;
 	width: 44px;

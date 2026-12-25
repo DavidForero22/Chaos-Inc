@@ -104,7 +104,7 @@
 }
 
 .card:focus-visible {
-	outline: 4px solid var(--azul);
+	outline: 4px solid var(--foco);
 	outline-offset: 3px;
 }
 

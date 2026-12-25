@@ -112,7 +112,7 @@
 
 .closeBtn:focus-visible,
 .pageBtn:focus-visible {
-	outline: 3px solid var(--ar-marca);
+	outline: 3px solid var(--ar-papel-fijo);
 	outline-offset: 2px;
 }
 

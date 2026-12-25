@@ -193,7 +193,7 @@ En cada fase, en claro y oscuro, a 1440 px y 390 px:
 
 - [x] `bun run lint` y `bun run build` sin errores.
 - [x] Contraste: 4,5:1 en texto normal; 3:1 en texto grande, iconos y bordes de controles. Medirlo sobre la superficie real, no solo sobre el papel: `--ar-tinta-2` baja de 6,7:1 en el papel a 4,8:1 en la cartulina del perfil.
-- [ ] Estados: ratón encima, foco con teclado, desactivado, seleccionado y error.
+- [x] Estados: ratón encima, foco con teclado, desactivado, seleccionado y error.
 - [x] El claro no ha cambiado donde no debía.
 
 Antes de activar el selector:
@@ -204,11 +204,13 @@ Antes de activar el selector:
 - [x] Repetir las medidas de [rendimiento](rendimiento.es.md): los temas no deben añadir imágenes ni superar sus límites.
 - [ ] Probar en un móvil real que la mesa oscura se mueve con fluidez.
 
-Resultado: 504 capturas revisadas. Con la red y el procesador frenados, el mismo LCP en los dos temas (portada, 2,6 s) y CLS por debajo de 0,01. Los temas no añaden JavaScript ni imágenes. La portada descarga 213 KB de JavaScript, por encima del límite de 200, pero ya pasaba antes: subió desde 162 KB al preparar la web para varios idiomas.
+Resultado: 504 capturas revisadas. Con la red y el procesador frenados, el mismo LCP en los dos temas (portada, 2,6 s) y CLS por debajo de 0,01. Los temas no añaden JavaScript ni imágenes. La portada descarga 213 KB de JavaScript, por encima del límite de 200; no era por los temas y ya está corregido (193 KB, en [rendimiento](rendimiento.es.md)).
 
-Falta el móvil real y repasar a mano los estados (ratón encima, foco y error) en oscuro: las capturas solo cubren los de seleccionado y desactivado.
+Los estados se han repasado con el navegador en escritorio: ratón encima y foco con teclado de cada tipo de control, en los dos temas, y los errores de los formularios y de la partida en oscuro. De ahí salió el contorno del foco de la mesa y la sala de espera (`--foco`), que casi no se veía.
 
-Para que no vuelvan los colores sueltos, conviene una comprobación que falle si aparece un hexadecimal nuevo fuera de `archivo.css`, `temas.css` y los dibujos.
+Falta probarlo en un móvil real.
+
+`bun run check:colors`, que también se ejecuta al compilar, falla si aparece un color nuevo escrito a mano fuera de `src/styles`, los dibujos y las variables de cada componente.
 
 ---
 

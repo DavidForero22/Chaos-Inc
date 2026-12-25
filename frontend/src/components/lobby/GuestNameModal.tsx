@@ -203,7 +203,7 @@ export default function GuestNameModal({
 				<button
 					type="button"
 					onClick={() => setView("guest_input")}
-					className="px-6 py-3 bg-transparent border-2 border-tinta-2 text-tinta-2 hover:border-tinta hover:text-tinta font-bold uppercase text-sm transition-all rounded-sm w-full"
+					className="px-6 py-3 bg-transparent border-2 border-tinta-2 text-tinta-2 hover:border-tinta hover:text-tinta font-bold uppercase text-sm transition-all rounded-sm w-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-teal"
 				>{t("rooms:guestNameModal.entrarComoInvitadoTemporal")}</button>
 			</div>
 			<LegalConsent />

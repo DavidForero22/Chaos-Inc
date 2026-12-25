@@ -119,9 +119,9 @@
 }
 
 .logoutBtn:hover {
-	background-color: #d32f2f;
+	background-color: var(--ar-relleno-sello);
 	color: var(--ar-papel-fijo);
-	border-color: #d32f2f;
+	border-color: var(--ar-relleno-sello);
 }
 
 .logoutBtn:focus-visible {

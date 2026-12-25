@@ -232,7 +232,7 @@
 }
 
 .input::placeholder {
-	color: var(--ar-tinta-3);
+	color: var(--ar-tinta-2);
 }
 
 .input:focus {

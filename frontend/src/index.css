@@ -60,3 +60,10 @@
 		--ancho-pruebas: 300px;
 	}
 }
+
+/* Texto de ejemplo de los campos: el de Tailwind (50 %) se lee mal */
+@layer base {
+	::placeholder {
+		color: color-mix(in oklab, currentcolor 70%, transparent);
+	}
+}
