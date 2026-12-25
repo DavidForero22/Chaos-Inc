@@ -2,7 +2,7 @@
 
 # Cosas pendientes
 
-Lista para revisar a mano. Fecha: 23 de diciembre de 2026, rama `rediseno`, commit `d4053ba`.
+Lista para revisar a mano. Actualizada el 25 de diciembre de 2026, sobre la rama `dev`.
 
 El estado sale de leer el código, no de probar la web. Marca cada casilla cuando lo hayas revisado.
 
@@ -72,7 +72,7 @@ El detalle de lo que queda abierto está en [known-issues.md](known-issues.md).
 
 ## 4. Restos y detalles
 
-- [ ] El icono de la pestaña del navegador sigue siendo el de Vite (`frontend/index.html`)
+- [x] Icono propio en la pestaña del navegador
 - [ ] Gráficas del perfil en móvil: conservan los márgenes fijos que dejaban las barras casi invisibles
 - [x] Panel de administración antiguo y demás código sin usar: borrado
 - [x] Pruebas automáticas del backend (`backend/tests/Feature`). El frontend aún no tiene
@@ -83,6 +83,7 @@ El detalle de lo que queda abierto está en [known-issues.md](known-issues.md).
 
 ## 6. Git
 
-- [x] Subir a GitHub el último commit de `rediseno`
-- [ ] Decidir cuándo unir `rediseno` a `master`
+- [x] Unir el rediseño a `dev`
+- [ ] Decidir cuándo unir `dev` a `master`
+- [ ] Probar los temas claro y oscuro en un móvil real ([plan-temas.md](plan-temas.md))
 - [ ] Decidir qué hacer con `tmp/`: tiene las propuestas y la auditoría de diseño, y no está en Git ni en `.gitignore`

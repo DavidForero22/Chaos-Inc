@@ -223,12 +223,12 @@ Detalles importantes:
 
 | Lugar | Cómo se obtiene el nivel |
 | --- | --- |
-| **Perfil** (propio y público): «Nivel N — Rango» y barra de progreso | Frontend: `getLevelProgress(totalXp)` en `LevelProgressBar`. |
+| **Perfil** (propio y público): «Nivel N — Rango» y barra de progreso | Frontend: `getLevelProgress(totalXp)` en `ProfileHeader`. |
 | **Lista de amigos** | Frontend: `levelFromXp(friend.totalXp)`. La API de amigos devuelve `totalXp`. |
 | **Clasificación (top 10)** | Backend: `LeaderBoardResource` devuelve `total_xp` y `level` (calculado con `ExperienceService::levelFromXp`). Se ordena por `total_xp` descendente e ignora a los invitados. |
 | **Sala de espera** (nivel de cada jugador) | Backend: `RoomService::getRoom` calcula el nivel de cada usuario registrado (los invitados, nivel 1). |
 | **Fin de partida**: desglose de XP y barra | Backend: viene en `xp_summary.account` por el evento `GameFinalized`. |
-| **Panel de administración** | El modal de edición de usuario permite **reiniciar la XP a 0** (`resetXp`). |
+| **Sala de control** | El modal de edición de usuario permite **reiniciar la XP a 0** (`resetXp`). |
 
 Cualquier dato de nivel que llegue del servidor está calculado con la misma fórmula que el frontend, porque **la fórmula está duplicada** (ver siguiente apartado).
 
@@ -290,11 +290,11 @@ Por ejemplo, «+10 XP por curar 5 puntos o más». Pasos:
 
 ### 7.4 Cambiar los rangos
 
-Las etiquetas de rango se definen en el frontend, en [`utils/experience.ts`](../frontend/src/utils/experience.ts) (`getRankLabel`) y, por separado, en `XPSummaryCard.tsx`.
+Los tramos se definen en `getRankLabel` ([`utils/experience.ts`](../frontend/src/utils/experience.ts)), que usan el perfil y el final de partida. Los nombres están en `frontend/src/locales/es/common.json` (`experience`).
 
 ### 7.5 Reiniciar o ajustar la XP de un usuario
 
-Desde el panel de administración (editar usuario → reiniciar XP), que llama a `PUT /users/{user}` con `resetXp`. No hay una interfaz para fijar un valor arbitrario.
+Desde la sala de control (editar datos del usuario → reiniciar XP), que llama a `PUT /users/{user}` con `resetXp`. No hay una interfaz para fijar un valor arbitrario.
 
 ### 7.6 Probar
 

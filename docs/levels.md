@@ -221,7 +221,7 @@ sequenceDiagram
 
 | Place | How the level is obtained |
 | --- | --- |
-| **Profile** (own and public): "Level N — Rank" and progress bar | Frontend: `getLevelProgress(totalXp)` in `LevelProgressBar`. |
+| **Profile** (own and public): "Level N — Rank" and progress bar | Frontend: `getLevelProgress(totalXp)` in `ProfileHeader`. |
 | **Friend list** | Frontend: `levelFromXp(friend.totalXp)`. The friends API returns `totalXp`. |
 | **Leaderboard (top 10)** | Backend: `LeaderBoardResource` returns `total_xp` and `level`. Sorted by `total_xp`, guests ignored. |
 | **Waiting room** | Backend: `RoomService::getRoom` computes each registered player's level (guests are level 1). |
@@ -286,7 +286,7 @@ For example, "+10 XP for healing 5 points or more":
 
 ### 7.4 Changing the ranks
 
-Rank labels are defined in [`utils/experience.ts`](../frontend/src/utils/experience.ts) (`getRankLabel`) and, separately, in `XPSummaryCard.tsx`.
+The ranges are defined in `getRankLabel` ([`utils/experience.ts`](../frontend/src/utils/experience.ts)), used by the profile and the end-of-match screen. The names are in `frontend/src/locales/es/common.json` (`experience`).
 
 ### 7.5 Resetting a user's XP
 

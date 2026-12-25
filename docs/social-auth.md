@@ -288,6 +288,7 @@ Callback errors are not returned as JSON but **redirect to the frontend** at `/s
 | `provider_taken` | The social credential belongs to another user, or the user already has an account from that provider. | `VND_ALREADY_LINKED_TO_OTHER` or a unique constraint violation on `social_accounts` (MySQL error `1062`). |
 | `email_unverified` | The provider does not confirm the email is verified. | `VND_EMAIL_NOT_VERIFIED`, when registering with a new social account. |
 | `account_exists` | A user with that email exists and there is no session. | `VND_ACCOUNT_EXISTS`. |
+| `account_suspended` | The account is suspended. | On return from the provider, before signing in. |
 | `email_taken` | The email belongs to another independent account. | `users_email_unique` violation when creating the user (`1062`); only under race conditions or with deleted users. |
 
 [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinkingErrorPage.tsx) shows a message and a code for each case:
@@ -298,6 +299,7 @@ Callback errors are not returned as JSON but **redirect to the frontend** at `/s
 | `provider_taken` | `AUTH-403` | This credential is already assigned to another user. |
 | `email_unverified` | `AUTH-401` | Verify your email with Google or Discord and try again. |
 | `account_exists` | `AUTH-412` | An account with this email exists. Sign in as you did the first time and link from your profile. |
+| `account_suspended` | `AUTH-423` | Your account is suspended. If you think it is a mistake, write to us. |
 | `oauth_failed` | `AUTH-502` | The external provider rejected the request. |
 | other | `SYS-500` | Unexpected error while connecting accounts. |
 
@@ -316,7 +318,7 @@ Every error is logged (`Log::error`) with message, file and line.
 | "Google" / "Discord" buttons on sign-in | `components/ui/Modals/AuthModal/LoginModal.tsx` |
 | Buttons on registration | `components/ui/Modals/AuthModal/RegisterModal.tsx` |
 | Buttons when entering a room without a session | `components/lobby/GuestNameModal.tsx` |
-| Linked account badges in the profile | `components/profile/information/LinkedAccounts.tsx` |
+| Linked accounts, in the **Account** tab of the profile | `components/profile/information/AccountPanel.tsx` |
 | Link, unlink and password modal | `store/profile/profileStoreActions.ts` (`handleProviderClick`, `confirmUnlink`) and `components/profile/information/ProfileModals.tsx` |
 | Flow return: read `?login=success` and load the session | `hooks/useSessionGuard.ts` |
 | Error page | `pages/errors/SocialLinkingErrorPage.tsx` |

@@ -17,7 +17,7 @@
 
 ## Recommended deployment: a single server (Oracle Cloud or VPS)
 
-Use `docker-compose-vps.yml`: it includes automatic HTTPS (Caddy), stores avatars in a volume and only publishes ports 80 and 443. The later sections describe the other compose files.
+Use `docker-compose-vps.yml`: it includes automatic HTTPS (Caddy), a daily database backup and only publishes ports 80 and 443. The later sections describe the other compose files.
 
 <p align="center">
   <img src="docs/assets/home.png" alt="The application once deployed" width="620">
@@ -78,7 +78,7 @@ The `SUPER_ADMIN_*` account is only created when there is no administrator: chan
 sudo docker compose -f docker-compose-vps.yml --env-file .env.vps exec backend php artisan admin:password email@example.com
 ```
 
-`down -v` deletes the database and the avatars: do not use it in production.
+`down -v` deletes the database: do not use it in production.
 
 With `APP_ENV=production`, the backend caches configuration and routes on start-up and does not read the code again. If you change variables, recreate the containers with `up -d` (or restart `backend` if you edited `backend/.env`).
 

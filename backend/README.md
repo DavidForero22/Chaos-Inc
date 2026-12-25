@@ -39,7 +39,7 @@ REST API, real-time event server and background processing for **Chaos Resources
 | `phpredis` extension | Redis client. |
 | `laravel/pint`, `phpunit` | Code style and tests. |
 
-External services: **MySQL 8** and **Redis** ([Valkey](https://valkey.io) 8 in Docker).
+External services: **MySQL 8.4** and **Redis** ([Valkey](https://valkey.io) 8 in Docker).
 
 ---
 
@@ -96,17 +96,22 @@ backend/
 │   ├── Events/               # RoomListUpdated, RoomStateUpdated, GameStarted, GameFinalized
 │   ├── Exceptions/           # RoomException, GameException, UserException
 │   ├── Http/
-│   │   ├── Controllers/      # Auth/, Lobby/, Admin/ and GalleryController
-│   │   ├── Middleware/       # IsAdmin, IsDebugRoom
+│   │   ├── Controllers/      # Auth/, Lobby/, Admin/, GalleryController and ReportController
+│   │   ├── Middleware/       # IsAdmin, IsDebugRoom, EnsureAccountActive, BlockDuringMaintenance,
+│   │   │                     # SerializeRoom, SetLocale
 │   │   ├── Requests/         # FormRequests by domain
 │   │   └── Resources/        # JSON transformers
 │   ├── Jobs/                 # Timers and deferred resolutions
-│   ├── Models/               # User, Game, GameUser, Card, Achievement, Friendship, SocialAccount…
+│   ├── Models/               # User, Game, GameUser, Card, Achievement, Friendship, SocialAccount,
+│   │                         # PlayerReport, Announcement, AdminAction, Setting…
 │   ├── Policies/             # UserPolicy
 │   ├── Providers/            # AppServiceProvider (rate limiters, Socialite)
 │   ├── Services/
-│   │   ├── Admin/            # UserService, GameService, RoomService, AnalyticsService
-│   │   ├── Auth/             # AuthService, SocialAuthService, FriendshipService, TokenService
+│   │   ├── GalleryService.php
+│   │   ├── Admin/            # User, Game, Room, Analytics, Dashboard, ContentStats, Moderation,
+│   │   │                     # Report, Announcement, Audit, Export and System (all *Service)
+│   │   ├── Auth/             # AuthService, SocialAuthService, FriendshipService, TokenService,
+│   │   │                     # AccountAnonymizer
 │   │   ├── Lobby/            # LiveRoomService
 │   │   └── Game/
 │   │       ├── LiveGameService.php   # Match start and state view (/sync)
@@ -114,11 +119,12 @@ backend/
 │   │       ├── Actions/              # GameActionService, GameReactionService, CardEffectService
 │   │       ├── Engine/               # Turn, Deck, Combat, CardValidation, PlayerHand, Experience, Achievement
 │   │       └── Status/               # Disconnection, Reconnection, GameFinalization
-│   └── Support/              # CardHelper, CastHelper, LiveGameHelper, RoomLogger
+│   └── Support/              # CardHelper, CardTexts, CastHelper, CharacterLook, Festivity, GameLog,
+│                             # LiveGameHelper, RoomKeys, RoomLock, RoomSnapshot, RoomLogger
 ├── bootstrap/app.php         # Routes, middleware (statefulApi, CSRF) and exceptions
 ├── config/                   # Laravel config + config/game/*
 ├── database/                 # migrations/ and seeders/
-├── lang/es/game.php          # Match log messages (Spanish)
+├── lang/es/                  # Server texts in Spanish (log.php: match log)
 ├── routes/                   # api.php, web.php (OAuth), channels.php, console.php
 └── tests/
 ```
@@ -189,6 +195,9 @@ Full commented template in [`.env.example`](.env.example).
 | `game_card_usage` | Card usage per user and match. |
 | `cards`, `user_discovered_cards` | Card catalogue and discovered collection. |
 | `achievements`, `achievement_user` | Achievement catalogue and unlocks. |
+| `player_reports` | Reports between players. |
+| `announcements`, `settings` | Website announcements and settings such as maintenance mode. |
+| `admin_actions` | Log of what each admin does. |
 | `sessions`, `password_reset_tokens`, `personal_access_tokens`, `cache`, `jobs` | Standard Laravel tables. |
 
 ### Redis (ephemeral state)
@@ -224,12 +233,15 @@ Every route hangs from `/api/v1` (except OAuth and `sanctum/csrf-cookie`). Defin
 | **Rooms** | `POST /rooms`, `PUT /rooms/{id}`, `/join`, `/leave`, `/kick`, `/report-disconnect` | Authenticated |
 | **Match** | `/start`, `/sync`, `/action`, `/end-turn`, `/react`, `/react-multi`, `/react-discard`, `/discard`, `/discard-perks`, `/luck-challenge` | Authenticated + game token |
 | **Debug** | `POST /rooms/{id}/debug` | Admin + debug room |
-| **Session and profile** | `GET /me`, `/me/games`, `/me/pieces`, `POST /logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `PUT /users/{user}/look` | Authenticated |
+| **Session and profile** | `GET /me`, `/me/games`, `/me/pieces`, `POST /me/secret-room`, `/logout`, `/logout-all`, `GET/PUT/DELETE /users/{user}`, `PUT /users/{user}/look` | Authenticated |
 | **Social sign-in** | `DELETE /users/{user}/social/{provider}` (plus `/auth/{provider}/…` in `web.php`) | Authenticated |
 | **Friends** | `GET /friends`, `/pending`, `/sent`, `POST /friends/{user}/request\|accept\|reject\|cancel`, `DELETE /friends/{user}` | Authenticated |
 | **Matches and history** | `GET /games`, `/games/{game}`, `/users/{user}/games` | Authenticated |
 | **Gallery** | `GET /gallery` | Authenticated |
-| **Administration** | `GET /analytics`, `POST /users`, `/games`, `/users/{user}/temp-password`, `DELETE /rooms/{id}` | Admin |
+| **Moderation** | `POST /reports` (report a player) | Authenticated (10 / minute) |
+| **Announcements** | `GET /announcements/current` | Public (`api` limit) |
+| **Administration** | `GET /analytics`, `POST /users`, `POST /games`, `POST /users/{user}/temp-password`, `DELETE /rooms/{id}` | Admin |
+| **Control room** (`/admin/…`) | `GET /overview`, `/content`, `/system`, `POST /system/clear-cache`<br>`GET /live-rooms`, `POST /live-rooms/{id}/close`<br>`GET /moderation`, `/users/{user}/dossier`, `POST /users/{user}/approve\|rename\|suspend\|unsuspend`<br>`GET /reports`, `POST /reports/{report}/resolve`<br>`GET/POST /announcements`, `POST /announcements/{announcement}/withdraw`, `/maintenance`<br>`GET /actions`, `/export/users`, `/export/games` | Admin |
 
 Detailed references: [rooms and match](../docs/rooms.md), [friends](../docs/friendships.md), [OAuth](../docs/social-auth.md).
 
@@ -251,6 +263,9 @@ Exceeding them returns `429`.
 - **CORS** restricted to `FRONTEND_URL` and development origins, with credentials.
 - **Three kinds of user:** admin, registered and **guest** (plays, but cannot create rooms or accumulate progress).
 - **Authorisation:** `IsAdmin`, `IsDebugRoom` and `UserPolicy`.
+- **Suspended accounts and closed sessions:** `EnsureAccountActive` cuts access on the next request, on every device.
+- **Maintenance mode:** `BlockDuringMaintenance` answers `503` when creating or joining rooms. Matches in progress continue and admins are not affected.
+- **One move at a time per room:** `SerializeRoom` takes a Redis lock (`RoomLock`). If it cannot get it within 3 s, it answers `409`.
 - **Passwords** are hashed (`bcrypt`), including private room passwords in Redis.
 - **Game token:** UUID per player and room.
 
@@ -282,7 +297,7 @@ All jobs run on the `redis` queue and use **unique tokens** to ignore stale runs
 | `CheckVictoryJob` | Abandonment (12 s) | Closes the match. |
 | `CleanupRoomJob` | Match end (10 s) | Deletes the room keys. |
 
-**Scheduled task**: `purge-guests`, hourly. Anonymises and soft-deletes guests older than 24 hours, keeping match statistics (`php artisan guests:purge`).
+**Scheduled tasks**: `scheduler-heartbeat`, every minute, which tells the control room that the scheduler is running, and `purge-guests`, hourly. Anonymises and soft-deletes guests older than 24 hours, keeping match statistics (`php artisan guests:purge`).
 
 ---
 
@@ -293,8 +308,11 @@ All jobs run on the `redis` queue and use **unique tokens** to ignore stale runs
 | `cards.php` | Card catalogue (17 definitions) with deck `count`. |
 | `perks.php` | Allowed passive keys and names. |
 | `chaotic.php` | Probability and minimum position of chaotic cards. |
+| `achievements.php` | The 45 existing achievements. They must match the frontend's. |
 
 Rule constants in code: max stress (5 Boss / 4 rest), XP (win 100, loss 30, elimination 20, MVP 15; max level 50) and role distribution (`LiveGameHelper`).
+
+Match log sentences are in [`lang/es/log.php`](lang/es/log.php); other server texts are in the remaining `lang/es/` files. `SetLocale` picks the language among `config('app.locales')` (only `es` today).
 
 ---
 
@@ -312,6 +330,8 @@ Rule constants in code: max stress (5 Boss / 4 rest), XP (win 100, loss 30, elim
 | `GameException` | `GAME_ALREADY_STARTED`, `GAME_NOT_STARTED`, `NOT_YOUR_TURN`, `INVALID_TARGET`, `CARD_NOT_IN_HAND`, `INVALID_ACTION`, `CANNOT_SKIP_DURING_ENDING`, `GAME_OVER` |
 | `UserException` | `EMAIL_ALREADY_EXISTS`, `USERNAME_ALREADY_EXISTS`, `INVALID_DATA`, `GENERAL_ERROR` |
 
+Middleware and sign-in use `errorType` instead of `type`: `ACCOUNT_SUSPENDED` (403) and `MAINTENANCE` (503).
+
 `RoomLogger` **only logs in debug rooms**.
 
 ---
@@ -322,11 +342,12 @@ Rule constants in code: max stress (5 Boss / 4 rest), XP (win 100, loss 30, elim
 php artisan migrate --seed          # Migrate and seed
 php artisan migrate:fresh --seed    # Reset the database
 php artisan guests:purge            # Purge expired guests
+php artisan admin:password <email>  # Change an admin's password
 php artisan queue:work              # Process the queue
 php artisan reverb:start --debug    # WebSockets with traces
 php artisan route:list              # List routes
 ./vendor/bin/pint                   # Format code
-php artisan test                    # Run tests (only the examples today)
+php artisan test                    # Run the tests
 ```
 
 ---

@@ -90,6 +90,10 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 | <img src="docs/assets/board.png" alt="Game board" width="420"> | <img src="docs/assets/game-over.png" alt="End of match" width="420"> |
 | **Profile and statistics** | **Admin panel** |
 | <img src="docs/assets/profile.png" alt="Profile and statistics" width="420"> | <img src="docs/assets/admin.png" alt="Admin panel" width="420"> |
+| **Card gallery** | **Dark theme** |
+| <img src="docs/assets/gallery.png" alt="Gallery of discovered cards" width="420"> | <img src="docs/assets/board-dark.png" alt="Game board with the dark theme" width="420"> |
+
+The players in the screenshots are simulated.
 
 ---
 
@@ -102,7 +106,10 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 - **Progression:** experience, levels (up to 50), **45 achievements**, a gallery of collectibles and discovered cards.
 - **Profile and statistics:** match history, performance charts, custom character.
 - **Global leaderboard.**
-- **Admin panel:** management of users, matches and rooms, plus an analytics dashboard.
+- **Control room** (admin): overview, analytics, users, matches, live rooms, name and report moderation, suspensions, announcements, maintenance mode, action log and CSV export.
+- **Light and dark themes,** automatic or chosen by the player, and **seasonal decorations** on five festivities.
+- **Accessibility:** keyboard navigation, visible focus and contrast checked in both themes.
+- **Ready for several languages:** website and server texts live in catalogues. Only Spanish is available today.
 - **Debug rooms** (admins only) with tools to manipulate a match and test the game.
 - **Privacy:** guests are anonymised and archived automatically after 24 hours, keeping the match statistics.
 
@@ -112,11 +119,11 @@ A **"Bureaucratic-Punk"** interface: cardboard textures, notebook paper, ink sta
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 19, TypeScript, Vite, Zustand, React Router, Tailwind CSS 4 + CSS Modules, Axios, Laravel Echo + pusher-js, ECharts |
-| **Backend** | PHP 8.3+ (PHP 8.4 in Docker), Laravel 13, Laravel Sanctum (stateful cookie authentication), Laravel Socialite (Google and Discord), Laravel Reverb (WebSockets), Intervention Image |
-| **Data** | MySQL 8 (users, history, achievements) and Redis/Valkey (live rooms and matches, queues) |
+| **Frontend** | React 19, TypeScript, Vite, Zustand, React Router, Tailwind CSS 4 + CSS Modules, Axios, Laravel Echo + pusher-js, i18next, ECharts |
+| **Backend** | PHP 8.3+ (PHP 8.4 in Docker), Laravel 13, Laravel Sanctum (stateful cookie authentication), Laravel Socialite (Google and Discord), Laravel Reverb (WebSockets) |
+| **Data** | MySQL 8.4 (users, history, achievements) and Redis/Valkey (live rooms and matches, queues) |
 | **Infrastructure** | Docker and Docker Compose, FrankenPHP (Caddy), Nginx (frontend in production), Coolify |
-| **Tooling** | Bun (frontend package manager), Composer, ESLint, Laravel Pint |
+| **Tooling** | Bun (frontend package manager), Composer, ESLint, PHPUnit, Laravel Pint |
 
 ---
 

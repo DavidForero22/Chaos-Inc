@@ -288,6 +288,7 @@ Los errores del *callback* no se devuelven como JSON, sino que **redirigen al fr
 | `provider_taken` | La credencial social ya está asignada a otro usuario, o el usuario ya tiene otra cuenta de ese proveedor. | Excepción `VND_ALREADY_LINKED_TO_OTHER` o violación de una de las restricciones únicas de `social_accounts` (error `1062` de MySQL). |
 | `email_unverified` | El proveedor no confirma que el correo esté verificado. | Excepción `VND_EMAIL_NOT_VERIFIED`, al registrarse con una cuenta social nueva. |
 | `account_exists` | Ya hay un usuario con ese correo y no hay sesión iniciada. | Excepción `VND_ACCOUNT_EXISTS`. |
+| `account_suspended` | La cuenta está suspendida. | Al volver del proveedor, antes de iniciar la sesión. |
 | `email_taken` | El correo ya pertenece a otra cuenta independiente. | Violación de `users_email_unique` al crear el usuario (error `1062`); solo aparece en condiciones de carrera o con usuarios eliminados. |
 
 La página [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinkingErrorPage.tsx) muestra un mensaje y un código para cada caso:
@@ -298,6 +299,7 @@ La página [`SocialLinkingErrorPage`](../frontend/src/pages/errors/SocialLinking
 | `provider_taken` | `AUTH-403` | Esta credencial de acceso ya está asignada a otro usuario. |
 | `email_unverified` | `AUTH-401` | Verifica tu correo en Google o Discord y vuelve a intentarlo. |
 | `account_exists` | `AUTH-412` | Ya existe una cuenta con este correo. Inicia sesión como la primera vez y vincula este método desde tu perfil. |
+| `account_suspended` | `AUTH-423` | Tu cuenta está suspendida. Si crees que es un error, escríbenos desde la sección de contacto. |
 | `oauth_failed` | `AUTH-502` | El proveedor externo ha rechazado la solicitud. Inténtelo de nuevo. |
 | otro | `SYS-500` | Se ha producido un error inesperado al conectar cuentas. |
 
@@ -316,7 +318,7 @@ Todos los errores se registran en el log (`Log::error`) con mensaje, archivo y l
 | Botones «Google» / «Discord» al iniciar sesión | `components/ui/Modals/AuthModal/LoginModal.tsx` |
 | Botones al registrarse | `components/ui/Modals/AuthModal/RegisterModal.tsx` |
 | Botones al entrar a una sala sin sesión | `components/lobby/GuestNameModal.tsx` |
-| Insignias de cuentas vinculadas en el perfil | `components/profile/information/LinkedAccounts.tsx` |
+| Cuentas vinculadas, en la pestaña **Cuenta** del perfil | `components/profile/information/AccountPanel.tsx` |
 | Vincular, desvincular y modal de contraseña | `store/profile/profileStoreActions.ts` (`handleProviderClick`, `confirmUnlink`) y `components/profile/information/ProfileModals.tsx` |
 | Retorno del flujo: leer `?login=success` y cargar la sesión | `hooks/useSessionGuard.ts` |
 | Página de error | `pages/errors/SocialLinkingErrorPage.tsx` |

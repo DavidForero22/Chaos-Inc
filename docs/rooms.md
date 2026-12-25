@@ -520,13 +520,20 @@ Room events use `ShouldBroadcastNow`. `RoomStateUpdated` **does not carry the ma
 ```json
 {
   "roomId": "AB12CD",
+  "log_lines": [ { "key": "dodged", "params": { "player": "Ana", "attacker": "Luis" } } ],
   "log_message": "Ana ha esquivado el ataque de Luis.",
   "card_action": { "card_id": 1, "source": "12", "target": "7" },
   "achievement_notifications": [ { "playerId": "12", "achievementId": "ach_luck" } ],
   "player_drew_extra_card": null,
-  "kicked_player_id": null
+  "kicked_player_id": null,
+  "room_closed": false,
+  "action_id": "0b6f…"
 }
 ```
+
+- `log_lines` carries the log sentences untranslated; each client writes them in its language. `log_message` is the same text already written.
+- `room_closed` means an admin closed the room.
+- `action_id` is the `X-Action-Id` of the move behind the event. Whoever made it already has the board in the response and does not request it again.
 
 ---
 
@@ -584,6 +591,8 @@ Domain errors answer `{ "error": "…", "type": "…" }`.
 | `INVALID_ACTION` | 422 | Not allowed now. |
 | `CANNOT_SKIP_DURING_ENDING` | 422 | Match about to end. |
 
+Operations on the same room run one at a time (`SerializeRoom`): if the room is still busy after 3 s, the answer is `409 INVALID_ACTION`. In maintenance mode, creating or joining a room answers `503` with `errorType: MAINTENANCE`; a suspended account gets `403` with `errorType: ACCOUNT_SUSPENDED`.
+
 Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tries to create a room.
 
 ---
@@ -600,6 +609,7 @@ Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tr
 | Match reconnection and sync | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
 | Match events and disconnection report | `hooks/game/network/useGameSockets.ts` |
 | Leave on tab close | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
+| When to request the board (grouping, own moves, retries) | `store/game/liveSync.ts` |
 | Player actions | `store/game/useGameActions.ts` |
 | Timers and pauses | `hooks/game/core/useGameTimers.ts` |
 

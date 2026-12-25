@@ -250,7 +250,7 @@ Salir de una sala inexistente da `404`; no pertenecer a ella, `409 NOT_IN_ROOM`.
 
 ### 4.7 Eliminar una sala (administración)
 
-`DELETE /rooms/{id}` (solo administrador): borra `player:{id}:room` de todos los miembros, elimina todas las claves `room:{id}*`, la quita de `active_rooms` y emite `RoomListUpdated`.
+`DELETE /rooms/{id}` (solo administrador): borra `player:{id}:room` de todos los miembros, elimina todas las claves `room:{id}*`, la quita de `active_rooms` y emite `RoomListUpdated`. La sala de control usa `POST /admin/live-rooms/{id}/close`, que además avisa a los jugadores con `room_closed`.
 
 ---
 
@@ -559,13 +559,20 @@ El payload de `RoomStateUpdated` **no contiene el estado de la partida**; solo a
 ```json
 {
   "roomId": "AB12CD",
+  "log_lines": [ { "key": "dodged", "params": { "player": "Ana", "attacker": "Luis" } } ],
   "log_message": "Ana ha esquivado el ataque de Luis.",
   "card_action": { "card_id": 1, "source": "12", "target": "7" },
   "achievement_notifications": [ { "playerId": "12", "achievementId": "ach_luck" } ],
   "player_drew_extra_card": null,
-  "kicked_player_id": null
+  "kicked_player_id": null,
+  "room_closed": false,
+  "action_id": "0b6f…"
 }
 ```
+
+- `log_lines` lleva las frases del registro sin traducir; cada cliente las escribe en su idioma. `log_message` es el mismo texto ya escrito.
+- `room_closed` avisa de que la administración ha cerrado la sala.
+- `action_id` es el `X-Action-Id` de la jugada que provocó el aviso. Quien la hizo ya tiene la mesa en su respuesta y no vuelve a pedirla.
 
 ---
 
@@ -623,7 +630,9 @@ Los errores de dominio responden con `{ "error": "…", "type": "…" }`. Los `t
 | `INVALID_ACTION` | 422 | Acción no permitida en el estado actual. |
 | `CANNOT_SKIP_DURING_ENDING` | 422 | No se puede pasar turno con la partida a punto de acabar. |
 
-Otros: `401` con `"Token no autorizado o caducado."` (sin `game_token` válido), `429` (límite de peticiones) y `403` si un invitado intenta crear una sala.
+Las operaciones de una misma sala se atienden de una en una (`SerializeRoom`): si la sala sigue ocupada a los 3 s, la respuesta es `409 INVALID_ACTION`.
+
+Otros: `503` con `errorType: MAINTENANCE` al crear una sala o entrar en ella en modo mantenimiento, `403` con `errorType: ACCOUNT_SUSPENDED` si la cuenta está suspendida, `401` con `"Token no autorizado o caducado."` (sin `game_token` válido), `429` (límite de peticiones) y `403` si un invitado intenta crear una sala.
 
 ---
 
@@ -639,6 +648,7 @@ Otros: `401` con `"Token no autorizado o caducado."` (sin `game_token` válido),
 | Reconexión y sincronización de la partida | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
 | Eventos de la partida y aviso de desconexión | `hooks/game/network/useGameSockets.ts` |
 | Aviso de salida al cerrar la pestaña | `hooks/game/network/useLeaveOnUnload.ts` → `utils/leaveRoom.ts` |
+| Cuándo pedir la mesa (agrupar avisos, jugadas propias, reintentos) | `store/game/liveSync.ts` |
 | Acciones del jugador | `store/game/useGameActions.ts` |
 | Temporizadores y pausas | `hooks/game/core/useGameTimers.ts` |
 

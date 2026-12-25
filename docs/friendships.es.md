@@ -236,21 +236,18 @@ Devuelve el modelo `Friendship` tal cual:
 
 | Responsabilidad | Código del frontend |
 | --- | --- |
-| Estado y llamadas a la API | `store/auth/useFriendsStore.ts` |
-| Acceso al *store* desde componentes | `hooks/auth/useFriends.ts` |
 | Acciones del perfil con avisos (*toasts*) y recargas | `store/profile/profileStoreActions.ts` |
-| Botones «agregar» / «eliminar amigo» y bandeja de solicitudes | `components/profile/information/UserNameAndActions.tsx` |
-| Bandeja con pestañas **entrantes** y **salientes** | `components/profile/information/FriendRequestsModal.tsx` |
-| Lista de amigos del perfil | `components/profile/information/FriendList.tsx` |
+| Pestaña **Amigos**: solicitudes recibidas y enviadas, buscador y lista | `components/profile/information/FriendList.tsx` |
+| Botones «enviar solicitud», «aceptar» y «eliminar» en el perfil de otra persona | `components/profile/information/ProfileHeader.tsx` y `ProfileModals.tsx` |
+| Mis amigos, para saber si quien visito ya lo es | `store/auth/useFriendsStore.ts`, con `hooks/auth/useFriends.ts` |
 | Tipos (`FriendSummary`, `FriendRequest`) | `types/user.ts` |
 
 Comportamiento relevante:
 
-- **Antes de cada operación que modifica datos**, el *store* pide `/sanctum/csrf-cookie` (`getCsrfCookie`).
-- Tras enviar, aceptar, rechazar o eliminar, **se recargan las listas** afectadas (no hay actualización en vivo): enviar recarga enviadas y recibidas; aceptar recarga amigos, recibidas y enviadas; rechazar recarga recibidas; eliminar recarga amigos y enviadas.
-- En el **perfil propio** se cargan las solicitudes recibidas al montar, para mostrar el *badge* con el número de solicitudes pendientes. Las enviadas se cargan al abrir la bandeja.
+- Tras cada acción **se recargan las listas** afectadas (no hay actualización en vivo): enviar, rechazar y cancelar recargan las solicitudes; aceptar recarga las solicitudes y el perfil; eliminar recarga el perfil.
+- En el **perfil propio** se cargan a la vez las solicitudes recibidas y las enviadas. El número de recibidas sale en la pestaña **Amigos**.
 - En el **perfil de otro usuario** se carga la lista de amigos propia para decidir si mostrar «Enviar solicitud» o «Eliminar de amigos».
-- La acción **«Cancelar»** de la pestaña de salientes usa `DELETE /friends/{user}` (`removeFriend`); el endpoint específico `POST /friends/{user}/cancel` existe en la API pero no lo utiliza el cliente actual.
+- **«Cancelar»** una solicitud enviada usa `POST /friends/{user}/cancel` (`cancelRequest`).
 - Los **invitados no participan** en la práctica: su perfil es una vista reducida (`GuestProfileView`) y el perfil público de un invitado no es accesible, por lo que la interfaz no ofrece amistades con ellos. El servidor también las rechaza (`403`).
 
 ---
@@ -261,6 +258,6 @@ Comportamiento relevante:
 
 ## 8. Consideraciones y limitaciones
 
-- **Sin notificaciones ni tiempo real.** Una solicitud nueva no se refleja hasta que el receptor recarga su bandeja o su perfil.
+- **Sin notificaciones ni tiempo real.** Una solicitud nueva no se refleja hasta que el receptor recarga su perfil.
 - **Sin bloqueo de usuarios ni límites** de número de amigos ni de solicitudes; las listas no están paginadas.
 - **Usuarios eliminados.** Al borrar una cuenta (se anonimiza y se archiva con *soft delete*, y lo mismo ocurre con los invitados que caducan) **sus filas de `friendships` se eliminan** (`AccountAnonymizer`), porque el `ON DELETE CASCADE` solo actuaría ante un borrado físico.

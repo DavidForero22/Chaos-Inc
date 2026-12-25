@@ -4,7 +4,7 @@
 
 > Un juego de cartas multijugador en tiempo real para navegador, donde los revólveres son grapadoras, las balas son correos "con copia a todos" y el objetivo es **sobrevivir a la reestructuración**.
 
-**Chaos Resources** traslada la tensión del juego de mesa [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) del Salvaje Oeste a una oficina moderna al borde del colapso. Es una plataforma web completa: cuentas de usuario, invitados, salas en tiempo real, amistades, logros, niveles de experiencia, clasificación y panel de administración.
+**Chaos Resources** traslada la tensión del juego de mesa [Bang!](https://en.wikipedia.org/wiki/Bang!_(card_game)) del Salvaje Oeste a una oficina moderna al borde del colapso. Es una plataforma web completa: cuentas de usuario, invitados, salas en tiempo real, amistades, logros, niveles de experiencia, clasificación, temas claro y oscuro y panel de administración.
 
 El proyecto es el trabajo de fin de curso del ciclo formativo de grado superior de **Desarrollo de Aplicaciones Web**.
 
@@ -90,6 +90,10 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 | <img src="docs/assets/board.png" alt="Tablero de juego" width="420"> | <img src="docs/assets/game-over.png" alt="Fin de partida" width="420"> |
 | **Perfil y estadísticas** | **Panel de administración** |
 | <img src="docs/assets/profile.png" alt="Perfil y estadísticas" width="420"> | <img src="docs/assets/admin.png" alt="Panel de administración" width="420"> |
+| **Galería de cartas** | **Tema oscuro** |
+| <img src="docs/assets/gallery.png" alt="Galería de cartas descubiertas" width="420"> | <img src="docs/assets/board-dark.png" alt="Tablero de juego con el tema oscuro" width="420"> |
+
+Los jugadores de las capturas son simulados.
 
 ---
 
@@ -102,7 +106,10 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 - **Progresión:** experiencia, niveles (hasta el 50), **45 logros**, galería de coleccionables y cartas descubiertas.
 - **Perfil y estadísticas:** historial de partidas, gráficas de rendimiento, personaje personalizable.
 - **Clasificación global** de jugadores.
-- **Panel de administración:** gestión de usuarios, partidas y salas, y dashboard de analíticas.
+- **Sala de control** (administración): resumen, analíticas, usuarios, partidas, salas en vivo, moderación de nombres y denuncias, suspensiones, avisos, modo mantenimiento, registro de acciones y exportación a CSV.
+- **Temas claro y oscuro,** automáticos o a elección del jugador, y **adornos de temporada** en cinco fiestas del año.
+- **Accesibilidad:** navegación con teclado, foco visible y contraste comprobado en los dos temas.
+- **Preparada para varios idiomas:** los textos de la web y del servidor están en catálogos. Hoy solo hay español.
 - **Salas de depuración** (solo administradores) con herramientas para manipular la partida y probar el juego.
 - **Privacidad:** los invitados se anonimizan y archivan automáticamente pasadas 24 horas, conservando las estadísticas de las partidas.
 
@@ -112,11 +119,11 @@ Interfaz **"Bureaucratic-Punk"**: texturas de cartón, papel de libreta, sellos 
 
 | Capa | Tecnologías |
 | --- | --- |
-| **Frontend** | React 19, TypeScript, Vite, Zustand, React Router, Tailwind CSS 4 + CSS Modules, Axios, Laravel Echo + pusher-js, ECharts |
-| **Backend** | PHP 8.3+ (PHP 8.4 en Docker), Laravel 13, Laravel Sanctum (autenticación *stateful* por cookies), Laravel Socialite (Google y Discord), Laravel Reverb (WebSockets), Intervention Image |
-| **Datos** | MySQL 8 (usuarios, historial, logros) y Redis/Valkey (estado de salas y partidas en curso, colas) |
+| **Frontend** | React 19, TypeScript, Vite, Zustand, React Router, Tailwind CSS 4 + CSS Modules, Axios, Laravel Echo + pusher-js, i18next, ECharts |
+| **Backend** | PHP 8.3+ (PHP 8.4 en Docker), Laravel 13, Laravel Sanctum (autenticación *stateful* por cookies), Laravel Socialite (Google y Discord), Laravel Reverb (WebSockets) |
+| **Datos** | MySQL 8.4 (usuarios, historial, logros) y Redis/Valkey (estado de salas y partidas en curso, colas) |
 | **Infraestructura** | Docker y Docker Compose, FrankenPHP (Caddy), Nginx (frontend en producción), Coolify |
-| **Herramientas** | Bun (gestor de paquetes del frontend), Composer, ESLint, Laravel Pint |
+| **Herramientas** | Bun (gestor de paquetes del frontend), Composer, ESLint, PHPUnit, Laravel Pint |
 
 ---
 
@@ -187,6 +194,8 @@ flowchart LR
 ```
 
 En seguridad se revisaron, entre otros puntos, el inicio de sesión social (solo correos verificados y sin vinculación automática de cuentas), los límites de peticiones y el acceso a las herramientas de depuración, y se actualizó a Laravel 13 y MySQL 8.4.
+
+Las mediciones posteriores y los límites que debe cumplir la web están en [`docs/rendimiento.es.md`](docs/rendimiento.es.md).
 
 ---
 
@@ -321,3 +330,8 @@ La documentación técnica detallada vive fuera de este README:
 | [`docs/achievements.md`](docs/achievements.es.md) | **Logros:** catálogo, cuándo se evalúan, notificaciones y guía para crear logros nuevos. |
 | [`docs/levels.md`](docs/levels.es.md) | **Niveles y experiencia:** cómo se gana XP, la curva de niveles y cómo modificar el sistema. |
 | [`DEPLOYMENT.md`](DEPLOYMENT.es.md) | Guía de despliegue en producción. |
+| [`docs/rendimiento.es.md`](docs/rendimiento.es.md) | Mediciones, límites de peso y tiempos, y cómo medirlos. |
+| [`docs/seo.es.md`](docs/seo.es.md) | Buscadores, enlaces compartidos y cómo añadir una página. |
+| [`docs/plan-temas.md`](docs/plan-temas.md) | Diseño de los temas claro y oscuro. |
+| [`docs/licencias.es.md`](docs/licencias.es.md) | Autoría y licencia de imágenes, fuentes y sonidos. |
+| [`docs/known-issues.md`](docs/known-issues.md) y [`docs/pendientes.md`](docs/pendientes.md) | Fallos conocidos y tareas pendientes. |

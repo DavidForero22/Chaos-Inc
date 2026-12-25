@@ -235,21 +235,18 @@ The `Friendship` model is returned as is:
 
 | Responsibility | Frontend code |
 | --- | --- |
-| State and API calls | `store/auth/useFriendsStore.ts` |
-| Store access from components | `hooks/auth/useFriends.ts` |
 | Profile actions with toasts and reloads | `store/profile/profileStoreActions.ts` |
-| "Add" / "remove friend" buttons and request inbox | `components/profile/information/UserNameAndActions.tsx` |
-| Inbox with **incoming** and **outgoing** tabs | `components/profile/information/FriendRequestsModal.tsx` |
-| Friend list in the profile | `components/profile/information/FriendList.tsx` |
+| **Friends** tab: received and sent requests, search and list | `components/profile/information/FriendList.tsx` |
+| "Send request", "accept" and "remove" buttons on someone else's profile | `components/profile/information/ProfileHeader.tsx` and `ProfileModals.tsx` |
+| My friends, to know whether the person I visit already is one | `store/auth/useFriendsStore.ts`, through `hooks/auth/useFriends.ts` |
 | Types (`FriendSummary`, `FriendRequest`) | `types/user.ts` |
 
 Relevant behaviour:
 
-- **Before every write operation** the store requests `/sanctum/csrf-cookie` (`getCsrfCookie`).
-- After sending, accepting, rejecting or removing, the affected lists are **reloaded** (no live updates): sending reloads sent and received; accepting reloads friends, received and sent; rejecting reloads received; removing reloads friends and sent.
-- On **your own profile**, received requests are loaded on mount to show the badge with the pending count. Sent ones load when the inbox opens.
+- After each action the affected lists are **reloaded** (no live updates): sending, rejecting and cancelling reload the requests; accepting reloads the requests and the profile; removing reloads the profile.
+- On **your own profile**, received and sent requests load together. The number of received ones is shown on the **Friends** tab.
 - On **another user's profile**, your own friend list is loaded to decide between "Send request" and "Remove friend".
-- The **"Cancel"** action in the outgoing tab uses `DELETE /friends/{user}` (`removeFriend`); the specific `POST /friends/{user}/cancel` endpoint exists in the API but the current client does not use it.
+- **"Cancel"** on a sent request uses `POST /friends/{user}/cancel` (`cancelRequest`).
 - **Guests do not take part** in practice: their profile is a reduced view (`GuestProfileView`) and a guest's public profile is not accessible, so the interface offers no friendships with them. The server rejects them too (`403`).
 
 <p align="center">
