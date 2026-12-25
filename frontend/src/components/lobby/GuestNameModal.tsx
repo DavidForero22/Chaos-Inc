@@ -49,9 +49,8 @@ export default function GuestNameModal({
 			);
 
 			onSuccess();
-		} catch (err) {
-			console.error(err);
-			setError("Error al conectar con el servidor.");
+		} catch (err: any) {
+			setError(err.response?.data?.message || err.response?.data?.error || "No hemos podido entrar. Vuelve a intentarlo.");
 		} finally {
 			setLoading(false);
 		}
@@ -119,6 +118,7 @@ export default function GuestNameModal({
 							aria-required="true"
 							aria-describedby="guest-hint"
 							autoFocus
+							minLength={2}
 							maxLength={15}
 						/>
 						<p id="guest-hint" className={styles.hint}>

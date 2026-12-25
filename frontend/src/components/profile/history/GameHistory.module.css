@@ -10,7 +10,11 @@
 	color: var(--ar-tinta-2);
 	text-align: center;
 	padding: 2rem;
-	border: 2px dashed #b9a97f;
+	border: 2px dashed var(--ar-hilo);
+}
+
+.emptyHistory a {
+	margin-top: 14px;
 }
 
 /* --- Filtros y orden --- */
@@ -90,7 +94,7 @@
 
 .gameList {
 	border: 2px solid var(--ar-tinta);
-	background-color: #fbfaf5;
+	background-color: var(--ar-ficha);
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
@@ -101,7 +105,7 @@
 	font: 700 0.7rem var(--ar-maquina);
 	text-transform: uppercase;
 	background-color: var(--ar-tinta);
-	color: #fcf9f2;
+	color: var(--ar-ficha);
 	letter-spacing: 1px;
 }
 

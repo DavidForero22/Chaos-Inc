@@ -5,10 +5,14 @@ import { logWithTime } from "../../utils/logger";
 import { useGameStore } from "./useGameStore";
 import { postAction } from "./liveSync";
 import { useRoomStore } from "../room/useRoomStore";
+import { useToastStore } from "../ui/useToastStore";
 
 /** Motivo que da el servidor: las reglas del juego lo envían en `error` y las validaciones en `message` */
 const errorText = (error: any, fallback: string): string =>
 	error.response?.data?.error || error.response?.data?.message || fallback;
+
+const showError = (error: any, fallback: string) =>
+	useToastStore.getState().showToast(errorText(error, fallback), "danger");
 
 interface GameActionsState {
 	// --- Estado ---
@@ -70,7 +74,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				error.response,
 				"error",
 			);
-			alert(errorText(error, "Error al jugar la carta."));
+			showError(error, "No hemos podido jugar la carta.");
 			return false;
 		}
 	},
@@ -98,7 +102,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				error.response,
 				"error",
 			);
-			alert(errorText(error, "Error al reaccionar al ataque."));
+			showError(error, "No hemos podido responder al ataque.");
 			return false;
 		}
 	},
@@ -129,7 +133,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 				"useGameActions.ts::reactToMultiAttack() - Error al reaccionar al ataque masivo. ",
 				error.response,
 			);
-			alert(errorText(error, "Error al reaccionar al ataque masivo."));
+			showError(error, "No hemos podido responder al ataque.");
 			return false;
 		}
 	},
@@ -151,6 +155,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error) {
 			set({ isActionLocked: false });
+			showError(error, "No hemos podido terminar el turno. Vuelve a intentarlo.");
 		}
 	},
 
@@ -173,7 +178,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error: any) {
 			set({ isActionLocked: false });
-			alert(errorText(error, "Error al descartar cartas."));
+			showError(error, "No hemos podido descartar las cartas.");
 		}
 	},
 
@@ -196,7 +201,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error: any) {
 			set({ isActionLocked: false });
-			alert(errorText(error, "Error al descartar el equipamiento."));
+			showError(error, "No hemos podido descartar el equipamiento.");
 		}
 	},
 
@@ -219,7 +224,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 			set({ isActionLocked: false });
 		} catch (error) {
 			set({ isActionLocked: false });
-			console.error("Error al descartar por sabotaje:", error);
+			showError(error, "No hemos podido descartar la carta. Vuelve a intentarlo.");
 		}
 	},
 }));

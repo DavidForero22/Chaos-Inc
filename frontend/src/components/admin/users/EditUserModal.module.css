@@ -358,7 +358,7 @@
 
 /* Bloqueado: apagado, como en el perfil */
 .locked {
-	color: #565c60;
+	color: var(--ar-tinta-2);
 }
 
 .locked .photo {
@@ -552,7 +552,7 @@
 .warning {
 	margin: 12px 0 0;
 	padding: 9px 12px;
-	background: #fbeceb;
+	background: var(--ar-aviso);
 	color: var(--ar-sello);
 	font-weight: 600;
 }

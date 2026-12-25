@@ -274,7 +274,7 @@
 .face {
 	width: 36px;
 	height: 36px;
-	background: #a9c0c6;
+	background: var(--ar-cristal);
 }
 
 .player {

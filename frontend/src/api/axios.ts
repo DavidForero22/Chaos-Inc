@@ -65,6 +65,10 @@ api.interceptors.response.use(
 		const status = error.response?.status;
 		const url = error.config?.url ?? "";
 
+		// Los textos genéricos de Laravel vienen en inglés: sin ellos se usa el aviso de cada pantalla
+		if (status === 429) error.response.data = { message: "Demasiados intentos. Espera un momento y vuelve a probar." };
+		else if (status >= 500 && error.response.data?.message === "Server Error") delete error.response.data.message;
+
 		const errorType = error.response?.data?.errorType;
 
 		// ─── CUENTA SUSPENDIDA: el servidor ya ha cerrado la sesión ───
@@ -93,7 +97,7 @@ api.interceptors.response.use(
 				"warn",
 			);
 			if (!(error.config as any)?.quietRateLimit) {
-				alert("¡Vas muy rápido! Por favor, espera un momento.");
+				useToastStore.getState().showToast("Vas muy rápido. Espera un momento.", "warn");
 			}
 			return Promise.reject(error);
 		}

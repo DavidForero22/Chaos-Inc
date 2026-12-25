@@ -25,7 +25,7 @@
 	max-width: none;
 	margin: calc(-8 * var(--u)) 0 0 calc(-4 * var(--u));
 	border: calc(3 * var(--u)) solid var(--negro);
-	background: #a9c0c6;
+	background: var(--ar-cristal);
 }
 
 .who {

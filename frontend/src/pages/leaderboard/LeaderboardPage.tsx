@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useLeaderboard } from "../../hooks/leaderboard/useLeaderboard";
 import { Character } from "../../components/character/Character";
+import LoadError from "../../components/ui/LoadError";
 import PageTitle from "../../components/ui/PageTitle";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import {
@@ -16,7 +17,7 @@ const formatXp = (xp: number) =>
 
 // ─── PÁGINA PRINCIPAL ───
 export default function LeaderboardPage() {
-	const { users, isLoading } = useLeaderboard();
+	const { users, isLoading, loadFailed, retry } = useLeaderboard();
 	const myId = useAuthStore((state) => state.id);
 
 	return (
@@ -40,6 +41,8 @@ export default function LeaderboardPage() {
 							<SkeletonRows rows={8} avatar cols={3} />
 						</div>
 					</SkeletonRegion>
+				) : loadFailed ? (
+					<LoadError title="No podemos cargar la clasificación" onRetry={retry} />
 				) : users.length === 0 ? (
 					<p className={styles.empty}>
 						Aún no hay expedientes registrados en la base de datos.

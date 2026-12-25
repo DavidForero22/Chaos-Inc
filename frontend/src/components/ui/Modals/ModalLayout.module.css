@@ -245,6 +245,27 @@
 	outline-offset: 1px;
 }
 
+.input[aria-invalid="true"] {
+	border-color: var(--ar-sello);
+}
+
+.fieldError {
+	margin-top: 5px;
+	color: var(--ar-sello);
+	font-size: 0.88rem;
+	font-weight: 600;
+}
+
+.success {
+	margin-bottom: 12px;
+	padding: 8px 10px;
+	border-left: 4px solid var(--ar-beca);
+	background: #eaf3e4;
+	color: var(--ar-beca);
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
 .hint {
 	margin-top: 5px;
 	font-size: 0.85rem;
@@ -268,7 +289,7 @@
 	margin-top: 12px;
 	padding: 8px 10px;
 	border-left: 4px solid var(--ar-sello);
-	background: #fbeceb;
+	background: var(--ar-aviso);
 	color: var(--ar-sello);
 	font-size: 0.88rem;
 	font-weight: 600;
@@ -334,7 +355,7 @@
 }
 
 .btnDanger {
-	background: linear-gradient(#c22b22, #8e1a14);
+	background: linear-gradient(var(--ar-boli-rojo), #8e1a14);
 	box-shadow:
 		0 3px 0 #5a0f0b,
 		0 6px 10px -4px rgba(0, 0, 0, 0.45),
@@ -415,8 +436,8 @@
 }
 
 .btnGoogle:hover {
-	background: #fbeceb;
-	color: #b3261e;
+	background: var(--ar-aviso);
+	color: var(--ar-sello);
 }
 
 .btnDiscord:hover {

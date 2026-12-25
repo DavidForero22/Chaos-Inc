@@ -103,7 +103,7 @@
 }
 
 .pageCounter {
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	font-size: 1rem;
 	color: #d4c4a8;
 	min-width: 60px;
@@ -112,7 +112,7 @@
 
 .closeBtn:focus-visible,
 .pageBtn:focus-visible {
-	outline: 3px solid #fff35c;
+	outline: 3px solid var(--ar-marca);
 	outline-offset: 2px;
 }
 

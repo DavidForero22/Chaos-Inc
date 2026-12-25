@@ -1,5 +1,7 @@
 // src/components/profile/GameHistory.tsx
 import { useState, useRef, useCallback, useMemo } from "react";
+import { Link } from "react-router-dom";
+import { useProfileStore } from "../../../store/profile/useProfileStore";
 import { ROLE_LABELS } from "../../../data/game/roles";
 import type { GameRecord } from "../../../types/api";
 import styles from "./GameHistory.module.css";
@@ -24,6 +26,7 @@ const RESULT_FILTERS: { id: ResultFilter; label: string }[] = [
 ];
 
 export default function GameHistory({ games, user }: GameHistoryProps) {
+	const notMyProfile = useProfileStore((s) => s.notMyProfile);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [expandedGameId, setExpandedGameId] = useState<number | string | null>(
 		null,
@@ -190,11 +193,18 @@ export default function GameHistory({ games, user }: GameHistoryProps) {
 				role="group"
 			>
 				{filteredGames.length === 0 ? (
-					<p className={styles.emptyHistory} role="status" aria-live="polite">
-						{games.length === 0
-							? "Todavía no hay partidas registradas."
-							: "Ninguna partida coincide con los filtros."}
-					</p>
+					<div className={styles.emptyHistory} role="status" aria-live="polite">
+						<p>
+							{games.length === 0
+								? "Todavía no hay partidas registradas."
+								: "Ninguna partida coincide con los filtros."}
+						</p>
+						{games.length === 0 && !notMyProfile && (
+							<Link to="/rooms" className="ar-btn ar-btn--sm">
+								Buscar una sala
+							</Link>
+						)}
+					</div>
 				) : (
 					<>
 						<div className={styles.gameList}>

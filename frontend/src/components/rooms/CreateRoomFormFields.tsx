@@ -18,6 +18,8 @@ interface CreateRoomFormFieldsProps {
 	isAdmin: boolean;
 	isEditing: boolean;
 	originalIsPrivate: boolean;
+	/** Errores de validación del servidor, por campo */
+	fieldErrors?: Record<string, string[]>;
 }
 
 export default function CreateRoomFormFields({
@@ -26,7 +28,15 @@ export default function CreateRoomFormFields({
 	isAdmin,
 	isEditing,
 	originalIsPrivate,
+	fieldErrors = {},
 }: CreateRoomFormFieldsProps) {
+	const errorOf = (field: "name" | "password") =>
+		fieldErrors[field] && (
+			<p id={`room-${field}-error`} className={styles.fieldError} role="alert">
+				{fieldErrors[field][0]}
+			</p>
+		);
+
 	return (
 		<>
 			{/* Campo 1: Nombre */}
@@ -50,7 +60,10 @@ export default function CreateRoomFormFields({
 						autoFocus
 						value={formData.name}
 						onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+						aria-invalid={!!fieldErrors.name}
+						aria-describedby="room-name-error"
 					/>
+					{errorOf("name")}
 				</div>
 			</div>
 
@@ -157,7 +170,10 @@ export default function CreateRoomFormFields({
 									setFormData({ ...formData, password: e.target.value })
 								}
 								aria-label="Contraseña de la sala"
+								aria-invalid={!!fieldErrors.password}
+								aria-describedby="room-password-error"
 							/>
+							{errorOf("password")}
 							<p className={styles.hint}>Mínimo 8 caracteres.</p>
 						</div>
 					)}

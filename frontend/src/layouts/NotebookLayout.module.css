@@ -12,7 +12,7 @@
 
 	--nb-tab-home: #cbbe34;
 	--nb-tab-home-text: #393e42;
-	--nb-tab-rooms: #2b5c61;
+	--nb-tab-rooms: var(--ar-teal);
 	--nb-tab-rooms-text: #d2d4d1;
 	--nb-tab-know: #999184;
 	--nb-tab-know-text: #393e42;
@@ -234,7 +234,7 @@
 }
 
 .authBtn {
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	font-size: 0.7rem;
 	font-weight: bold;
 	letter-spacing: 0.5px;
@@ -267,7 +267,7 @@
 	margin-top: 3rem;
 	text-align: center;
 	color: rgba(210, 212, 209, 0.45);
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	font-size: 0.78rem;
 	font-weight: bold;
 	text-transform: uppercase;

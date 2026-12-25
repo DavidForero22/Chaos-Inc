@@ -150,7 +150,24 @@
 	text-align: center;
 	font-size: 0.9rem;
 	color: var(--ar-tinta-2);
-	border: 2px dashed #b9a97f;
+	border: 2px dashed var(--ar-hilo);
+}
+
+.empty a {
+	margin-top: 14px;
+}
+
+.failed {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	margin-bottom: 18px;
+	padding: 12px 14px;
+	border-left: 4px solid var(--ar-sello);
+	background: var(--ar-aviso);
+	color: var(--ar-sello);
+	font-weight: 600;
 }
 
 /* --- Lista --- */
@@ -169,7 +186,7 @@
 	gap: 12px;
 	min-height: 62px;
 	padding: 8px;
-	background: #fbfaf5;
+	background: var(--ar-ficha);
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
@@ -180,7 +197,7 @@
 	width: 46px;
 	height: 46px;
 	overflow: hidden;
-	background: #a9c0c6;
+	background: var(--ar-cristal);
 }
 
 .avatarSm {

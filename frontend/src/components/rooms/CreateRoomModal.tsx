@@ -23,6 +23,7 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
+	const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 	const [formData, setFormData] = useState({
 		name: "",
 		is_private: false,
@@ -36,6 +37,7 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 	const handleCreateRoom = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError("");
+		setFieldErrors({});
 		setIsLoading(true);
 		try {
 			const response = await api.post("/rooms", formData);
@@ -60,7 +62,11 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 			onClose();
 			navigate("/rooms");
 		} catch (err: any) {
-			console.log(err.response);
+			// Los de nombre y contraseña salen en su campo; el resto, abajo
+			const errors = err.response?.data?.errors ?? {};
+			setFieldErrors(errors);
+			if (errors.name || errors.password) return;
+
 			const errorMessage =
 				err.response?.data?.message ||
 				err.response?.data?.error ||
@@ -87,6 +93,7 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 				isAdmin={isAdmin}
 				isEditing={false}
 				originalIsPrivate={false}
+				fieldErrors={fieldErrors}
 			/>
 
 			{error && (

@@ -129,7 +129,7 @@
 	grid-area: stage;
 	min-height: 0;
 	padding-top: 6px;
-	background: linear-gradient(#a9c0c6 80%, #14100f 80%, #14100f calc(80% + 3px), #5f7378 calc(80% + 3px));
+	background: linear-gradient(var(--ar-cristal) 80%, #14100f 80%, #14100f calc(80% + 3px), #5f7378 calc(80% + 3px));
 }
 
 .figure {
@@ -386,7 +386,7 @@
 	height: 112px;
 	margin-bottom: 8px;
 	border-radius: 4px;
-	background: #a9c0c6;
+	background: var(--ar-cristal);
 }
 
 .compare figure:first-child svg {

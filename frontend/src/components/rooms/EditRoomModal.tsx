@@ -18,6 +18,7 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
+	const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
 	const [formData, setFormData] = useState({
 		name: room.name,
@@ -32,11 +33,17 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 	const handleUpdateRoom = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setError("");
+		setFieldErrors({});
 		setIsLoading(true);
 		try {
 			await api.put(`/rooms/${room.room_id}`, formData);
 			onClose();
 		} catch (err: any) {
+			// Los de nombre y contraseña salen en su campo; el resto, abajo
+			const errors = err.response?.data?.errors ?? {};
+			setFieldErrors(errors);
+			if (errors.name || errors.password) return;
+
 			const errorMessage =
 				err.response?.data?.message ||
 				err.response?.data?.error ||
@@ -63,6 +70,7 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 				isAdmin={isAdmin}
 				isEditing={true}
 				originalIsPrivate={room.is_private}
+				fieldErrors={fieldErrors}
 			/>
 
 			{error && (

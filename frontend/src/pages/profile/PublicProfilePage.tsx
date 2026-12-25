@@ -9,6 +9,9 @@ import GuestProfileView from "../../components/profile/GuestProfileView";
 import GuestNotAvailableView from "../../components/profile/GuestNotAvailableView";
 import AccountRequiredPage from "../errors/AccountRequiredPage";
 import api from "../../api/axios";
+import LoadError from "../../components/ui/LoadError";
+import PageTitle from "../../components/ui/PageTitle";
+import { useToastStore } from "../../store/ui/useToastStore";
 import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
 import { ProfileProvider } from "../../store/profile/useProfileStore";
 import { useCallback, useEffect, useState } from "react";
@@ -34,9 +37,12 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 		games,
 		profileUser,
 		loading,
+		loadFailed,
+		refreshUserData,
 		pendingReceived,
 		pendingSent,
 		friendsLoading,
+		friendsFailed,
 	} = useUserProfileData(userId, refreshKey);
 
 	const { friends: myFriends, fetchFriends } = useFriends();
@@ -93,6 +99,15 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 		);
 	}
 
+	if (loadFailed) {
+		return (
+			<div className="pb-6">
+				<PageTitle title="Perfil" />
+				<LoadError title="No podemos cargar este perfil" onRetry={refreshUserData} />
+			</div>
+		);
+	}
+
 	// Si el perfil cargado es de un invitado y no soy yo
 	if (profileUser?.isGuest && !isMe) {
 		return <GuestNotAvailableView username={profileUser.username} />;
@@ -105,7 +120,9 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 			logout();
 			navigate("/");
 		} catch (e: any) {
-			alert(e.response?.data?.message || "Error al eliminar la cuenta.");
+			useToastStore
+				.getState()
+				.showToast(e.response?.data?.message || "No hemos podido borrar tu cuenta.", "danger");
 		}
 	};
 
@@ -124,6 +141,7 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 				pendingReceived={pendingReceived}
 				pendingSent={pendingSent}
 				friendsLoading={friendsLoading}
+				friendsFailed={friendsFailed}
 				myFriends={myFriends}
 				onLogout={isMe ? handleLogout : undefined}
 				onDeleteAccount={isMe ? handleDeleteAccount : undefined}

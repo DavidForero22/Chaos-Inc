@@ -12,6 +12,8 @@ interface LoginModalProps {
 	onSwitchToRegister?: () => void;
 	onSuccess?: () => void; // Para auto-unirse a la sala
 	isGuestFlow?: boolean; // Para saber de dónde viene el user
+	/** Correo de la cuenta que se acaba de crear */
+	registeredEmail?: string;
 }
 
 const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -21,10 +23,11 @@ export default function LoginModal({
 	onSwitchToRegister,
 	onSuccess,
 	isGuestFlow = false,
+	registeredEmail,
 }: LoginModalProps) {
 	const { login, isLoading, error, clearError } = useAuth();
 	const [credentials, setCredentials] = useState({
-		email: "",
+		email: registeredEmail ?? "",
 		password: "",
 		remember: false,
 	});
@@ -71,6 +74,12 @@ export default function LoginModal({
 				)
 			}
 		>
+			{registeredEmail && (
+				<p className={styles.success} role="status">
+					Cuenta creada. Escribe tu contraseña para entrar.
+				</p>
+			)}
+
 			{/* Campo: Correo */}
 			<div className={styles.fieldRow}>
 				<span className={styles.annexNum} aria-hidden="true">
@@ -90,7 +99,7 @@ export default function LoginModal({
 						autoComplete="username"
 						placeholder="Tu correo..."
 						required
-						autoFocus
+						autoFocus={!registeredEmail}
 						value={credentials.email}
 						onChange={(e) =>
 							setCredentials((prev) => ({ ...prev, email: e.target.value }))
@@ -112,6 +121,7 @@ export default function LoginModal({
 					<input
 						className={styles.input}
 						id="login-password"
+						autoFocus={!!registeredEmail}
 						type="password"
 						autoComplete="current-password"
 						placeholder="••••••••"

@@ -1,18 +1,26 @@
 // Accesibilidad comprobada: SI
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../../../hooks/auth/useAuth.ts";
 import ModalLayout from "../ModalLayout.tsx";
+import LoginModal from "./LoginModal.tsx";
 import styles from "../ModalLayout.module.css";
 import LegalConsent from "../../LegalConsent.tsx";
 import { GoogleIcon, DiscordIcon } from "../../AuthIcons.tsx";
 
 const BACKEND_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
+const FIELD_IDS: Record<string, string> = {
+	username: "register-username",
+	email: "register-email",
+	password: "register-password",
+	confirmPassword: "register-confirm-password",
+};
+
 interface RegisterModalProps {
 	onClose: () => void;
 	onSwitchToLogin?: () => void;
-	onSuccess?: () => void; // Para auto-unirse a la sala al terminar
+	onSuccess?: () => void; // Para auto-unirse a la sala cuando ya haya entrado con la cuenta nueva
 	isGuestFlow?: boolean; // Para identificar si venimos de invitado
 }
 
@@ -22,7 +30,15 @@ export default function RegisterModal({
 	onSuccess,
 	isGuestFlow = false,
 }: RegisterModalProps) {
-	const { register, isLoading, error, clearError } = useAuth();
+	const { register, isLoading, error, fieldErrors, clearError } = useAuth();
+	/** Cuenta recién creada: se pasa a «Acceso» con su correo ya puesto */
+	const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+
+	// Al primer campo con error, que es donde hay que corregir
+	useEffect(() => {
+		const field = Object.keys(FIELD_IDS).find((name) => fieldErrors[name]);
+		if (field) document.getElementById(FIELD_IDS[field])?.focus();
+	}, [fieldErrors]);
 	const [form, setForm] = useState({
 		username: "",
 		email: "",
@@ -37,21 +53,7 @@ export default function RegisterModal({
 		if (!ok) return;
 
 		clearError();
-
-		// Si viene del flujo de invitado, auto-unirse a la sala
-		if (onSuccess) {
-			onSuccess();
-			return;
-		}
-
-		// Si existe callback, abrir modal de login (comportamiento normal sin invitado)
-		if (onSwitchToLogin) {
-			onSwitchToLogin();
-			return;
-		}
-
-		// Fallback por si no se pasa callback
-		onClose();
+		setRegisteredEmail(form.email);
 	};
 
 	const handleSocialLogin = (provider: "google" | "discord") => {
@@ -59,6 +61,24 @@ export default function RegisterModal({
 		const currentPath = encodeURIComponent(window.location.pathname);
 		window.location.href = `${BACKEND_URL}/auth/${provider}/redirect?return_to=${currentPath}`;
 	};
+
+	if (registeredEmail) {
+		return (
+			<LoginModal
+				registeredEmail={registeredEmail}
+				onClose={onClose}
+				onSuccess={onSuccess}
+				isGuestFlow={isGuestFlow}
+			/>
+		);
+	}
+
+	const errorOf = (field: string) =>
+		fieldErrors[field] && (
+			<p id={`${FIELD_IDS[field]}-error`} className={styles.fieldError} role="alert">
+				{fieldErrors[field][0]}
+			</p>
+		);
 
 	return (
 		<ModalLayout
@@ -114,8 +134,10 @@ export default function RegisterModal({
 							setForm((prev) => ({ ...prev, username: e.target.value }))
 						}
 						aria-required="true"
-						aria-describedby="username-hint"
+						aria-invalid={!!fieldErrors.username}
+						aria-describedby="register-username-error username-hint"
 					/>
+					{errorOf("username")}
 					<p id="username-hint" className={styles.hint}>
 						3-30 caracteres.
 					</p>
@@ -145,7 +167,10 @@ export default function RegisterModal({
 							setForm((prev) => ({ ...prev, email: e.target.value }))
 						}
 						aria-required="true"
+						aria-invalid={!!fieldErrors.email}
+						aria-describedby="register-email-error"
 					/>
+					{errorOf("email")}
 				</div>
 			</div>
 
@@ -172,8 +197,10 @@ export default function RegisterModal({
 							setForm((prev) => ({ ...prev, password: e.target.value }))
 						}
 						aria-required="true"
-						aria-describedby="password-hint"
+						aria-invalid={!!fieldErrors.password}
+						aria-describedby="register-password-error password-hint"
 					/>
+					{errorOf("password")}
 					<p id="password-hint" className={styles.hint}>
 						Mínimo 8 caracteres.
 					</p>
@@ -203,7 +230,10 @@ export default function RegisterModal({
 							setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
 						}
 						aria-required="true"
+						aria-invalid={!!fieldErrors.confirmPassword}
+						aria-describedby="register-confirm-password-error"
 					/>
+					{errorOf("confirmPassword")}
 				</div>
 			</div>
 

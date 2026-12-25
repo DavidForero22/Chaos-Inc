@@ -111,10 +111,11 @@ export const createProfileActions = (
 				pendingReceived: receivedRes.data.data ?? [],
 				pendingSent: sentRes.data.data ?? [],
 				friendsLoading: false,
+				friendsFailed: false,
 			});
 		} catch (error) {
 			console.error("Error loading friend requests:", error);
-			set({ friendsLoading: false });
+			set({ friendsLoading: false, friendsFailed: true });
 		}
 	},
 

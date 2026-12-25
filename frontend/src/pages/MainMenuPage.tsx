@@ -81,6 +81,11 @@ export default function MainMenuPage() {
 							Leer el manual
 						</NavLink>
 					</div>
+
+					<p className={styles.terms}>
+						Juego de cartas online para 3 a 6 personas. Gratis, sin instalar nada y sin
+						cuenta: puedes entrar como invitado.
+					</p>
 				</div>
 
 				<figure className={styles.photo}>

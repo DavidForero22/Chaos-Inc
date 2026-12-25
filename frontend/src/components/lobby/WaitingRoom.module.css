@@ -5,7 +5,7 @@
 
 .room {
 	--negro: #16140f;
-	--papel: #fffdf6;
+	--papel: var(--ar-ficha);
 	--luz: #f6c62f;
 	--mesa: #a8683a;
 	position: relative;

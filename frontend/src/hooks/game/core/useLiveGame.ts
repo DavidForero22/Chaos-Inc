@@ -1,5 +1,6 @@
 // src/hooks/game/useLiveGame.ts
 
+import { useToastStore } from "../../../store/ui/useToastStore";
 import { useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api/axios.ts";
@@ -87,6 +88,7 @@ export function useLiveGame(roomId: string | undefined) {
 		} catch (error: any) {
 			if (isKickedRef.current) return;
 
+			const { showToast } = useToastStore.getState();
 			const status = error.response?.status;
 			const errorType = error.response?.data?.type;
 
@@ -118,9 +120,9 @@ export function useLiveGame(roomId: string | undefined) {
 
 			if (status === 401 || status === 403) {
 				logWithTime("useLiveGame.ts - Sesión de juego caducada.");
-				alert("Sesión de juego caducada.");
+				showToast("Tu sesión en la partida ha caducado.", "danger");
 			} else {
-				alert("Error al sincronizar la sala.");
+				showToast("Hemos perdido la conexión con la partida.", "danger");
 			}
 
 			isKickedRef.current = true;

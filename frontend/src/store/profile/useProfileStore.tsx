@@ -21,6 +21,7 @@ interface ProfileProviderProps {
 	pendingReceived?: FriendRequest[];
 	pendingSent?: FriendRequest[];
 	friendsLoading?: boolean;
+	friendsFailed?: boolean;
 	myFriends?: FriendSummary[];
 	onLogout?: () => void;
 	onDeleteAccount?: () => void;
@@ -37,6 +38,7 @@ export function ProfileProvider({
 	pendingReceived = [],
 	pendingSent = [],
 	friendsLoading = false,
+	friendsFailed = false,
 	myFriends = [],
 	onLogout,
 	onDeleteAccount,
@@ -60,6 +62,7 @@ export function ProfileProvider({
 			pendingReceived,
 			pendingSent,
 			friendsLoading,
+			friendsFailed,
 			isFriend,
 			activeTab: "achievements",
 			showUnlinkModal: false,
@@ -89,6 +92,7 @@ export function ProfileProvider({
 				pendingReceived,
 				pendingSent,
 				friendsLoading,
+				friendsFailed,
 				isFriend,
 				onLogout,
 				onDeleteAccount,
@@ -104,6 +108,7 @@ export function ProfileProvider({
 		pendingReceived,
 		pendingSent,
 		friendsLoading,
+		friendsFailed,
 		isFriend,
 		onLogout,
 		onDeleteAccount,

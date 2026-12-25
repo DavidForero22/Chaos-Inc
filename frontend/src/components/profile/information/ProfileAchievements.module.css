@@ -1,7 +1,7 @@
 /* Logros: el marco está en honor/HonorFrame */
 
 .inner {
-	background: var(--ar-grano), #fbfaf5;
+	background: var(--ar-grano), var(--ar-ficha);
 	padding: 22px 22px 24px;
 	box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
 }
@@ -102,10 +102,10 @@ button.sticker:focus-visible,
 	cursor: default;
 	background: repeating-linear-gradient(
 		45deg,
-		#eee9dc 0 6px,
+		var(--ar-papel-2) 0 6px,
 		#e4dece 6px 12px
 	);
-	box-shadow: 0 0 0 2px #b9a97f;
+	box-shadow: 0 0 0 2px var(--ar-hilo);
 	font: 700 1.4rem var(--ar-titulo);
 	color: #a79c80;
 }
@@ -171,7 +171,7 @@ button.sticker:focus-visible,
 .progress {
 	margin-top: 14px;
 	padding-top: 14px;
-	border-top: 1px dashed #b9a97f;
+	border-top: 1px dashed var(--ar-hilo);
 }
 
 .progressText {

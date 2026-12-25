@@ -46,7 +46,7 @@
 }
 
 .btnErase {
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	font-size: 0.8rem;
 	color: #dc2626;
 	background: transparent;

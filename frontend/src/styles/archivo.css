@@ -16,6 +16,8 @@
 	--ar-tinta-2: #4f565b;
 	--ar-papel: #f3f1ea;
 	--ar-papel-2: #e9e5da;
+	--ar-ficha: #fbfaf5;
+	--ar-hilo: #b9a97f;
 	--ar-carton: #c79a62;
 	--ar-copia: #f8e9a6;
 	--ar-teal: #1f5a5e;
@@ -24,6 +26,8 @@
 	--ar-boli-rojo: #c4261d;
 	--ar-boli-azul: #1d3f8f;
 	--ar-marca: #fff35c;
+	--ar-cristal: #a9c0c6;
+	--ar-aviso: #fbeceb;
 
 	/* Tinta de cada rol (contraste ≥ 6:1 sobre el papel) */
 	--ar-jefe: #7a5200;

@@ -64,6 +64,8 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 	const notMyProfile = useProfileStore((s) => s.notMyProfile);
 	const pendingReceived = useProfileStore((s) => s.pendingReceived);
 	const pendingSent = useProfileStore((s) => s.pendingSent);
+	const friendsFailed = useProfileStore((s) => s.friendsFailed);
+	const loadFriendRequests = useProfileStore((s) => s.loadFriendRequests);
 	const acceptRequest = useProfileStore((s) => s.acceptRequest);
 	const rejectRequest = useProfileStore((s) => s.rejectRequest);
 	const cancelRequest = useProfileStore((s) => s.cancelRequest);
@@ -141,7 +143,16 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 				Amigos <span className={styles.count}>{friends.length}</span>
 			</h2>
 
-			{!notMyProfile && (
+			{!notMyProfile && friendsFailed && (
+				<div className={styles.failed} role="alert">
+					<p>No podemos cargar tus solicitudes de amistad.</p>
+					<button type="button" className={styles.smallBtn} onClick={loadFriendRequests}>
+						Reintentar
+					</button>
+				</div>
+			)}
+
+			{!notMyProfile && !friendsFailed && (
 				<div className={styles.requests}>
 					<RequestList title="Te han invitado" requests={pendingReceived}>
 						{(request) => (
@@ -180,11 +191,18 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 			)}
 
 			{friends.length === 0 ? (
-				<p className={styles.empty}>
-					{notMyProfile
-						? "Este usuario aún no tiene amigos."
-						: "Aún no tienes amigos. Visita el perfil de otro jugador para enviarle una solicitud."}
-				</p>
+				<div className={styles.empty}>
+					{notMyProfile ? (
+						<p>Este usuario aún no tiene amigos.</p>
+					) : (
+						<>
+							<p>Aún no tienes amigos. Entra en el perfil de otro jugador para enviarle una solicitud.</p>
+							<Link to="/leaderboard" className="ar-btn ar-btn--sm">
+								Ver jugadores
+							</Link>
+						</>
+					)}
+				</div>
 			) : (
 				<>
 					<div className={styles.toolbar}>

@@ -25,7 +25,7 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-	background: #fffdf6;
+	background: var(--ar-ficha);
 	border: 3px solid var(--negro);
 	transition: transform 0.15s;
 }
@@ -63,7 +63,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: 1;
-	background: repeating-linear-gradient(#e4dfd1 0 9px, var(--negro) 9px 11px, transparent 11px 17px);
+	background: repeating-linear-gradient(var(--ar-papel-2) 0 9px, var(--negro) 9px 11px, transparent 11px 17px);
 	transform: translateY(-101%);
 	transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1);
 }

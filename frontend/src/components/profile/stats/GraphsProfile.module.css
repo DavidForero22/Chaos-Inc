@@ -22,31 +22,31 @@
 .statLabel {
 	font-size: 0.78rem;
 	font-weight: 900;
-	color: #555;
+	color: var(--ar-tinta-2);
 	white-space: nowrap;
 }
 
 .statValue {
 	font-size: 1.2rem;
 	font-weight: 900;
-	color: #2b2b2b;
-	font-family: "Courier New", Courier, monospace;
+	color: var(--ar-tinta);
+	font-family: var(--ar-maquina);
 }
 
 .statValueHighlight {
-	color: #1e3a8a;
+	color: var(--ar-boli-azul);
 }
 
 /* --- BOTÓN DE EXPANSIÓN --- */
 .expandBtn {
 	width: 100%;
 	background-color: transparent;
-	border: 2px dashed #2b2b2b;
+	border: 2px dashed var(--ar-tinta);
 	padding: 0.85rem;
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	font-weight: 900;
 	font-size: 0.85rem;
-	color: #2b2b2b;
+	color: var(--ar-tinta);
 	cursor: pointer;
 	transition: all 0.2s ease;
 	text-align: center;
@@ -60,7 +60,7 @@
 }
 
 .expandBtn:hover {
-	background-color: #2b2b2b;
+	background-color: var(--ar-tinta);
 	color: #f4ece1;
 }
 
@@ -117,11 +117,11 @@
 .chartTitle {
 	font-size: 0.7rem;
 	font-weight: 900;
-	color: #545964;
+	color: var(--ar-tinta-2);
 	letter-spacing: 2px;
 	margin: 0 0 0.5rem 0;
 	text-align: center;
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 }
 
 /* ── SIN DATOS ── */
@@ -139,23 +139,23 @@
 .noDataStamp {
 	font-size: 2.5rem;
 	font-weight: 900;
-	color: #545964;
-	border: 4px solid #545964;
+	color: var(--ar-tinta-2);
+	border: 4px solid var(--ar-tinta-2);
 	padding: 0 0.75rem;
 	letter-spacing: 5px;
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 	opacity: 0.4;
 }
 
 .noDataText {
 	font-size: 0.75rem;
 	font-weight: 900;
-	color: #545964;
+	color: var(--ar-tinta-2);
 	text-align: center;
 	letter-spacing: 1px;
 	margin: 0;
 	max-width: 340px;
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 }
 
 .noDataSub {
@@ -163,7 +163,7 @@
 	color: #9ca3af;
 	text-align: center;
 	margin: 0;
-	font-family: "Courier New", Courier, monospace;
+	font-family: var(--ar-maquina);
 }
 
 /* ── RESPONSIVE ── */

@@ -34,7 +34,7 @@
 .head {
 	padding: 6px 48px 6px 12px;
 	border-bottom: 4px solid #12100f;
-	background: #c8281f;
+	background: var(--ar-boli-rojo);
 	color: #fff;
 	font: 700 1.06rem / 1.2 var(--ar-titulo);
 }

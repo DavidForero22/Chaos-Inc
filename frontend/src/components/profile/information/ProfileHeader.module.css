@@ -39,7 +39,7 @@
 	place-items: center;
 	aspect-ratio: 1;
 	overflow: hidden;
-	background: #a9c0c6;
+	background: var(--ar-cristal);
 	transition: filter 0.3s ease;
 }
 

@@ -1,7 +1,7 @@
 /* src/components/profile/GameHistoryRow.module.css */
 
 .gameRecord {
-	border-bottom: 1px solid #2b2b2b;
+	border-bottom: 1px solid var(--ar-tinta);
 }
 .gameRecord:last-child {
 	border-bottom: none;
@@ -46,11 +46,11 @@
 }
 
 .gameRole {
-	color: #2b2b2b;
+	color: var(--ar-tinta);
 }
 
 .gameMeta {
-	color: #555;
+	color: var(--ar-tinta-2);
 }
 
 .expandIcon {

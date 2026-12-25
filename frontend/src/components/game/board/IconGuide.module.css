@@ -7,7 +7,7 @@
 	height: 40px;
 	border: 2px solid #404040;
 	border-radius: 6px;
-	background-color: #2a2a2a;
+	background-color: var(--ar-tinta);
 	color: #a3a3a3;
 	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
 	cursor: pointer;
@@ -15,7 +15,7 @@
 }
 
 .guideButton:hover {
-	border-color: #505050;
+	border-color: var(--ar-tinta-2);
 	background-color: #393e42;
 	color: #eab308;
 }

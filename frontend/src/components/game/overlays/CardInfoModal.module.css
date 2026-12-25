@@ -9,7 +9,7 @@
 }
 
 .attack {
-	--tipo: #b0221b;
+	--tipo: var(--ar-sello);
 }
 
 .heal {

@@ -28,14 +28,19 @@ export function useAuth() {
 	const { id, user, look, isGuest, role, setAuth, logout } = useAuthStore();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
+	/** Errores de validación, por campo */
+	const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-	const clearError = () => setError("");
+	const clearError = () => {
+		setError("");
+		setFieldErrors({});
+	};
 
 	const register = async (input: RegisterInput) => {
 		clearError();
 
 		if (input.password !== input.confirmPassword) {
-			setError("Las contraseñas no coinciden.");
+			setFieldErrors({ confirmPassword: ["Las contraseñas no coinciden."] });
 			return false;
 		}
 
@@ -52,7 +57,9 @@ export function useAuth() {
 
 			return true;
 		} catch (err: any) {
-			setError(err.response?.data?.message || err.response?.data?.error || "Error al registrar la cuenta.");
+			const errors = err.response?.data?.errors;
+			if (errors) setFieldErrors(errors);
+			else setError(err.response?.data?.message || err.response?.data?.error || "No hemos podido crear la cuenta.");
 			return false;
 		} finally {
 			setIsLoading(false);
@@ -122,6 +129,7 @@ export function useAuth() {
 		role,
 		isLoading,
 		error,
+		fieldErrors,
 		clearError,
 		login,
 		register,

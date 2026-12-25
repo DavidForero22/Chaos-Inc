@@ -1,36 +1,36 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLeaderboardStore } from "../../store/leaderboard/useLeaderboardStore";
-import { useToastStore } from "../../store/ui/useToastStore";
 import api from "../../api/axios";
 
 export function useLeaderboard() {
 	const { users, setUsers } = useLeaderboardStore();
 	const [isLoading, setIsLoading] = useState(true);
-	const showToast = useToastStore((state) => state.showToast);
+	const [loadFailed, setLoadFailed] = useState(false);
+
+	const fetchLeaderboard = useCallback(async () => {
+		setIsLoading(true);
+		setLoadFailed(false);
+		try {
+			const response = await api.get(`/leaderboard`, { hideLoader: true } as any);
+			setUsers(response.data);
+		} catch (err) {
+			console.error("Error cargando la clasificación:", err);
+			setLoadFailed(true);
+		} finally {
+			setIsLoading(false);
+		}
+	}, [setUsers]);
 
 	useEffect(() => {
-		const fetchLeaderboard = async () => {
-			setIsLoading(true);
-
-			try {
-				const response = await api.get(`/leaderboard`, {
-					hideLoader: true,
-				} as any);
-				setUsers(response.data);
-			} catch (err: any) {
-				console.error("Error cargando la clasificación:", err);
-				showToast(
-					"No se ha podido cargar la clasificación en este momento.",
-					"danger",
-				);
-			} finally {
-				setIsLoading(false);
-			}
-		};
-
 		fetchLeaderboard();
-	}, [setUsers, showToast]);
+	}, [fetchLeaderboard]);
 
-	// Si ya hay una clasificación de antes, se ve esa mientras llega la nueva
-	return { users, isLoading: isLoading && users.length === 0 };
+	// Si ya hay una clasificación de antes, se ve esa mientras llega la nueva o si falla
+	const isEmpty = users.length === 0;
+	return {
+		users,
+		isLoading: isLoading && isEmpty,
+		loadFailed: loadFailed && isEmpty,
+		retry: fetchLeaderboard,
+	};
 }

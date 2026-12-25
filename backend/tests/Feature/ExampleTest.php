@@ -12,4 +12,15 @@ class ExampleTest extends TestCase
     {
         $this->get('/')->assertNotFound();
     }
+
+    public function test_los_avisos_de_validacion_estan_en_espanol(): void
+    {
+        $this->postJson('/api/v1/guest-login', ['username' => 'x'])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'El nombre de usuario debe tener al menos 2 caracteres.');
+
+        $this->postJson('/api/v1/register', ['username' => 'x', 'email' => 'malo', 'password' => 'corta'])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', fn (string $message) => str_ends_with($message, 'errores más)'));
+    }
 }

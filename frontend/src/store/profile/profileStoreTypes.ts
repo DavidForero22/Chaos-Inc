@@ -27,6 +27,8 @@ export interface ProfilePageState {
 	pendingReceived: FriendRequest[];
 	pendingSent: FriendRequest[];
 	friendsLoading: boolean;
+	/** No se han podido cargar las solicitudes de amistad */
+	friendsFailed: boolean;
 	isSendingRequest: boolean;
 	isFriend: boolean;
 

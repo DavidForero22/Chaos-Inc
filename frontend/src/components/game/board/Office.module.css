@@ -16,7 +16,7 @@
 	--normal: "Segoe UI", system-ui, sans-serif;
 	--negro: #12100f;
 	--hueso: #fbf6e6;
-	--rojo: #c8281f;
+	--rojo: var(--ar-boli-rojo);
 	--azul: #1f63e6;
 	--amarillo: #ffd935;
 

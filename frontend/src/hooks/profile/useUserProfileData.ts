@@ -14,9 +14,11 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 	const [games, setGames] = useState<GameRecord[]>([]);
 	const [profileUser, setProfileUser] = useState<UserRecord | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [pendingReceived, setPendingReceived] = useState<FriendRequest[]>([]);
 	const [pendingSent, setPendingSent] = useState<FriendRequest[]>([]);
 	const [friendsLoading, setFriendsLoading] = useState(false);
+	const [friendsFailed, setFriendsFailed] = useState(false);
 	const loadedUserId = useRef<string | null>(null);
 
 	const fetchData = useCallback(async () => {
@@ -28,6 +30,7 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 		// Solo se muestra la pantalla de carga al abrir otro perfil; al refrescar
 		// el mismo (quitar un amigo, aceptar una solicitud…) se mantiene la vista
 		if (loadedUserId.current !== userId) setLoading(true);
+		setLoadFailed(false);
 		try {
 			const gamesEndpoint =
 				String(myId) === userId ? "/me/games" : `/users/${userId}/games`;
@@ -68,6 +71,8 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 				return;
 			}
 			console.error("Error fetching user profile:", error);
+			// Si ya se estaba viendo este perfil, se queda como estaba
+			setLoadFailed(loadedUserId.current !== userId);
 		} finally {
 			setLoading(false);
 		}
@@ -82,8 +87,10 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 			]);
 			setPendingReceived(receivedRes.data.data ?? []);
 			setPendingSent(sentRes.data.data ?? []);
+			setFriendsFailed(false);
 		} catch (error) {
 			console.error("Error loading friend requests:", error);
+			setFriendsFailed(true);
 		} finally {
 			setFriendsLoading(false);
 		}
@@ -102,10 +109,12 @@ export function useUserProfileData(userId: string | undefined, refreshKey = 0) {
 		games,
 		profileUser,
 		loading,
+		loadFailed,
 		refreshUserData,
 		pendingReceived,
 		pendingSent,
 		friendsLoading,
+		friendsFailed,
 		loadFriendRequests,
 	};
 }
