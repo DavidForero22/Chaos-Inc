@@ -191,18 +191,22 @@ Las gráficas comparten colores, letra y ficha emergente en `chartTheme.ts` y se
 
 En cada fase, en claro y oscuro, a 1440 px y 390 px:
 
-- [ ] `bun run lint` y `bun run build` sin errores.
-- [ ] Contraste: 4,5:1 en texto normal; 3:1 en texto grande, iconos y bordes de controles. Medirlo sobre la superficie real, no solo sobre el papel: `--ar-tinta-2` baja de 6,7:1 en el papel a 4,8:1 en la cartulina del perfil.
+- [x] `bun run lint` y `bun run build` sin errores.
+- [x] Contraste: 4,5:1 en texto normal; 3:1 en texto grande, iconos y bordes de controles. Medirlo sobre la superficie real, no solo sobre el papel: `--ar-tinta-2` baja de 6,7:1 en el papel a 4,8:1 en la cartulina del perfil.
 - [ ] Estados: ratón encima, foco con teclado, desactivado, seleccionado y error.
-- [ ] El claro no ha cambiado donde no debía.
+- [x] El claro no ha cambiado donde no debía.
 
 Antes de activar el selector:
 
-- [ ] Recargar con la red frenada en las páginas con HTML ya escrito: ni destello ni salto.
-- [ ] Cambiar el tema del dispositivo con «Automático», cambiarlo en otra pestaña y durante una partida.
-- [ ] Probar con el almacenamiento bloqueado y con `ajustes` dañado.
-- [ ] Repetir las medidas de [rendimiento](rendimiento.es.md): los temas no deben añadir imágenes ni superar sus límites.
+- [x] Recargar con la red frenada en las páginas con HTML ya escrito: ni destello ni salto.
+- [x] Cambiar el tema del dispositivo con «Automático», cambiarlo en otra pestaña y durante una partida.
+- [x] Probar con el almacenamiento bloqueado y con `ajustes` dañado.
+- [x] Repetir las medidas de [rendimiento](rendimiento.es.md): los temas no deben añadir imágenes ni superar sus límites.
 - [ ] Probar en un móvil real que la mesa oscura se mueve con fluidez.
+
+Resultado: 504 capturas revisadas. Con la red y el procesador frenados, el mismo LCP en los dos temas (portada, 2,6 s) y CLS por debajo de 0,01. Los temas no añaden JavaScript ni imágenes. La portada descarga 213 KB de JavaScript, por encima del límite de 200, pero ya pasaba antes: subió desde 162 KB al preparar la web para varios idiomas.
+
+Falta el móvil real y repasar a mano los estados (ratón encima, foco y error) en oscuro: las capturas solo cubren los de seleccionado y desactivado.
 
 Para que no vuelvan los colores sueltos, conviene una comprobación que falle si aparece un hexadecimal nuevo fuera de `archivo.css`, `temas.css` y los dibujos.
 
