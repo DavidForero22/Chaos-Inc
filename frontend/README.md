@@ -69,6 +69,7 @@ bun run dev              # http://localhost:5173
 | `bun run build` | Production build into `dist/`. |
 | `bun run preview` | Serves the production build locally. |
 | `bun run lint` | ESLint. |
+| `bun run check:colors` | Fails if a new hard-coded colour appears. Also runs on build; `--update` accepts the current ones. |
 | `bunx tsc --noEmit` | Type check (not part of `build`). |
 
 > `vite.config.ts` uses `strictPort: true`: port 5173 is the origin the backend allows in CORS.

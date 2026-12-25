@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "check:texts": "bun scripts/check-texts.ts",
-    "build": "bun run check:texts && vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && bun scripts/prerender.ts",
+    "check:colors": "bun scripts/check-colors.ts",
+    "build": "bun run check:texts && bun run check:colors && vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && bun scripts/prerender.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },

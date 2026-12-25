@@ -71,6 +71,7 @@ bun run dev              # http://localhost:5173
 | `bun run build` | Compilación de producción en `dist/`. |
 | `bun run preview` | Sirve localmente la compilación de producción. |
 | `bun run lint` | Ejecuta ESLint. |
+| `bun run check:colors` | Falla si aparece un color nuevo escrito a mano. También se ejecuta al compilar; `--update` da por buenos los que hay. |
 | `bunx tsc --noEmit` | Comprobación de tipos (no forma parte de `build`). |
 
 > `vite.config.ts` usa `strictPort: true`: si el puerto 5173 está ocupado, Vite falla en lugar de cambiar de puerto (el backend tiene ese origen permitido en CORS).
