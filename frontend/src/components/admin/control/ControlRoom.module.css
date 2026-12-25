@@ -38,8 +38,8 @@
 	width: 100%;
 	padding: 9px 10px;
 	border: 0;
-	border-left: 5px solid #c9b07c;
-	background: #efe0bd;
+	border-left: 5px solid var(--ar-cartulina-canto);
+	background: var(--ar-cartulina);
 	color: var(--ar-tinta);
 	font: 700 0.84rem var(--ar-titulo);
 	letter-spacing: 0.04em;
@@ -50,7 +50,7 @@
 }
 
 .navItem:hover {
-	background: #e8d4a8;
+	background: var(--ar-cartulina-2);
 }
 
 .navItem:focus-visible {
@@ -244,7 +244,7 @@
 
 .barTrack {
 	height: 14px;
-	background: rgba(0, 0, 0, 0.06);
+	background: color-mix(in srgb, var(--ar-tinta) 7%, transparent);
 }
 
 .barFill {
@@ -333,12 +333,12 @@
 
 .table td {
 	padding: 9px 8px;
-	border-bottom: 1px dashed rgba(0, 0, 0, 0.18);
+	border-bottom: 1px dashed color-mix(in srgb, var(--ar-tinta) 22%, transparent);
 	vertical-align: middle;
 }
 
 .table tbody tr:hover {
-	background: rgba(239, 224, 189, 0.45);
+	background: color-mix(in srgb, var(--ar-cartulina) 45%, transparent);
 }
 
 /* Fila entera pulsable (listado de usuarios) */
@@ -353,12 +353,12 @@
 
 /* Mi propia cuenta en el listado */
 .rowMe {
-	background: rgba(31, 90, 94, 0.1);
+	background: color-mix(in srgb, var(--ar-teal) 10%, transparent);
 	box-shadow: inset 5px 0 0 var(--ar-teal);
 }
 
 .table tbody .rowMe:hover {
-	background: rgba(31, 90, 94, 0.18);
+	background: color-mix(in srgb, var(--ar-teal) 18%, transparent);
 }
 
 .meTag {
@@ -408,7 +408,7 @@
 	color: var(--ar-tinta);
 	text-align: left;
 	text-decoration: underline;
-	text-decoration-color: rgba(0, 0, 0, 0.25);
+	text-decoration-color: color-mix(in srgb, var(--ar-tinta) 30%, transparent);
 	text-underline-offset: 3px;
 	cursor: pointer;
 }
@@ -428,6 +428,10 @@
 	background: var(--ar-foto);
 	font: 700 0.72rem var(--ar-titulo);
 	color: rgba(60, 45, 20, 0.7);
+}
+
+:root[data-tema="oscuro"] .avatar {
+	color: #fff;
 }
 
 .avatar svg {
@@ -490,7 +494,7 @@ button.chip {
 	gap: 12px;
 	margin-bottom: 14px;
 	padding: 14px 16px;
-	background: var(--ar-grano), #f8f1de;
+	background: var(--ar-grano), var(--ar-papel-2);
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 }
 
@@ -624,7 +628,7 @@ button.chip {
 	grid-template-columns: 46px minmax(0, 1fr);
 	gap: 8px;
 	padding: 7px 0;
-	border-bottom: 1px dashed rgba(0, 0, 0, 0.15);
+	border-bottom: 1px dashed color-mix(in srgb, var(--ar-tinta) 19%, transparent);
 }
 
 .feed time {
@@ -712,7 +716,7 @@ button.chip {
 }
 
 .seats i.seatDead {
-	background: #9aa1a8;
+	background: var(--ar-tinta-3);
 }
 
 .seats i.seatEmpty {
@@ -780,7 +784,7 @@ button.chip {
 		width: auto;
 		white-space: nowrap;
 		border-left: 0;
-		border-bottom: 4px solid #c9b07c;
+		border-bottom: 4px solid var(--ar-cartulina-canto);
 	}
 
 	.navItem[aria-current="page"] {
@@ -847,7 +851,7 @@ button.chip {
 	display: flex;
 	flex-direction: column;
 	width: min(560px, 100vw);
-	background: var(--ar-grano), #f6efdc;
+	background: var(--ar-grano), var(--ar-papel-2);
 	box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
 	animation: slideIn 0.24s cubic-bezier(0.25, 0.8, 0.35, 1);
 }
@@ -858,7 +862,7 @@ button.chip {
 	gap: 14px;
 	padding: 18px 20px 14px;
 	border-bottom: 3px solid var(--ar-tinta);
-	background: #efe0bd;
+	background: var(--ar-cartulina);
 }
 
 .drawerName {
@@ -1005,11 +1009,11 @@ button.chip {
 }
 
 .actionRow + .actionRow {
-	border-top: 1px dashed rgba(31, 35, 38, 0.3);
+	border-top: 1px dashed color-mix(in srgb, var(--ar-tinta) 30%, transparent);
 }
 
 .actionRow:hover {
-	background: #fff6cf;
+	background: color-mix(in srgb, var(--ar-marca) 30%, transparent);
 	padding-left: 19px;
 }
 

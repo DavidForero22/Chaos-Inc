@@ -201,7 +201,7 @@ export function TempPasswordDialog({ username, password, onClose }: { username: 
 			<div className={s.stack} style={{ lineHeight: 1.4 }}>
 				<p className={s.dialogText}>Pásasela por un canal privado. Solo se muestra esta vez. Recomiéndale cambiarla desde su perfil al entrar.</p>
 				<div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-					<code style={{ padding: "8px 12px", background: "#fff", border: "2px solid var(--ar-tinta)", fontSize: "1.1rem", letterSpacing: ".06em", userSelect: "all" }}>
+					<code style={{ padding: "8px 12px", background: "var(--ar-campo)", border: "2px solid var(--ar-tinta)", fontSize: "1.1rem", letterSpacing: ".06em", userSelect: "all" }}>
 						{password}
 					</code>
 					<button type="button" className="ar-btn ar-btn--sm" onClick={copy}>

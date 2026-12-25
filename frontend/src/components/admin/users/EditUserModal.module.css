@@ -25,9 +25,9 @@
 
 .side {
 	overflow-y: auto;
-	background: rgba(120, 100, 60, 0.12);
+	background: color-mix(in srgb, var(--ar-hilo) 18%, transparent);
 	scrollbar-width: thin;
-	scrollbar-color: rgba(31, 35, 38, 0.35) transparent;
+	scrollbar-color: color-mix(in srgb, var(--ar-tinta) 35%, transparent) transparent;
 }
 
 .main {
@@ -102,7 +102,7 @@
 
 .changed input,
 .changed select {
-	background-color: #fffbd0;
+	background-color: var(--ar-copia);
 	box-shadow: 4px 4px 0 var(--ar-marca);
 }
 
@@ -122,7 +122,7 @@
 	gap: 10px;
 	min-height: 54px;
 	padding: 8px 0;
-	border-top: 1px dashed rgba(31, 35, 38, 0.3);
+	border-top: 1px dashed color-mix(in srgb, var(--ar-tinta) 30%, transparent);
 }
 
 .access b {
@@ -191,7 +191,7 @@
 	gap: 7px;
 	min-height: 38px;
 	padding: 5px 11px;
-	border: 2px solid rgba(31, 35, 38, 0.25);
+	border: 2px solid color-mix(in srgb, var(--ar-tinta) 25%, transparent);
 	border-radius: 20px;
 	background: var(--ar-superficie);
 	color: var(--ar-tinta);
@@ -216,9 +216,9 @@
 .filters i {
 	width: 12px;
 	height: 12px;
-	border: 2px solid #8d9296;
+	border: 2px solid var(--ar-tinta-3);
 	border-radius: 3px;
-	background: #ccc;
+	background: var(--ar-linea);
 }
 
 .filters .dot_unlocked {
@@ -228,7 +228,7 @@
 
 .filters .dot_grant {
 	border: 2px dashed var(--ar-beca);
-	background: #d8efcf;
+	background: var(--ar-exito);
 }
 
 .filters .dot_revoke {
@@ -263,7 +263,7 @@
 	padding: 12px 10px;
 	overflow-y: auto;
 	scrollbar-width: thin;
-	scrollbar-color: rgba(31, 35, 38, 0.35) transparent;
+	scrollbar-color: color-mix(in srgb, var(--ar-tinta) 35%, transparent) transparent;
 }
 
 .none {
@@ -348,7 +348,7 @@
 	background: var(--ar-relleno-teal);
 	color: #fff;
 	font-size: 0.76rem;
-	box-shadow: 0 0 0 2px #fff;
+	box-shadow: 0 0 0 2px var(--ar-superficie);
 	transition: background-color 0.35s;
 }
 
@@ -366,6 +366,10 @@
 	box-shadow: none;
 }
 
+:root[data-tema="oscuro"] .locked .photo {
+	background: #6d675c;
+}
+
 .locked img {
 	filter: grayscale(1) contrast(0.75);
 	opacity: 0.4;
@@ -376,7 +380,7 @@
 }
 
 .locked .badge {
-	background: #757b7f;
+	background: var(--ar-relleno-gris);
 }
 
 /* Marcado para dar: borde verde que brilla */
@@ -464,7 +468,7 @@
 	align-items: center;
 	gap: 4px 10px;
 	padding: 9px 0;
-	border-top: 1px dashed rgba(31, 35, 38, 0.3);
+	border-top: 1px dashed color-mix(in srgb, var(--ar-tinta) 30%, transparent);
 }
 
 .line small {
@@ -527,7 +531,7 @@
 	align-items: center;
 	gap: 9px;
 	padding: 5px;
-	background: #e0eed8;
+	background: var(--ar-exito);
 	font-size: 0.88rem;
 	font-weight: 600;
 	line-height: 1.15;
@@ -541,7 +545,7 @@
 }
 
 .miniRevoked li {
-	background: #f9dedb;
+	background: var(--ar-aviso);
 }
 
 .miniRevoked img {

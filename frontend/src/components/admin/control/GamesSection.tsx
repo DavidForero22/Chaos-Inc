@@ -148,7 +148,7 @@ export default function GamesSection() {
 																key={i}
 																type="button"
 																className={s.chip}
-																style={{ ...style, background: "#fff", cursor: "pointer", textTransform: "none" }}
+																style={{ ...style, background: "var(--ar-superficie)", cursor: "pointer", textTransform: "none" }}
 																onClick={() => openDossier(p.userId!)}
 																title="Ver expediente"
 															>

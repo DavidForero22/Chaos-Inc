@@ -67,7 +67,7 @@ function RoomRow({ room, now, onClose }: { room: LiveRoom; now: number; onClose:
 							key={p.id}
 							type="button"
 							className={`${s.chip} ${p.isDead ? s.muted : ""}`}
-							style={{ cursor: "pointer", background: "#fff", textDecoration: p.isDead ? "line-through" : undefined }}
+							style={{ cursor: "pointer", background: "var(--ar-superficie)", textDecoration: p.isDead ? "line-through" : undefined }}
 							onClick={() => openDossier(p.userId!)}
 							title="Ver expediente"
 						>

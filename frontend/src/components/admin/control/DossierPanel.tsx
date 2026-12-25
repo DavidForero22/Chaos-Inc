@@ -16,7 +16,7 @@ import { useDialogFocus } from "../../../hooks/ui/useDialogFocus";
 import EditUserModal from "../users/EditUserModal";
 import { useControlRoom } from "./context";
 import { ConfirmDialog, RenameDialog, SuspendDialog, TempPasswordDialog } from "./dialogs";
-import { WINNER_COLORS, WINNER_LABELS, actionLabel, formatDate, formatDateTime, timeAgo } from "./format";
+import { WINNER_COLORS, WINNER_FILLS, WINNER_LABELS, actionLabel, formatDate, formatDateTime, timeAgo } from "./format";
 import { Avatar, ErrorBox } from "./ui";
 import s from "./ControlRoom.module.css";
 
@@ -217,7 +217,7 @@ export default function DossierPanel({ userId, onClose }: { userId: number; onCl
 												title={`#${g.id} · ${formatDate(g.playedAt)} · ${WINNER_LABELS[g.role] ?? g.role} · ${g.canceled ? "cancelada" : g.won ? "ganó" : "perdió"}`}
 												aria-label={`Partida ${g.id}: ${g.canceled ? "cancelada" : g.won ? "victoria" : "derrota"} como ${WINNER_LABELS[g.role] ?? g.role}`}
 												style={{
-													background: g.canceled ? "#b9bec2" : g.won ? WINNER_COLORS[g.role] : "transparent",
+													background: g.canceled ? WINNER_FILLS.canceled : g.won ? WINNER_FILLS[g.role] : "transparent",
 													color: g.canceled || g.won ? "#fff" : WINNER_COLORS[g.role],
 													boxShadow: g.won || g.canceled ? undefined : `inset 0 0 0 2px ${WINNER_COLORS[g.role]}`,
 												}}

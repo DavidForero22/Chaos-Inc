@@ -195,7 +195,7 @@ export function DayColumns({
 		<div ref={ref}>
 			<svg className={s.columns} width={w} height={h + pad} viewBox={`0 0 ${w} ${h + pad}`} role="img" aria-label={label}>
 				{[0.5, 1].map((f) => (
-					<line key={f} x1="0" x2={w} y1={h - (h - 10) * f} y2={h - (h - 10) * f} stroke="rgba(0,0,0,.1)" strokeDasharray="3 4" />
+					<line key={f} x1="0" x2={w} y1={h - (h - 10) * f} y2={h - (h - 10) * f} stroke="var(--ar-linea)" strokeDasharray="3 4" />
 				))}
 				<line x1="0" x2={w} y1={h} y2={h} stroke="var(--ar-tinta)" strokeWidth="1.5" />
 				{data.map((d, i) => {
@@ -206,7 +206,7 @@ export function DayColumns({
 						<g key={d.date}>
 							<title>{`${fmt(d.date)}: ${d.finished} terminadas, ${d.canceled} canceladas`}</title>
 							{hf > 0 && <rect x={x} y={h - hf} width={bw} height={hf} fill="var(--ar-teal)" />}
-							{hc > 0 && <rect x={x} y={h - hf - hc} width={bw} height={hc} fill="#b9bec2" />}
+							{hc > 0 && <rect x={x} y={h - hf - hc} width={bw} height={hc} fill="var(--ar-tinta-3)" />}
 							{i % every === 0 && (
 								<text x={x + bw / 2} y={h + 14} textAnchor="middle" fontSize="10" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
 									{fmt(d.date)}
@@ -225,7 +225,7 @@ export function DayColumns({
 					Terminadas
 				</span>
 				<span>
-					<i style={{ background: "#b9bec2" }} />
+					<i style={{ background: "var(--ar-tinta-3)" }} />
 					Canceladas
 				</span>
 			</div>
@@ -256,7 +256,7 @@ export function HeatGrid({ grid }: { grid: number[][] }) {
 								key={h}
 								title={`${DAYS[d]} a las ${h}:00 · ${v} partidas`}
 								style={{
-									background: v === 0 ? "rgba(0,0,0,.05)" : `rgba(31,90,94,${0.18 + (v / max) * 0.82})`,
+									background: v === 0 ? "color-mix(in srgb, var(--ar-tinta) 6%, transparent)" : `color-mix(in srgb, var(--ar-teal) ${18 + (v / max) * 82}%, transparent)`,
 								}}
 							/>
 						))}
@@ -325,7 +325,7 @@ export function DayLines({
 		<div ref={ref}>
 			<svg className={s.columns} width={w} height={h + 18} viewBox={`0 0 ${w} ${h + 18}`} role="img" aria-label={label}>
 				{[0.5, 1].map((f) => (
-					<line key={f} x1="0" x2={w} y1={y(max * f)} y2={y(max * f)} stroke="rgba(0,0,0,.1)" strokeDasharray="3 4" />
+					<line key={f} x1="0" x2={w} y1={y(max * f)} y2={y(max * f)} stroke="var(--ar-linea)" strokeDasharray="3 4" />
 				))}
 				<line x1="0" x2={w} y1={h} y2={h} stroke="var(--ar-tinta)" strokeWidth="1.5" />
 				{series.map((x) => (

@@ -151,7 +151,7 @@ export function SettingsButton({ className }: { className?: string }) {
 					<div className={styles.options}>
 						<VolumeSetting />
 						<SoundsSetting />
-						{window.temasListos && <ThemeSetting />}
+						<ThemeSetting />
 						<ComingSoonSettings />
 					</div>
 				</MatchDialog>

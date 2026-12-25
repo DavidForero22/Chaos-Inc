@@ -242,6 +242,7 @@ Los detalles de cómo responde el servidor a cada paso están en [`docs/rooms.md
 | `active_room_id` | Sala actual, para recuperarla tras recargar. |
 | `role_reveal_shown:{roomId}` | Evita repetir la animación de revelación de rol. |
 | `death_modal_shown:{roomId}` | Evita repetir el modal de eliminación. |
+| `ajustes` | Volumen, sonidos y tema (`auto`, `claro` u `oscuro`). |
 | `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Caché de la sesión (se valida siempre con `/me`). |
 
 > `localStorage` es solo una caché de conveniencia: la autenticación real es la cookie de sesión del servidor.
@@ -254,8 +255,21 @@ En `sessionStorage`, `intro-vista` evita repetir la animación de inicio durante
 
 - **Tailwind CSS 4** (plugin `@tailwindcss/vite`) para utilidades y **CSS Modules** (`*.module.css`) para los componentes con diseño complejo (tablero, cartas, modales).
 - Tipografía manuscrita **Kalam** (Google Fonts) y estética *bureaucratic-punk*: libreta, papel, sellos y madera. Las páginas principales comparten `NotebookLayout`.
+- **Temas claro y oscuro:** los colores están en `src/styles/temas.css`, con una paleta por tema. Más abajo se explica cómo elegirlos.
 - El tablero está pensado en **horizontal** (*landscape-first*) y las pantallas portátiles tienen ajustes específicos.
 - Se ha cuidado la accesibilidad (etiquetas ARIA, `useDialogFocus` en modales, navegación con teclado).
+
+### Cómo elegir un color
+
+El script de `index.html` pone `data-tema="claro"` u `"oscuro"` en `<html>` antes de pintar, y `useTheme` lo mantiene al día. Los componentes no preguntan qué tema hay: usan variables.
+
+1. **Usa una variable de `temas.css`**, o su clase de Tailwind (`text-tinta-2`, `bg-superficie`…, declaradas en `index.css`). Las tintas (`--ar-teal`, `--ar-sello`, `--ar-jefe`…) son para texto y se aclaran en oscuro. Para un fondo con texto blanco usa su relleno (`--ar-relleno-teal`…).
+2. **Si el color es solo de un componente**, declara una variable en su primera regla y cámbiala justo detrás, en un bloque `:root[data-tema="oscuro"] .clase { … }`.
+3. **Sobre un color que no cambia** (el amarillo de «Tu turno», una carta), usa una tinta fija: `--ar-tinta-fija`, `--ar-negro` o `--ar-papel-fijo`.
+4. **Los dibujos** no se rehacen: se atenúan con `filter: brightness()` o se ponen sobre un papel claro (`--ar-lamina`).
+5. **Las gráficas** no leen variables de CSS: sus colores están en `chartTheme.ts`.
+
+Comprueba los dos temas a 1440 y 390 px. Contraste mínimo: 4,5:1 en texto y 3:1 en texto grande, iconos y bordes de controles.
 
 ---
 

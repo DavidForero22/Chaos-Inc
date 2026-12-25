@@ -124,7 +124,7 @@ function ReportsPanel() {
 										{r.gameId ? ` · partida #${r.gameId}` : r.roomId ? ` · sala ${r.roomId}` : ""}
 									</div>
 									{r.comment && (
-										<blockquote style={{ margin: "8px 0 0", padding: "6px 10px", borderLeft: "3px solid #c9b07c", background: "#fff", fontFamily: "var(--ar-boli)", fontSize: "1.05rem" }}>
+										<blockquote style={{ margin: "8px 0 0", padding: "6px 10px", borderLeft: "3px solid var(--ar-cartulina-canto)", background: "var(--ar-superficie)", fontFamily: "var(--ar-boli)", fontSize: "1.05rem" }}>
 											{r.comment}
 										</blockquote>
 									)}

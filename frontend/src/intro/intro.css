@@ -45,6 +45,21 @@
 	cursor: pointer;
 }
 
+/* De noche, el mismo dibujo con menos luz. Vuelve a la suya mientras se va el humo, para que la C
+   llegue al menú con el color de su icono. El fondo de index.html lleva la misma rebaja */
+:root[data-tema="oscuro"] .intro-mundo {
+	transition: filter 0.6s ease-in;
+}
+
+:root[data-tema="oscuro"].con-intro .intro-mundo {
+	filter: brightness(0.6);
+}
+
+:root[data-tema="oscuro"] .intro-saltar {
+	background: #2c2824;
+	color: #efe7d8;
+}
+
 .intro-saltar:focus-visible {
 	outline: 3px solid #14100f;
 	outline-offset: 3px;

@@ -222,6 +222,7 @@ Server behaviour is described in [`docs/rooms.md`](../docs/rooms.md).
 | `active_room_id` | Current room, to recover after reload. |
 | `role_reveal_shown:{roomId}` | Avoids repeating the role reveal. |
 | `death_modal_shown:{roomId}` | Avoids repeating the elimination modal. |
+| `ajustes` | Volume, sounds and theme (`auto`, `claro` for light, `oscuro` for dark). |
 | `userId`, `user`, `look`, `isGuest`, `role`, `socialAccounts`, `joinedAt`, `achievements` | Session cache (always validated with `/me`). |
 
 > `localStorage` is only a convenience cache: real authentication is the server session cookie.
@@ -234,8 +235,21 @@ In `sessionStorage`, `intro-vista` stops the start-up animation from repeating d
 
 - **Tailwind CSS 4** for utilities and **CSS Modules** for complex components.
 - Handwritten **Kalam** font and a *bureaucratic-punk* look: notebook, paper, stamps and wood.
+- **Light and dark themes:** colours live in `src/styles/temas.css`, one palette per theme. See below for how to choose them.
 - The board is **landscape-first**.
 - Accessibility: ARIA labels, focus trapping in modals, keyboard navigation.
+
+### Choosing a colour
+
+The script in `index.html` sets `data-tema="claro"` (light) or `"oscuro"` (dark) on `<html>` before the first paint, and `useTheme` keeps it up to date. Components never ask which theme is active: they use variables.
+
+1. **Use a variable from `temas.css`**, or its Tailwind class (`text-tinta-2`, `bg-superficie`…, declared in `index.css`). Inks (`--ar-teal`, `--ar-sello`, `--ar-jefe`…) are for text and get lighter in the dark theme. For a background with white text use the matching fill (`--ar-relleno-teal`…).
+2. **If only one component needs the colour**, declare a variable in its first rule and change it right after, in a `:root[data-tema="oscuro"] .class { … }` block.
+3. **On a colour that never changes** (the yellow "your turn" sign, a card), use a fixed ink: `--ar-tinta-fija`, `--ar-negro` or `--ar-papel-fijo`.
+4. **Drawings** are not redrawn: dim them with `filter: brightness()` or place them on light paper (`--ar-lamina`).
+5. **Charts** cannot read CSS variables: their colours live in `chartTheme.ts`.
+
+Check both themes at 1440 and 390 px. Minimum contrast: 4.5:1 for text and 3:1 for large text, icons and control borders.
 
 ---
 

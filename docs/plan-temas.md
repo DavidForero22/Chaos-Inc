@@ -2,7 +2,7 @@
 
 Plan para que la web tenga un tema claro («oficina de día») y uno oscuro («oficina de noche»), y para conectar el selector que ya aparece apagado en Configuración.
 
-> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. **Estado:** fases 1 a 4 hechas; sigue la fase 5.
+> Redactado el 2026-12-25 a partir del código de la rama `dev` (`4e2baeb`). Las decisiones están aprobadas. **Estado:** las cinco fases están hechas y el selector, a la vista. Queda probarlo en un móvil real.
 > Diseño de referencia: [lienzo con las pantallas en los dos temas](https://claude.ai/artifact/Ya4LSFYKMipgX71x5hUpea) (privado). Sus valores están en el [anexo](#anexo-estilos-del-prototipo), así que el plan no depende de él.
 
 ---
@@ -148,7 +148,7 @@ Orden por colores escritos a mano: partida (159), perfil (117), piezas comunes (
 
 **Hecho cuando:** el atributo cambia todas las variables, se recuerda al recargar y no hay destello.
 
-Los colores salieron de `archivo.css`: ahora están solo en `temas.css`. El script de `index.html` define `ponerTema`, la única función que decide y aplica el tema, y `temasListos`, el interruptor que enseña el selector y hace que «Automático» siga al dispositivo. Está en `false` para que nadie vea el oscuro a medias.
+Los colores salieron de `archivo.css`: ahora están solo en `temas.css`. El script de `index.html` define `ponerTema`, la única función que decide y aplica el tema, y `temasListos`, el interruptor que enseña el selector y hace que «Automático» siga al dispositivo. Se quitó en la fase 5.
 
 ### Fase 3 · La carpeta: páginas públicas y perfil
 
@@ -177,11 +177,11 @@ Las gráficas comparten colores, letra y ficha emergente en `chartTheme.ts` y se
 
 ### Fase 5 · Administración, inicio y activación
 
-- [ ] Sala de control y ventana de usuario. Hasta aquí, su contenedor fija las variables del claro.
-- [ ] Atenuar la animación de inicio y su color de fondo en `index.html`.
-- [ ] Poner `temasListos` a `true` en `index.html`: muestra el selector con Automático, Claro y Oscuro, y quitar «Próximamente» de «Tema».
-- [ ] Añadir el tema a la lista de datos guardados en el navegador de la [página de privacidad](../frontend/src/pages/legal/PrivacyPage.tsx).
-- [ ] Documentar en el README del frontend, en los dos idiomas, cómo se eligen los colores. Añadir los textos nuevos a los archivos de idioma.
+- [x] Sala de control y ventana de usuario. Hasta aquí, su contenedor fija las variables del claro.
+- [x] Atenuar la animación de inicio y su color de fondo en `index.html`.
+- [x] Quitar el interruptor `temasListos`: el selector se ve con Automático, Claro y Oscuro, sin «Próximamente».
+- [x] Añadir el tema a la lista de datos guardados en el navegador de la [página de privacidad](../frontend/src/pages/legal/PrivacyPage.tsx).
+- [x] Documentar en el README del frontend, en los dos idiomas, cómo se eligen los colores. Añadir los textos nuevos a los archivos de idioma.
 
 **Hecho cuando:** cualquiera puede cambiar de tema y toda la web responde.
 

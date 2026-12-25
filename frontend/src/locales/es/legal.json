@@ -67,7 +67,7 @@
 		"cookiesYAlmacenamiento": "Cookies y almacenamiento",
 		"soloSeUsanCookiesYAlmacenamiento": "Solo se usan cookies y almacenamiento del navegador necesarios para que la web funcione, y por eso no aparece un aviso pidiendo permiso:",
 		"cookiesLaDeSesionYLa": "<0>Cookies:</0> la de sesión y la de seguridad de los formularios (XSRF-TOKEN), que caducan a las 2 horas sin actividad, y la de «recordarme», que dura hasta 400 días o hasta que cierres sesión.",
-		"almacenamientoDelNavegadorLos": "<0>Almacenamiento del navegador:</0> los datos básicos de tu sesión, la sala en la que estás, el volumen, las cartas que ya has visto, el último aviso cerrado y si ya viste la animación de inicio.",
+		"almacenamientoDelNavegadorLos": "<0>Almacenamiento del navegador:</0> los datos básicos de tu sesión, la sala en la que estás, el volumen, los sonidos y el tema claro u oscuro que elijas, las cartas que ya has visto, el último aviso cerrado y si ya viste la animación de inicio.",
 		"puedesBorrarlosDesdeTuNavegador": "Puedes borrarlos desde tu navegador; tendrás que volver a iniciar sesión.",
 		"tusDerechos": "Tus derechos",
 		"puedesAccederATusDatos": "Puedes acceder a tus datos, corregirlos, borrarlos, pedir una copia, limitar su uso u oponerte a él. Corregir el nombre y borrar la cuenta se hace desde el perfil; para lo demás, escribe por <0></0> con tu nombre de usuario. Tendrás respuesta en un mes como máximo. No envíes tu contraseña.",

@@ -9,8 +9,6 @@ declare global {
 	interface Window {
 		/** Definida en index.html: resuelve «auto» y cambia el atributo y el color del navegador */
 		ponerTema: (tema: Theme) => void;
-		/** Definida en index.html: false mientras el oscuro esté a medias */
-		temasListos: boolean;
 	}
 }
 

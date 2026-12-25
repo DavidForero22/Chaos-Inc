@@ -34,6 +34,9 @@
 	--ar-canto-2: #cfc8b6;
 	--ar-foto: #a9c0c6;
 	--ar-exito: #eaf3e4;
+	--ar-cartulina: #efe0bd;
+	--ar-cartulina-2: #e8d4a8;
+	--ar-cartulina-canto: #c9b07c;
 
 	/* Separadores y texto apagado */
 	--ar-linea: #cccccc;
@@ -115,6 +118,9 @@
 	--ar-canto-2: #191613;
 	--ar-foto: #5d7780;
 	--ar-exito: #2a3a24;
+	--ar-cartulina: #4a3b28;
+	--ar-cartulina-2: #5b4930;
+	--ar-cartulina-canto: #8a7046;
 
 	/* Separadores y texto apagado */
 	--ar-linea: rgba(239, 231, 216, 0.24);

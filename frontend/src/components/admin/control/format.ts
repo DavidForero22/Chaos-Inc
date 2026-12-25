@@ -17,7 +17,16 @@ export const WINNER_COLORS: Record<WinnerKey, string> = {
 	secretary: "var(--ar-secre)",
 	union: "var(--ar-sind)",
 	intern: "var(--ar-beca)",
-	canceled: "#9aa1a8",
+	canceled: "var(--ar-tinta-2)",
+};
+
+/** Fondo de cada rol, para escribir encima en blanco */
+export const WINNER_FILLS: Record<WinnerKey, string> = {
+	boss: "var(--ar-relleno-jefe)",
+	secretary: "var(--ar-relleno-secre)",
+	union: "var(--ar-relleno-sind)",
+	intern: "var(--ar-relleno-beca)",
+	canceled: "var(--ar-relleno-gris)",
 };
 
 export const REASON_LABELS: Record<ReportReason, string> = {
