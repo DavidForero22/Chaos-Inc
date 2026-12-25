@@ -7,6 +7,7 @@ use App\Services\Admin\UserService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\AchievementTracker;
 use App\Support\CharacterLook;
+use App\Support\Festivity;
 use Database\Seeders\AchievementSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
@@ -285,6 +286,69 @@ class CosmeticsTest extends TestCase
         $guest = $this->user('invitado', true);
         $this->actingAs($guest)->getJson('/api/v1/me')->assertOk()->assertJsonPath('newAchievements', []);
         $this->assertSame(0, $guest->achievements()->count());
+    }
+
+    public static function festivities(): array
+    {
+        // Primer y último día, el logro y la pieza que desbloquea
+        return [
+            'Año Nuevo Chino' => ['2027-02-01', '2027-02-11', 'ach_lunar_new_year', ['outfit' => 'tang']],
+            'San Patricio'    => ['2027-03-08', '2027-03-17', 'ach_st_patrick', ['hat' => 'duende']],
+            'Pascua'          => ['2027-03-23', '2027-04-02', 'ach_easter', ['hat' => 'conejo']],
+            'Halloween'       => ['2027-10-26', '2027-11-04', 'ach_halloween', ['glasses' => 'espectro']],
+            'Navidad'         => ['2027-12-22', '2027-12-31', 'ach_christmas', ['outfit' => 'navidad']],
+        ];
+    }
+
+    #[DataProvider('festivities')]
+    public function test_entrar_en_una_fiesta_da_su_logro_y_su_pieza(string $first, string $last, string $id, array $piece): void
+    {
+        $me = function (User $user, Carbon $at) {
+            Carbon::setTestNow($at);
+
+            return $this->actingAs($user->fresh())->getJson('/api/v1/me')->assertOk()->json('newAchievements');
+        };
+        $from = Carbon::parse($first, 'Europe/Madrid');
+        $to   = Carbon::parse($last, 'Europe/Madrid')->endOfDay();
+        $user = $this->user();
+
+        // Un minuto antes de empezar y uno después de acabar, en hora de Madrid, no se consigue
+        $this->assertSame([], $me($user, $from->copy()->subMinute()));
+        $this->assertSame([], $me($user, $to->copy()->addMinute()));
+        $this->wear($user, $piece)->assertForbidden();
+
+        $this->assertSame([$id], $me($user, $from));
+        $this->assertSame([], $me($user, $to));
+        $this->wear($user, $piece)->assertOk();
+        $this->assertSame([$id], $me($this->user('dani'), $to));
+
+        // La pieza se puede seguir llevando el resto del año, y el logro no se repite al siguiente
+        Carbon::setTestNow('2028-06-15 12:00');
+        $this->wear($user, $piece)->assertOk();
+        $this->assertSame([], $me($user, $from->copy()->addYear()));
+
+        $guest = $this->user('invitado', true);
+        $this->assertSame([], $me($guest, $from));
+        $this->assertSame(0, $guest->achievements()->count());
+    }
+
+    public function test_la_pascua_cae_en_su_domingo(): void
+    {
+        foreach (['2026-04-05', '2027-03-28', '2028-04-16', '2029-04-01', '2030-04-21', '2038-04-25'] as $sunday) {
+            $this->assertSame(Festivity::EASTER, Festivity::on(Carbon::parse($sunday)->addDays(5)));
+            $this->assertSame('', Festivity::on(Carbon::parse($sunday)->addDays(6)));
+        }
+    }
+
+    public function test_los_logros_de_fiesta_cuentan_para_el_platino(): void
+    {
+        $user = $this->user();
+        $festive = array_column(self::festivities(), 2);
+        $this->unlock($user, ...array_diff(config('game.achievements.all'), $festive));
+        $this->wear($user, ['head' => 'chad'])->assertForbidden();
+
+        $this->unlock($user, ...$festive);
+        $this->wear($user, ['head' => 'chad'])->assertOk();
     }
 
     public function test_raton_de_biblioteca_pide_haber_descubierto_todas_las_cartas(): void

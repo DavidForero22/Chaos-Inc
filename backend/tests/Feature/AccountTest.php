@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\AchievementSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -28,6 +29,9 @@ class AccountTest extends TestCase
         ] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }
+
+        // Entrar en la web en días de fiesta da un logro
+        $this->seed(AchievementSeeder::class);
 
         // Como si la petición llegara desde la web: así hay sesión
         config(['sanctum.stateful' => ['localhost']]);

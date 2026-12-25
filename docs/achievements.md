@@ -64,7 +64,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 
 ## 2. Current catalogue
 
-40 achievements, **all active**. The 30 most recently published ones use a [placeholder icon](#placeholder-icons).
+45 achievements, **all active**. The 35 most recently published ones use a [placeholder icon](#placeholder-icons).
 
 | ID | Title (Spanish) | Condition | Evaluated |
 | --- | --- | --- | --- |
@@ -120,8 +120,15 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | `ach_five_friends` | Hola, Don José | Have 5 friends. | Progress |
 | `ach_three_pieces` | El Diablo Viste de Oficina | Save a character wearing 3 unlockable pieces. | Progress |
 | `ach_secret_room` | Creado por… | Enter the secret room (`/archivo`), through the grey dot in the corner of the building in "Saber más". | On entering (`POST /me/secret-room`) |
+| `ach_lunar_new_year` | En Números Rojos | Visit the site during Chinese New Year: 5 days before and after. | On login and on page load (`GET /me`) |
+| `ach_st_patrick` | La Olla de Oro | Visit the site during St Patrick's, 8–17 March. | On login and on page load (`GET /me`) |
+| `ach_easter` | Sigue al Conejo Blanco | Visit the site during Easter: 5 days before and after the Sunday. | On login and on page load (`GET /me`) |
+| `ach_halloween` | Truco o Contrato | Visit the site during Halloween, 26 October – 4 November. | On login and on page load (`GET /me`) |
+| `ach_christmas` | Qué Bello Es Currar | Visit the site during Christmas, 22–31 December. | On login and on page load (`GET /me`) |
 
 **Progress** means `evaluateProgressAchievements`, which looks at what is already saved: on page load, when opening the gallery, saving the character, accepting a friend and at match end.
+
+The days of each festivity come from [`Festivity`](../backend/app/Support/Festivity.php), using the server date in Madrid time. They match the days the site is decorated ([`festivities.ts`](../frontend/src/utils/festivities.ts)): change both together. They come back every year and count towards platinum.
 
 They live in `evaluateLoginAchievements`, `evaluateProgressAchievements` and `enterSecretRoom`, and reach the browser in the response's `newAchievements` field.
 
@@ -149,6 +156,11 @@ They live in `evaluateLoginAchievements`, `evaluateProgressAchievements` and `en
 | Lab coat | `ach_middle_manager` |
 | Cleaning overalls | `ach_empty_desk` |
 | Picket dungarees | `ach_win_unionist` |
+| Tang jacket | `ach_lunar_new_year` |
+| Leprechaun top hat | `ach_st_patrick` |
+| Bunny ears | `ach_easter` |
+| Spectre mask | `ach_halloween` |
+| Christmas sweater | `ach_christmas` |
 | Chad head | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing it keep it |
 
 The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.
@@ -268,7 +280,7 @@ sequenceDiagram
 | **Profile** | Sticker grid. Unlocked: image, date and description. Locked: greyed image, description and flavour text. `active: false` show as "Coming soon…". Completion percentage and frame (`HonorFrame`: no rank, copper, silver, gold and platinum, each more ornate) count **active** ones only (`getAchievementProgress`). With all of them unlocked, the platinum cup (`PlatinumTrophy`) appears next to the name. |
 | **In-match** | Toast on unlock. |
 | **End screen** | Achievements earned in that match. |
-| **Gallery (extras)** | Unlocked by **accumulating achievements** (`config/gallery.php`: 3, 6, 9, 12, 18, 24 and 30, out of the 40 available). |
+| **Gallery (extras)** | Unlocked by **accumulating achievements** (`config/gallery.php`: 3, 6, 9, 12, 18, 24 and 30, out of the 45 available). |
 | **Admin** | The user edit modal can grant or remove them. `PUT /users/{user}` with `activeAchievements` **syncs** the list. |
 
 > Adding new **active** achievements means 100% also requires them.

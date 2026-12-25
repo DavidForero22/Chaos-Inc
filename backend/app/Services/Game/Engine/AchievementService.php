@@ -8,6 +8,7 @@ use App\Models\GameUser;
 use App\Models\User;
 use App\Services\GalleryService;
 use App\Support\CharacterLook;
+use App\Support\Festivity;
 use Illuminate\Support\Facades\DB;
 
 class AchievementService
@@ -17,6 +18,15 @@ class AchievementService
 
     /** Cumpleaños del juego (mes-día): su primer commit es del 19 de febrero de 2026 */
     private const BIRTHDAY = '02-19';
+
+    /** Logro por entrar en cada fiesta */
+    private const FESTIVE = [
+        Festivity::CHINESE   => 'ach_lunar_new_year',
+        Festivity::PATRICK   => 'ach_st_patrick',
+        Festivity::EASTER    => 'ach_easter',
+        Festivity::HALLOWEEN => 'ach_halloween',
+        Festivity::CHRISTMAS => 'ach_christmas',
+    ];
 
     /** Nivel de «Licencia para Despedir», por el 007 */
     private const LICENSE_LEVEL = 7;
@@ -57,10 +67,15 @@ class AchievementService
      */
     public function evaluateLoginAchievements(User $user): array
     {
-        $isBirthday = now('Europe/Madrid')->format('m-d') === self::BIRTHDAY;
+        // La fecha la pone el servidor: con la del dispositivo bastaría con cambiar el reloj
+        $today = now('Europe/Madrid');
+        $dated = array_filter([
+            $today->format('m-d') === self::BIRTHDAY ? 'ach_company_birthday' : null,
+            self::FESTIVE[Festivity::on($today)] ?? null,
+        ]);
 
         return [
-            ...($isBirthday && $this->grant($user, 'ach_company_birthday') ? ['ach_company_birthday'] : []),
+            ...array_values(array_filter($dated, fn(string $id) => $this->grant($user, $id))),
             ...$this->evaluateProgressAchievements($user),
         ];
     }

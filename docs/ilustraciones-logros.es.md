@@ -38,3 +38,8 @@ Todos están publicados con un [icono provisional](achievements.es.md#iconos-pro
 | ☐ | `ach_five_friends` | Hola, Don José | Dos oficinistas con nariz de payaso y bombín saludándose en el pasillo con el sombrero en la mano. (*Los payasos de la tele*) |
 | ☐ | `ach_three_pieces` | El Diablo Viste de Oficina | Una jefa de pelo blanco y gafas de sol dejando caer su abrigo sobre la mesa de un empleado disfrazado con de todo un poco. (*El diablo viste de Prada*) |
 | ☐ | `ach_secret_room` | Creado por… | Una habitación de píxeles con un nombre brillando en la pared y un cuadradito que acaba de entrar por la puerta. (*Adventure*, de Atari) |
+| ☐ | `ach_lunar_new_year` | En Números Rojos | Un empleado abre un sobre rojo y saca una factura larguísima, delante de unos farolillos colgados entre los fluorescentes. |
+| ☐ | `ach_st_patrick` | La Olla de Oro | Un duende de contabilidad pegando una etiqueta de inventario en una olla de oro, con el arcoíris entrando por la ventana. |
+| ☐ | `ach_easter` | Sigue al Conejo Blanco | Un oficinista a gatas siguiendo a un conejo blanco con corbata por debajo de las mesas; en la mesa, una pastilla azul y otra roja. |
+| ☐ | `ach_halloween` | Truco o Contrato | Un fantasma con sábana y corbata firmando un contrato a la luz de una calabaza. |
+| ☐ | `ach_christmas` | Qué Bello Es Currar | Un becario con bufanda mirando esperanzado una campanilla de recepción llena de polvo, junto a un árbol hecho de archivadores. |

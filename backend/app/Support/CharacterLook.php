@@ -22,10 +22,10 @@ final class CharacterLook
         'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'afro', 'larga', 'rizos', 'monos', 'coleta', 'trenzas'],
         'tint'    => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
         'facial'  => ['nada', 'bigote', 'perilla', 'barba', 'barbon', 'patillas', 'manillar', 'uniceja'],
-        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto'],
+        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto', 'tang', 'navidad'],
         'color'   => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
-        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche'],
-        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff'],
+        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche', 'espectro'],
+        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff', 'duende', 'conejo'],
         'mood'    => ['neutral', 'enfadado', 'distraido', 'tonto', 'confiado', 'codicioso', 'herido', 'triste', 'empanado', 'traumatizado'],
     ];
 
@@ -45,9 +45,9 @@ final class CharacterLook
     public const LOCKED = [
         'head'    => ['papada' => 'ach_library_rat', 'chad' => self::PLATINUM],
         'facial'  => ['patillas' => 'ach_play_25', 'manillar' => 'ach_no_confidence', 'uniceja' => 'ach_grudge'],
-        'outfit'  => ['hawaiana' => 'ach_open_bar', 'laboratorio' => 'ach_middle_manager', 'limpieza' => 'ach_empty_desk', 'peto' => 'ach_win_unionist'],
-        'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss', 'parche' => 'ach_sold_world'],
-        'hat'     => ['corona' => self::ANY_WIN, 'fiesta' => 'ach_company_birthday', 'sheriff' => 'ach_last_unionist'],
+        'outfit'  => ['hawaiana' => 'ach_open_bar', 'laboratorio' => 'ach_middle_manager', 'limpieza' => 'ach_empty_desk', 'peto' => 'ach_win_unionist', 'tang' => 'ach_lunar_new_year', 'navidad' => 'ach_christmas'],
+        'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss', 'parche' => 'ach_sold_world', 'espectro' => 'ach_halloween'],
+        'hat'     => ['corona' => self::ANY_WIN, 'fiesta' => 'ach_company_birthday', 'sheriff' => 'ach_last_unionist', 'duende' => 'ach_st_patrick', 'conejo' => 'ach_easter'],
         'mood'    => ['codicioso' => 'ach_luck', 'herido' => 'ach_one_hp', 'triste' => 'ach_fired_by_boss', 'empanado' => 'ach_no_defense', 'traumatizado' => 'ach_failed_mass_attack'],
     ];
 

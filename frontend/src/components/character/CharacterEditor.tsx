@@ -31,7 +31,7 @@ const TABS: { name: string; rows: { piece: Piece; label: string; view?: Characte
 
 /** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */
 function preview(look: CharacterLook, piece: Piece, value: string): CharacterLook {
-	const hidesGlasses = piece === "facial" || piece === "head" || piece === "mood" || (piece === "hair" && look.glasses === "pasamontanas");
+	const hidesGlasses = piece === "facial" || piece === "head" || piece === "mood" || (piece === "hair" && (look.glasses === "pasamontanas" || look.glasses === "espectro"));
 	return {
 		...look,
 		mood: "neutral",

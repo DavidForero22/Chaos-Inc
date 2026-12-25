@@ -52,6 +52,11 @@ return [
         'ach_five_friends',
         'ach_three_pieces',
         'ach_secret_room',
+        'ach_lunar_new_year',
+        'ach_st_patrick',
+        'ach_easter',
+        'ach_halloween',
+        'ach_christmas',
     ],
 
     /*

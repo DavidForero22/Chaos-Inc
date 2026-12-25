@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Events\RoomStateUpdated;
 use App\Models\User;
 use App\Support\CharacterLook;
+use Database\Seeders\AchievementSeeder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
 use Tests\TestCase;
@@ -19,6 +20,9 @@ class CharacterLookTest extends TestCase
         foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_05_18_011329_friendships', '2026_05_22_225709_user_discovered_cards', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }
+
+        // Entrar en la web en días de fiesta da un logro
+        $this->seed(AchievementSeeder::class);
     }
 
     private function user(string $name, bool $guest = false): User
