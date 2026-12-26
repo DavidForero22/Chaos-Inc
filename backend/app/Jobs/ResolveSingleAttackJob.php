@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Redis;
 use App\Events\RoomStateUpdated;
 use App\Support\GameLog;
 use App\Services\Game\Engine\CombatService;
+use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Log;
 
@@ -31,7 +32,7 @@ class ResolveSingleAttackJob implements ShouldQueue
         $this->attackToken = $attackToken;
     }
 
-    public function handle(CombatService $combatService): void
+    public function handle(CombatService $combatService, TurnService $turnService): void
     {
         $pendingKey = "room:{$this->roomId}:pending_attack";
         $pendingAttack = Redis::hgetall($pendingKey);
@@ -62,6 +63,8 @@ class ResolveSingleAttackJob implements ShouldQueue
 
         // Limpiamos el estado
         Redis::del($pendingKey);
+
+        $turnService->resumeTurnTimer($this->roomId);
 
         event(new RoomStateUpdated(
             $this->roomId,

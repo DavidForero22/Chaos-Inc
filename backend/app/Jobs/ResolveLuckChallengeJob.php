@@ -58,6 +58,11 @@ class ResolveLuckChallengeJob implements ShouldQueue
         // Si llega aquí, es el Job legítimo y el jugador no ha respondido a tiempo.
         Redis::del($challengeKey);
 
+        // El turno ya es de otro (por ejemplo, tras una desconexión): no hay nada que saltar
+        if ((string) Redis::hget("room:{$this->roomId}:state", 'current_turn_player_id') !== $this->playerId) {
+            return;
+        }
+
         RoomLogger::info($this->roomId, "ResolveLuckChallengeJob.php: Tiempo agotado para {$playerName}. Saltando turno.");
         event(new RoomStateUpdated($this->roomId, [GameLog::line('challenge_timeout', ['player' => $playerName])]));
 

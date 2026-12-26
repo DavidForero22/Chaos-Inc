@@ -42,6 +42,10 @@ class TurnService
             $turnOrder = json_decode($turnOrderStr, true);
             $currentTurnId = Redis::hget($roomStateKey, 'current_turn_player_id');
 
+            // Lo que quedara a medias del turno anterior no puede afectar al siguiente
+            Redis::del("room:{$roomId}:luck_challenge:{$currentTurnId}");
+            Redis::hdel($roomStateKey, 'turn_paused_time_left');
+
             $currentIndex = array_search($currentTurnId, $turnOrder);
             if ($currentIndex === false) $currentIndex = 0;
 
@@ -80,6 +84,10 @@ class TurnService
                     Redis::hset($roomStateKey, 'current_turn_player_id', $nextPlayerId);
                     Redis::hset($roomStateKey, 'current_turn_id', $turnId);
                     Redis::hset($roomStateKey, 'turn_expires_at', $expiresAt->timestamp);
+
+                    // Al empezar y no al terminar: el turno anterior pudo acabar por tiempo o sin cartas
+                    Redis::hset($pTurnStateKey, 'single_attack_used_this_turn', 0);
+                    Redis::hset($pTurnStateKey, 'multi_attack_used_this_turn', 0);
 
                     app(AchievementTracker::class)->turnStarted($roomId, (int) $nextPlayerId);
 
@@ -214,7 +222,6 @@ class TurnService
         $roomStateKey  = "room:{$roomId}:state";
         $pInfoKey      = "room:{$roomId}:player:{$playerId}:info";
         $pPerksKey     = "room:{$roomId}:player:{$playerId}:perks";
-        $pTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
         $pHandKey      = "room:{$roomId}:player:{$playerId}:hand";
 
         if (!Redis::exists($roomStateKey)) {
@@ -234,13 +241,7 @@ class TurnService
             );
         }
 
-        if (Redis::exists("room:{$roomId}:pending_attack")) {
-            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_pendiente_resolver'), 422);
-        }
-
-        if (Redis::exists("room:{$roomId}:pending_sabotage")) {
-            throw new GameException(GameException::INVALID_ACTION, __('game.hay_sabotaje_pendiente_resolver'), 422);
-        }
+        $this->ensureNothingPending($roomId, $playerId);
 
         // Validar límite de cartas en mano (Se mantiene igual)
         $currentStress  = (int) (Redis::hget($pInfoKey, 'stress') ?? 0);
@@ -263,16 +264,37 @@ class TurnService
             );
         }
 
-        Redis::hset($pTurnStateKey, 'single_attack_used_this_turn', 0);
-        Redis::hset($pTurnStateKey, 'multi_attack_used_this_turn', 0);
-
         $this->advanceTurn($roomId);
         event(new RoomStateUpdated($roomId));
     }
 
 
     /**
-     * Reanuda el temporizador del jugador activo conservando su tiempo sobrante
+     * Mientras haya algo por resolver, quien tiene el turno no puede jugar, descartar ni terminarlo.
+     */
+    public function ensureNothingPending(string $roomId, string $playerId): void
+    {
+        $pendingMulti = json_decode(Redis::get("room:{$roomId}:pending_multi_attack") ?: 'null', true);
+
+        $pending = match (true) {
+            (bool) Redis::exists("room:{$roomId}:pending_attack")   => 'game.hay_ataque_pendiente_resolver',
+            (bool) Redis::exists("room:{$roomId}:pending_sabotage") => 'game.hay_sabotaje_pendiente_resolver',
+            // El atacante se guarda como número
+            !empty($pendingMulti) && (string) ($pendingMulti['attacker'] ?? '') === $playerId
+                => 'game.hay_ataque_masivo_pendiente',
+            (bool) Redis::exists("room:{$roomId}:luck_challenge:{$playerId}") => 'game.hay_reto_pendiente',
+            default => null,
+        };
+
+        if ($pending) {
+            throw new GameException(GameException::INVALID_ACTION, __($pending), 422);
+        }
+    }
+
+
+    /**
+     * Reanuda el temporizador del jugador activo conservando su tiempo sobrante.
+     * No hace nada si ya está en marcha o si aún queda algo que lo mantiene parado.
      */
     public function resumeTurnTimer(string $roomId): void
     {
@@ -280,7 +302,14 @@ class TurnService
 
         $currentTurnId = Redis::hget($roomStateKey, 'current_turn_player_id');
 
-        if (!$currentTurnId) return;
+        if (!$currentTurnId || Redis::hget($roomStateKey, 'game_over') === '1') return;
+
+        // En marcha: es el turno de otro jugador, que no debe heredar el tiempo del anterior
+        if ((int) Redis::hget($roomStateKey, 'turn_expires_at') > 0) return;
+
+        foreach (['pending_attack', 'pending_multi_attack', 'pending_sabotage', "luck_challenge:{$currentTurnId}"] as $key) {
+            if (Redis::exists("room:{$roomId}:{$key}")) return;
+        }
 
         $newTurnId = uniqid('turn_', true);
         Redis::hset($roomStateKey, 'current_turn_id', $newTurnId);

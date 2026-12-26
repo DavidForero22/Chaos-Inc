@@ -9,6 +9,7 @@ return [
     'hay_ataque_pendiente_resolver'           => 'Hay un ataque pendiente de resolver.',
     'hay_sabotaje_pendiente_resolver'         => 'Hay un sabotaje pendiente de resolver.',
     'hay_ataque_masivo_pendiente'             => 'Hay un ataque masivo pendiente de resolver.',
+    'hay_reto_pendiente'                      => 'Antes tienes que encontrar el baño.',
     'jugador_objetivo_no_esta'                => 'El jugador objetivo no está en la sala.',
     'no_tienes_esa_carta'                     => 'No tienes esa carta en tu mano.',
     'no_puedes_sacrificar_misma'              => 'No puedes sacrificar la misma carta que juegas.',

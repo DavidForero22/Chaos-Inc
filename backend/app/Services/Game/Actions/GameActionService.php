@@ -8,6 +8,7 @@ use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Services\Game\Engine\CardValidationService;
 use App\Services\Game\Engine\PlayerHandService;
+use App\Services\Game\Engine\TurnService;
 use Illuminate\Support\Facades\Redis;
 
 class GameActionService
@@ -16,6 +17,7 @@ class GameActionService
         protected PlayerHandService $handService,
         protected CardEffectService $cardEffectService,
         protected CardValidationService $cardValidationService,
+        protected TurnService $turnService,
     ) {}
 
     public function playAction(string $roomId, string $playerId, string $cardId, string $targetId, ?string $perkKey = null, ?string $sacrificeCardId = null): void
@@ -32,18 +34,7 @@ class GameActionService
             throw new GameException(GameException::NOT_YOUR_TURN, __('game.no_turno'), 403);
         }
 
-        if (Redis::exists("room:{$roomId}:pending_attack")) {
-            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_pendiente_resolver'), 422);
-        }
-
-        if (Redis::exists("room:{$roomId}:pending_sabotage")) {
-            throw new GameException(GameException::INVALID_ACTION, __('game.hay_sabotaje_pendiente_resolver'), 422);
-        }
-
-        $pendingMulti = json_decode(Redis::get("room:{$roomId}:pending_multi_attack") ?? 'null', true);
-        if (!empty($pendingMulti) && ($pendingMulti['attacker'] ?? null) === $playerId) {
-            throw new GameException(GameException::INVALID_ACTION, __('game.hay_ataque_masivo_pendiente'), 422);
-        }
+        $this->turnService->ensureNothingPending($roomId, $playerId);
 
         if (!Redis::sismember("room:{$roomId}:players", $targetId)) {
             throw new GameException(GameException::INVALID_TARGET, __('game.jugador_objetivo_no_esta'), 404);

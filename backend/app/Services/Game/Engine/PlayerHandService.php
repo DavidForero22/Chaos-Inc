@@ -100,6 +100,8 @@ class PlayerHandService
             );
         }
 
+        app(TurnService::class)->ensureNothingPending($roomId, (string) $playerId);
+
         $handKey       = "room:{$roomId}:player:{$playerId}:hand";
         $playerInfoKey = "room:{$roomId}:player:{$playerId}:info";
 
@@ -178,6 +180,8 @@ class PlayerHandService
                 403
             );
         }
+
+        app(TurnService::class)->ensureNothingPending($roomId, (string) $playerId);
 
         if (count($perksToDiscard) === 0) {
             throw new GameException(

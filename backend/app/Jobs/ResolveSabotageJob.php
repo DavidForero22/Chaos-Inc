@@ -10,6 +10,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
 use App\Events\RoomStateUpdated;
 use App\Services\Game\Actions\GameReactionService;
+use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
 use Illuminate\Support\Facades\Log;
 
@@ -79,6 +80,9 @@ class ResolveSabotageJob implements ShouldQueue
             if ($pendingSabotageTarget === $this->targetId) {
                 Redis::del("room:{$this->roomId}:pending_sabotage");
             }
+
+            app(TurnService::class)->resumeTurnTimer($this->roomId);
+            event(new RoomStateUpdated($this->roomId));
         }
     }
 }

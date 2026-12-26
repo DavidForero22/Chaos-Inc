@@ -26,7 +26,7 @@ class MyDataResource extends JsonResource
             && in_array($playerId, $pendingMultiAttack['targets'] ?? []);
 
         $hasPendingMultiAsAttacker = !empty($pendingMultiAttack)
-            && ($pendingMultiAttack['attacker'] ?? null) === $playerId
+            && (string) ($pendingMultiAttack['attacker'] ?? '') === (string) $playerId
             && !empty($pendingMultiAttack['targets'] ?? []);
 
         // Luck challenge ahora por ID
