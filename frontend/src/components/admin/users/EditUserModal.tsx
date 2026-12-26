@@ -115,7 +115,7 @@ export default function EditUserModal({ user, onClose, onSave }: EditUserModalPr
 						onChange={(e) => change({ [k]: e.target.value })}
 						// El servidor no admite dejar vacío un dato que ya existe
 						required={before !== ""}
-						maxLength={255}
+						maxLength={k === "username" ? 30 : 255}
 						autoComplete="off"
 					/>
 				)}

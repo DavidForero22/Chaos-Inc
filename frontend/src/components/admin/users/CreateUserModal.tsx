@@ -71,6 +71,8 @@ export default function CreateUserModal({
               setCreateData({ ...createData, username: e.target.value })
             }
             placeholder="Nombre de usuario"
+            minLength={3}
+            maxLength={30}
             required
           />
         </div>

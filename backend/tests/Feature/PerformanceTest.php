@@ -93,4 +93,18 @@ class PerformanceTest extends TestCase
 
         $this->actingAs($user)->getJson("/api/v1/users/{$user->id}")->assertOk()->assertJsonMissingPath('data.games');
     }
+
+    public function test_una_partida_guarda_esquivas_y_robos(): void
+    {
+        app(\App\Services\Admin\GameService::class)->createGame([
+            'winner_role' => 'boss', 'total_rounds' => 3, 'total_eliminations' => 0,
+            'players' => [[
+                'user_id' => null, 'is_guest' => true, 'display_name' => 'j1', 'has_won' => true, 'role' => 'boss',
+                'damage_dealt' => 0, 'damage_received' => 0, 'cards_played' => 5, 'eliminations' => 0,
+                'dodged_attacks' => 2, 'cards_stolen' => 3,
+            ]],
+        ]);
+
+        $this->assertDatabaseHas('game_user', ['display_name' => 'j1', 'dodged_attacks' => 2, 'cards_stolen' => 3]);
+    }
 }

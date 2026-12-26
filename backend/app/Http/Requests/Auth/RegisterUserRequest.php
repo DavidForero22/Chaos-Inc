@@ -3,6 +3,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\VisibleName;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterUserRequest extends FormRequest
@@ -15,7 +16,7 @@ class RegisterUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => 'required|string|min:3|max:30|unique:users,username',
+            'username' => ['required', 'string', 'min:3', 'max:30', new VisibleName(), 'unique:users,username'],
             'email' => 'required|string|email|min:5|max:255|unique:users,email',
             'password' => 'required|string|min:8|max:128|confirmed',
         ];

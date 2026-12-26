@@ -2,62 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Exceptions\GameException;
 use App\Http\Resources\MyDataResource;
 use App\Jobs\ResolveLuckChallengeJob;
 use App\Jobs\ResolveSabotageJob;
 use App\Jobs\ResolveSingleAttackJob;
-use App\Services\Game\Actions\GameActionService;
 use App\Services\Game\Actions\GameReactionService;
 use App\Services\Game\Engine\PlayerHandService;
-use App\Services\Game\Engine\TurnService;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
-use Tests\Support\FakeRedis;
-use Tests\TestCase;
+use Tests\Support\GameTestCase;
 
 /** El reloj y el paso de turno, sobre todo cuando alguien no responde o intenta saltarse una espera */
-class TurnFlowTest extends TestCase
+class TurnFlowTest extends GameTestCase
 {
-    private const ATTACK = 1;
-    private const DODGE = 3;
-    private const SHIELD = 5;
-    private const ATTACK_ALL = 7;
-    private const SABOTAGE = 9;
-
-    private TurnService $turns;
-
-    /** Mesa de tres (1 jefe, 2 sindicalista, 3 becaria) en el turno del jefe, con 60 s por turno */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Redis::swap(new FakeRedis());
-        Event::fake();
-        Queue::fake();
-        $this->freezeSecond();
-
-        Redis::set('room:R:turn_order', json_encode(['1', '2', '3']));
-        Redis::hset('room:R:info', 'turn_timeout', 60);
-        Redis::hmset('room:R:state', [
-            'current_turn_player_id' => '1',
-            'current_turn_id'        => 'turn_x',
-            'turn_expires_at'        => now('UTC')->addSeconds(50)->timestamp,
-            'round_number'           => 4,
-        ]);
-
-        foreach (['1' => 'boss', '2' => 'union', '3' => 'intern'] as $id => $role) {
-            Redis::sadd('room:R:players', $id);
-            Redis::hmset("room:R:player:{$id}:info", [
-                'username' => "j{$id}", 'role' => $role, 'stress' => 0, 'is_dead' => 0,
-                'is_online' => 1, 'is_guest' => 1, 'acting_boss' => 0,
-            ]);
-        }
-
-        $this->turns = app(TurnService::class);
-    }
-
     public function test_el_reloj_sigue_si_el_atacado_no_responde(): void
     {
         $this->hand(2, self::DODGE);
@@ -128,6 +84,16 @@ class TurnFlowTest extends TestCase
         $this->assertSame('3', $this->turnOf());
     }
 
+    public function test_al_resolver_el_reto_se_tiene_el_turno_completo(): void
+    {
+        $this->blockNextPlayer();
+        $color = json_decode(Redis::get('room:R:luck_challenge:2'), true)['correct_color'];
+
+        $this->assertTrue(app(GameReactionService::class)->resolveLuckChallenge('R', 2, $color));
+        $this->assertSame('2', $this->turnOf());
+        $this->assertSame(60, $this->secondsLeft());
+    }
+
     public function test_un_reto_de_un_turno_anterior_no_salta_a_nadie(): void
     {
         $challengeId = $this->blockNextPlayer();
@@ -165,58 +131,11 @@ class TurnFlowTest extends TestCase
         $this->play($shield, 1);
     }
 
-    /** Deja la mano del jugador solo con esas cartas y devuelve sus identificadores */
-    private function hand(int $player, int ...$cards): array
-    {
-        $hand = array_map(fn($card, $i) => [
-            'id' => "c{$player}_{$i}", 'card_id' => $card, 'type' => $card === self::SHIELD ? 'perk' : 'default',
-        ], $cards, array_keys($cards));
-
-        Redis::set("room:R:player:{$player}:hand", json_encode($hand));
-
-        return array_column($hand, 'id');
-    }
-
-    private function play(string $card, int $target, int $player = 1): void
-    {
-        app(GameActionService::class)->playAction('R', (string) $player, $card, (string) $target);
-    }
-
-    private function attack(): void
-    {
-        [$attack] = $this->hand(1, self::ATTACK, self::SHIELD);
-        $this->play($attack, 2);
-    }
-
     private function blockNextPlayer(): string
     {
         Redis::hset('room:R:player:2:perks', 'is_blocked', 1);
         $this->turns->advanceTurn('R');
 
         return json_decode(Redis::get('room:R:luck_challenge:2'), true)['challenge_id'];
-    }
-
-    private function turnOf(): string
-    {
-        return Redis::hget('room:R:state', 'current_turn_player_id');
-    }
-
-    private function secondsLeft(): int
-    {
-        $expiresAt = (int) Redis::hget('room:R:state', 'turn_expires_at');
-
-        return $expiresAt ? $expiresAt - now('UTC')->timestamp : 0;
-    }
-
-    private function assertRejected(callable $action): void
-    {
-        try {
-            $action();
-        } catch (GameException) {
-            $this->addToAssertionCount(1);
-            return;
-        }
-
-        $this->fail('La acción debía rechazarse.');
     }
 }

@@ -98,6 +98,7 @@ export default function EditProfileModal({
 					className={`${styles.input} ${fieldErrors.username ? styles.inputError : ""}`}
 					value={username}
 					onChange={(e) => setUsername(e.target.value)}
+					maxLength={30}
 					placeholder={t("profile:editProfileModal.nuevoNombreDeUsuario")}
 					required
 					aria-required="true"

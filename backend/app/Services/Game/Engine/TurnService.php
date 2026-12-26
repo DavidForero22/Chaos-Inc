@@ -293,6 +293,22 @@ class TurnService
 
 
     /**
+     * Para el reloj y guarda lo que quedaba. Si ya estaba parado, conserva lo guardado.
+     */
+    public function pauseTurnTimer(string $roomId): void
+    {
+        $roomStateKey = "room:{$roomId}:state";
+        $expiresAt    = (int) Redis::hget($roomStateKey, 'turn_expires_at');
+
+        if ($expiresAt > 0) {
+            Redis::hset($roomStateKey, 'turn_paused_time_left', max(0, $expiresAt - now('UTC')->timestamp));
+            // Con 0, la web también detiene su reloj
+            Redis::hset($roomStateKey, 'turn_expires_at', 0);
+        }
+    }
+
+
+    /**
      * Reanuda el temporizador del jugador activo conservando su tiempo sobrante.
      * No hace nada si ya está en marcha o si aún queda algo que lo mantiene parado.
      */
@@ -307,7 +323,7 @@ class TurnService
         // En marcha: es el turno de otro jugador, que no debe heredar el tiempo del anterior
         if ((int) Redis::hget($roomStateKey, 'turn_expires_at') > 0) return;
 
-        foreach (['pending_attack', 'pending_multi_attack', 'pending_sabotage', "luck_challenge:{$currentTurnId}"] as $key) {
+        foreach (['pending_attack', 'pending_multi_attack', 'pending_sabotage', 'ending_grace_period', "luck_challenge:{$currentTurnId}"] as $key) {
             if (Redis::exists("room:{$roomId}:{$key}")) return;
         }
 
@@ -317,7 +333,8 @@ class TurnService
         // Recuperar el tiempo congelado
         $pausedTimeLeft = Redis::hget($roomStateKey, 'turn_paused_time_left');
 
-        if ($pausedTimeLeft !== null) {
+        // phpredis devuelve false cuando el campo no existe
+        if ($pausedTimeLeft !== null && $pausedTimeLeft !== false) {
             $timeLeft = (int) $pausedTimeLeft;
 
             // Si le quedan 3s o menos, darle 10s
@@ -327,7 +344,7 @@ class TurnService
 
             Redis::hdel($roomStateKey, 'turn_paused_time_left');
         } else {
-            // Fallback de seguridad: Si por algún motivo no se guardó, le damos el turno completo
+            // El reloj no había llegado a arrancar (reto del Laxante): turno completo
             $roomInfoKey  = "room:{$roomId}:info";
             $timeLeft = (int) (Redis::hget($roomInfoKey, 'turn_timeout') ?: 30);
         }

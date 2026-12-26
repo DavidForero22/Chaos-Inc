@@ -80,6 +80,8 @@ class GameService
                     'cards_played'    => $player['cards_played'],
                     'passives_played' => $player['passives_played'] ?? 0,
                     'eliminations'    => $player['eliminations'],
+                    'dodged_attacks'  => $player['dodged_attacks'] ?? 0,
+                    'cards_stolen'    => $player['cards_stolen'] ?? 0,
                 ]);
 
                 // Auditoría de Herramientas (Solo para empleados registrados)

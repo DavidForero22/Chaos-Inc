@@ -12,6 +12,7 @@ use App\Models\UserDiscoveredCard;
 use App\Services\Admin\GameService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\ExperienceService;
+use App\Services\Game\Engine\TurnService;
 use App\Support\CastHelper;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLogger;
@@ -309,7 +310,7 @@ class GameFinalizationService
 
         $jobToken = uniqid();
         Redis::set("room:{$roomId}:ending_grace_period", $jobToken);
-        Redis::hset($roomStateKey, 'turn_expires_at', 0);
+        app(TurnService::class)->pauseTurnTimer($roomId);
 
         CheckVictoryJob::dispatch($roomId, $jobToken)->delay(now('UTC')->addSeconds(12));
 
@@ -475,6 +476,40 @@ class GameFinalizationService
             $winnerRole = 'intern';
         }
 
+        // El jefe aún puede volver: se decide cuando vuelva o cuando acabe su margen
+        if ($winnerRole && $this->isBossReturning($roomId)) {
+            Redis::hset("room:{$roomId}:state", 'victory_on_hold', 1);
+            return null;
+        }
+
         return $winnerRole;
+    }
+
+    /**
+     * El jefe, o quien tenga su cargo, se ha desconectado vivo y no ha agotado el margen para volver.
+     */
+    private function isBossReturning(string $roomId): bool
+    {
+        $isAlive = fn($playerId) => !CastHelper::toBool(Redis::hget("room:{$roomId}:player:{$playerId}:info", 'is_dead') ?: 0);
+
+        if (Redis::exists("room:{$roomId}:boss_grace_period")) {
+            foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
+                if (Redis::hget("room:{$roomId}:player:{$playerId}:info", 'role') === 'boss') {
+                    return $isAlive($playerId);
+                }
+            }
+        }
+
+        return Redis::exists("room:{$roomId}:acting_boss_grace_period")
+            && $isAlive(Redis::get("room:{$roomId}:acting_boss_grace_player"));
+    }
+
+    /**
+     * Con el jefe de vuelta, resuelve la victoria que se dejó en espera. Devuelve true si la partida termina.
+     */
+    public function resolveVictoryOnHold(string $roomId): bool
+    {
+        return Redis::hdel("room:{$roomId}:state", 'victory_on_hold') > 0
+            && $this->checkAndFinalizeVictory($roomId);
     }
 }

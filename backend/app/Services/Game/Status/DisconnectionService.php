@@ -28,7 +28,7 @@ class DisconnectionService
         $graceToken = uniqid('grace_boss_', true);
 
         Redis::set("room:{$roomId}:boss_grace_period", $graceToken);
-        Redis::hset("room:{$roomId}:state", 'turn_expires_at', 0);
+        $this->turnService->pauseTurnTimer($roomId);
 
         InheritBossRoleJob::dispatch($roomId, $graceToken)->delay(now('UTC')->addSeconds(10));
     }
@@ -163,7 +163,7 @@ class DisconnectionService
         Redis::set("room:{$roomId}:acting_boss_grace_period", $graceToken);
         // Quién puede recuperar el cargo si vuelve antes de que acabe la gracia
         Redis::set("room:{$roomId}:acting_boss_grace_player", $actingBossId);
-        Redis::hset("room:{$roomId}:state", 'turn_expires_at', 0);
+        $this->turnService->pauseTurnTimer($roomId);
 
         InheritBossRoleJob::dispatch($roomId, $graceToken)->delay(now('UTC')->addSeconds(10));
     }

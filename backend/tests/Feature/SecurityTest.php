@@ -59,6 +59,32 @@ class SecurityTest extends TestCase
         $this->actingAs($this->user)->putJson("/api/v1/users/{$this->user->id}", ['username' => 'marta2'])->assertOk();
     }
 
+    public function test_un_nombre_no_puede_ser_enorme_ni_tener_caracteres_ocultos(): void
+    {
+        $url      = "/api/v1/users/{$this->user->id}";
+        $register = ['email' => 'otra@correo.test', 'password' => 'secreta123', 'password_confirmation' => 'secreta123'];
+
+        // En los extremos ya los recorta Laravel. Espacio de ancho cero, cambio de sentido del texto, relleno invisible y espacio duro
+        foreach ([str_repeat('a', 31), 'ab', "mar\u{200B}ta", "mar\u{202E}ta", "mar\u{3164}ta", "mar\u{00A0}ta"] as $name) {
+            $this->actingAs($this->user)->putJson($url, ['username' => $name])->assertJsonValidationErrors('username');
+            $this->postJson('/api/v1/register', ['username' => $name] + $register)->assertJsonValidationErrors('username');
+        }
+
+        foreach (['Ñandú García', '李小龍', 'marta 🐱'] as $name) {
+            $this->actingAs($this->user)->putJson($url, ['username' => $name])->assertOk();
+        }
+    }
+
+    public function test_un_nombre_antiguo_no_impide_cambiar_otros_datos(): void
+    {
+        $name = str_repeat('x', 40);
+        $this->user->forceFill(['username' => $name])->save();
+
+        $this->actingAs($this->user)->putJson("/api/v1/users/{$this->user->id}", [
+            'username' => $name, 'email' => 'nuevo@correo.test', 'current_password' => 'secreta123',
+        ])->assertOk();
+    }
+
     public function test_no_se_ve_quien_es_de_la_administracion(): void
     {
         $admin = User::create(['username' => 'jefa', 'email' => 'jefa@correo.test', 'password' => 'secreta123', 'role' => 'admin', 'is_guest' => false]);

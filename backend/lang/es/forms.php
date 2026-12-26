@@ -13,6 +13,7 @@ return [
     'nombre_usuario_no_tiene'                 => 'El nombre de usuario no tiene un formato válido.',
     'nombre_usuario_debe_tener'               => 'El nombre de usuario debe tener al menos 3 caracteres.',
     'nombre_usuario_no_puede'                 => 'El nombre de usuario no puede superar 30 caracteres.',
+    'nombre_usuario_no_permitidos'            => 'El nombre de usuario tiene caracteres que no están permitidos.',
     'nombre_usuario_ya_esta'                  => 'El nombre de usuario ya está en uso.',
     'correo_electronico_debe_tener'           => 'El correo electrónico debe tener al menos 5 caracteres.',
     'correo_electronico_no_puede'             => 'El correo electrónico no puede superar 255 caracteres.',

@@ -4,6 +4,7 @@
 namespace App\Services\Game\Status;
 
 use App\Events\RoomStateUpdated;
+use App\Support\CastHelper;
 use App\Support\GameLog;
 use App\Services\Game\Engine\TurnService;
 use App\Support\RoomLogger;
@@ -15,6 +16,7 @@ class ReconnectionService
     public function __construct(
         protected DisconnectionService $disconnectionService,
         protected TurnService $turnService,
+        protected GameFinalizationService $finalizationService,
     ) {}
 
     public function handleReconnection(string $roomId, int $playerId, array $playerData): void
@@ -39,6 +41,7 @@ class ReconnectionService
             // Si era el jefe, cancelamos el timer de herencia que acababa de empezar
             if (($playerData['role'] ?? '') === 'boss') {
                 $this->handleBossReconnection($roomId);
+                $this->resumeFrozenTurn($roomId);
             }
 
             if ($this->isReturningActingBoss($roomId, $playerId)) {
@@ -77,7 +80,7 @@ class ReconnectionService
         }
 
         // 3. Si el Secretario vuelve, prioriza sobre el Becaria
-        if ($role === 'secretary') {
+        if ($role === 'secretary' && !CastHelper::toBool($playerData['is_dead'] ?? 0)) {
             RoomLogger::info($roomId, "ReconnectionService.php::handleReconnection: El secretario {$playerName} ({$playerId}) se reconectó, ejecutando evaluateSecretaryReturn.");
             $this->evaluateSecretaryReturn($roomId, $playerInfoKey);
         }
@@ -97,6 +100,10 @@ class ReconnectionService
 
     private function resumeFrozenTurn(string $roomId): void
     {
+        if ($this->finalizationService->resolveVictoryOnHold($roomId)) {
+            return;
+        }
+
         // Comprobamos si el turno estaba congelado
         $expiresAt = (int) Redis::hget("room:{$roomId}:state", 'turn_expires_at');
 

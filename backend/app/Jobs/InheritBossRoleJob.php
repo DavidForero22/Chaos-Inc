@@ -55,7 +55,12 @@ class InheritBossRoleJob implements ShouldQueue
             Redis::del("room:{$this->roomId}:acting_boss_grace_period");
         }
 
+        // Sin el jefe, la victoria la decide la comprobación por desconexión
+        Redis::hdel($roomStateKey, 'victory_on_hold');
+
         $players = Redis::smembers("room:{$this->roomId}:players");
+
+        $hasActingBoss = false;
 
         foreach ($players as $playerId) {
 
@@ -68,13 +73,15 @@ class InheritBossRoleJob implements ShouldQueue
                 );
 
                 RoomLogger::info($this->roomId, "InheritBossRoleJob.php: acting_boss ya existe en {$playerName}, comprobando victoria.");
-                $finalizationService->checkDisconnectionVictory($this->roomId);
-                return;
+                $hasActingBoss = true;
+                break;
             }
         }
 
-        RoomLogger::info($this->roomId, "InheritBossRoleJob.php: Heredando cargo.");
-        $disconnectionService->inheritBossRole($this->roomId);
+        if (!$hasActingBoss) {
+            RoomLogger::info($this->roomId, "InheritBossRoleJob.php: Heredando cargo.");
+            $disconnectionService->inheritBossRole($this->roomId);
+        }
 
         // Tras heredar, comprobar si la partida tiene condición de victoria
         $finalizationService->checkDisconnectionVictory($this->roomId);

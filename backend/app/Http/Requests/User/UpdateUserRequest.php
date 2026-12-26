@@ -4,6 +4,7 @@
 namespace App\Http\Requests\User;
 
 use App\Models\User;
+use App\Rules\VisibleName;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateUserRequest extends FormRequest
@@ -23,8 +24,13 @@ class UpdateUserRequest extends FormRequest
 
         // Regla base: El nombre de usuario siempre se puede intentar actualizar
         $rules = [
-            'username' => 'nullable|string|max:255|unique:users,username,' . $userId,
+            'username' => ['nullable', 'string', 'unique:users,username,' . $userId],
         ];
+
+        // Un nombre antiguo que no cumpla las reglas no impide cambiar otros datos
+        if ($this->input('username') !== $targetUser->username) {
+            array_push($rules['username'], 'min:3', 'max:30', new VisibleName());
+        }
 
         // Si es administrador, puede editar todo y enviar campos de gestión
         if ($isAdmin) {
@@ -65,6 +71,9 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'username.string' => __('forms.nombre_usuario_no_tiene'),
+            'username.min' => __('forms.nombre_usuario_debe_tener'),
+            'username.max' => __('forms.nombre_usuario_no_puede'),
             'username.unique' => __('forms.este_nombre_usuario_ya_esta'),
             'email.email'     => __('forms.favor_proporciona_direccion_correo'),
             'email.unique'    => __('forms.este_correo_electronico_ya_esta'),

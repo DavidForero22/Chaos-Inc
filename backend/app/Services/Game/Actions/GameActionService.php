@@ -134,16 +134,7 @@ class GameActionService
             Redis::exists("room:{$roomId}:pending_multi_attack");
 
         if ($needsReaction) {
-            // Calcular cuánto tiempo le sobraba y guardarlo
-            $currentExpiresAt = (int) Redis::hget($roomStateKey, 'turn_expires_at');
-
-            // Si currentExpiresAt es mayor que 0, calculamos la diferencia. Si no, asumir 0
-            $timeLeft = $currentExpiresAt > 0 ? max(0, $currentExpiresAt - now('UTC')->timestamp) : 0;
-
-            Redis::hset($roomStateKey, 'turn_paused_time_left', $timeLeft);
-
-            // Borrar el tiempo de expiración para que el frontend detenga el reloj
-            Redis::hset($roomStateKey, 'turn_expires_at', 0);
+            $this->turnService->pauseTurnTimer($roomId);
 
             // Generar un nuevo ID para invalidar el AutoEndTurnJob original que estaba contando.
             $pausedTurnId = uniqid('turn_paused_', true);
