@@ -95,7 +95,7 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. | `open_bar` mark |
 | `ach_ghost_hours` | Despido Improcedente | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
 | `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). | `grudge_settled` mark |
-| `ach_bodyguard` | Lamebotas con Dientes | Remove 50 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
+| `ach_bodyguard` | Lamebotas con Dientes | Remove 15 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
 | `ach_empty_desk` | Política de Mesas Limpias | In a single turn, leave 2 players with no cards using Robo, Monos Locos or Sabotaje. | `empty_desk` mark |
 | `ach_no_confidence` | Moción de Censura | Deal the final blow to the Boss as Unionist. | `killed_boss` mark, `role` |
 | `ach_collective_agreement` | Rebelión en la empresa | Win as Unionist at a table of 6 with all three alive and connected. | `role`, `is_dead`, `is_online` |

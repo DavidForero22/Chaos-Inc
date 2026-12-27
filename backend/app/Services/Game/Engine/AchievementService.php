@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class AchievementService
 {
     /** Estrés que hay que quitar a Jefes, sumando partidas, para «Lamebotas con Dientes» */
-    private const BODYGUARD_HEALING = 50;
+    private const BODYGUARD_HEALING = 15;
 
     /** Cumpleaños del juego (mes-día): su primer commit es del 19 de febrero de 2026 */
     private const BIRTHDAY = '02-19';
