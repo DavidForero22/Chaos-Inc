@@ -33,7 +33,7 @@ const DARK: ChartColors = {
 export type ChartColors = typeof LIGHT;
 
 export const FONT = "'Courier New', Courier, monospace";
-export const FONT_XS = 10;
+export const FONT_XS = 11;
 export const FONT_SM = 11;
 export const FONT_LG = 13;
 

@@ -132,7 +132,7 @@
 
 .levelChip small {
 	display: block;
-	font: 700 0.5rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }

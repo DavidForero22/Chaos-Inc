@@ -6,16 +6,19 @@ import { useState } from "react";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { IoIosLock } from "react-icons/io";
 import { TbCards } from "react-icons/tb";
+import { FaAnglesUp } from "react-icons/fa6";
 import type { CardInstance, Opponent } from "../../../types/live-game.ts";
 import type { PerkSlot } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { useOpponentPerks } from "../../../hooks/game/players/useOpponentPerks.ts";
 import { useOpponentTargeting } from "../../../hooks/game/players/useOpponentTargeting.ts";
+import { useMediaQuery } from "../../../hooks/ui/useMediaQuery.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { ROLE_LABELS } from "../../../data/game/roles.ts";
 import { Character } from "../../character/Character.tsx";
 import type { Mood } from "../../character/pieces.ts";
 import { useGameLab } from "../lab/GameLabContext.ts";
 import { CardInfoModal } from "../overlays/CardInfoModal.tsx";
+import { RivalInfoModal } from "../overlays/RivalInfoModal.tsx";
 import { StateNote } from "../ui/StateNote.tsx";
 import { EnergyBar } from "../ui/EnergyBar.tsx";
 import styles from "./OpponentCard.module.css";
@@ -28,6 +31,10 @@ interface OpponentCardProps {
 	onAction: (targetId: string, isOnline: boolean, perkKey?: string) => void;
 }
 
+/** Pantallas en las que los dibujos de las pasivas no llegan a 24 px: en su lugar va un contador */
+const SMALL_PERKS =
+	"(max-height: 425px) and (orientation: landscape), (min-width: 760px) and (max-width: 920px), (max-width: 759px) and (orientation: landscape)";
+
 /** El servidor no manda el máximo de los rivales; solo el Jefe, que es público, aguanta 5 */
 const maxStressOf = (player: Opponent) => player.max_stress ?? (player.role === "boss" ? 5 : 4);
 
@@ -35,6 +42,8 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 	const perks = useOpponentPerks(player).filter((slot) => !slot.isEmpty);
 	const lab = useGameLab();
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
+	const [isFileOpen, setIsFileOpen] = useState(false);
+	const countPerks = useMediaQuery(SMALL_PERKS);
 
 	const currentTurn = useGameStore((state) => state.gameData?.game?.current_turn);
 	const isDefending = useGameStore(
@@ -114,13 +123,22 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 		<article data-lab-player={player.id} data-target={canBeTargeted || canCleanGlobally || undefined} className={className}>
 			<span className="sr-only">{t("game:opponentCard.jugadorRolEstado", { name: player.name, role, status, tooltipMessage })}</span>
 
-			{/* Solo hay algo que pulsar cuando se apunta a este rival. Va primero para que el foco llegue aquí */}
-			{canBeTargeted && !isCleaning && !isUnclickable && (
+			{/* Todo el rival se pulsa: con una carta elegida se le apunta; si no, se abre su ficha */}
+			{canBeTargeted && !isCleaning && !isUnclickable ? (
 				<button
 					type="button"
+					data-pick
 					className={styles.hit}
 					aria-label={t("game:opponentCard.apuntarA", { verb, name: player.name })}
 					onClick={() => onAction(player.id, player.is_online)}
+				/>
+			) : (
+				<button
+					type="button"
+					className={styles.hit}
+					aria-label={t("game:opponentCard.verFicha", { name: player.name })}
+					aria-haspopup="dialog"
+					onClick={() => setIsFileOpen(true)}
 				/>
 			)}
 
@@ -163,12 +181,30 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 						</div>
 					</>
 				)}
-				{!player.is_dead && perks.length > 0 && (
+				{!player.is_dead && perks.length > 0 && countPerks && (
+					<button
+						type="button"
+						data-pick={canCleanGlobally || undefined}
+						className={`${styles.count} ${canCleanGlobally ? styles.perkTarget : ""}`}
+						aria-label={
+							canCleanGlobally
+								? t("game:opponentCard.elegirPasiva", { name: player.name })
+								: t("game:opponentCard.numeroPasivas", { name: player.name, n: perks.length })
+						}
+						aria-haspopup="dialog"
+						onClick={() => setIsFileOpen(true)}
+					>
+						<FaAnglesUp aria-hidden="true" />
+						{perks.length}
+					</button>
+				)}
+				{!player.is_dead && perks.length > 0 && !countPerks && (
 					<span className={styles.perks}>
 						{perks.map((slot) => (
 							<button
 								key={slot.id}
 								type="button"
+								data-pick={canCleanGlobally || undefined}
 								className={`${styles.perk} ${canCleanGlobally ? styles.perkTarget : ""}`}
 								aria-label={
 									canCleanGlobally
@@ -189,6 +225,25 @@ export function OpponentCard({ player, isMyTurn, selectedCard, onAction }: Oppon
 			{lab.renderOpponentExtra?.(player)}
 
 			{infoCard && <CardInfoModal card={infoCard} onClose={() => setInfoCard(null)} />}
+			{isFileOpen && (
+				<RivalInfoModal
+					player={player}
+					perks={perks}
+					max={max}
+					mood={mood}
+					hasTurn={hasTurn}
+					isBlocked={isCurrentlyBlocked}
+					onRemove={
+						canCleanGlobally
+							? (perkKey) => {
+									setIsFileOpen(false);
+									onAction(player.id, player.is_online, perkKey);
+								}
+							: undefined
+					}
+					onClose={() => setIsFileOpen(false)}
+				/>
+			)}
 		</article>
 	);
 }

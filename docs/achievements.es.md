@@ -85,7 +85,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_one_hp` | Invencible | Ganar con 1 punto de vida restante. | Fin de partida |
 | `ach_luck` | Suerte del Principiante | Robar carta extra con *Suerte* 3 turnos seguidos. | **Mitad de partida** |
 | `ach_triple_kill` | BIG SHOT | Eliminar a 3 jugadores en una partida (se gane o no). | Fin de partida |
-| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Inspección Sorpresa que los 5 rivales de una mesa de 6 esquiven o bloqueen. | Fin de partida |
+| `ach_failed_mass_attack` | Desgraciado Mal-pagado | Inspección que los 5 rivales de una mesa de 6 esquiven o bloqueen. | Fin de partida |
 | `ach_play_10` | Empleado en Prácticas | Jugar 10 partidas (las canceladas no cuentan). | Fin de partida |
 | `ach_play_25` | Empleado Indefinido | Jugar 25 partidas (las canceladas no cuentan). | Fin de partida |
 | `ach_play_42` | La Respuesta | Jugar 42 partidas (las canceladas no cuentan). | Fin de partida |
@@ -98,7 +98,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 | ID | Título | Condición |
 | --- | --- | --- |
-| `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con un solo Viernes de Cañas. |
+| `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con una sola carta de Cañas. |
 | `ach_ghost_hours` | Despido Improcedente | Ganar estando eliminado, habiendo eliminado antes a alguien. |
 | `ach_grudge` | Rencor Laboral | Eliminar al primer jugador que te causó estrés (se gane o no). |
 | `ach_bodyguard` | Lamebotas con Dientes | Quitar 15 puntos de estrés en total a Jefes siendo Secretario. |
@@ -113,8 +113,8 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_middle_manager` | Consecuencias imprevistas | Ganar sin causar estrés, con 4 o más cartas de Robo, Laxante, Sabotaje o Recorte. |
 | `ach_friend_fire` | ¿Tú También, Bruto? | Eliminar a alguien que esté en tu lista de amigos al terminar la partida (se gane o no). |
 | `ach_untouchable` | Los Intocables de Recursos Humanos | Ganar sin recibir ni un punto de estrés. |
-| `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección Sorpresa. |
-| `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Viernes de Cañas y después Inspección Sorpresa en el mismo turno (se gane o no). |
+| `ach_group_raid` | Dos Expedientes, un Sello | Eliminar a 2 jugadores con una sola Inspección. |
+| `ach_cake_lie` | ¡El pastel es una mentira! | Jugar Cañas y después Inspección en el mismo turno (se gane o no). |
 
 ### Logros fuera de la partida
 

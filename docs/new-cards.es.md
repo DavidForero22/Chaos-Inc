@@ -49,8 +49,8 @@ El trabajo necesario depende del tipo de carta:
 
 | Tipo de carta | Ejemplos actuales | Trabajo extra respecto a la base |
 | --- | --- | --- |
-| **Efecto inmediato** | Té, Robo, Viernes de Cañas | Ninguno: validación + efecto + frontend. |
-| **Con respuesta de otro jugador** | Ataque, Inspección Sorpresa, Sabotaje | Estado pendiente, *job* de resolución y endpoint/acción de reacción ([8.2](#82-carta-con-ventana-de-respuesta)). |
+| **Efecto inmediato** | Té, Robo, Cañas | Ninguno: validación + efecto + frontend. |
+| **Con respuesta de otro jugador** | Ataque, Inspección, Sabotaje | Estado pendiente, *job* de resolución y endpoint/acción de reacción ([8.2](#82-carta-con-ventana-de-respuesta)). |
 | **Pasiva (equipamiento)** | Escudo, Catalejo, Suerte | Nuevo estado en el hash de pasivas y varios puntos de registro ([8.1](#81-pasiva-nueva)). |
 | **Caótica** | Monos Locos, Resurrección | `category = chaotic` y validación del sacrificio ([8.3](#83-carta-caótica)). |
 

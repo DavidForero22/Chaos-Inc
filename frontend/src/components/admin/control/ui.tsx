@@ -208,14 +208,14 @@ export function DayColumns({
 							{hf > 0 && <rect x={x} y={h - hf} width={bw} height={hf} fill="var(--ar-teal)" />}
 							{hc > 0 && <rect x={x} y={h - hf - hc} width={bw} height={hc} fill="var(--ar-tinta-3)" />}
 							{i % every === 0 && (
-								<text x={x + bw / 2} y={h + 14} textAnchor="middle" fontSize="10" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
+								<text x={x + bw / 2} y={h + 14} textAnchor="middle" fontSize="11" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
 									{fmt(d.date)}
 								</text>
 							)}
 						</g>
 					);
 				})}
-				<text x="2" y="10" fontSize="10" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
+				<text x="2" y="10" fontSize="11" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
 					{max}
 				</text>
 			</svg>
@@ -340,12 +340,12 @@ export function DayLines({
 				))}
 				{dates.map((d, i) =>
 					i % every === 0 ? (
-						<text key={d} x={(i / n) * (w - 8) + 4} y={h + 14} textAnchor="middle" fontSize="10" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
+						<text key={d} x={(i / n) * (w - 8) + 4} y={h + 14} textAnchor="middle" fontSize="11" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
 							{fmt(d)}
 						</text>
 					) : null,
 				)}
-				<text x="2" y="10" fontSize="10" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
+				<text x="2" y="10" fontSize="11" fontFamily="var(--ar-maquina)" fill="var(--ar-tinta-2)">
 					{max}
 				</text>
 			</svg>

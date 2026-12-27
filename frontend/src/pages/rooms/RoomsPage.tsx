@@ -205,7 +205,11 @@ export default function RoomsPage() {
 					onClick={onCreate}
 					// Solo mientras se comprueba si sigues en una sala
 					disabled={isValidatingRoom}
-				>{t("rooms:roomsPage.crearUnaSala")}</button>
+					aria-label={t("rooms:roomsPage.crearUnaSala")}
+				>
+					<span className={styles.createLong}>{t("rooms:roomsPage.crearUnaSala")}</span>
+					<span className={styles.createShort}>{t("rooms:roomsPage.crear")}</span>
+				</button>
 			</header>
 
 			<div ref={noticeRef} className={styles.notice} role="status">

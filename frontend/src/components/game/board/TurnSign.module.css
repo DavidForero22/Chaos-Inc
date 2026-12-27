@@ -117,3 +117,43 @@
 		animation: none;
 	}
 }
+
+/* En vertical va en el centro de la mesa, entre los rivales */
+@media (max-width: 759px) and (orientation: portrait) {
+	.sign {
+		top: 35dvh;
+		flex-direction: column;
+		gap: 2px;
+		width: 34vw;
+		padding: 6px 4px;
+		text-align: center;
+	}
+
+	.text {
+		flex: none;
+		width: 100%;
+	}
+
+	.title {
+		font-size: 19px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.clock {
+		font-size: 24px;
+	}
+
+	/* Con la mano desplegada, arriba y a lo ancho */
+	.raised {
+		top: 58px;
+		flex-direction: row;
+		width: calc(100vw - 24px);
+		padding-inline: 12px;
+	}
+
+	.raised .text {
+		flex: 1;
+		width: auto;
+	}
+}

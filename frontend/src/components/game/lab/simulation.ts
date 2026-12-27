@@ -469,7 +469,7 @@ const playCard = async (p: SimPlayer, card: CardInstance, targetId: string): Pro
 			if (p.id === myId && limits.multi) return false;
 			p.hand = p.hand.filter((c) => c.id !== card.id);
 			if (p.id === myId) limits.multi = true;
-			log(`${p.name} convoca una Inspección Sorpresa.`);
+			log(`${p.name} convoca una Inspección.`);
 			const hits: LabHit[] = [];
 			for (const o of alive().filter((x) => x.id !== p.id)) {
 				if (o.bot && o.hand.some((c) => c.card_id === 3) && Math.random() < 0.4) {

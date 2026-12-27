@@ -102,7 +102,7 @@ export function Card({
 				aria-pressed={isSelectable ? isSelected : undefined}
 				title={card.description}
 			>
-				<div className={styles.name} aria-hidden="true">
+				<div className={`${styles.name} ${card.name.length > 11 ? styles.long : ""}`} aria-hidden="true">
 					<span>{card.name}</span>
 				</div>
 

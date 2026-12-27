@@ -416,8 +416,8 @@ Un turno sigue las tres fases del juego (robar, jugar, descartar). El estado `cu
 | 4 | Robo | Roba una carta al azar a un oponente. |
 | 5 | Escudo *(pasiva)* | Bloquea el siguiente ataque. |
 | 6 | Laxante | Bloquea el siguiente turno de un rival: deberá superar una prueba de suerte (4 colores). |
-| 7 | Inspección Sorpresa | Ataque masivo a todos los oponentes vivos. |
-| 8 | Viernes de Cañas | −1 estrés a todos los jugadores vivos. |
+| 7 | Inspección | Ataque masivo a todos los oponentes vivos. |
+| 8 | Cañas | −1 estrés a todos los jugadores vivos. |
 | 9 | Sabotaje | Obliga a un rival a descartar una carta. |
 | 10 | Catalejo *(pasiva)* | +1 de alcance. |
 | 11 | Teletrabajo *(pasiva)* | Los demás te ven a +1 de distancia. |
@@ -425,7 +425,7 @@ Un turno sigue las tres fases del juego (robar, jugar, descartar). El estado `cu
 | 13 | Riñonera *(pasiva)* | +1 al límite de mano. |
 | 14 | Suerte *(pasiva)* | 50 % de robar una carta extra al empezar el turno. |
 | 15 | Monos Locos *(caótica)* | Roba cartas a todos los oponentes. Requiere sacrificar una carta. |
-| 16 | Lanzapatatas 3000 *(caótica, pasiva)* | Ataques básicos ilimitados a distancia 1. Requiere sacrificar una carta. |
+| 16 | Lanzapatatas *(caótica, pasiva)* | Ataques básicos ilimitados a distancia 1. Requiere sacrificar una carta. |
 | 17 | Resurrección *(caótica)* | Revive a un jugador eliminado. Requiere sacrificar una carta. |
 
 **Distancia y alcance** ([`CombatService`](../backend/app/Services/Game/Engine/CombatService.php)): la mesa es circular y solo cuentan los jugadores **vivos y conectados**. La distancia es la más corta entre dos asientos más el bono de *Teletrabajo* del objetivo; el alcance es `1 + Catalejo`.

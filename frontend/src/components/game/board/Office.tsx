@@ -2,6 +2,7 @@
 // El despacho: pared, suelo y mesa. Es solo decorado; los jugadores van encima.
 
 import type { ReactNode } from "react";
+import { OfficeDecor } from "./OfficeDecor.tsx";
 import styles from "./Office.module.css";
 import { RichText } from "../../../i18n/RichText.tsx";
 import { t } from "../../../i18n";
@@ -28,6 +29,7 @@ export function Office({ label, children }: OfficeProps) {
 					<path d="M24 28 48 40 64 34 82 66 96 60 112 88m-14 0h14V74" stroke="#c8281f" strokeWidth="6" />
 				</svg>
 				<div className={styles.floor} />
+				<OfficeDecor />
 				<div className={styles.table} />
 			</div>
 			{children}

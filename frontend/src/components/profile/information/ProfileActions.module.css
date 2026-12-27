@@ -49,7 +49,7 @@
 .stateOn,
 .stateOff {
 	margin-right: auto;
-	font: 700 0.68rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 }

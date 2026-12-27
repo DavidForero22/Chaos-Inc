@@ -71,7 +71,7 @@ class AchievementTracker
     }
 
     /**
-     * Al lanzar una Inspección Sorpresa, antes de repartir los golpes: puede terminar la partida.
+     * Al lanzar una Inspección, antes de repartir los golpes: puede terminar la partida.
      */
     public function massAttackLaunched(string $roomId, int $attackerId): void
     {
@@ -82,7 +82,7 @@ class AchievementTracker
     }
 
     /**
-     * Cuando ya han respondido todos a una Inspección Sorpresa.
+     * Cuando ya han respondido todos a una Inspección.
      *
      * @param int $avoided Rivales que la han esquivado o bloqueado.
      */
@@ -95,7 +95,7 @@ class AchievementTracker
     }
 
     /**
-     * Resultado de un Viernes de Cañas.
+     * Resultado de unas Cañas.
      *
      * @param int[] $healedIds Jugadores a los que se les ha quitado estrés de verdad.
      */
@@ -103,7 +103,7 @@ class AchievementTracker
     {
         $casterStats = $this->statsKey($roomId, $casterId);
 
-        // ¡El pastel es una mentira!: por si después llega una Inspección Sorpresa
+        // ¡El pastel es una mentira!: por si después llega una Inspección
         $this->countInTurn($roomId, "party:{$casterId}");
 
         if (count($healedIds) >= 4) {

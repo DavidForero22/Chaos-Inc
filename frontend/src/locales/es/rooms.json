@@ -149,6 +149,7 @@
 		"reintentar": "Reintentar",
 		"todaviaNoHayNadie": "Todavía no hay nadie",
 		"creaLaPrimeraSalaYPasa": "Crea la primera sala y pasa el código a tus amigos.",
+		"crear": "Crear",
 		"crearUnaSala": "Crear una sala",
 		"noHayNingunaSalaCon": "No hay ninguna sala con «{{searchQuery}}»",
 		"compruebaElNombreOElCodigo": "Comprueba el nombre o el código. Puede que ya se haya cerrado.",

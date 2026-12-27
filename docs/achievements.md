@@ -79,7 +79,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 | `ach_one_hp` | Invencible | Win with 1 health left. | Match end |
 | `ach_luck` | Suerte del Principiante | Draw an extra card with *Luck* 3 turns in a row. | **Mid-match** |
 | `ach_triple_kill` | BIG SHOT | Eliminate 3 players in one match (win or lose). | End of match |
-| `ach_failed_mass_attack` | Desgraciado Mal-pagado | An Inspección Sorpresa that all 5 opponents at a table of 6 dodge or block. | End of match |
+| `ach_failed_mass_attack` | Desgraciado Mal-pagado | An Inspección that all 5 opponents at a table of 6 dodge or block. | End of match |
 | `ach_play_10` | Empleado en Prácticas | Play 10 matches (cancelled ones do not count). | End of match |
 | `ach_play_25` | Empleado Indefinido | Play 25 matches (cancelled ones do not count). | End of match |
 | `ach_play_42` | La Respuesta | Play 42 matches (cancelled ones do not count). | Match end |
@@ -92,7 +92,7 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 
 | ID | Title | Condition | Based on |
 | --- | --- | --- | --- |
-| `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Viernes de Cañas. | `open_bar` mark |
+| `ach_open_bar` | Barra Libre | Heal 4 or more injured players with a single Cañas. | `open_bar` mark |
 | `ach_ghost_hours` | Despido Improcedente | Win while eliminated, having eliminated someone before. | `is_dead`, `eliminations` |
 | `ach_grudge` | Rencor Laboral | Eliminate the first player who stressed you (win or lose). | `grudge_settled` mark |
 | `ach_bodyguard` | Lamebotas con Dientes | Remove 15 stress points from Bosses in total, as Secretary. | `game_user.boss_healing_done` + this match |
@@ -107,8 +107,8 @@ All are evaluated at match end. “Win” here means **winning in combat**: a wi
 | `ach_middle_manager` | Consecuencias imprevistas | Win without causing stress, with 4 or more Robo, Laxante, Sabotaje or Recorte cards. | `damage_dealt`, `card_details` |
 | `ach_friend_fire` | ¿Tú También, Bruto? | Eliminate someone who is on your friends list when the match ends (win or lose). | `killed:{id}` marks, `friendships` |
 | `ach_untouchable` | Los Intocables de Recursos Humanos | Win without taking a single point of stress. | `damage_received` |
-| `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección Sorpresa. | `group_raid` mark |
-| `ach_cake_lie` | ¡El pastel es una mentira! | Play Viernes de Cañas and then Inspección Sorpresa in the same turn (win or lose). | `cake_lie` mark |
+| `ach_group_raid` | Dos Expedientes, un Sello | Eliminate 2 players with a single Inspección. | `group_raid` mark |
+| `ach_cake_lie` | ¡El pastel es una mentira! | Play Cañas and then Inspección in the same turn (win or lose). | `cake_lie` mark |
 
 ### Achievements outside a match
 

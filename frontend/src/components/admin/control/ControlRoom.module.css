@@ -21,7 +21,7 @@
 
 .navGroup {
 	margin: 12px 0 4px;
-	font: 700 0.64rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
@@ -76,7 +76,7 @@
 	border-radius: 10px;
 	background: var(--ar-relleno-sello);
 	color: #fff;
-	font: 700 0.68rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	text-align: center;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .cardTitle small {
-	font: 700 0.66rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.04em;
 	color: var(--ar-tinta-2);
 }
@@ -180,7 +180,7 @@
 }
 
 .kpiLabel {
-	font: 700 0.64rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.07em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
@@ -271,7 +271,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	font: 700 0.66rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
 }
@@ -289,7 +289,7 @@
 	display: grid;
 	grid-template-columns: 34px repeat(24, minmax(0, 1fr));
 	gap: 2px;
-	font: 700 0.6rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	color: var(--ar-tinta-2);
 }
 
@@ -323,7 +323,7 @@
 .table th {
 	padding: 7px 8px;
 	border-bottom: 2px solid var(--ar-tinta);
-	font: 700 0.64rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.06em;
 	text-align: left;
 	text-transform: uppercase;
@@ -368,7 +368,7 @@
 	border-radius: 2px;
 	background: var(--ar-relleno-teal);
 	color: #fff;
-	font: 700 0.64rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -444,7 +444,7 @@
 	display: inline-block;
 	padding: 2px 7px;
 	border: 2px solid currentColor;
-	font: 700 0.68rem var(--ar-titulo);
+	font: 700 0.69rem var(--ar-titulo);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	transform: rotate(-3deg);
@@ -456,7 +456,7 @@
 	padding: 2px 6px;
 	border: 1.5px solid currentColor;
 	border-radius: 2px;
-	font: 700 0.64rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 	white-space: nowrap;
@@ -502,7 +502,7 @@ button.chip {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	font: 700 0.66rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
@@ -633,7 +633,7 @@ button.chip {
 
 .feed time {
 	padding-top: 2px;
-	font: 700 0.68rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	color: var(--ar-tinta-2);
 }
 
@@ -900,7 +900,7 @@ button.chip {
 }
 
 .fact span {
-	font: 700 0.6rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
@@ -915,7 +915,7 @@ button.chip {
 }
 
 .dl dt {
-	font: 700 0.66rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);

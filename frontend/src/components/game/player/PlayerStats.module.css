@@ -247,9 +247,42 @@
 	}
 }
 
-/* En vertical, que quepa el nombre del rol */
+/* En vertical, que quepa el nombre del rol y tus pasivas se puedan tocar */
 @media (max-width: 759px) and (orientation: portrait) {
 	.sheet {
-		width: 92px;
+		width: 96px;
+	}
+
+	.name {
+		font-size: 14px;
+	}
+
+	.perks {
+		gap: 3px;
+	}
+
+	.perk {
+		width: 25px;
+		height: 24px;
+	}
+
+	.perk::after {
+		inset: -5px -1.5px;
+	}
+
+	/* Encima de los botones, sin tapar al rival de al lado */
+	.states {
+		top: 0;
+		bottom: auto;
+		left: calc(100% + 8px);
+		gap: 4px;
+	}
+
+	.state {
+		display: grid;
+		place-items: center;
+		min-width: 26px;
+		min-height: 26px;
+		padding: 0 6px;
 	}
 }

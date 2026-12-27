@@ -134,8 +134,8 @@ Las cartas con `category = chaotic` se pintan en **magenta** con un resplandor, 
 | 4 | Robo | `default` | `opponent` | 5 | 5,3 % | Roba una carta al azar a un oponente. |
 | 5 | Escudo | `perk` | `self` | 4 | 4,3 % | Bloquea el siguiente ataque. |
 | 6 | Laxante | `default` | `opponent` | 4 | 4,3 % | Bloquea el siguiente turno de un rival. |
-| 7 | Inspección Sorpresa | `attack` | `opponents` | 6 | 6,4 % | Ataque masivo a todos los oponentes. |
-| 8 | Viernes de Cañas | `heal` | `all` | 3 | 3,2 % | −1 estrés a todos los jugadores vivos. |
+| 7 | Inspección | `attack` | `opponents` | 6 | 6,4 % | Ataque masivo a todos los oponentes. |
+| 8 | Cañas | `heal` | `all` | 3 | 3,2 % | −1 estrés a todos los jugadores vivos. |
 | 9 | Sabotaje | `default` | `opponent` | 6 | 6,4 % | Obliga a un rival a descartar una carta. |
 | 10 | Catalejo | `perk` | `self` | 3 | 3,2 % | +1 de alcance (acumulable hasta +2). |
 | 11 | Teletrabajo | `perk` | `self` | 3 | 3,2 % | Los demás te ven a +1 de distancia. |
@@ -143,7 +143,7 @@ Las cartas con `category = chaotic` se pintan en **magenta** con un resplandor, 
 | 13 | Riñonera | `perk` | `self` | 3 | 3,2 % | +1 al límite de mano. |
 | 14 | Suerte | `perk` | `self` | 3 | 3,2 % | 50 % de robar una carta extra al empezar el turno. |
 | 15 | Monos Locos | `default` | `opponents` | — | — | *(caótica)* Roba cartas a todos los oponentes. |
-| 16 | Lanzapatatas 3000 | `perk` | `self` | — | — | *(caótica)* Ataques básicos ilimitados a distancia 1. |
+| 16 | Lanzapatatas | `perk` | `self` | — | — | *(caótica)* Ataques básicos ilimitados a distancia 1. |
 | 17 | Resurrección | `default` | `opponent` | — | — | *(caótica)* Revive a un jugador eliminado. |
 
 Por tipo, el mazo base se reparte en 34 cartas de ataque, 34 de utilidad, 16 de pasivas y 10 de curación.
@@ -273,8 +273,8 @@ Comprobaciones de validación (`CardValidationService`) y efecto aplicado (`Card
 | 4 | Robo | No a uno mismo; el objetivo tiene cartas. *(No exige alcance.)* | Pasa una carta aleatoria del objetivo a tu mano y registra su descubrimiento. |
 | 5 | Escudo | Objetivo = uno mismo; sin escudo activo; límite de pasivas. | `has_shield = 1`. |
 | 6 | Laxante | No a uno mismo; objetivo vivo y no bloqueado ya. | `is_blocked = 1`: al llegar su turno, el rival debe superar la prueba de suerte. |
-| 7 | Inspección Sorpresa | No haber usado ya un ataque masivo en el turno. | Afecta a todos los rivales vivos y conectados (sin límite de alcance): rompe escudos, abre ventana a quien tenga Evasión y daña directamente al resto. |
-| 8 | Viernes de Cañas | Algún jugador vivo con estrés > 0. | −1 estrés a cada jugador vivo con estrés. |
+| 7 | Inspección | No haber usado ya un ataque masivo en el turno. | Afecta a todos los rivales vivos y conectados (sin límite de alcance): rompe escudos, abre ventana a quien tenga Evasión y daña directamente al resto. |
+| 8 | Cañas | Algún jugador vivo con estrés > 0. | −1 estrés a cada jugador vivo con estrés. |
 | 9 | Sabotaje | Objetivo distinto de uno mismo, vivo, conectado y con cartas. | `must_discard` + `pending_sabotage`; el objetivo descarta una carta o, a los 18 s, se descarta una al azar. |
 | 10 | Catalejo | `vision_bonus` < 2; si es el primero, límite de pasivas. | `vision_bonus` +1 (alcance = 1 + bono). |
 | 11 | Teletrabajo | Objetivo = uno mismo; sin la pasiva ya; límite de pasivas. | `has_distance = 1` (+1 a la distancia que ven los demás). |
@@ -282,7 +282,7 @@ Comprobaciones de validación (`CardValidationService`) y efecto aplicado (`Card
 | 13 | Riñonera | Sin la pasiva ya; límite de pasivas. | `has_storage = 1`. |
 | 14 | Suerte | Sin la pasiva ya; límite de pasivas. | `has_luck = 1`. |
 | 15 | Monos Locos | Exige carta sacrificada válida. | Roba a cada oponente vivo y conectado: **3** si solo hay 1, **2** si hay 2, **1** si hay 3 o más. |
-| 16 | Lanzapatatas 3000 | Exige sacrificio; no tenerla ya; límite de pasivas. | `has_potato_launcher = 1`. |
+| 16 | Lanzapatatas | Exige sacrificio; no tenerla ya; límite de pasivas. | `has_potato_launcher = 1`. |
 | 17 | Resurrección | Exige sacrificio; objetivo **muerto** y distinto de uno mismo. | Revive al objetivo con `stress = 2`, sin turno saltado ni bloqueo. |
 
 > La carta de Resurrección dice «revive con 2 puntos de vida», pero el código fija **2 de estrés**. Para un jugador normal (máximo 4) equivale a 2 de vida; para el Jefe (máximo 5), a 3.
@@ -308,7 +308,7 @@ Las cartas de tipo `perk` se **equipan** y permanecen hasta que se eliminan. Su 
 | `has_distance` | Teletrabajo | 0 / 1 | Suma 1 a la distancia que ven los demás. |
 | `has_storage` | Riñonera | 0 / 1 | +1 al límite de mano. |
 | `has_luck` | Suerte | 0 / 1 | 50 % de robo extra al empezar el turno. |
-| `has_potato_launcher` | Lanzapatatas 3000 | 0 / 1 | Ataques básicos adicionales a distancia 1. |
+| `has_potato_launcher` | Lanzapatatas | 0 / 1 | Ataques básicos adicionales a distancia 1. |
 | `is_blocked` | *(estado, no pasiva)* | 0 / 1 | Pendiente de prueba de suerte (carta Laxante). |
 
 **Límite de 3 pasivas.** `checkPerkLimit` cuenta cuántas de las seis pasivas (Lanzapatatas incluido) están activas y rechaza equipar otra si ya hay 3. *Catalejo* es especial: su segundo nivel (+2) **no ocupa un hueco nuevo**.
@@ -325,7 +325,7 @@ Si se pierde *Suerte*, se reinicia la racha de robos extra (`luck_streak`), que 
 
 ## 9. Cartas caóticas
 
-Las cartas con `category = chaotic` (Monos Locos, Lanzapatatas 3000 y Resurrección) son especiales:
+Las cartas con `category = chaotic` (Monos Locos, Lanzapatatas y Resurrección) son especiales:
 
 - **No están en el mazo base** (se omiten en `buildDeck`; su `count` se ignora).
 - Con una probabilidad de `chance_per_cycle` (**40 %**, `config/game/chaotic.php`) se intenta **inyectar una** (elegida al azar) en el mazo en una posición aleatoria entre `min_position` (**20**) y el final. Si el mazo tiene menos cartas que esa posición, se añade al final. Ocurre cada vez que se construye un mazo: al inicio y cada vez que se agota.

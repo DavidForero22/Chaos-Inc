@@ -1,7 +1,7 @@
 /* Tu lado de la mesa: ficha, mano y botones, siempre a la vista */
 .area {
 	position: absolute;
-	inset: auto calc(24 * var(--u)) calc(20 * var(--u));
+	inset: auto calc(var(--margen) + 24 * var(--u)) calc(20 * var(--u));
 	z-index: 39;
 	display: flex;
 	align-items: flex-end;
@@ -26,5 +26,13 @@
 	.area {
 		inset: auto calc(4 * var(--u)) calc(5 * var(--u));
 		gap: calc(6 * var(--u));
+	}
+}
+
+/* En vertical, ficha y botones arriba y la mano debajo, a todo el ancho */
+@media (max-width: 759px) and (orientation: portrait) {
+	.area {
+		flex-wrap: wrap;
+		gap: 9px 5px;
 	}
 }

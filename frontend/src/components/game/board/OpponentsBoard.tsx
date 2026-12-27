@@ -39,7 +39,7 @@ export function OpponentsBoard() {
 	useEffect(() => {
 		if (!isAiming) return;
 		const timer = setTimeout(() => {
-			listRef.current?.querySelector<HTMLButtonElement>("[data-target] button")?.focus();
+			listRef.current?.querySelector<HTMLButtonElement>("[data-target] [data-pick]")?.focus();
 		}, 50);
 		return () => clearTimeout(timer);
 	}, [isAiming, selectedCardId, sacrificeCardId]);

@@ -18,6 +18,7 @@ const FREE = [
 	"intro/",
 	"components/character/",
 	"components/festive/",
+	"components/game/board/OfficeDecor.tsx",
 	"components/game/lab/",
 	"components/game/overlays/debug/",
 	"components/lobby/MeetingRoomScene.tsx",

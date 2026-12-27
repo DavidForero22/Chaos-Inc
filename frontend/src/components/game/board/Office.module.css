@@ -18,6 +18,8 @@
 	--luz-mesa: none;
 	/* Ancho de la mesa: toda la pantalla menos el panel de pruebas, si está abierto */
 	--ancho: calc(100vw - var(--panel));
+	/* Hueco a cada lado de la mesa: solo lo hay en pantallas más anchas que 21:9 */
+	--margen: 0px;
 	--u: min(var(--ancho) / 1366, 100dvh / 768);
 	--alto: 768;
 	/* Hueco que sobra a lo alto: baja un poco la mesa en pantallas muy altas */
@@ -79,8 +81,8 @@
 .table {
 	position: absolute;
 	top: calc(var(--y0) + var(--mesa) * var(--u));
-	left: 6%;
-	width: 88%;
+	left: calc(var(--margen) + (100% - 2 * var(--margen)) * 0.06);
+	width: calc((100% - 2 * var(--margen)) * 0.88);
 	height: calc(var(--mesa-alto) * var(--u));
 	border: var(--trazo) solid var(--ar-negro);
 	border-radius: 50%;
@@ -104,12 +106,12 @@
 }
 
 .window {
-	left: 39.5%;
+	left: calc(var(--margen) + (100% - 2 * var(--margen)) * 0.395);
 	translate: -50% 0;
 }
 
 .chart {
-	left: 60.5%;
+	left: calc(var(--margen) + (100% - 2 * var(--margen)) * 0.605);
 	translate: -50% 0;
 }
 
@@ -121,7 +123,7 @@
 .tools {
 	position: absolute;
 	top: calc(12 * var(--u));
-	left: calc(14 * var(--u));
+	left: calc(var(--margen) + 14 * var(--u));
 	z-index: 48;
 	display: flex;
 	gap: 6px;
@@ -171,7 +173,7 @@
 .info {
 	position: absolute;
 	top: 0;
-	right: calc(24 * var(--u));
+	right: calc(var(--margen) + 24 * var(--u));
 	z-index: 30;
 	padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(8 * var(--u));
 	border: 3px solid var(--ar-negro);
@@ -179,6 +181,13 @@
 	background: var(--ar-hueso);
 	font: 400 max(15px, calc(20 * var(--u))) / 1 var(--rotulo);
 	white-space: nowrap;
+}
+
+/* --- Ultrapanorámica: la mesa no pasa de 21:9 y se queda en el centro --- */
+@media (min-width: 1100px) and (min-height: 620px) {
+	.office {
+		--margen: max(0px, (var(--ancho) - 100dvh * 21 / 9) / 2);
+	}
 }
 
 /* --- Pantalla baja o estrecha: móvil apaisado y tableta --- */
@@ -249,5 +258,24 @@
 	.office {
 		--u: min(var(--ancho) / 667, 100dvh / 375);
 		--alto: 375;
+	}
+}
+
+/* En vertical sobra alto: la mesa se hace redonda y ocupa el centro */
+@media (max-width: 759px) and (orientation: portrait) {
+	.floor {
+		top: 27dvh;
+	}
+
+	.table {
+		top: 24dvh;
+		left: 3%;
+		width: 94%;
+		height: 38dvh;
+	}
+
+	.window,
+	.chart {
+		display: none;
 	}
 }

@@ -74,7 +74,7 @@
 	border: 2px solid var(--ar-tinta);
 	background: var(--ar-superficie);
 	color: var(--ar-tinta);
-	font: 700 0.68rem var(--ar-titulo);
+	font: 700 0.69rem var(--ar-titulo);
 	text-transform: uppercase;
 	padding: 4px 8px;
 	cursor: pointer;
@@ -103,7 +103,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	font: 700 0.66rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: var(--ar-tinta-2);
@@ -231,7 +231,7 @@
 .info small {
 	display: block;
 	margin-top: 2px;
-	font: 700 0.68rem var(--ar-maquina);
+	font: 700 0.69rem var(--ar-maquina);
 	text-transform: uppercase;
 	color: var(--ar-tinta-2);
 }

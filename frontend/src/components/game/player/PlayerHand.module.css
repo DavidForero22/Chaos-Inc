@@ -345,3 +345,34 @@
 		transition: none;
 	}
 }
+
+/* En vertical la mano ocupa todo el ancho, debajo de la ficha y los botones */
+@media (max-width: 759px) and (orientation: portrait) {
+	.zone {
+		--carta: 74px;
+		--carta-alto: 106px;
+		--carta-letra: 14px;
+		--carta-titulo: 20px;
+		order: 1;
+		flex: 0 0 100%;
+	}
+
+	/* Desplegada crece hacia arriba y empuja la ficha y los botones, que siguen a la vista */
+	.zone:has(.spread) {
+		height: auto;
+	}
+
+	.spread {
+		--carta: calc((100vw - 32px) / 4);
+		--carta-alto: 100px;
+		--hueco: 6px;
+		position: relative;
+		max-height: calc(100dvh - 240px);
+	}
+
+	.close {
+		bottom: calc(100% + 62px);
+		width: 44px;
+		height: 44px;
+	}
+}

@@ -93,9 +93,20 @@
 	}
 }
 
-/* En vertical la columna es muy estrecha: el texto pasa a dos líneas */
+/* En vertical, en fila junto a la ficha */
 @media (max-width: 759px) and (orientation: portrait) {
+	.actions {
+		flex: 1;
+		flex-direction: row;
+		gap: 5px;
+		width: auto;
+	}
+
 	.button {
+		flex: 1;
+		min-width: 0;
+		min-height: 48px;
+		font-size: 15px;
 		white-space: normal;
 	}
 }

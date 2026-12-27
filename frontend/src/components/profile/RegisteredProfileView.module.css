@@ -61,7 +61,7 @@
 .badge {
 	background: var(--ar-relleno-sello);
 	color: #fff;
-	font: 700 0.65rem var(--ar-titulo);
+	font: 700 0.69rem var(--ar-titulo);
 	border-radius: 9px;
 	padding: 2px 6px;
 }

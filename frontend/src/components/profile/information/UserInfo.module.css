@@ -111,7 +111,7 @@
 }
 
 .formGroupInline label {
-	font-size: 0.65rem;
+	font-size: 0.69rem;
 	font-weight: 900;
 	color: var(--ar-tinta-2);
 	white-space: nowrap;
@@ -218,7 +218,7 @@
 }
 
 .linkedAccountsSection label {
-	font-size: 0.65rem;
+	font-size: 0.69rem;
 	font-weight: 900;
 	color: var(--ar-tinta-2);
 }
@@ -314,7 +314,7 @@
 	}
 
 	.roleBadge {
-		font-size: 0.65rem;
+		font-size: 0.69rem;
 		padding: 4px;
 	}
 }

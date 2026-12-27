@@ -1,0 +1,266 @@
+/* Ficha de empleado: a la izquierda quién es, a la derecha qué le pasa y qué lleva */
+.sheet {
+	--carpeta: #ffd935;
+	--tinta-carpeta: #16140f;
+	--foto: #a9c4ce;
+	--lamina: var(--ar-superficie);
+	--aviso: #c9281f;
+	--sobre-aviso: #fff;
+	position: relative;
+	width: min(780px, calc(100vw - var(--panel) - 20px));
+	max-height: calc(100dvh - 20px);
+	border: 3px solid var(--ar-negro);
+}
+
+:root[data-tema="oscuro"] .sheet {
+	--carpeta: #e0bb22;
+	--foto: #7f9ba6;
+	--lamina: #d9cfba;
+}
+
+.close {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	z-index: 1;
+}
+
+.content {
+	display: grid;
+	grid-template: "who facts" auto "who details" 1fr / 236px minmax(0, 1fr);
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.who {
+	grid-area: who;
+	display: grid;
+	gap: 12px;
+	align-content: start;
+	padding: 18px;
+	border-right: 3px solid var(--ar-negro);
+	background: var(--carpeta);
+	color: var(--tinta-carpeta);
+}
+
+.photo {
+	height: 210px;
+	overflow: hidden;
+	border: 3px solid var(--ar-negro);
+	background: var(--foto);
+}
+
+.photo svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.title {
+	min-width: 0;
+	font-weight: 700;
+}
+
+.title h2 {
+	font: 700 2rem / 1.05 var(--ar-titulo);
+	overflow-wrap: anywhere;
+}
+
+.facts {
+	grid-area: facts;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 26px;
+	margin: 0;
+	/* Deja sitio al botón de cerrar */
+	padding: 18px 54px 0 22px;
+}
+
+.facts dt {
+	font-size: 0.9rem;
+}
+
+.facts dd {
+	margin: 0;
+	font-weight: 700;
+}
+
+.details {
+	grid-area: details;
+	display: grid;
+	gap: 14px;
+	align-content: start;
+	padding: 14px 22px 20px;
+}
+
+/* Sin datos encima (despedido), el botón de cerrar cae aquí */
+.who + .details {
+	padding-right: 54px;
+}
+
+.details h3 {
+	margin-bottom: 6px;
+	font: 700 1.1rem / 1.2 var(--ar-titulo);
+}
+
+.details ul {
+	display: grid;
+	gap: 9px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.details li {
+	display: flex;
+	align-items: flex-start;
+	gap: 11px;
+	line-height: 1.3;
+}
+
+.details li p {
+	flex: 1;
+	min-width: 0;
+}
+
+.details strong {
+	display: block;
+}
+
+.icon {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 42px;
+	border: 3px solid var(--ar-negro);
+	background: var(--lamina);
+	color: var(--tinta-carpeta);
+	font-size: 1.25rem;
+}
+
+.icon img {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	object-fit: contain;
+}
+
+.bad {
+	background: var(--aviso);
+	color: var(--sobre-aviso);
+}
+
+.turn {
+	background: var(--carpeta);
+}
+
+.remove {
+	flex: none;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 3px solid var(--ar-negro);
+	background: var(--aviso);
+	color: var(--sobre-aviso);
+	font: 700 1rem / 1 var(--ar-titulo);
+	cursor: pointer;
+}
+
+/* Móvil apaisado: los datos bajan a la carpeta para que las pasivas quepan sin deslizar */
+@media (max-height: 560px) and (min-width: 560px) {
+	.content {
+		grid-template: "who details" auto "facts details" 1fr / 218px minmax(0, 1fr);
+	}
+
+	.who {
+		gap: 8px;
+		padding: 10px;
+	}
+
+	.photo {
+		height: 108px;
+	}
+
+	/* Solo la cara */
+	.photo svg {
+		height: 190%;
+	}
+
+	.title h2 {
+		font-size: 1.6rem;
+	}
+
+	.facts {
+		display: grid;
+		gap: 2px;
+		align-content: start;
+		padding: 0 10px 10px;
+		border-right: 3px solid var(--ar-negro);
+		background: var(--carpeta);
+		color: var(--tinta-carpeta);
+	}
+
+	.facts div {
+		display: flex;
+		gap: 6px;
+	}
+
+	.facts dt {
+		font-size: inherit;
+	}
+
+	.who + .details {
+		grid-row: 1 / -1;
+	}
+
+	.details {
+		gap: 8px;
+		padding: 10px 50px 10px 14px;
+	}
+
+	.details h3 {
+		margin-bottom: 3px;
+	}
+
+	.details ul {
+		gap: 6px;
+	}
+
+	.details li {
+		line-height: 1.2;
+	}
+}
+
+/* Móvil vertical: la carpeta pasa arriba */
+@media (max-width: 559px) {
+	.content {
+		grid-template: "who" auto "facts" auto "details" auto / minmax(0, 1fr);
+	}
+
+	.who {
+		grid-template-columns: 84px minmax(0, 1fr);
+		align-items: center;
+		padding: 11px 50px 11px 11px;
+		border-right: 0;
+		border-bottom: 3px solid var(--ar-negro);
+	}
+
+	.photo {
+		height: 84px;
+	}
+
+	.title h2 {
+		font-size: 1.7rem;
+	}
+
+	.facts {
+		gap: 4px 20px;
+		padding: 10px 14px 0;
+	}
+
+	.details,
+	.who + .details {
+		gap: 11px;
+		padding: 10px 14px 14px;
+	}
+}

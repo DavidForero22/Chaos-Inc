@@ -1,0 +1,43 @@
+/* El hueco que queda a cada lado de la mesa. Se mide a sí mismo para saber qué cabe,
+   así acierta también con el panel de pruebas abierto. */
+.side {
+	position: absolute;
+	top: var(--y0);
+	display: flex;
+	justify-content: space-evenly;
+	width: var(--margen);
+	height: calc(var(--alto) * var(--u));
+	container-type: size;
+}
+
+.left {
+	left: 0;
+}
+
+.right {
+	right: 0;
+}
+
+:root[data-tema="oscuro"] .side {
+	filter: brightness(0.62);
+}
+
+.column {
+	display: none;
+	flex: none;
+	width: calc(228 * var(--u));
+	height: 100%;
+}
+
+/* Las columnas miden 228 de ancho por 768 de alto: primero entra una y luego la otra */
+@container (min-aspect-ratio: 228 / 768) {
+	.column:not(.inner) {
+		display: block;
+	}
+}
+
+@container (min-aspect-ratio: 456 / 768) {
+	.inner {
+		display: block;
+	}
+}

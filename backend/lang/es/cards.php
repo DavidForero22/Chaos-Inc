@@ -35,12 +35,12 @@ return [
         'lore'        => '¡Código marrón, código marrón!',
     ],
     7 => [
-        'name'        => 'Inspección Sorpresa',
+        'name'        => 'Inspección',
         'description' => 'Ataca a todos los oponentes vivos a la vez.',
         'lore'        => 'Una presencia terrorífica ha entrado en la sala...',
     ],
     8 => [
-        'name'        => 'Viernes de Cañas',
+        'name'        => 'Cañas',
         'description' => 'Cura a todos los jugadores vivos 1 punto de estrés, tú incluido.',
         'lore'        => 'Sin tele y sin cerveza, todos pierden la cabeza.',
     ],
@@ -80,7 +80,7 @@ return [
         'lore'        => 'Monos entrenados en Gibraltar con un solo propósito: robar. Libéralos y contempla el arte del carterismo en su máximo esplendor.',
     ],
     16 => [
-        'name'        => 'Lanzapatatas 3000',
+        'name'        => 'Lanzapatatas',
         'description' => 'Permite realizar ataques básicos ilimitados (solo a distancia 1).',
         'lore'        => 'Artillería pesada: un prototipo secreto que devoraba el 70% de los ingresos mensuales de la empresa. Las patatas que usa de munición son extremadamente peligrosas.',
     ],

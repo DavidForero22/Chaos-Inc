@@ -45,6 +45,31 @@
 	white-space: nowrap;
 }
 
+.createShort {
+	display: none;
+}
+
+/* En el móvil, título y botón en una línea y el buscador debajo */
+@media (max-width: 480px) {
+	.title {
+		flex: 1 1 auto;
+	}
+
+	.search {
+		order: 1;
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.createLong {
+		display: none;
+	}
+
+	.createShort {
+		display: inline;
+	}
+}
+
 /* --- Aviso: responde a lo que se acaba de pulsar --- */
 .notice {
 	scroll-margin: 90px;

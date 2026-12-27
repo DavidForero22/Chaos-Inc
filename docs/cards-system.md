@@ -130,8 +130,8 @@ Cards with `category = chaotic` are painted **magenta** with a glow, whatever th
 | 4 | Robo (steal) | `default` | `opponent` | 5 | 5.3% | Steals a random card from an opponent. |
 | 5 | Escudo (shield) | `perk` | `self` | 4 | 4.3% | Blocks the next attack. |
 | 6 | Laxante (laxative) | `default` | `opponent` | 4 | 4.3% | Blocks a rival's next turn. |
-| 7 | Inspección Sorpresa (surprise inspection) | `attack` | `opponents` | 6 | 6.4% | Mass attack on every opponent. |
-| 8 | Viernes de Cañas (Friday beers) | `heal` | `all` | 3 | 3.2% | −1 stress to every living player. |
+| 7 | Inspección (surprise inspection) | `attack` | `opponents` | 6 | 6.4% | Mass attack on every opponent. |
+| 8 | Cañas (Friday beers) | `heal` | `all` | 3 | 3.2% | −1 stress to every living player. |
 | 9 | Sabotaje (sabotage) | `default` | `opponent` | 6 | 6.4% | Forces a rival to discard a card. |
 | 10 | Catalejo (spyglass) | `perk` | `self` | 3 | 3.2% | +1 range (stacks up to +2). |
 | 11 | Teletrabajo (remote work) | `perk` | `self` | 3 | 3.2% | Others see you at +1 distance. |
@@ -139,7 +139,7 @@ Cards with `category = chaotic` are painted **magenta** with a glow, whatever th
 | 13 | Riñonera (bum bag) | `perk` | `self` | 3 | 3.2% | +1 hand limit. |
 | 14 | Suerte (luck) | `perk` | `self` | 3 | 3.2% | 50% chance of an extra card at turn start. |
 | 15 | Monos Locos (crazy monkeys) | `default` | `opponents` | — | — | *(chaotic)* Steals cards from all opponents. |
-| 16 | Lanzapatatas 3000 (potato launcher) | `perk` | `self` | — | — | *(chaotic)* Unlimited basic attacks at distance 1. |
+| 16 | Lanzapatatas (potato launcher) | `perk` | `self` | — | — | *(chaotic)* Unlimited basic attacks at distance 1. |
 | 17 | Resurrección (resurrection) | `default` | `opponent` | — | — | *(chaotic)* Revives an eliminated player. |
 
 By type, the base deck has 34 attack, 34 utility, 16 passive and 10 healing cards.
