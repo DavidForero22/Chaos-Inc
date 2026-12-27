@@ -47,7 +47,7 @@ Una partida admite de **3 a 6 jugadores**. El reparto de roles depende del núme
 | Jugadores | Jefe | Secretario | Becaria | Sindicalistas |
 | :---: | :---: | :---: | :---: | :---: |
 | 3 | 1 | 0 | 1 | 1 |
-| 4 | 1 | 1 | 1 | 1 |
+| 4 | 1 | 0 | 1 | 2 |
 | 5 | 1 | 1 | 1 | 2 |
 | 6 | 1 | 1 | 1 | 3 |
 

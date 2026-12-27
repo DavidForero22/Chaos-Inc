@@ -47,7 +47,7 @@ A match takes **3 to 6 players**. Roles depend on the number of players:
 | Players | Boss | Secretary | Intern | Unionists |
 | :---: | :---: | :---: | :---: | :---: |
 | 3 | 1 | 0 | 1 | 1 |
-| 4 | 1 | 1 | 1 | 1 |
+| 4 | 1 | 0 | 1 | 2 |
 | 5 | 1 | 1 | 1 | 2 |
 | 6 | 1 | 1 | 1 | 3 |
 

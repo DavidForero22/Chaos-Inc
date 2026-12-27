@@ -23,7 +23,7 @@ class LiveGameHelper
     {
         $roleTable = [
             3 => ['boss' => 1, 'secretary' => 0, 'intern' => 1, 'union' => 1],
-            4 => ['boss' => 1, 'secretary' => 1, 'intern' => 1, 'union' => 1],
+            4 => ['boss' => 1, 'secretary' => 0, 'intern' => 1, 'union' => 2],
             5 => ['boss' => 1, 'secretary' => 1, 'intern' => 1, 'union' => 2],
             6 => ['boss' => 1, 'secretary' => 1, 'intern' => 1, 'union' => 3],
         ];

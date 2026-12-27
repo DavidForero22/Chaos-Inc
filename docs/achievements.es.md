@@ -101,7 +101,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_open_bar` | Barra Libre | Curar a 4 o más jugadores heridos con un solo Viernes de Cañas. |
 | `ach_ghost_hours` | Despido Improcedente | Ganar estando eliminado, habiendo eliminado antes a alguien. |
 | `ach_grudge` | Rencor Laboral | Eliminar al primer jugador que te causó estrés (se gane o no). |
-| `ach_bodyguard` | Lamebotas con Dientes | Quitar 99 puntos de estrés en total a Jefes siendo Secretario. |
+| `ach_bodyguard` | Lamebotas con Dientes | Quitar 50 puntos de estrés en total a Jefes siendo Secretario. |
 | `ach_empty_desk` | Política de Mesas Limpias | En un mismo turno, dejar sin cartas a 2 jugadores con Robo, Monos Locos o Sabotaje. |
 | `ach_no_confidence` | Moción de Censura | Dar el golpe final al Jefe siendo Sindicalista. |
 | `ach_collective_agreement` | Rebelión en la empresa | Ganar como Sindicalista en mesa de 6 con los tres vivos y conectados. |
