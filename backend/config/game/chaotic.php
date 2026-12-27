@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'chance_per_cycle' => 15,
-    'min_position'     => 40,
+    'chance_per_cycle' => 40,
+    'min_position'     => 20,
 ];

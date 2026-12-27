@@ -15,4 +15,4 @@ Revisados el 23 de diciembre de 2026 jugando partidas con bots contra el servido
 ## Ten en cuenta
 
 - Las partidas guardadas antes del arreglo conservan un `cards_played` inflado (cada carta contaba 2).
-- Las cartas caóticas ya entran al mazo (15 % por mazo construido): conviene vigilar el equilibrio.
+- Las cartas caóticas ya entran al mazo (40 % por mazo construido): conviene vigilar el equilibrio.

@@ -44,7 +44,7 @@ class DeckService
     {
         $chaoticConfig = config('game.chaotic') ?? [];
 
-        $chance = $chaoticConfig['chance_per_cycle'] ?? 15;
+        $chance = $chaoticConfig['chance_per_cycle'] ?? 40;
 
         if (mt_rand(1, 100) > $chance) {
             return $deck; // no hay caótica este ciclo
@@ -73,7 +73,7 @@ class DeckService
         ];
 
         // Determinar posición (entre $minPosition y el final)
-        $minPos = $chaoticConfig['min_position'] ?? 40;
+        $minPos = $chaoticConfig['min_position'] ?? 20;
         $maxPos = count($deck);
 
         if ($maxPos <= $minPos) {

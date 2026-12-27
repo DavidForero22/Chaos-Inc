@@ -316,7 +316,7 @@ The table is round. Distance is the shortest way between seats (counting only **
 Cards with `category = chaotic` (Crazy monkeys, Potato launcher, Resurrection) are special:
 
 - **Not in the base deck** (skipped in `buildDeck`; `count` ignored).
-- With probability `chance_per_cycle` (**15%**, `config/game/chaotic.php`) one random chaotic card is **injected** at a random position between `min_position` (**40**) and the end, every time a deck is built.
+- With probability `chance_per_cycle` (**40%**, `config/game/chaotic.php`) one random chaotic card is **injected** at a random position between `min_position` (**20**) and the end, every time a deck is built.
 - **Playing one requires sacrificing another card** (`sacrifice_card_id`). Both are removed.
 - The frontend shows them with a magenta border and a sacrifice selection mode.
 

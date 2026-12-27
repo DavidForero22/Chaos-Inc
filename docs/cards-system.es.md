@@ -328,7 +328,7 @@ Si se pierde *Suerte*, se reinicia la racha de robos extra (`luck_streak`), que 
 Las cartas con `category = chaotic` (Monos Locos, Lanzapatatas 3000 y Resurrección) son especiales:
 
 - **No están en el mazo base** (se omiten en `buildDeck`; su `count` se ignora).
-- Con una probabilidad de `chance_per_cycle` (**15 %**, `config/game/chaotic.php`) se intenta **inyectar una** (elegida al azar) en el mazo en una posición aleatoria entre `min_position` (**40**) y el final. Si el mazo tiene menos cartas que esa posición, se añade al final. Ocurre cada vez que se construye un mazo: al inicio y cada vez que se agota.
+- Con una probabilidad de `chance_per_cycle` (**40 %**, `config/game/chaotic.php`) se intenta **inyectar una** (elegida al azar) en el mazo en una posición aleatoria entre `min_position` (**20**) y el final. Si el mazo tiene menos cartas que esa posición, se añade al final. Ocurre cada vez que se construye un mazo: al inicio y cada vez que se agota.
 - **Para jugarlas hay que sacrificar otra carta de la mano** (`sacrifice_card_id`). Ambas se retiran. No se pueden usar con una sola carta en mano ni sacrificar la propia carta que se juega.
 - En el frontend se muestran con borde magenta y activan un modo de selección de sacrificio.
 
