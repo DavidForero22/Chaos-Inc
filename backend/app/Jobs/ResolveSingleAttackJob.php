@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Support\GameLog;
 use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Engine\TurnService;
@@ -68,7 +69,8 @@ class ResolveSingleAttackJob implements ShouldQueue
 
         event(new RoomStateUpdated(
             $this->roomId,
-            [GameLog::line('attack_auto_resolved', ['player' => $playerName])]
+            [GameLog::line('attack_auto_resolved', ['player' => $playerName])],
+            scene: AttackScene::of($this->roomId, $this->attackerId, [$this->targetId => AttackScene::HIT])
         ));
     }
 }

@@ -10,10 +10,12 @@ interface PerkSlotProps {
 	perk: Perk;
 	/** Un sabotaje solo se paga con cartas de la mano */
 	isUnderSabotage?: boolean;
+	/** Su carta aún viene volando: el hueco está, pero vacío */
+	isLanding?: boolean;
 	onInfo: (perk: Perk) => void;
 }
 
-export function PerkSlot({ perk, isUnderSabotage = false, onInfo }: PerkSlotProps) {
+export function PerkSlot({ perk, isUnderSabotage = false, isLanding = false, onInfo }: PerkSlotProps) {
 	const { isDiscardMode, perksToDiscard, toggleDiscardPerk } = useGameUIStore();
 	const isMarked = perksToDiscard.includes(perk.id);
 	const canDiscard = isDiscardMode && !isUnderSabotage;
@@ -22,6 +24,8 @@ export function PerkSlot({ perk, isUnderSabotage = false, onInfo }: PerkSlotProp
 	return (
 		<button
 			type="button"
+			data-perk={perk.id}
+			data-landing={isLanding || undefined}
 			onClick={() => (canDiscard ? toggleDiscardPerk(perk.id) : onInfo(perk))}
 			aria-label={
 				canDiscard

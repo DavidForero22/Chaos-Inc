@@ -10,8 +10,9 @@ import { useGameActions } from "../../../store/game/useGameActions";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
+import { playAttack, playCard as showCard, playQuit, play } from "../animations/director";
 import { randomLook, type CharacterLook } from "../../character/pieces";
-import type { CardInstance, GameData, Opponent, PlayerPerks, PlayerRole } from "../../../types/live-game";
+import type { CardInstance, FinalBlow, GameData, Opponent, PlayerPerks, PlayerRole } from "../../../types/live-game";
 
 /* ───────────── Estado del banco de pruebas (efectos, pósits, interruptores) ───────────── */
 
@@ -34,12 +35,15 @@ export interface LabEffect {
 interface LabState {
 	fixes: boolean;
 	notesOn: boolean;
+	stageOn: boolean;
 	effectsOn: boolean;
 	fast: boolean;
 	effects: LabEffect[];
 	notes: Record<string, string>;
 	ended: { title: string; text: string } | null;
-	set: (patch: Partial<Pick<LabState, "fixes" | "notesOn" | "effectsOn" | "fast">>) => void;
+	/** Viñetas del golpe final que se están viendo */
+	blow: FinalBlow | null;
+	set: (patch: Partial<Pick<LabState, "fixes" | "notesOn" | "stageOn" | "effectsOn" | "fast" | "blow">>) => void;
 	pushEffect: (e: Omit<LabEffect, "id">) => void;
 	dropEffect: (id: number) => void;
 	setNote: (playerId: string, note: string | null) => void;
@@ -53,11 +57,13 @@ let effectSeq = 0;
 export const useLabStore = create<LabState>((set) => ({
 	fixes: true,
 	notesOn: true,
-	effectsOn: true,
+	stageOn: true,
+	effectsOn: false,
 	fast: false,
 	effects: [],
 	notes: {},
 	ended: null,
+	blow: null,
 	set: (patch) => set(patch),
 	pushEffect: (e) => set((s) => ({ effects: [...s.effects, { ...e, id: ++effectSeq }] })),
 	dropEffect: (id) => set((s) => ({ effects: s.effects.filter((x) => x.id !== id) })),
@@ -120,6 +126,7 @@ interface SimPlayer {
 	blocked: boolean;
 	killer: string | null;
 	hand: CardInstance[];
+	perks?: PlayerPerks;
 	bot: boolean;
 }
 
@@ -192,7 +199,7 @@ const publish = () => {
 				killer_name: p.killer,
 				is_online: true,
 				conditions: { acting_boss: false, is_blocked: p.blocked },
-				perks: NO_PERKS,
+				perks: p.perks ?? NO_PERKS,
 				cards_count: p.hand.length,
 				distance: dist,
 				is_in_range: dist <= 1,
@@ -211,7 +218,7 @@ const publish = () => {
 			killer_name: m.killer,
 			is_online: true,
 			conditions: { acting_boss: false, is_blocked: m.blocked, skip_next_turn: false, must_discard: false },
-			perks: NO_PERKS,
+			perks: m.perks ?? NO_PERKS,
 			cards: [...m.hand],
 			max_hand_size: MAX_HAND,
 			turn_limits: { single_attack_used: limits.single, multi_attack_used: limits.multi },
@@ -253,8 +260,14 @@ const publish = () => {
 const log = (message: string) => useNotificationStore.getState().addLog(() => message, message.includes(me().name));
 const notify = (message: string, iconKey: string, type: "attack" | "heal" | "default" = "default") =>
 	useNotificationStore.getState().addNotification({ message, iconKey, type });
-const effect = (from: SimPlayer, card: CardInstance, hits: LabHit[]) =>
+const effect = (from: SimPlayer, card: CardInstance, hits: LabHit[]) => {
+	if (useLabStore.getState().stageOn) {
+		if (card.card_id === 1 || card.card_id === 7) {
+			playAttack({ card_id: card.card_id, source: from.id, potato: false, targets: hits.map((h) => ({ id: h.to, result: h.text === "Esquivado" ? "dodged" : "hit" })) });
+		} else showCard(card.card_id, from.id, hits[0]?.to);
+	}
 	useLabStore.getState().pushEffect({ from: from.id, cardName: card.name, image: card.image, hits });
+};
 
 const takeCard = (p: SimPlayer, cardId: number) => {
 	const i = p.hand.findIndex((c) => c.card_id === cardId);
@@ -553,6 +566,48 @@ const playBot = async (bot: SimPlayer) => {
 	await nextTurn();
 };
 
+/* ───────────── Ver una animación suelta ───────────── */
+
+export type Demo = "attack" | "tea" | "potato" | "inspection" | "equip" | "quit" | "dodge" | "steal" | "blow-stapler" | "blow-potato" | "blow-folder";
+/** Tú · Contra ti · Entre ellos */
+export type DemoCast = "me" | "against" | "others";
+
+/** Enseña la animación sin tocar la partida simulada (salvo la pasiva, que se queda puesta) */
+export const showDemo = (demo: Demo, cast: DemoCast) => {
+	if (!running) return;
+	const rivals = players.filter((p) => p.id !== myId && !p.dead);
+	const [near, far] = [rivals[0] ?? me(), rivals.at(-1) ?? me()];
+	const source = cast === "me" ? me() : cast === "against" ? far : near;
+	const target = cast === "me" ? far : cast === "against" ? me() : far;
+	const attackWith = (cardId: number, potato: boolean, result: "hit" | "dodged", targets = [target]) =>
+		playAttack({ card_id: cardId, source: source.id, potato, targets: targets.map((p) => ({ id: p.id, result })) });
+	// Quien actúa solo: si es «contra ti», te pasa a ti
+	const solo = cast === "others" ? near : cast === "against" ? far : me();
+
+	switch (demo) {
+		case "attack":
+			return attackWith(1, false, "hit");
+		case "potato":
+			return attackWith(1, true, "hit");
+		case "inspection":
+			return attackWith(7, false, "hit", alive().filter((p) => p.id !== source.id));
+		case "dodge":
+			return attackWith(1, false, "dodged");
+		case "tea":
+			return play({ kind: "drink", source: solo.id, drinkers: [solo.id], gear: "cup" });
+		case "steal":
+			return play({ kind: "steal", source: source.id, target: target.id });
+		case "quit":
+			return playQuit([solo.id]);
+		case "equip":
+			solo.perks = { ...NO_PERKS, has_luck: true };
+			publish();
+			return play({ kind: "equip", id: solo.id, perk: "has_luck" });
+		default:
+			return useLabStore.setState({ blow: { card_id: demo === "blow-folder" ? 7 : 1, potato: demo === "blow-potato", source: source.id, target: target.id } });
+	}
+};
+
 /* ───────────── Arranque y parada ───────────── */
 
 type Actions = ReturnType<typeof useGameActions.getState>;
@@ -562,6 +617,7 @@ export function startSimulation(playerId: string, playerName: string) {
 	stopSimulation();
 	running = true;
 	myId = playerId;
+	useLabStore.setState({ blow: null });
 	turn = 0;
 	round = 1;
 	deckCount = 60;

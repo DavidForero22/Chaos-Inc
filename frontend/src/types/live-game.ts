@@ -116,6 +116,25 @@ export interface MyData extends BasePlayer {
 	range?: number;
 }
 
+/** Cómo le ha ido a cada objetivo de un ataque */
+export interface AttackTarget {
+	id: string;
+	result: "hit" | "dodged" | "shielded";
+}
+
+/** Un ataque ya resuelto, para verlo en la mesa (backend: AttackScene) */
+export interface AttackScene {
+	/** 1, Ataque; 7, Inspección */
+	card_id: number;
+	source: string;
+	/** Lanzado con el Lanzapatatas */
+	potato: boolean;
+	targets: AttackTarget[];
+}
+
+/** El golpe que ha cerrado la partida */
+export type FinalBlow = Omit<AttackScene, "targets"> & { target: string };
+
 /**
  * Tipado general de la respuesta del sync
  */
@@ -129,6 +148,7 @@ export interface GameData {
 		round_number: number;
 		/** Solo llega con la partida terminada */
 		duration_seconds?: number | null;
+		final_blow?: FinalBlow | null;
 		deck_count: number;
 		boss_disconnected: boolean;
 		acting_boss_disconnected: boolean;

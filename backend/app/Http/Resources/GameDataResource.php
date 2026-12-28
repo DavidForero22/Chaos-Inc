@@ -113,6 +113,8 @@ class GameDataResource extends JsonResource
             'opponents'                => $opponents,
             'game_over'                => $isGameOver,
             'winner_role'              => $roomState['winner_role'] ?? null,
+            // Con qué, quién y a quién se ha dado el golpe que cierra la partida (AttackScene)
+            'final_blow'               => $isGameOver ? json_decode($roomState['final_blow'] ?? 'null', true) : null,
             'round_number'             => (int) ($roomState['round_number'] ?? 0),
             'duration_seconds'         => $isGameOver
                 ? LiveGameHelper::durationSeconds($roomState['started_at'] ?? null)

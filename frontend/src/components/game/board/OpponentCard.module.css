@@ -143,6 +143,11 @@
 	object-fit: contain;
 }
 
+/* El dibujo aparece cuando la carta se clava (game/animations) */
+.perk[data-landing]:not([data-stuck]) img {
+	visibility: hidden;
+}
+
 .perk:focus-visible {
 	outline: 3px solid var(--foco);
 	outline-offset: 2px;

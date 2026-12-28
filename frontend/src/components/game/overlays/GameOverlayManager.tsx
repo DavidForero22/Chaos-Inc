@@ -9,6 +9,9 @@ import { LuckChallengeModal } from "./LuckChallengeModal.tsx";
 import { DeathModal } from "./DeathModal.tsx";
 import type { MyData, GameData } from "../../../types/live-game.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
+import { useStageStore } from "../../../store/game/useStageStore.ts";
+import { canAnimate } from "../animations/director.ts";
+import { FinalBlow } from "../animations/FinalBlow.tsx";
 import { ActingBossModal } from "./ActingBossModal.tsx";
 import { useEffect, useState } from "react";
 
@@ -48,6 +51,15 @@ export function GameOverlayManager({
 		navigate(destination);
 	};
 
+	// Primero se ve la mesa, y luego llega la carta
+	const isStageBusy = useStageStore((state) => state.isBusy);
+	// La partida se cierra con las viñetas del último golpe, si lo hubo
+	const [hasSeenBlow, setHasSeenBlow] = useState(false);
+	useEffect(() => {
+		if (!gameOver) setHasSeenBlow(false);
+	}, [gameOver]);
+	const blow = gameOver && !hasSeenBlow && canAnimate() ? game.final_blow : null;
+
 	const [showDeathModal, setShowDeathModal] = useState(false);
 	useEffect(() => {
 		const deathModalKey = `death_modal_shown:${roomId}`;
@@ -82,7 +94,7 @@ export function GameOverlayManager({
 				<ActingBossModal onClose={() => setShowActingBossModal(false)} />
 			)}
 
-			{showDeathModal && !gameOver && (
+			{showDeathModal && !gameOver && !isStageBusy && (
 				<DeathModal
 					onClose={() => setShowDeathModal(false)}
 					killerName={me.killer_name ?? undefined}
@@ -90,7 +102,9 @@ export function GameOverlayManager({
 				/>
 			)}
 
-			{gameOver && (
+			{blow && <FinalBlow blow={blow} players={[me, ...game.opponents]} onDone={() => setHasSeenBlow(true)} />}
+
+			{gameOver && !blow && (
 				<GameOverModal
 					me={me}
 					game={game}

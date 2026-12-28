@@ -8,13 +8,14 @@ El estado sale de leer el código, no de probar la web. Marca cada casilla cuand
 
 ## 1. Diseño de la partida (aplazado)
 
-El banco de pruebas está en `/pruebas/partida`: una partida contra bots, sin servidor. **La partida real sigue como antes**; las mejoras solo se ven ahí.
+El banco de pruebas está en `/pruebas/partida`: una partida contra bots, sin servidor. Las mejoras solo se ven ahí, menos las animaciones de la mesa, que ya están en la partida real.
 
 ### Probar en el banco de pruebas
 
 - [ ] Arreglos rápidos, activándolos y desactivándolos en el panel «Pruebas»
 - [ ] Pósits de sospecha (idea 7)
-- [ ] Efecto donde ocurre (idea 3)
+- [ ] Efecto donde ocurre (idea 3; ahora empieza apagado, para no tapar las animaciones)
+- [ ] Animaciones de la mesa, una a una, con cámara lenta (también están en la partida real)
 - [ ] Todo lo anterior en móvil
 
 ### Pasar a la partida real, si te convencen

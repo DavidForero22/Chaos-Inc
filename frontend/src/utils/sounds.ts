@@ -184,6 +184,78 @@ const SOUNDS = {
 	slide: { isLayered: true, hasRoom: true, length: 0.3, gain: 1.4, draw: slide },
 	stamp: { isLayered: true, hasRoom: true, length: 0.2, gain: 0.3, draw: stamp },
 	tape: { isLayered: true, hasRoom: true, length: 0.6, gain: 1.3, draw: tape },
+
+	// --- Las animaciones de la mesa, al paso de components/game/animations ---
+	/** El brazo que corta el aire */
+	throw: { isLayered: true, length: 0.22, gain: 1.7, draw: (ctx, out, at) => noise(ctx, out, at, 0.2, 0.7, 500, 2600, 1.4) },
+	/** El Lanzapatatas: aire comprimido y un golpe hueco */
+	launch: {
+		isLayered: true,
+		length: 0.4,
+		gain: 0.38,
+		draw: (ctx, out, at) => {
+			note(ctx, out, at + 0.1, 210, 0.22, { volume: 0.9, type: "sine", to: 48 });
+			noise(ctx, out, at + 0.1, 0.26, 0.6, 900, 240, 0.8);
+		},
+	},
+	/** Da en la cabeza: el golpe y la grapa */
+	hit: {
+		isLayered: true,
+		length: 0.3,
+		gain: 0.42,
+		draw: (ctx, out, at) => {
+			note(ctx, out, at, 190, 0.16, { volume: 0.9, type: "sine", to: 60 });
+			noise(ctx, out, at, 0.05, 0.8, 1900, 900);
+			note(ctx, out, at + 0.05, 620, 0.2, { volume: 0.25, to: 360 });
+		},
+	},
+	/** Choca con el Escudo */
+	blocked: { isLayered: true, length: 0.5, gain: 0.55, draw: (ctx, out, at) => { noise(ctx, out, at, 0.04, 0.6, 3000); bell(ctx, out, at, 740, 0.45, 0.4); } },
+	/** Pasa de largo */
+	miss: { isLayered: true, length: 0.35, gain: 0.95, draw: (ctx, out, at) => noise(ctx, out, at, 0.32, 0.6, 2400, 500, 2) },
+	/** Dos tragos */
+	sip: {
+		isLayered: true,
+		length: 0.6,
+		gain: 0.5,
+		draw: (ctx, out, at) => {
+			for (const gulp of [0, 0.29]) {
+				noise(ctx, out, at + gulp, 0.13, 0.25, 1800, 3400, 3);
+				note(ctx, out, at + gulp + 0.13, 240, 0.09, { volume: 0.6, type: "sine", to: 420 });
+			}
+		},
+	},
+	/** La carta se clava en su hueco */
+	equip: { isLayered: true, length: 0.2, gain: 0.48, draw: (ctx, out, at) => { note(ctx, out, at, 260, 0.1, { volume: 0.9, to: 110 }); noise(ctx, out, at, 0.04, 0.7, 2200, undefined, 1.5); } },
+	/** Una carta que cambia de manos */
+	grab: { isLayered: true, length: 0.12, gain: 1.3, draw: (ctx, out, at) => noise(ctx, out, at, 0.09, 0.7, 2600, 1300, 1.2) },
+	flick: { isLayered: true, length: 0.2, gain: 1.6, draw: (ctx, out, at) => noise(ctx, out, at, 0.16, 0.6, 1200, 4200, 2) },
+	/** La olla a presión: el vapor empieza bajo y acaba en silbido */
+	pressure: {
+		isLayered: true,
+		length: 1.05,
+		gain: 0.7,
+		draw: (ctx, out, at) => {
+			noise(ctx, out, at, 1, 0.35, 2400, 5200, 1.2);
+			// El pitorro que gira
+			for (let i = 0; i < 9; i++) noise(ctx, out, at + i * 0.1, 0.06, 0.18 + i * 0.03, 3600, undefined, 4);
+			note(ctx, out, at + 0.25, 1250, 0.75, { volume: 0.3, type: "sine", to: 2350 });
+			note(ctx, out, at + 0.3, 1262, 0.7, { volume: 0.2, type: "sine", to: 2390 });
+		},
+	},
+	/** El cartel, plantado en la mesa */
+	plant: { isLayered: true, length: 0.25, gain: 0.35, draw: (ctx, out, at) => { note(ctx, out, at, 170, 0.18, { volume: 1, type: "sine", to: 60 }); noise(ctx, out, at, 0.06, 0.7, 1100, 600); } },
+	/** Una viñeta que encaja; cada una más grave */
+	panel: {
+		isLayered: true,
+		hasRoom: true,
+		length: 0.3,
+		gain: 0.32,
+		draw: (ctx, out, at, step) => {
+			note(ctx, out, at, 170 - step * 30, 0.26, { volume: 1, type: "sine", to: 45 });
+			noise(ctx, out, at, 0.08, 0.6, 1300 - step * 250, 500);
+		},
+	},
 	/** La carta de logro: un naipe que cae y dos notas */
 	achievement: {
 		length: 0.9,

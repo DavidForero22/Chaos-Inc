@@ -7,6 +7,7 @@ import { useGameTimers } from "../hooks/game/core/useGameTimers.ts";
 
 import { OpponentsBoard } from "../components/game/board/OpponentsBoard.tsx";
 import { PlayerArea } from "../components/game/player/PlayerArea.tsx";
+import { Stage } from "../components/game/animations/Stage.tsx";
 import { GameLog } from "../components/game/board/GameLog.tsx";
 import { Office, OfficeInfo, OfficeTools } from "../components/game/board/Office.tsx";
 import { TurnSign } from "../components/game/board/TurnSign.tsx";
@@ -63,6 +64,7 @@ export default function GameBoardPage() {
 			<OpponentsBoard />
 			<TurnSign {...timers} />
 			<PlayerArea />
+			<Stage />
 
 			<OfficeInfo
 				room={t("game:gameBoardPage.sala", { roomId })}

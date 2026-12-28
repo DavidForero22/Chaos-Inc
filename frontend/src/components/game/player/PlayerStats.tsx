@@ -8,6 +8,7 @@ import type { CardInstance, MyData } from "../../../types/live-game";
 import { usePlayerStats } from "../../../hooks/game/players/usePlayerStats.ts";
 import type { PerkSlot as Perk } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
+import { useLanding, useShown } from "../../../store/game/useStageStore.ts";
 import { Character } from "../../character/Character.tsx";
 import type { Mood } from "../../character/pieces.ts";
 import { ROLE_INK } from "../lab/GameLabContext.ts";
@@ -18,7 +19,9 @@ import { PerkSlot } from "./PerkSlot.tsx";
 import styles from "./PlayerStats.module.css";
 import { t } from "../../../i18n/index.ts";
 
-export function PlayerStats({ me }: { me: MyData }) {
+export function PlayerStats({ me: actual }: { me: MyData }) {
+	const me = useShown(actual);
+	const landing = useLanding(me.id);
 	const { roleConfig, displayPerks, myRange } = usePlayerStats(me);
 	const [infoCard, setInfoCard] = useState<CardInstance | null>(null);
 	const { isDiscardMode, cardsToDiscard } = useGameUIStore();
@@ -29,7 +32,8 @@ export function PlayerStats({ me }: { me: MyData }) {
 
 	// Si no te pasa nada, el gesto que hayas elegido
 	let mood: Mood | undefined;
-	if (me.is_dead) mood = "despedido";
+	if (me.stageMood) mood = me.stageMood;
+	else if (me.is_dead) mood = "despedido";
 	else if (me.stress >= me.max_stress - 1) mood = "agobiado";
 
 	const states = [
@@ -121,7 +125,7 @@ export function PlayerStats({ me }: { me: MyData }) {
 					<ul className={styles.perks} aria-label={t("game:playerStats.tusPasivasEquipadas")}>
 						{perks.map((perk) => (
 							<li key={perk.id}>
-								<PerkSlot perk={perk} isUnderSabotage={me.conditions.must_discard} onInfo={showInfo} />
+								<PerkSlot perk={perk} isLanding={landing === perk.id} isUnderSabotage={me.conditions.must_discard} onInfo={showInfo} />
 							</li>
 						))}
 					</ul>

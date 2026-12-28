@@ -30,6 +30,13 @@
 		"informacionGeneralDeLaPartida": "Información general de la partida",
 		"rondaMazo": "<0>{{room}}. </0>Ronda {{round}}, mazo {{deck}}"
 	},
+	"stage": {
+		"quit": "DIMITO"
+	},
+	"finalBlow": {
+		"summary": "El último golpe: {{source}} deja fuera a {{target}}.",
+		"skip": "Saltar"
+	},
 	"opponentCard": {
 		"sinPasivas": "Sin pasivas",
 		"teAtaca": "Te ataca",

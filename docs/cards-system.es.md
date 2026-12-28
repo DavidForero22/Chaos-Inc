@@ -255,7 +255,7 @@ Puntos clave de [`GameActionService::playAction`](../backend/app/Services/Game/A
 - La carta se **retira de la mano después** de aplicar el efecto.
 - El servidor **siempre exige `target_id`**, aunque la carta no tenga objetivo. Para las cartas de auto-uso, el cliente envía el ID del propio jugador.
 - Si el efecto deja un estado pendiente (`pending_attack`, `pending_multi_attack` o `pending_sabotage`), el reloj del turno se pausa hasta que se resuelva (ver [`rooms.md`](rooms.es.md#64-reacciones)).
-- El evento incluye `card_action` (`card_id`, `source`, `target`), que el frontend usa para animar y notificar.
+- El evento incluye `card_action` (`card_id`, `source`, `target`), que el frontend usa para animar y notificar. Los ataques se animan con `scene`, cuando ya se sabe cómo acaban (ver [`rooms.md`](rooms.es.md)).
 
 > **Un `card_id` sin rama en los `match` no falla**: la rama `default => null` hace que no se valide ni se aplique nada, pero la carta **se consume igualmente**. Una carta añadida al catálogo sin enlazar su lógica se «gasta» sin efecto.
 

@@ -15,6 +15,7 @@ import { useAchievementNotificationStore } from "../../../store/ui/useAchievemen
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
 import { t } from "../../../i18n/index.ts";
+import { playAttack, playCard } from "../../../components/game/animations/director.ts";
 import { mentions, writeLog, type ServerLogLine } from "../../../utils/serverLog.ts";
 
 interface UseGameSocketsProps {
@@ -133,6 +134,10 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 
 				// Si el juego acabó, ignorar actualizaciones
 				if (state.gameOver) return;
+
+				// Lo que se ve en la mesa. Un ataque, cuando se sabe cómo acaba
+				if (data.scene) playAttack(data.scene);
+				else if (data.card_action) playCard(data.card_action.card_id, data.card_action.source, data.card_action.target);
 
 				// 2. Notificaciones de uso de cartas
 				if (data.card_action) {

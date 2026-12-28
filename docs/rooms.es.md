@@ -562,6 +562,7 @@ El payload de `RoomStateUpdated` **no contiene el estado de la partida**; solo a
   "log_lines": [ { "key": "dodged", "params": { "player": "Ana", "attacker": "Luis" } } ],
   "log_message": "Ana ha esquivado el ataque de Luis.",
   "card_action": { "card_id": 1, "source": "12", "target": "7" },
+  "scene": { "card_id": 1, "source": "12", "potato": false, "targets": [ { "id": "7", "result": "dodged" } ] },
   "achievement_notifications": [ { "playerId": "12", "achievementId": "ach_luck" } ],
   "player_drew_extra_card": null,
   "kicked_player_id": null,
@@ -571,6 +572,7 @@ El payload de `RoomStateUpdated` **no contiene el estado de la partida**; solo a
 ```
 
 - `log_lines` lleva las frases del registro sin traducir; cada cliente las escribe en su idioma. `log_message` es el mismo texto ya escrito.
+- `scene` es un ataque **ya resuelto** ([`AttackScene`](../backend/app/Support/AttackScene.php)): quién, con qué y cómo le ha ido a cada objetivo (`hit`, `dodged` o `shielded`). Es lo que se anima en la mesa. Un ataque que se puede esquivar la lleva al responderse, no al jugarse; en los demás avisos va a `null`.
 - `room_closed` avisa de que la administración ha cerrado la sala.
 - `action_id` es el `X-Action-Id` de la jugada que provocó el aviso. Quien la hizo ya tiene la mesa en su respuesta y no vuelve a pedirla.
 
@@ -585,7 +587,7 @@ Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas
 | `active_rooms` | set | IDs de las salas existentes. |
 | `player:{pid}:room` | string | Sala actual del jugador. |
 | `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`. |
-| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, `current_turn_player_id`, `current_turn_id`, `turn_expires_at`, `turn_paused_time_left`, `cleanup_token`. |
+| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, `current_turn_player_id`, `current_turn_id`, `turn_expires_at`, `turn_paused_time_left`, `cleanup_token`, `last_blow` (el último despido) y `final_blow` (el que cerró la partida; llega en `game.final_blow` y da paso a las viñetas del final). |
 | `room:{id}:players` | set | IDs de los jugadores. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Orden de turnos. |

@@ -510,3 +510,36 @@
 		right: -10px;
 	}
 }
+
+/* ───────────── Animaciones, una a una ───────────── */
+
+.demos {
+	display: grid;
+	gap: 10px;
+}
+
+.demoRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.demoRow b {
+	flex: 1 0 100%;
+	font: 700 0.85rem / 1.2 var(--ar-texto);
+}
+
+.demo {
+	min-height: 30px;
+	padding: 4px 9px;
+	border: 2px solid var(--ar-tinta);
+	background: transparent;
+	color: var(--ar-tinta);
+	font: 600 0.8rem / 1.1 var(--ar-texto);
+	cursor: pointer;
+}
+
+.demo[aria-pressed="true"] {
+	background: var(--ar-tinta);
+	color: var(--ar-papel);
+}

@@ -4,6 +4,7 @@
 namespace App\Services\Game\Engine;
 
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Support\GameLog;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CastHelper;
@@ -68,7 +69,7 @@ class CombatService
             Redis::hset($targetInfoKey, 'is_dead', 1);
             Redis::hincrby($attackerStatsKey, 'eliminations', 1);
             Redis::hset($targetStatsKey, 'luck_streak', 0);
-
+            AttackScene::rememberBlow($roomId, $attackerId, $targetId, $massAttack);
 
             //  Guardar nombre de quien mató al jugador
             $killerName = Redis::hget($attackerInfoKey, 'username') ?: 'Desconocido';

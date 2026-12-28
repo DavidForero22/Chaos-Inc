@@ -27,8 +27,40 @@ const HEAD = {
 	chad: { d: "M-34 9Q-38 48-40 76L-37 99L-19 122Q0 127 20 122L38 99L41 76Q40 45 35 8Q2 0-34 9z", w: 35, top: 4, chin: 123, ear: [36, 48], eye: [15.5, 45], nose: 57, mouth: 91, m: 1.05 },
 };
 
-/** Dibuja un personaje. Devuelve lo que va dentro del <svg> (contorno INK, uniones redondas) */
-export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): string {
+type Drawn = Omit<CharacterLook, "mood"> & { mood: Mood };
+
+/**
+ * Dibuja un personaje. Devuelve lo que va dentro del <svg> (contorno INK, uniones redondas).
+ * Los brazos pueden ir cada uno en su grupo (data-arm), para esconder el que se mueve, o no salir.
+ */
+export function drawCharacter(l: Drawn, arms: "whole" | "split" | "none" = "whole"): string {
+	const { defs, armOf, whole, behind, front } = compose(l);
+	const middle = arms === "whole" ? whole : arms === "split" ? `<g data-arm="left">${armOf("left")}</g><g data-arm="right">${armOf("right")}</g>` : "";
+	return `<defs>${defs.join("")}</defs>${behind}${middle}${front}`;
+}
+
+/** Hacia qué lado de la pantalla queda el brazo */
+export type Side = "left" | "right";
+
+export interface Arms {
+	/** Un brazo entero en reposo, con su manga y su puño */
+	left: string;
+	right: string;
+	defs: string;
+	/** De qué color es a la altura del codo, y la manga por el hombro */
+	elbow: string;
+	sleeve: string;
+	/** Altura de la boca, para llevarse algo a ella */
+	mouth: number;
+}
+
+/** Los brazos sueltos, en las mismas medidas que el personaje: para moverlos (game/animations) */
+export function drawArms(look: Drawn): Arms {
+	const { defs, armOf, sleeve, elbow, mouth } = compose(look);
+	return { left: armOf("left"), right: armOf("right"), defs: defs.join(""), sleeve, elbow, mouth };
+}
+
+function compose(l: Drawn) {
 	const id = "pj" + ++uid, H = HEAD[l.head], dead = l.mood === "despedido", mad = l.mood === "enfadado", worry = l.mood === "agobiado", away = l.mood === "distraido", silly = l.mood === "tonto", greedy = l.mood === "codicioso", hurt = l.mood === "herido", nerd = l.glasses === "empollon", masked = l.glasses === "pasamontanas", hooded = l.glasses === "espectro", covered = masked || hooded, brim = l.hat === "duende", woman = l.gender === "mujer", hat = l.hat !== "nada" && l.hat !== "cascos";
 	/** Pieza cerrada: primero la misma silueta en negro y corrida, que engorda la línea por la sombra */
 	const P = (d: string, fill: string, w = 4.4, off = 1.5) => `<path d="${d}" fill="${INK}" stroke-width="${w}" transform="translate(${off} ${off})"/><path d="${d}" fill="${fill}" stroke-width="${w}"/>`;
@@ -209,8 +241,12 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 	const curls = (w: number, color: string) => l.facial === "manillar" ? [-1, 1].map((s) => L(`M${m(s * 35, -16)}Q${m(s * 35, -25)} ${m(s * 28, -23)}Q${m(s * 24, -19)} ${m(s * 29, -17)}`, w, color)).join("") : "";
 	const sideburns = () => inside(H.d, `<path d="${facial}" fill="${hc}" stroke-width="4"/>` + both(`M${inNose + 5} ${H.nose - 8}l-2 8M${inNose + 4} ${H.nose + 6}l-3 7M${inTip + 8} ${my - 7}l-3 5`, (d) => L(d, 2.2, light(hc, 0.28)))) + `<path d="${H.d}" fill="none" stroke-width="4.8"/>`;
 	const stash = facial && onLip ? curls(7.4, INK) + P(facial, hc, 3.4, 0.6) + curls(3.2, hc) : "", hairy = facial && !onLip && !covered ? (l.facial === "patillas" ? sideburns() : P(facial, hc, 4, 1) + (l.facial === "barbon" ? L(`M${-jaw * 0.5} ${low + 4}Q${-jaw * 0.45} ${low + 16} ${-jaw * 0.25} ${low + 24}M0 ${low + 10}Q-2 ${low + 24} 1 ${low + 34}M${jaw * 0.52} ${low + 4}Q${jaw * 0.48} ${low + 16} ${jaw * 0.28} ${low + 24}`, 2.4, l.tint === "#211814" ? light(hc, 0.3) : dark(hc, 0.42)) : "")) : "";
-	const body = `<g ${at}>${covered ? "" : wrap(hair.b?.())}</g><g data-legs>${suit?.feet?.(wear) ?? legs}</g>${neck}${arms}${hands}${suit ? suit.cuffs?.(wear) ?? "" : cuffs}${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : ""}</g>`;
-	return `<defs>${defs.join("")}</defs>${body}`;
+	const behind = `<g ${at}>${covered ? "" : wrap(hair.b?.())}</g><g data-legs>${suit?.feet?.(wear) ?? legs}</g>${neck}`;
+	const whole = arms + hands + (suit ? suit.cuffs?.(wear) ?? "" : cuffs);
+	const armOf = (side: Side) => inside(side === "left" ? `M0 200H${CX}V400H0Z` : `M${CX} 200H300V400H${CX}Z`, whole);
+	const isBare = ["peto", "hawaiana", "polo", "remangada"].includes(l.outfit);
+	const front = `${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : ""}</g>`;
+	return { defs, armOf, whole, behind, front, sleeve, elbow: isBare ? l.skin : sleeve, mouth: CHIN + (my - H.chin) * K };
 }
 
 /** Lo que sube el pelo y el gorro, en las medidas de la cabeza */

@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Support\GameLog;
 use App\Services\Game\Engine\CombatService;
 use App\Services\Game\Engine\TurnService;
@@ -87,6 +88,11 @@ class ResolveMultiAttackJob implements ShouldQueue
         $turnService->resumeTurnTimer($this->roomId);
 
         RoomLogger::info($this->roomId, "ResolveMultiAttackJob.php: Ataque múltiple de {$attackerName} finalizado.");
-        event(new RoomStateUpdated($this->roomId, $log));
+        event(new RoomStateUpdated($this->roomId, $log, scene: AttackScene::of(
+            $this->roomId,
+            $attackerId,
+            array_fill_keys($pending['targets'], AttackScene::HIT),
+            massAttack: true
+        )));
     }
 }

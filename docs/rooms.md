@@ -523,6 +523,7 @@ Room events use `ShouldBroadcastNow`. `RoomStateUpdated` **does not carry the ma
   "log_lines": [ { "key": "dodged", "params": { "player": "Ana", "attacker": "Luis" } } ],
   "log_message": "Ana ha esquivado el ataque de Luis.",
   "card_action": { "card_id": 1, "source": "12", "target": "7" },
+  "scene": { "card_id": 1, "source": "12", "potato": false, "targets": [ { "id": "7", "result": "dodged" } ] },
   "achievement_notifications": [ { "playerId": "12", "achievementId": "ach_luck" } ],
   "player_drew_extra_card": null,
   "kicked_player_id": null,
@@ -532,6 +533,7 @@ Room events use `ShouldBroadcastNow`. `RoomStateUpdated` **does not carry the ma
 ```
 
 - `log_lines` carries the log sentences untranslated; each client writes them in its language. `log_message` is the same text already written.
+- `scene` is an attack **already resolved** ([`AttackScene`](../backend/app/Support/AttackScene.php)): who, with what, and how each target fared (`hit`, `dodged` or `shielded`). It drives the table animation. An attack that can be dodged carries it when answered, not when played; otherwise it is `null`.
 - `room_closed` means an admin closed the room.
 - `action_id` is the `X-Action-Id` of the move behind the event. Whoever made it already has the board in the response and does not request it again.
 
@@ -546,7 +548,7 @@ Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room
 | `active_rooms` | set | Existing room IDs. |
 | `player:{pid}:room` | string | Player's current room. |
 | `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`. |
-| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, current turn and expiry, `cleanup_token`. |
+| `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, current turn and expiry, `cleanup_token`, `last_blow` (latest elimination) and `final_blow` (the one that ended the match, sent as `game.final_blow` for the closing panels). |
 | `room:{id}:players` | set | Player IDs. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Turn order. |

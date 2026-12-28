@@ -249,7 +249,7 @@ Key points of [`GameActionService::playAction`](../backend/app/Services/Game/Act
 - The card is **removed from the hand after** applying the effect.
 - The server **always requires `target_id`**; for self-use cards the client sends the player's own ID.
 - If the effect leaves a pending state (`pending_attack`, `pending_multi_attack` or `pending_sabotage`), the turn clock pauses until resolved (see [`rooms.md`](rooms.md#64-reactions)).
-- The event includes `card_action` (`card_id`, `source`, `target`), used by the frontend to animate and notify.
+- The event includes `card_action` (`card_id`, `source`, `target`), used by the frontend to animate and notify. Attacks are animated from `scene`, once their outcome is known (see [`rooms.md`](rooms.md)).
 
 > **A `card_id` with no `match` branch does not fail**: `default => null` neither validates nor applies anything, but the card **is still consumed**.
 

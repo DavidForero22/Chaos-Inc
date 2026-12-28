@@ -4,6 +4,7 @@
 namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Support\GameLog;
 use App\Exceptions\GameException;
 use App\Services\Game\Engine\AchievementTracker;
@@ -90,7 +91,9 @@ class GameReactionService
 
         app(TurnService::class)->resumeTurnTimer($roomId);
 
-        event(new RoomStateUpdated($roomId, $log));
+        event(new RoomStateUpdated($roomId, $log, scene: AttackScene::of($roomId, $attackerId, [
+            $playerId => $reaction === 'dodge' ? AttackScene::DODGED : AttackScene::HIT,
+        ])));
     }
 
     public function resolveLuckChallenge(string $roomId, int $playerId, string $chosenColor): bool
@@ -204,6 +207,10 @@ class GameReactionService
             fn($t) => (string) $t !== (string) $playerId
         ));
 
+        $scene = AttackScene::of($roomId, $attackerId, [
+            $playerId => $reaction === 'dodge' ? AttackScene::DODGED : AttackScene::HIT,
+        ], massAttack: true);
+
         if (empty($pending['targets'])) {
             Redis::del($pendingKey);
 
@@ -263,11 +270,11 @@ class GameReactionService
 
             app(TurnService::class)->resumeTurnTimer($roomId);
 
-            event(new RoomStateUpdated($roomId, $log));
+            event(new RoomStateUpdated($roomId, $log, scene: $scene));
         } else {
             Redis::set($pendingKey, json_encode($pending));
 
-            event(new RoomStateUpdated($roomId));
+            event(new RoomStateUpdated($roomId, scene: $scene));
         }
     }
 

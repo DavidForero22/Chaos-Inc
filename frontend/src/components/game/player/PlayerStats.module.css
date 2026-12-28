@@ -97,6 +97,11 @@
 	object-fit: contain;
 }
 
+/* El dibujo aparece cuando la carta se clava (game/animations) */
+.perk[data-landing]:not([data-stuck]) img {
+	visibility: hidden;
+}
+
 .perk:hover {
 	background: var(--amarillo);
 }

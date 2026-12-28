@@ -15,6 +15,7 @@ import { useInfoModeGuard } from "../hooks/game/ui/useInfoModeGuard.ts";
 
 import { OpponentsBoard } from "../components/game/board/OpponentsBoard.tsx";
 import { PlayerArea } from "../components/game/player/PlayerArea.tsx";
+import { Stage } from "../components/game/animations/Stage.tsx";
 import { GameLog } from "../components/game/board/GameLog.tsx";
 import { Office, OfficeInfo, OfficeTools } from "../components/game/board/Office.tsx";
 import { TurnSign } from "../components/game/board/TurnSign.tsx";
@@ -26,6 +27,9 @@ import { OrientationWarning } from "../components/game/ui/OrientationWarning.tsx
 import { GameLabContext } from "../components/game/lab/GameLabContext.ts";
 import { SuspicionNote } from "../components/game/lab/SuspicionNote.tsx";
 import { LabEffects } from "../components/game/lab/LabEffects.tsx";
+import { StagePanel } from "../components/game/lab/StagePanel.tsx";
+import { FinalBlow } from "../components/game/animations/FinalBlow.tsx";
+import { useStageStore } from "../store/game/useStageStore.ts";
 import { startSimulation, stopSimulation, useLabStore } from "../components/game/lab/simulation.ts";
 import styles from "../components/game/lab/GameLab.module.css";
 
@@ -69,7 +73,8 @@ function LabConnecting({ fixes }: { fixes: boolean }) {
 }
 
 export default function GameLabPage() {
-	const { fixes, notesOn, effectsOn, fast, ended, set } = useLabStore();
+	const { fixes, notesOn, stageOn, effectsOn, fast, ended, blow, set } = useLabStore();
+	const isStageBusy = useStageStore((s) => s.isBusy);
 	const [booting, setBooting] = useState(true);
 	const [panelOpen, setPanelOpen] = useState(false);
 	const [runKey, setRunKey] = useState(0);
@@ -116,9 +121,10 @@ export default function GameLabPage() {
 		return <LabConnecting fixes={fixes} />;
 	}
 
-	const toggles: { key: "fixes" | "notesOn" | "effectsOn" | "fast"; label: string; hint: string; value: boolean }[] = [
+	const toggles: { key: "fixes" | "notesOn" | "stageOn" | "effectsOn" | "fast"; label: string; hint: string; value: boolean }[] = [
 		{ key: "fixes", label: "Arreglos rápidos", hint: "Reloj 1:54, rol legible y carga propia", value: fixes },
 		{ key: "notesOn", label: "7 · Pósits de sospecha", hint: "Pulsa «+ nota» en la ficha de un rival", value: notesOn },
+		{ key: "stageOn", label: "Animaciones", hint: "Los personajes actúan en cada jugada", value: stageOn },
 		{ key: "effectsOn", label: "3 · Efecto donde ocurre", hint: "Carta en vuelo y sello sobre el objetivo", value: effectsOn },
 		{ key: "fast", label: "Bots rápidos", hint: "Los rivales juegan más deprisa", value: fast },
 	];
@@ -129,6 +135,7 @@ export default function GameLabPage() {
 				<OpponentsBoard />
 				<TurnSign {...timers} />
 				<PlayerArea />
+				<Stage />
 
 				<OfficeInfo room="Sala de pruebas" round={board.game.round_number} deck={board.game.deck_count} />
 				<OfficeTools>
@@ -153,6 +160,7 @@ export default function GameLabPage() {
 					<div className={styles.panelBody}>
 						<h2 className={styles.panelTitle}>Banco de pruebas</h2>
 						<p className={styles.panelNote}>Partida simulada con bots. No se guarda nada ni se habla con el servidor.</p>
+						<StagePanel />
 						{toggles.map((t) => (
 							<label key={t.key} className={styles.toggle}>
 								<input type="checkbox" checked={t.value} onChange={(e) => set({ [t.key]: e.target.checked })} />
@@ -168,7 +176,9 @@ export default function GameLabPage() {
 					</div>
 				</aside>
 
-				{ended && (
+				{blow && <FinalBlow blow={blow} players={[board.me, ...board.game.opponents]} onDone={() => set({ blow: null })} />}
+
+				{ended && !isStageBusy && (
 					<div className={styles.endBackdrop} role="dialog" aria-modal="true" aria-labelledby="lab-end-title">
 						<div className={styles.endCard}>
 							<span className={styles.endStamp} aria-hidden="true">Cerrado</span>

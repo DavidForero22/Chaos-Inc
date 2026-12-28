@@ -377,6 +377,12 @@ class GameFinalizationService
             Redis::hset($roomStateKey, 'winner_role', $winnerRole);
             Redis::hset($roomStateKey, 'won_by_abandonment', $isDisconnection ? 1 : 0);
 
+            // Si la cierra un golpe, cada navegador lo enseña antes del resultado
+            $lastBlow = Redis::hget($roomStateKey, 'last_blow');
+            if (!$isDisconnection && $lastBlow) {
+                Redis::hset($roomStateKey, 'final_blow', $lastBlow);
+            }
+
             event(new RoomStateUpdated($roomId));
 
             $this->finalize($roomId);

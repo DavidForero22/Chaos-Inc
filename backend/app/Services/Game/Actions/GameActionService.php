@@ -4,6 +4,7 @@
 namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Services\Game\Engine\CardValidationService;
@@ -93,8 +94,8 @@ class GameActionService
             Redis::hincrby($statsKey, 'passives_played', 1);
         }
 
-        // Match de efecto
-        match ($cardBaseId) {
+        // Match de efecto. Los ataques devuelven cómo le ha ido a cada objetivo
+        $results = match ($cardBaseId) {
             1 => $this->cardEffectService->applyAttack($roomId, $playerId, $targetId),
             2 => $this->cardEffectService->applyHeal($roomId, $playerId),
             4 => $this->cardEffectService->applySteal($roomId, $playerId, $targetId),
@@ -141,6 +142,10 @@ class GameActionService
             Redis::hset($roomStateKey, 'current_turn_id', $pausedTurnId);
         }
 
-        event(new RoomStateUpdated($roomId, null, $cardAction));
+        $scene = in_array($cardBaseId, [1, 7], true)
+            ? AttackScene::of($roomId, $playerId, $results, massAttack: $cardBaseId === 7)
+            : null;
+
+        event(new RoomStateUpdated($roomId, null, $cardAction, scene: $scene));
     }
 }

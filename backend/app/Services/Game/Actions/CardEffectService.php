@@ -4,6 +4,7 @@
 namespace App\Services\Game\Actions;
 
 use App\Events\RoomStateUpdated;
+use App\Support\AttackScene;
 use App\Support\GameLog;
 use App\Jobs\ResolveMultiAttackJob;
 use App\Jobs\ResolveSabotageJob;
@@ -16,12 +17,19 @@ use Illuminate\Support\Facades\Redis;
 
 class CardEffectService
 {
-    public function applyAttack(string $roomId, int $playerId, int $targetId): void
+    /** @return array<int, string> Cómo le ha ido al objetivo; vacío si todavía puede esquivarlo */
+    public function applyAttack(string $roomId, int $playerId, int $targetId): array
     {
         $playerTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
         $targetHandKey      = "room:{$roomId}:player:{$targetId}:hand";
         $targetPerksKey     = "room:{$roomId}:player:{$targetId}:perks";
 
+        // Del segundo ataque en adelante, dispara el Lanzapatatas
+        Redis::hset(
+            $playerTurnStateKey,
+            'attacked_with_launcher',
+            (int) (Redis::hget($playerTurnStateKey, 'single_attack_used_this_turn') == 1)
+        );
         Redis::hset($playerTurnStateKey, 'single_attack_used_this_turn', 1);
 
         $targetCards = json_decode(Redis::get($targetHandKey) ?: '[]', true);
@@ -37,7 +45,11 @@ class CardEffectService
             // El escudo bloquea el ataque y se rompe
             Redis::hset($targetPerksKey, 'has_shield', 0);
             Redis::hset("room:{$roomId}:player:{$targetId}:stats", 'dodged_or_defended', 1);
-        } elseif ($hasDodge) {
+
+            return [$targetId => AttackScene::SHIELDED];
+        }
+
+        if ($hasDodge) {
             // Generar ID único para este ataque
             $attackToken = uniqid('single_attack_', true);
 
@@ -54,14 +66,18 @@ class CardEffectService
                 $targetId,
                 $attackToken
             )->delay(18);
-        } else {
-            // Si no hay defensa, el daño entra directo
-            app(CombatService::class)->applyDamageAndCheck(
-                $roomId,
-                $playerId,
-                $targetId
-            );
+
+            return [];
         }
+
+        // Si no hay defensa, el daño entra directo
+        app(CombatService::class)->applyDamageAndCheck(
+            $roomId,
+            $playerId,
+            $targetId
+        );
+
+        return [$targetId => AttackScene::HIT];
     }
 
     public function applyHeal(string $roomId, int $playerId): void
@@ -154,7 +170,8 @@ class CardEffectService
         ]);
     }
 
-    public function applyAttackAll(string $roomId, int $playerId): void
+    /** @return array<int, string> Cómo le ha ido a cada objetivo que no puede esquivarlo */
+    public function applyAttackAll(string $roomId, int $playerId): array
     {
         $playerTurnStateKey = "room:{$roomId}:player:{$playerId}:turn_state";
 
@@ -170,6 +187,7 @@ class CardEffectService
 
         $pendingTargets = [];
         $shieldUsers    = [];
+        $results        = [];
 
         // El ganador se fija con la primera eliminación decisiva, pero la partida
         // se cierra al terminar, para que cuenten todos los golpes de la carta
@@ -215,11 +233,14 @@ class CardEffectService
                 Redis::hset("room:{$roomId}:player:{$targetId}:stats", 'dodged_or_defended', 1);
 
                 $shieldUsers[] = (int) $targetId;
+                $results[(int) $targetId] = AttackScene::SHIELDED;
             } elseif ($hasDodge) {
                 // Puede esquivar — añadir a pendientes
                 $pendingTargets[] = (int) $targetId;
             } else {
                 // Daño directo
+                $results[(int) $targetId] = AttackScene::HIT;
+
                 if (app(CombatService::class)->applyDamage($roomId, $playerId, (int) $targetId, massAttack: true)) {
                     $winnerRole ??= $finalization->resolveCombatWinner($roomId);
                 }
@@ -289,6 +310,8 @@ class CardEffectService
 
             event(new RoomStateUpdated($roomId, $log));
         }
+
+        return $results;
     }
 
     public function applyHealAll(string $roomId, int $playerId): void

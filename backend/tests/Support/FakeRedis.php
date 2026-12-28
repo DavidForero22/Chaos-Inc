@@ -10,6 +10,26 @@ class FakeRedis
 {
     private array $data = [];
 
+    /** Las órdenes de una tanda, con sus resultados en el mismo orden */
+    public function pipeline(callable $commands): array
+    {
+        $pipe = new class($this) {
+            public array $results = [];
+
+            public function __construct(private readonly FakeRedis $redis) {}
+
+            public function __call(string $command, array $arguments): self
+            {
+                $this->results[] = $this->redis->{$command}(...$arguments);
+
+                return $this;
+            }
+        };
+        $commands($pipe);
+
+        return $pipe->results;
+    }
+
     public function get(string $key): ?string
     {
         return $this->data[$key] ?? null;

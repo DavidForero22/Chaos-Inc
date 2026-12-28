@@ -112,6 +112,8 @@ class DebugService
     {
         $infoKey = "room:{$roomId}:player:{$playerId}:info";
         Redis::hset($infoKey, 'is_dead', $isDead ? '1' : '0');
+        // Lo que pase a partir de aquí ya no lo ha decidido el último golpe
+        Redis::hdel("room:{$roomId}:state", 'last_blow');
 
         if (!$isDead) {
             // Quien vuelve necesita al menos un punto de energía

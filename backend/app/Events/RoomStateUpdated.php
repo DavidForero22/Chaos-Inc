@@ -22,6 +22,8 @@ class RoomStateUpdated implements ShouldBroadcastNow
     public ?string $playerDrewExtraCard;
     public ?string $kickedPlayerId;
     public bool $roomClosed;
+    /** Ataque ya resuelto, para la animación (AttackScene::of) */
+    public ?array $scene;
 
     public function __construct(
         string $roomId,
@@ -30,7 +32,8 @@ class RoomStateUpdated implements ShouldBroadcastNow
         ?array $achievementsUnlocked = null,
         ?string $playerDrewExtraCard = null,
         ?string $kickedPlayerId = null,
-        bool $roomClosed = false
+        bool $roomClosed = false,
+        ?array $scene = null
     ) {
         $this->roomId = $roomId;
         $this->log = $log;
@@ -39,6 +42,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
         $this->playerDrewExtraCard = $playerDrewExtraCard;
         $this->kickedPlayerId = $kickedPlayerId;
         $this->roomClosed = $roomClosed;
+        $this->scene = $scene;
     }
 
     public function broadcastWith(): array
@@ -52,6 +56,7 @@ class RoomStateUpdated implements ShouldBroadcastNow
             'player_drew_extra_card'    => $this->playerDrewExtraCard,
             'kicked_player_id'          => $this->kickedPlayerId,
             'room_closed'               => $this->roomClosed,
+            'scene'                     => $this->scene,
             'action_id'                 => self::currentActionId(),
         ];
     }
