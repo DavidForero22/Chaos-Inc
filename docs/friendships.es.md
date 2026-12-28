@@ -41,9 +41,9 @@ La amistad es una relación **bidireccional y con confirmación**: un usuario en
 </p>
 
 - Se gestiona íntegramente en **MySQL** (tabla `friendships`); no usa Redis.
-- Es una funcionalidad **sin tiempo real**: no emite eventos por WebSocket. El cliente vuelve a pedir las listas tras cada acción.
+- Quien recibe una solicitud **se entera al momento** (evento `InboxChanged`): le sale una tarjeta con sonido y le queda en el [buzón](rooms.es.md#48-invitar-a-amigos). El resto de las listas se vuelven a pedir tras cada acción.
 - Todas las rutas requieren estar autenticado (`auth:sanctum`) y están bajo el limitador `api` (50 peticiones/minuto).
-- La interfaz de amistades vive en el **perfil de usuario**.
+- La interfaz de amistades vive en el **perfil de usuario**; las solicitudes recibidas se contestan también desde el buzón.
 
 ---
 
@@ -258,6 +258,7 @@ Comportamiento relevante:
 
 ## 8. Consideraciones y limitaciones
 
-- **Sin notificaciones ni tiempo real.** Una solicitud nueva no se refleja hasta que el receptor recarga su perfil.
+- **Solo se avisa a quien recibe la solicitud.** Quien la envió no ve que se la han aceptado hasta que recarga su perfil. Cancelar y volver a enviar no avisa de nuevo hasta pasados 10 minutos.
+- **Tus amigos ven si estás en línea, en una sala o jugando** al ir a invitarte ([`FriendPresence`](../backend/app/Support/FriendPresence.php)).
 - **Sin bloqueo de usuarios ni límites** de número de amigos ni de solicitudes; las listas no están paginadas.
 - **Usuarios eliminados.** Al borrar una cuenta (se anonimiza y se archiva con *soft delete*, y lo mismo ocurre con los invitados que caducan) **sus filas de `friendships` se eliminan** (`AccountAnonymizer`), porque el `ON DELETE CASCADE` solo actuaría ante un borrado físico.

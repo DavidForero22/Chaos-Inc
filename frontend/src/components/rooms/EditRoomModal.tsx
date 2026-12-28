@@ -29,6 +29,7 @@ export default function EditRoomModal({ room, onClose }: EditRoomModalProps) {
 		max_players: room.max_players,
 		turn_timeout: room.turn_timeout || 80,
 		is_debug: room.is_debug || false,
+		can_invite: room.can_invite,
 	});
 
 	const handleUpdateRoom = async (e: React.FormEvent) => {

@@ -123,6 +123,30 @@ const SOUNDS = {
 		},
 	},
 
+	/** Te invitan a una sala: el timbre de la puerta, «ding, dong» */
+	invite: {
+		isAlert: true,
+		length: 1.1,
+		gain: 0.62,
+		draw: (ctx, out, at) => {
+			bell(ctx, out, at, 784, 0.9, 0.42);
+			bell(ctx, out, at + 0.34, 622, 1.2, 0.42);
+		},
+	},
+	/** Una solicitud de amistad: unos nudillos en la puerta y una nota amable */
+	friendRequest: {
+		isAlert: true,
+		length: 0.85,
+		gain: 0.8,
+		draw: (ctx, out, at) => {
+			for (const knock of [0, 0.13, 0.26]) {
+				note(ctx, out, at + knock, 230, 0.07, { volume: 0.7, to: 120 });
+				noise(ctx, out, at + knock, 0.03, 0.4, 900, undefined, 1.5);
+			}
+			note(ctx, out, at + 0.44, 880, 0.4, { volume: 0.3, type: "sine" });
+		},
+	},
+
 	// --- Grandes momentos: una ventana importante ---
 	/** La carpeta de tu rol cae en la mesa */
 	folder: {

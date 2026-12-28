@@ -8,6 +8,7 @@ use App\Events\RoomStateUpdated;
 use App\Exceptions\RoomException;
 use App\Http\Resources\RoomResource;
 use App\Services\Game\Engine\ExperienceService;
+use App\Services\Lobby\RoomInviteService;
 use App\Support\CharacterLook;
 use App\Support\RoomLock;
 use Illuminate\Support\Arr;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Hash;
 
 class RoomService
 {
+    public function __construct(private readonly RoomInviteService $invites) {}
+
     public function getAllRooms(): array
     {
         $roomIds = Redis::smembers('active_rooms');
@@ -229,6 +232,7 @@ class RoomService
             'turn_timeout' => $data['turn_timeout'],
             'is_debug'    => !empty($data['is_debug']) ? '1' : '0',
             'is_solo'     => !empty($data['is_solo']) ? '1' : '0',
+            'can_invite'  => ($data['can_invite'] ?? true) ? '1' : '0',
             'created_at'  => (string) now('UTC')->timestamp,
         ];
 
@@ -319,6 +323,7 @@ class RoomService
             'max_players'  => $data['max_players'],
             'turn_timeout' => $data['turn_timeout'],
             'is_debug'     => isset($data['is_debug']) && $data['is_debug'] ? '1' : '0',
+            'can_invite'   => ($data['can_invite'] ?? ($currentInfo['can_invite'] ?? '1') === '1') ? '1' : '0',
         ];
 
         Redis::hmset($infoKey, $updatedInfo);
@@ -342,6 +347,8 @@ class RoomService
         foreach ($playerIds as $playerId) {
             Redis::del("player:{$playerId}:room");
         }
+
+        $this->invites->forget($roomId);
 
         // Eliminar todas las llaves de la sala usando patrón
         $keys = \App\Support\RoomKeys::matching("room:{$roomId}*");

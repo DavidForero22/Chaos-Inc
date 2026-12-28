@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IoClose } from "react-icons/io5";
 import type { FriendRequest, FriendSummary } from "../../../types/user";
+import { useInboxStore } from "../../../store/inbox/useInboxStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
 import { Character } from "../../character/Character";
 import { levelFromXp } from "../../../utils/experience";
@@ -74,6 +75,15 @@ export default function FriendList({ friends = [] }: FriendListProps) {
 	const rejectRequest = useProfileStore((s) => s.rejectRequest);
 	const cancelRequest = useProfileStore((s) => s.cancelRequest);
 	const removeFriend = useProfileStore((s) => s.removeFriend);
+
+	// Las solicitudes que llegan o se contestan en el buzón cambian también aquí
+	const inInbox = useInboxStore((s) => s.requests);
+	const inInboxBefore = useRef(inInbox);
+	useEffect(() => {
+		if (notMyProfile || inInboxBefore.current === inInbox) return;
+		inInboxBefore.current = inInbox;
+		loadFriendRequests();
+	}, [inInbox, notMyProfile, loadFriendRequests]);
 
 	const [query, setQuery] = useState("");
 	const [sort, setSort] = useState<Sort>("name");

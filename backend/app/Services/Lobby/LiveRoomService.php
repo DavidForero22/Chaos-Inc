@@ -27,6 +27,7 @@ class LiveRoomService
         protected DisconnectionService $disconnectionService,
         protected ReconnectionService $reconnectionService,
         protected BotSeats $botSeats,
+        protected RoomInviteService $invites,
     ) {}
 
     public function joinRoom(string $roomId, string $playerId, string $playerName, ?string $password = null): array
@@ -91,6 +92,7 @@ class LiveRoomService
 
             $this->botSeats->yieldName($roomId, $playerName);
             Redis::hmset("room:{$roomId}:player:{$playerId}:info", $playerInfoToSave);
+            $this->invites->forget($roomId, [$playerId]);
 
             event(new RoomListUpdated($roomId));
             event(new RoomStateUpdated($roomId));
@@ -180,6 +182,7 @@ class LiveRoomService
         Redis::srem("room:{$roomId}:players", $playerToKickId);
         Redis::del("player:{$playerToKickId}:room");
         $this->tokenService->deletePlayerToken($roomId, $playerToKickId);
+        $this->invites->forgetFrom($roomId, $playerToKickId);
 
         event(new RoomListUpdated($roomId));
         event(new RoomStateUpdated(
@@ -244,7 +247,8 @@ class LiveRoomService
             throw new GameException(GameException::GAME_ALREADY_STARTED, __('rooms.partida_ya_ha_empezado'), 403);
         }
 
-        if ($room['is_private'] === '1') {
+        // Quien está dentro ya ha respondido por esa persona: la clave sobra
+        if ($room['is_private'] === '1' && !$this->invites->isInvited($roomId, $playerId)) {
             if (!$password) throw new RoomException(RoomException::PASSWORD_REQUIRED, __('rooms.esta_sala_esta_protegida'), 403);
             if (!Hash::check($password, $room['password'])) throw new RoomException(RoomException::INCORRECT_PASSWORD, __('rooms.contrasena_incorrecta'), 403);
         }
@@ -279,6 +283,7 @@ class LiveRoomService
     {
         Redis::srem("room:{$roomId}:players", $playerId);
         $this->tokenService->deletePlayerToken($roomId, $playerId);
+        $this->invites->forgetFrom($roomId, $playerId);
 
         // Una sala solo con bots no espera a nadie, y tampoco pueden dirigirla
         $people = array_values(array_filter(Redis::smembers("room:{$roomId}:players"), fn($id) => !SoloRoom::isBotId($id)));

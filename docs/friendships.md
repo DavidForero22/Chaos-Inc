@@ -41,9 +41,9 @@ A friendship is a **two-way, confirmed** relationship: one user sends a request 
 </p>
 
 - It is handled entirely in **MySQL** (`friendships` table); Redis is not used.
-- It is **not real-time**: no WebSocket events. The client requests the lists again after each action.
+- Whoever receives a request **is told at once** (`InboxChanged` event): a card with a sound, and it stays in the [inbox](rooms.md#48-inviting-friends). The other lists are requested again after each action.
 - Every route requires authentication (`auth:sanctum`) and is under the `api` rate limiter (50 requests/minute).
-- The friendship interface lives in the **user profile**.
+- The friendship interface lives in the **user profile**; received requests can also be answered from the inbox.
 
 ---
 
@@ -257,6 +257,7 @@ Relevant behaviour:
 
 ## 8. Considerations and limitations
 
-- **No notifications, no real time.** A new request does not show until the receiver reloads their inbox or profile.
+- **Only the receiver is told.** The sender does not see an accepted request until they reload their profile. Cancelling and sending again does not alert anyone for 10 minutes.
+- **Your friends can see whether you are online, in a room or playing** when they go to invite you ([`FriendPresence`](../backend/app/Support/FriendPresence.php)).
 - **No user blocking and no limits** on friends or requests; lists are not paginated.
 - **Deleted users.** When an account is deleted (anonymised and soft-deleted, as happens with expired guests) **its `friendships` rows are removed** (`AccountAnonymizer`), since `ON DELETE CASCADE` would only act on a physical delete.

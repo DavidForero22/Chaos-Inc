@@ -28,6 +28,9 @@ class RoomResource extends JsonResource
             'is_private'  => CastHelper::toBool($room['is_private'] ?? 0),
             'is_debug'    => CastHelper::toBool($room['is_debug'] ?? 0),
 
+            // Si cualquiera puede invitar a sus amigos o solo quien lidera
+            'can_invite'  => CastHelper::toBool($room['can_invite'] ?? 1),
+
             // Parte de la experiencia que daría la partida con las personas que hay ahora
             'xp_share'    => ExperienceService::shareFor($people),
 

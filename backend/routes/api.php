@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Lobby\DebugController;
 use App\Http\Controllers\Lobby\LiveGameController;
 use App\Http\Controllers\Lobby\LiveRoomController;
+use App\Http\Controllers\Lobby\RoomInviteController;
 use App\Http\Controllers\Lobby\SoloGameController;
 use App\Http\Middleware\BlockDuringMaintenance;
 use App\Http\Middleware\EnsureAccountActive;
@@ -81,6 +82,14 @@ Route::prefix('v1')->group(function () {
             Route::delete('/rooms/{id}/bots/{bot}', [LiveRoomController::class, 'removeBot'])->middleware(SerializeRoom::class);
             Route::post('/rooms', [RoomController::class, 'store'])->middleware(BlockDuringMaintenance::class);
             Route::put('/rooms/{id}', [RoomController::class, 'update'])->middleware(SerializeRoom::class);
+
+            // Invitar a los amigos
+            Route::get('/rooms/{id}/invites', [RoomInviteController::class, 'index']);
+            Route::get('/rooms/{id}/invites/friends', [RoomInviteController::class, 'friends']);
+            Route::post('/rooms/{id}/invites/{user}', [RoomInviteController::class, 'store'])->middleware([BlockDuringMaintenance::class, SerializeRoom::class]);
+            Route::delete('/rooms/{id}/invites/{user}', [RoomInviteController::class, 'destroy'])->middleware(SerializeRoom::class);
+            Route::get('/me/inbox', [RoomInviteController::class, 'inbox']);
+            Route::post('/me/invites/{id}/decline', [RoomInviteController::class, 'decline'])->middleware(SerializeRoom::class);
 
             // Contra bots
             Route::post('/solo', [SoloGameController::class, 'store'])->middleware(BlockDuringMaintenance::class);

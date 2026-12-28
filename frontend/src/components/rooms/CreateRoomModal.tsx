@@ -33,6 +33,7 @@ export default function CreateRoomModal({ onClose }: CreateRoomModalProps) {
 		max_players: 4,
 		turn_timeout: 80,
 		is_debug: false,
+		can_invite: true,
 	});
 
 	const handleCreateRoom = async (e: React.FormEvent) => {

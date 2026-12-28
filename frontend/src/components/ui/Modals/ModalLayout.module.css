@@ -266,6 +266,24 @@
 	font-weight: 600;
 }
 
+.check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	font-size: 0.8rem;
+	font-weight: bold;
+	color: var(--ar-tinta);
+	cursor: pointer;
+}
+
+.check input {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	cursor: pointer;
+}
+
 .hint {
 	margin-top: 5px;
 	font-size: 0.85rem;

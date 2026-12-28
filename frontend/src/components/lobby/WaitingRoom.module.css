@@ -12,6 +12,8 @@
 	--mesa-canto: #6d3f20;
 	--marco: #c3cccb;
 	--lider: #8a5a00;
+	--amarillo: #ffd935;
+	--blanco: #ffffff;
 	position: relative;
 	overflow: hidden;
 	color: var(--ar-rotulo);
@@ -264,6 +266,63 @@ button.seat {
 	color: var(--ar-negro);
 }
 
+/* Los botones de una silla sin nadie */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 7px;
+}
+
+.action {
+	flex: 1 1 68px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 4px;
+	font: 700 1rem / 1 var(--ar-titulo);
+	color: var(--ar-negro);
+	background: var(--amarillo);
+	border: 2px solid var(--ar-negro);
+	cursor: pointer;
+}
+
+.invite {
+	background: var(--blanco);
+}
+
+.action:hover {
+	filter: brightness(1.08);
+}
+
+.invite:hover {
+	filter: brightness(0.92);
+}
+
+.action:focus-visible {
+	outline: 4px solid var(--foco);
+	outline-offset: 2px;
+}
+
+.waiting {
+	display: block;
+	margin-top: 4px;
+	font: 600 0.88rem / 1.25 var(--ar-texto);
+}
+
+.held {
+	background: var(--ar-copia);
+	border-style: dashed;
+}
+
+.held .action {
+	width: 100%;
+	min-height: 44px;
+	margin-top: 7px;
+}
+
 .more {
 	position: absolute;
 	top: -21px;
@@ -277,8 +336,9 @@ button.seat {
 }
 
 .free {
+	max-width: 190px;
 	color: #fff;
-	background: rgba(0, 0, 0, 0.28);
+	background: rgba(0, 0, 0, 0.5);
 	border-color: rgba(255, 255, 255, 0.7);
 	border-style: dashed;
 	box-shadow: none;

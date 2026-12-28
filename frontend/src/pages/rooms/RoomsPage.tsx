@@ -12,6 +12,7 @@ import RoomPasswordBoard from "../../components/lobby/RoomPasswordModal.tsx";
 import LoginModal from "../../components/ui/Modals/AuthModal/LoginModal";
 import RegisterModal from "../../components/ui/Modals/AuthModal/RegisterModal";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
+import { useInboxStore } from "../../store/inbox/useInboxStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import type { RoomData } from "../../types/api";
 import styles from "./RoomsPage.module.css";
@@ -83,7 +84,9 @@ export default function RoomsPage() {
 	};
 
 	const askPasswordOrJoin = (room: RoomData) => {
-		if (room.is_private) {
+		// Con una invitación se entra sin clave
+		const isInvited = useInboxStore.getState().invites.some(({ room_id }) => room_id === room.room_id);
+		if (room.is_private && !isInvited) {
 			setPasswordError("");
 			setStep("password");
 		} else {

@@ -1,0 +1,223 @@
+.sheet {
+	width: min(440px, 100vw - 2rem);
+	max-height: min(680px, 100dvh - 2rem);
+	border: 4px solid var(--ar-negro);
+}
+
+/* Con buscador no cambia de alto: si no, saltaría bajo el ratón con cada letra */
+.tall {
+	height: min(680px, 100dvh - 2rem);
+}
+
+.head {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 4px 4px 16px;
+	color: var(--ar-papel-fijo);
+	background: var(--ar-relleno-teal);
+}
+
+.head h2 {
+	font: 700 1.3rem / 1.1 var(--ar-titulo);
+}
+
+.head button:hover {
+	color: var(--ar-papel-fijo);
+	background: var(--ar-negro);
+}
+
+.head button:focus-visible {
+	outline-color: var(--ar-papel-fijo);
+}
+
+.search {
+	flex: none;
+	min-height: 46px;
+	margin: 14px 14px 4px;
+	padding: 8px 12px;
+	font: 500 1rem var(--ar-texto);
+	color: var(--ar-tinta);
+	background: var(--ar-campo);
+	border: 2px solid var(--ar-tinta);
+	border-radius: 2px;
+}
+
+.search:focus-visible {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 1px;
+}
+
+.notice {
+	flex: none;
+	margin: 10px 14px 0;
+	padding: 10px 12px;
+	font-weight: 700;
+	color: var(--ar-sello);
+	background: var(--ar-aviso);
+	border-left: 4px solid var(--ar-sello);
+}
+
+.notice:empty {
+	display: none;
+}
+
+.scroll {
+	flex: 1 1 auto;
+	min-height: 140px;
+	margin-top: 8px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.friend {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 64px;
+	padding: 8px 14px;
+	border-bottom: 1px solid var(--ar-linea-2);
+}
+
+.friend button {
+	flex: none;
+	min-width: 106px;
+	min-height: 44px;
+}
+
+.face {
+	flex: none;
+	width: 46px;
+	height: 46px;
+	overflow: hidden;
+	background: var(--ar-foto);
+}
+
+.face svg {
+	width: 100%;
+	height: 100%;
+}
+
+.who {
+	flex: 1;
+	min-width: 0;
+}
+
+.who strong {
+	display: block;
+	font: 700 1.06rem / 1.2 var(--ar-titulo);
+	overflow-wrap: anywhere;
+}
+
+/* El punto cambia también de forma, para no contarlo solo con el color */
+.status {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	margin-top: 3px;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	color: var(--ar-tinta-2);
+}
+
+.status::before {
+	content: "";
+	flex: none;
+	width: 10px;
+	height: 10px;
+	background: var(--ar-jefe);
+	border-radius: 2px;
+}
+
+.status[data-status="online"]::before,
+.status[data-status="here"]::before {
+	background: var(--ar-beca);
+	border-radius: 50%;
+}
+
+.status[data-status="offline"]::before {
+	background: none;
+	border: 2px solid var(--ar-tinta-2);
+	border-radius: 50%;
+}
+
+.friend .sent {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	color: var(--ar-teal);
+	border-color: var(--ar-teal);
+}
+
+.taken {
+	font-weight: 700;
+	color: var(--ar-teal);
+}
+
+.more {
+	display: block;
+	width: 100%;
+	min-height: 48px;
+	font-weight: 700;
+	color: var(--ar-teal);
+	cursor: pointer;
+}
+
+.empty {
+	display: grid;
+	justify-items: center;
+	gap: 14px;
+	padding: 26px 20px;
+	text-align: center;
+	color: var(--ar-tinta-2);
+}
+
+.foot {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px 14px;
+	border-top: 2px solid var(--ar-tinta);
+}
+
+.foot p {
+	flex: 1;
+	font-size: 0.88rem;
+	line-height: 1.35;
+	color: var(--ar-tinta-2);
+}
+
+.foot button {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+}
+
+/* Móvil: una hoja que sube desde abajo, al alcance del pulgar */
+@media (max-width: 560px) {
+	.sheet {
+		align-self: flex-end;
+		width: 100vw;
+		max-height: 86dvh;
+		border-width: 4px 0 0;
+	}
+
+	.tall {
+		height: 86dvh;
+	}
+
+	.foot {
+		padding-bottom: calc(12px + env(safe-area-inset-bottom));
+	}
+}

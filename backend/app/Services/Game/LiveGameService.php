@@ -16,6 +16,7 @@ use App\Services\Game\Actions\GameActionService;
 use App\Services\Game\Engine\DeckService;
 use App\Services\Game\Engine\TurnService;
 use App\Services\Game\Status\DisconnectionService;
+use App\Services\Lobby\RoomInviteService;
 use Illuminate\Support\Facades\Redis;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLock;
@@ -28,6 +29,7 @@ class LiveGameService
         protected TurnService $turnService,
         protected GameActionService $gameActionService,
         protected DisconnectionService $disconnectionService,
+        protected RoomInviteService $invites,
     ) {}
 
     public function startGame(string $roomId, string $requestingPlayerId): void
@@ -78,6 +80,7 @@ class LiveGameService
         );
 
         $this->finalizeGameSetup($roomId, $currentTurnPlayerId, $deck, $playerIds);
+        $this->invites->forget($roomId);
 
         event(new RoomListUpdated($roomId));
         event(new RoomStateUpdated($roomId));

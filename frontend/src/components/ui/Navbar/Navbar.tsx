@@ -3,6 +3,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../../../store/auth/useAuthStore.ts";
+import { InboxTab } from "../../inbox/InboxTab";
 import { SettingsButton } from "../SettingsButton";
 import { NavLinks } from "./NavLinks";
 import styles from "./Navbar.module.css";
@@ -162,6 +163,7 @@ export default function Navbar() {
 					</div>
 				</div>
 
+				<InboxTab />
 				<SettingsButton className={`${styles.bookmark} ${styles.settingsTab}`} />
 			</nav>
 

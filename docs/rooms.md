@@ -117,6 +117,12 @@ Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests
 | `POST /rooms/{id}/kick` | Leader | Kicks a player. |
 | `POST /rooms/{id}/bots` | Leader | Seats a [bot](#bots-in-a-normal-room) before starting. |
 | `DELETE /rooms/{id}/bots/{bot}` | Leader | Removes that bot. |
+| `GET /rooms/{id}/invites` | Room members | Unanswered [invites](#48-inviting-friends). |
+| `GET /rooms/{id}/invites/friends` | Room members | Your friends to invite: `?search=` and `?page=`, 20 at a time, online first. |
+| `POST /rooms/{id}/invites/{user}` | Leader, or anyone if `can_invite` | Invites a friend. |
+| `DELETE /rooms/{id}/invites/{user}` | Sender or leader | Withdraws the invite. |
+| `GET /me/inbox` | Authenticated | The inbox: invites and friend requests (latest 20 plus the total). |
+| `POST /me/invites/{id}/decline` | Authenticated | Answers "Not now" to that room's invite. |
 | `POST /rooms/{id}/report-disconnect` | Authenticated | A client reports another player disconnected. |
 | `POST /solo` | Authenticated (guests too) | Starts a [match against bots](#12-matches-against-bots). |
 | `POST /rooms/{id}/pace` | `game_token` | Against bots: begin, speed up or finish. |
@@ -167,6 +173,7 @@ Match routes (except `debug`) answer with the same format as `/sync`:
 | `password` | Required if private, 8–128 characters. Stored hashed. |
 | `turn_timeout` | Required, 60–120 seconds. |
 | `is_debug` | Optional; admins only. |
+| `can_invite` | Optional boolean (default yes): whether anyone can [invite their friends](#48-inviting-friends) or only the leader. |
 
 1. **Guests cannot create rooms** (`403`). They can play [against bots](#12-matches-against-bots).
 2. Already in a room → refused (`400`).
@@ -250,6 +257,18 @@ Unknown room → `404`; not a member → `409 NOT_IN_ROOM`.
 ### 4.7 Deleting a room (admin)
 
 `DELETE /rooms/{id}`: clears every member's `player:{id}:room`, deletes all `room:{id}*` keys, removes it from `active_rooms` and broadcasts `RoomListUpdated`.
+
+### 4.8 Inviting friends
+
+[`RoomInviteService`](../backend/app/Services/Lobby/RoomInviteService.php). An empty chair lets you invite people from your friend list; guests have no friends and use the link.
+
+- An invite lets you **join without the password**. Joining spends it.
+- People in another room or in a match cannot be invited. People who are offline can: it waits in their inbox.
+- It stops working when the room starts or closes, and when its sender leaves or is kicked.
+- Up to 20 unanswered per room. The same person must wait 30 s to invite someone again, or 2 min after a "no".
+- The sender is told when someone answers "Not now".
+
+On the web, each alert shows as a **card** with a sound (`invite` or `friendRequest`, which also play under "Alerts only") and stays in the menu **inbox**. Several cards queue up. None appear during a match: they show once it ends.
 
 ---
 
@@ -519,6 +538,7 @@ A **cancelled** match is saved with `winner_role = canceled`.
 | `room.{roomId}` | **Presence** | Any authenticated user | `RoomStateUpdated` | Any state change. |
 | `room.{roomId}` | Presence | — | `GameStarted` | Match start. |
 | `users.{id}` | Private | That user only | `GameFinalized` | Match end, with the XP summary. |
+| `users.{id}` | Private | That user only | `InboxChanged` | An invite or friend request arrives or is withdrawn, or someone declines yours. Carries `type` and `data`. |
 
 Room events use `ShouldBroadcastNow`. `RoomStateUpdated` **does not carry the match state**; it only signals a change:
 
@@ -552,9 +572,11 @@ Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room
 | --- | --- | --- |
 | `active_rooms` | set | Existing room IDs. |
 | `player:{pid}:room` | string | Player's current room. |
-| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`, `is_solo`, `has_bots`. |
+| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`, `can_invite`, `is_solo`, `has_bots`. |
 | `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, current turn and expiry, `cleanup_token`, `last_blow` (latest elimination) and `final_blow` (the one that ended the match, sent as `game.final_blow` for the closing panels). |
 | `room:{id}:players` | set | Player IDs. |
+| `room:{id}:invites` | hash | Unanswered invites: person ID → `from` and `at`. |
+| `user:{id}:invites` | set | Rooms that person is invited to. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Turn order. |
 | `room:{id}:deck` | string (JSON) | Remaining deck. |
@@ -590,6 +612,8 @@ Domain errors answer `{ "error": "…", "type": "…" }`.
 | `PASSWORD_REQUIRED` / `INCORRECT_PASSWORD` | 403 | Private room. |
 | `NOT_IN_ROOM` | 409 / 404 | You (or the target) are not in the room. |
 | `NOT_LEADER` | 403 | Leader only. |
+| `NOT_FRIENDS` | 403 | Only friends can be invited. |
+| `ALREADY_INVITED` | 409 | Already invited, too many invites, or wait before repeating. |
 | `CANNOT_KICK_SELF` | 422 | You cannot kick yourself. |
 | `NOT_ENOUGH_PLAYERS` | 409 | Fewer than 3. |
 | `GAME_NOT_STARTED` | 400 | `/sync` before start. |
@@ -614,6 +638,8 @@ Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tr
 | Auto-join, errors → pages, kick | `hooks/room/useRoomSession.ts` |
 | Waiting room events | `hooks/room/useRoomSockets.ts` |
 | Live room list | `hooks/lobby/useLobby.ts`, `useLobbySockets.ts` |
+| Inviting from a chair | `components/lobby/InviteFriendsDialog.tsx`, `hooks/room/useRoomInvites.ts` |
+| Card and inbox | `components/inbox/`, `store/inbox/useInboxStore.ts`, `hooks/inbox/useInboxSocket.ts` |
 | Room panel | `components/lobby/GlobalRoomManager.tsx` |
 | Match reconnection and sync | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
 | Match events and disconnection report | `hooks/game/network/useGameSockets.ts` |

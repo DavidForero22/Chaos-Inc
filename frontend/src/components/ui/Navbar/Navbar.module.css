@@ -131,6 +131,9 @@
 .tabRegister {
 	--tab: var(--ar-relleno-teal);
 }
+.tabInbox {
+	--tab: #f0cf4a;
+}
 
 /* De noche, el mismo plástico con menos luz */
 :root[data-tema="oscuro"] .tabHome,
@@ -151,6 +154,9 @@
 }
 :root[data-tema="oscuro"] .tabProfile {
 	--tab: #6b5952;
+}
+:root[data-tema="oscuro"] .tabInbox {
+	--tab: #7a6620;
 }
 :root[data-tema="oscuro"] .tabAdmin {
 	--tab: #7d463e;

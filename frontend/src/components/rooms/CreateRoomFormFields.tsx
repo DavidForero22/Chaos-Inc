@@ -11,6 +11,7 @@ interface FormData {
 	max_players: number;
 	turn_timeout: number;
 	is_debug: boolean;
+	can_invite: boolean;
 }
 
 interface CreateRoomFormFieldsProps {
@@ -227,10 +228,28 @@ export default function CreateRoomFormFields({
 				</div>
 			</div>
 
-			{/* Campo 5: Modo debug — solo visible para admins */}
+			{/* Campo 5: Invitaciones */}
+			<div className={styles.fieldRow}>
+				<span className={styles.annexNum}>5.</span>
+				<div className={styles.fieldWrap}>
+					<span className={styles.label}>{t("rooms:createRoomFormFields.invitaciones")}</span>
+					<label className={styles.check}>
+						<input
+							type="checkbox"
+							checked={formData.can_invite}
+							onChange={(e) => setFormData({ ...formData, can_invite: e.target.checked })}
+							aria-describedby="room-invites-hint"
+						/>
+						{t("rooms:createRoomFormFields.cualquieraPuedeInvitar")}
+					</label>
+					<p id="room-invites-hint" className={styles.hint}>{t("rooms:createRoomFormFields.sinMarcarSoloInvitasTu")}</p>
+				</div>
+			</div>
+
+			{/* Campo 6: Modo debug — solo visible para admins */}
 			{isAdmin && (
 				<div className={styles.fieldRow}>
-					<span className={styles.annexNum}>5.</span>
+					<span className={styles.annexNum}>6.</span>
 					<div className={styles.fieldWrap}>
 						<span className={styles.label}>{t("rooms:createRoomFormFields.opcionesDeAdministrador")}</span>
 						<label

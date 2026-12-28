@@ -117,6 +117,12 @@ Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-action
 | `POST /rooms/{id}/kick` | Líder | Expulsa a un jugador. |
 | `POST /rooms/{id}/bots` | Líder | Sienta un [bot](#bots-en-una-sala-normal) antes de empezar. |
 | `DELETE /rooms/{id}/bots/{bot}` | Líder | Quita ese bot. |
+| `GET /rooms/{id}/invites` | Dentro de la sala | [Invitaciones](#48-invitar-a-amigos) sin contestar. |
+| `GET /rooms/{id}/invites/friends` | Dentro de la sala | Tus amigos para invitar: `?search=` y `?page=`, de 20 en 20, con los conectados delante. |
+| `POST /rooms/{id}/invites/{user}` | Líder, o cualquiera si `can_invite` | Invita a un amigo. |
+| `DELETE /rooms/{id}/invites/{user}` | Quien la envió o el líder | Retira la invitación. |
+| `GET /me/inbox` | Autenticado | El buzón: invitaciones y solicitudes de amistad (las 20 últimas y el total). |
+| `POST /me/invites/{id}/decline` | Autenticado | Dice «Ahora no» a la invitación de esa sala. |
 | `POST /rooms/{id}/report-disconnect` | Autenticado | Un cliente avisa de que otro jugador se ha desconectado. |
 | `POST /solo` | Autenticado (también invitados) | Empieza una [partida contra bots](#12-partidas-contra-bots). |
 | `POST /rooms/{id}/pace` | `game_token` | Contra bots: que empiecen, que aceleren o que terminen. |
@@ -167,6 +173,7 @@ Las rutas de partida (salvo `debug`) responden con el mismo formato que `/sync`:
 | `password` | Obligatoria si la sala es privada, 8–128 caracteres. Se guarda con *hash*. |
 | `turn_timeout` | Obligatorio, 60–120 segundos por turno. |
 | `is_debug` | Opcional; solo administradores. |
+| `can_invite` | Opcional, booleano (por defecto, sí): si cualquiera puede [invitar a sus amigos](#48-invitar-a-amigos) o solo el líder. |
 
 Reglas y efectos:
 
@@ -256,6 +263,18 @@ Salir de una sala inexistente da `404`; no pertenecer a ella, `409 NOT_IN_ROOM`.
 ### 4.7 Eliminar una sala (administración)
 
 `DELETE /rooms/{id}` (solo administrador): borra `player:{id}:room` de todos los miembros, elimina todas las claves `room:{id}*`, la quita de `active_rooms` y emite `RoomListUpdated`. La sala de control usa `POST /admin/live-rooms/{id}/close`, que además avisa a los jugadores con `room_closed`.
+
+### 4.8 Invitar a amigos
+
+[`RoomInviteService`](../backend/app/Services/Lobby/RoomInviteService.php). Desde una silla libre se invita a la gente de la lista de amigos; los invitados sin cuenta no tienen amigos y usan el enlace.
+
+- Con una invitación **se entra sin contraseña**. Al entrar se gasta.
+- No se puede invitar a quien está en otra sala o en una partida. A quien no está conectado, sí: la encuentra en el buzón.
+- Deja de valer cuando la sala empieza o se cierra, y cuando quien la envió sale o es expulsado.
+- Máximo 20 sin contestar por sala. La misma persona no puede volver a invitar a otra hasta pasados 30 s, o 2 min si le ha dicho que no.
+- Quien invitó recibe un aviso si le dicen «Ahora no».
+
+En la web, cada aviso sale en una **tarjeta** con sonido (`invite` o `friendRequest`, que también suenan con «Solo los avisos») y se queda en el **buzón** del menú. Si llegan varios, las tarjetas esperan en cola. Durante una partida no aparecen: salen al acabar.
 
 ---
 
@@ -556,6 +575,7 @@ Una partida **cancelada** (`cancelAndCleanup`) se guarda con `winner_role = canc
 | `room.{roomId}` | **Presencia** | Cualquier usuario autenticado | `RoomStateUpdated` | Cualquier cambio de estado de la sala o la partida. |
 | `room.{roomId}` | Presencia | — | `GameStarted` | Al iniciar la partida. |
 | `users.{id}` | Privado | Solo el propio usuario | `GameFinalized` | Al terminar la partida, con el resumen de XP. |
+| `users.{id}` | Privado | Solo el propio usuario | `InboxChanged` | Llega o se retira una invitación o una solicitud de amistad, o alguien rechaza la tuya. Lleva `type` y `data`. |
 
 Los eventos de sala (`RoomListUpdated`, `RoomStateUpdated`, `GameFinalized`) usan `ShouldBroadcastNow` (se emiten en el acto, sin pasar por la cola).
 
@@ -591,9 +611,11 @@ Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas
 | --- | --- | --- |
 | `active_rooms` | set | IDs de las salas existentes. |
 | `player:{pid}:room` | string | Sala actual del jugador. |
-| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`, `is_solo`, `has_bots`. |
+| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`, `can_invite`, `is_solo`, `has_bots`. |
 | `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, `current_turn_player_id`, `current_turn_id`, `turn_expires_at`, `turn_paused_time_left`, `cleanup_token`, `last_blow` (el último despido) y `final_blow` (el que cerró la partida; llega en `game.final_blow` y da paso a las viñetas del final). |
 | `room:{id}:players` | set | IDs de los jugadores. |
+| `room:{id}:invites` | hash | Invitaciones sin contestar: ID de la persona → `from` y `at`. |
+| `user:{id}:invites` | set | Salas a las que tiene invitación esa persona. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
 | `room:{id}:turn_order` | string (JSON) | Orden de turnos. |
 | `room:{id}:deck` | string (JSON) | Mazo restante (se repone solo si se agota). |
@@ -629,6 +651,8 @@ Los errores de dominio responden con `{ "error": "…", "type": "…" }`. Los `t
 | `PASSWORD_REQUIRED` / `INCORRECT_PASSWORD` | 403 | Sala privada. |
 | `NOT_IN_ROOM` | 409 / 404 | No perteneces a la sala (o el objetivo no está). |
 | `NOT_LEADER` | 403 | Solo el líder puede hacerlo. |
+| `NOT_FRIENDS` | 403 | Solo se invita a amigos. |
+| `ALREADY_INVITED` | 409 | Ya tiene invitación, hay demasiadas o hay que esperar para repetir. |
 | `CANNOT_KICK_SELF` | 422 | No puedes expulsarte. |
 | `NOT_ENOUGH_PLAYERS` | 409 | Menos de 3 jugadores. |
 | `GAME_NOT_STARTED` | 400 | `/sync` antes de empezar. |
@@ -653,6 +677,8 @@ Otros: `503` con `errorType: MAINTENANCE` al crear una sala o entrar en ella en 
 | Entrada automática, errores → páginas, expulsión | `hooks/room/useRoomSession.ts` |
 | Eventos de la sala de espera | `hooks/room/useRoomSockets.ts` |
 | Lista de salas en vivo | `hooks/lobby/useLobby.ts`, `useLobbySockets.ts` |
+| Invitar desde una silla | `components/lobby/InviteFriendsDialog.tsx`, `hooks/room/useRoomInvites.ts` |
+| Tarjeta y buzón | `components/inbox/`, `store/inbox/useInboxStore.ts`, `hooks/inbox/useInboxSocket.ts` |
 | Panel de la sala (contraseña, nombre de invitado, sala de espera) | `components/lobby/GlobalRoomManager.tsx` |
 | Reconexión y sincronización de la partida | `hooks/game/core/useLiveGame.ts`, `store/game/useGameStore.ts` |
 | Eventos de la partida y aviso de desconexión | `hooks/game/network/useGameSockets.ts` |

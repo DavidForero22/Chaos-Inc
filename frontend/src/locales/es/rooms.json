@@ -86,7 +86,16 @@
 		"podeisEmpezar_one": "Podéis empezar. Queda {{count}} sitio",
 		"podeisEmpezar_other": "Podéis empezar. Quedan {{count}} sitios",
 		"pruebas": ", pruebas",
-		"expulsarA": "{{name}}: expulsar"
+		"expulsarA": "{{name}}: expulsar",
+		"invitar": "Invitar",
+		"invitarAUnAmigo": "Invitar a tus amigos",
+		"invitacionEnviada": "Invitación enviada, esperando…",
+		"retirar": "Retirar",
+		"retirarInvitacionDe": "Retirar la invitación de {{name}}",
+		"noHemosPodidoRetirarla": "No hemos podido retirar la invitación.",
+		"esperandoA": "Esperando a {{name}}",
+		"esperandoAVarios": "Esperando a {{count}}",
+		"soloInvita": "En esta sala solo invita {{owner_name}}."
 	},
 	"createRoomFormFields": {
 		"nombreDeLaSala": "Nombre de la Sala",
@@ -102,7 +111,10 @@
 		"partidaDePruebas": "Partida de Pruebas",
 		"tendrasAccesoAlMenuDeDepuracion": "Tendrás acceso al menú de depuración y aparecerán registros por consola.",
 		"jugadores": "{{count}} Jugadores",
-		"segundos": "{{count}} Segundos"
+		"segundos": "{{count}} Segundos",
+		"invitaciones": "Invitaciones",
+		"cualquieraPuedeInvitar": "Cualquiera puede invitar a sus amigos",
+		"sinMarcarSoloInvitasTu": "Sin marcar, solo invita quien lidera. Con invitación se entra sin clave."
 	},
 	"createRoomModal": {
 		"huboUnErrorAlCrearLa": "Hubo un error al crear la sala.",
@@ -197,5 +209,31 @@
 		"empezar": "Empezar",
 		"repartiendo": "Repartiendo…",
 		"noHemosPodidoEmpezar": "No hemos podido empezar la partida. Vuelve a intentarlo."
+	},
+	"inviteFriends": {
+		"aQuienSientasAqui": "¿A quién sientas aquí?",
+		"tusAmigos": "Tus amigos",
+		"buscarAmigo": "Buscar en tu lista de amigos",
+		"buscarEntre": "Buscar entre {{count}} amigos",
+		"enLinea": "En línea",
+		"enOtraSala": "En otra sala",
+		"enPartida": "En partida",
+		"sinConexion": "Sin conexión",
+		"yaEstaAqui": "Ya está aquí",
+		"ahoraNoPuede": "Ahora no puede",
+		"invitar": "Invitar",
+		"invitarA": "Invitar a {{name}}",
+		"enviada": "Enviada",
+		"retirarLaDe": "Retirar la invitación de {{name}}",
+		"cargando": "Cargando…",
+		"verMas": "Ver más",
+		"reintentar": "Reintentar",
+		"nadieConEseNombre": "No hay nadie con ese nombre en tu lista de amigos.",
+		"aunNoTienesAmigos": "Todavía no tienes a nadie en tu lista de amigos. Puedes pasar el enlace de la sala.",
+		"verJugadores": "Ver jugadores",
+		"siNoEstaConectado": "Sin conexión, la verá en el buzón si entra mientras la sala siga abierta.",
+		"compartirEnlace": "Compartir enlace",
+		"noHemosPodidoCargar": "No hemos podido cargar tu lista de amigos.",
+		"noHemosPodidoInvitar": "No hemos podido hacerlo con {{name}}."
 	}
 }

@@ -12,7 +12,9 @@ import { LogoLoader } from "./components/ui/Logo.tsx";
 import NotebookLayout from "./layouts/NotebookLayout.tsx";
 import { useSessionGuard } from "./hooks/useSessionGuard.ts";
 import { useTheme } from "./hooks/ui/useTheme.ts";
+import { useInboxSocket } from "./hooks/inbox/useInboxSocket.ts";
 import { AchievementNotification } from "./components/ui/AchievementNotification.tsx";
+import { InboxCard } from "./components/inbox/InboxCard.tsx";
 import AdminGuard from "./components/admin/AdminGuard.tsx";
 import { Toast } from "./components/ui/Toast/Toast.tsx";
 import { GlobalRoomManager } from "./components/lobby/GlobalRoomManager.tsx";
@@ -73,6 +75,7 @@ const PageTransitionLoader = () => (
 
 function App() {
 	useSessionGuard();
+	useInboxSocket();
 	useTheme();
 	// Al cambiar de idioma se vuelve a pintar la web entera, con los textos nuevos
 	useTranslation();
@@ -135,6 +138,7 @@ function App() {
 			{/* ── COMPONENTES GLOBALES ── */}
 			<GlobalRoomManager />
 			<AchievementNotification />
+			<InboxCard />
 			<Toast />
 			<GlobalLoader />
 		</Router>

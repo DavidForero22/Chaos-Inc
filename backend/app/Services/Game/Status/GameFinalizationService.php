@@ -13,6 +13,7 @@ use App\Services\Admin\GameService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\ExperienceService;
 use App\Services\Game\Engine\TurnService;
+use App\Services\Lobby\RoomInviteService;
 use App\Support\CastHelper;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLogger;
@@ -26,6 +27,7 @@ class GameFinalizationService
         protected GameService $gameService,
         protected AchievementService $achievementService,
         private readonly ExperienceService $experienceService,
+        private readonly RoomInviteService $invites,
     ) {}
 
     public function finalize(string $roomId): void
@@ -288,6 +290,8 @@ class GameFinalizationService
                 Redis::del("player:{$playerId}:room");
             }
         }
+
+        $this->invites->forget($roomId);
 
         // Buscar todas las llaves de la sala
         $allRoomKeys = \App\Support\RoomKeys::matching("room:{$roomId}*");

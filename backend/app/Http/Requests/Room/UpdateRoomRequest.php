@@ -31,6 +31,7 @@ class UpdateRoomRequest extends FormRequest
             // Se excluye si no es privada. Si es privada, es requerida a menos que keep_password sea true.
             'password' => 'exclude_if:keep_password,true|exclude_unless:is_private,true|required|string|min:8|max:128',
             'turn_timeout' => 'required|integer|min:60|max:120',
+            'can_invite'   => 'sometimes|boolean',
             'is_debug'     => [
                 'sometimes',
                 'boolean',

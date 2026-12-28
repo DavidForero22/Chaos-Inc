@@ -23,6 +23,8 @@ class RoomException extends Exception
     const PLAYER_NOT_FOUND = 'PLAYER_NOT_FOUND';
     const NOT_ENOUGH_PLAYERS = 'NOT_ENOUGH_PLAYERS';
     const ALREADY_IN_ANOTHER_ROOM = 'ALREADY_IN_ANOTHER_ROOM';
+    const NOT_FRIENDS = 'NOT_FRIENDS';
+    const ALREADY_INVITED = 'ALREADY_INVITED';
 
     protected string $errorType;
 

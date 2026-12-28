@@ -1,0 +1,173 @@
+/* La misma tarjeta que los logros, con dos botones y el tiempo que le queda */
+.place {
+	position: fixed;
+	top: 14px;
+	left: 0;
+	right: 0;
+	z-index: 210;
+	display: flex;
+	justify-content: center;
+	padding: 0 10px;
+	pointer-events: none;
+}
+
+.card {
+	position: relative;
+	width: min(420px, 100%);
+	overflow: hidden;
+	color: var(--ar-tinta);
+	font: 1rem / 1.35 var(--ar-texto);
+	background: var(--ar-superficie);
+	border: 4px solid var(--ar-negro);
+	border-radius: 8px;
+	box-shadow: 5px 5px 0 var(--ar-negro);
+	pointer-events: auto;
+	animation: cae 0.38s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+
+.leaving {
+	animation: sube 0.25s ease-in both;
+}
+
+.head {
+	padding: 9px 50px 9px 14px;
+	font: 700 1.12rem / 1.2 var(--ar-titulo);
+	color: var(--ar-papel-fijo);
+	background: var(--ar-relleno-rojo);
+	border-bottom: 4px solid var(--ar-negro);
+}
+
+.friend {
+	background: var(--ar-relleno-teal);
+}
+
+.close {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 44px;
+	height: 40px;
+	font: 700 1.6rem / 1 var(--ar-texto);
+	color: var(--ar-papel-fijo);
+	cursor: pointer;
+}
+
+.close:hover {
+	background: var(--ar-negro);
+}
+
+.close:focus-visible {
+	outline: 3px solid var(--ar-papel-fijo);
+	outline-offset: -4px;
+}
+
+.body {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 14px 12px;
+}
+
+.body > div {
+	min-width: 0;
+}
+
+.body strong {
+	display: block;
+	font: 700 1.3rem / 1.1 var(--ar-titulo);
+	overflow-wrap: anywhere;
+}
+
+.body p {
+	margin-top: 5px;
+	color: var(--ar-tinta-2);
+	overflow-wrap: anywhere;
+}
+
+.face {
+	flex: none;
+	width: 78px;
+	height: 78px;
+	overflow: hidden;
+	background: var(--ar-foto);
+}
+
+.face svg {
+	width: 100%;
+	height: 100%;
+}
+
+.actions {
+	display: flex;
+	gap: 10px;
+	padding: 0 14px 14px;
+}
+
+.actions button {
+	flex: 1;
+	min-height: 48px;
+	padding-inline: 8px;
+}
+
+.waiting {
+	padding: 0 14px 10px;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+/* Se vacía hacia la izquierda; al acabar, la tarjeta se va al buzón */
+.time {
+	height: 7px;
+	background: var(--ar-relleno-teal);
+	transform-origin: left;
+	animation: queda linear both;
+}
+
+@keyframes queda {
+	to {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes cae {
+	from {
+		transform: translateY(calc(-100% - 40px));
+	}
+}
+
+@keyframes sube {
+	to {
+		transform: translateY(calc(-100% - 40px));
+	}
+}
+
+/* Móvil tumbado: más baja, para dejar ver lo de detrás */
+@media (max-height: 500px) and (orientation: landscape) {
+	.place {
+		top: 4px;
+	}
+
+	.body {
+		padding-block: 8px;
+	}
+
+	.face {
+		width: 52px;
+		height: 52px;
+	}
+
+	.actions {
+		padding-bottom: 8px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card,
+	.leaving {
+		animation: none;
+	}
+
+	.leaving {
+		visibility: hidden;
+	}
+}

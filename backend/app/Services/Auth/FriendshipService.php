@@ -3,13 +3,18 @@
 
 namespace App\Services\Auth;
 
+use App\Events\InboxChanged;
 use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class FriendshipService
 {
+    /** Segundos hasta que otra solicitud de la misma persona vuelve a avisar */
+    private const ALERT_AGAIN = 600;
+
     /**
      * Enviar solicitud de amistad.
      */
@@ -23,7 +28,7 @@ class FriendshipService
             return ['error' => __('friends.invitados_no_pueden_tener'), 'status' => 403];
         }
 
-        return DB::transaction(function () use ($sender, $receiver) {
+        $result = DB::transaction(function () use ($sender, $receiver) {
             // Bloquear a los dos usuarios, siempre en el mismo orden: dos solicitudes cruzadas no crean dos filas
             User::whereIn('id', [$sender->id, $receiver->id])->orderBy('id')->lockForUpdate()->get(['id']);
 
@@ -45,6 +50,25 @@ class FriendshipService
 
             return ['data' => $friendship, 'status' => 201];
         });
+
+        // Con la solicitud ya guardada: suena en casa de la otra persona, esté donde esté de la web.
+        // Cancelar y volver a enviar no la hace sonar otra vez; en el buzón sale igual
+        if (isset($result['data']) && Cache::add("friend_alert:{$sender->id}:{$receiver->id}", 1, self::ALERT_AGAIN)) {
+            InboxChanged::tell($receiver->id, InboxChanged::FRIEND_REQUEST, [
+                'id'        => $result['data']->id,
+                'status'    => 'pending',
+                'createdAt' => $result['data']->created_at->toIso8601String(),
+                'direction' => 'received',
+                'user'      => [
+                    'id'       => $sender->id,
+                    'username' => $sender->username,
+                    'look'     => $sender->look,
+                    'totalXp'  => $sender->total_xp,
+                ],
+            ]);
+        }
+
+        return $result;
     }
 
 
@@ -67,6 +91,7 @@ class FriendshipService
         }
 
         $friendship->update(['status' => 'accepted']);
+        $this->withdraw($friendship);
 
         return ['data' => $friendship, 'status' => 200];
     }
@@ -86,6 +111,7 @@ class FriendshipService
         }
 
         $friendship->delete();
+        $this->withdraw($friendship);
 
         return ['data' => null, 'status' => 200];
     }
@@ -107,8 +133,18 @@ class FriendshipService
         }
 
         $friendship->delete();
+        // Entre quienes ya eran amigos no hay solicitud que retirar
+        if ($friendship->status === 'pending') {
+            $this->withdraw($friendship);
+        }
 
         return ['data' => null, 'status' => 200];
+    }
+
+    /** Retira del buzón una solicitud ya contestada o cancelada, en todas las pestañas abiertas */
+    private function withdraw(Friendship $friendship): void
+    {
+        InboxChanged::tell($friendship->receiver_id, InboxChanged::FRIEND_REQUEST_CLOSED, ['user_id' => $friendship->sender_id]);
     }
 
     /**
@@ -162,6 +198,7 @@ class FriendshipService
         }
 
         $friendship->delete();
+        $this->withdraw($friendship);
 
         return ['data' => null, 'status' => 200];
     }

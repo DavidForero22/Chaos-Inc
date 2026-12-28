@@ -25,6 +25,8 @@ export interface RoomData {
 	players: RoomPlayer[];
 	is_private: boolean;
 	is_debug: boolean;
+	/** Si cualquiera puede invitar a sus amigos, o solo quien lidera */
+	can_invite: boolean;
 	/** Porcentaje de la experiencia que daría la partida con las personas que hay ahora */
 	xp_share: number;
 }

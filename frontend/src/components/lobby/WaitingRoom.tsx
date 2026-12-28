@@ -1,16 +1,19 @@
 // src/components/lobby/WaitingRoom.tsx
 // La sala de espera por dentro: el equipo se sienta a la mesa según llega y el código está en la pizarra.
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaCrown, FaPen, FaCog, FaDoorOpen, FaEllipsisH, FaPlus, FaTimes } from "react-icons/fa";
+import { useRoomInvites } from "../../hooks/room/useRoomInvites";
 import type { RoomData } from "../../types/api";
+import type { PendingInvite } from "../../types/inbox";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { Character } from "../character/Character";
 import { EditCharacterButton } from "../character/EditCharacterButton";
 import EditRoomModal from "../rooms/EditRoomModal";
+import { InviteFriendsDialog } from "./InviteFriendsDialog";
 import { MeetingRoomScene } from "./MeetingRoomScene";
 import { MIN_PLAYERS } from "./minPlayers";
 import styles from "./WaitingRoom.module.css";
@@ -44,6 +47,7 @@ function useSeats(players: Player[]) {
 
 export default function WaitingRoom({ room }: { room: RoomData }) {
 	const myId = String(useAuthStore((state) => state.id));
+	const isGuest = useAuthStore((state) => state.isGuest);
 	const { startGame, kickPlayer, leaveRoom, addBot, removeBot } = useRoomStore.getState();
 	const { startLoading, stopLoading } = useLoadingStore.getState();
 	const navigate = useNavigate();
@@ -53,6 +57,8 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const [copied, setCopied] = useState(false);
 	const [showSettings, setShowSettings] = useState(false);
 	const [isSeating, setIsSeating] = useState(false);
+	const [showInvite, setShowInvite] = useState(false);
+	const { pending, invite, withdraw } = useRoomInvites(room);
 	const noticeRef = useRef<HTMLDivElement>(null);
 
 	const ownerId = String(room.owner_id);
@@ -61,6 +67,12 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const missing = Math.max(0, MIN_PLAYERS - seats.length);
 	const people = seats.filter(({ player }) => !player.is_bot).length;
 	const hasBots = people < seats.length;
+	// Los invitados no tienen amigos a los que llamar: les queda el enlace
+	const canInvite = !isGuest && (isOwner || room.can_invite);
+	const canWithdraw = ({ from_id }: PendingInvite) => isOwner || from_id === myId;
+	// Cada invitación guarda una silla, pero siempre queda una con sus botones
+	const heldSeats = pending.slice(0, isOwner || canInvite ? Math.max(0, freeSeats - 1) : freeSeats);
+	const waitingFor = pending.slice(heldSeats.length);
 
 	useEffect(() => {
 		if (notice) noticeRef.current?.scrollIntoView({ block: "nearest" });
@@ -117,6 +129,16 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 			setCopied(true);
 		} catch {
 			setNotice({ text: t("rooms:waitingRoom.copiaEsteEnlace", { link }) });
+		}
+	};
+
+	const shareLink = async () => {
+		if (!navigator.share) return copyLink();
+		try {
+			await navigator.share({ title: room.name, url: link });
+		} catch (error: any) {
+			// Cerrar el menú de compartir también llega aquí
+			if (error?.name !== "AbortError") await copyLink();
 		}
 	};
 
@@ -240,24 +262,79 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					? t("rooms:waitingRoom.estaisTodos")
 					: t("rooms:waitingRoom.podeisEmpezar", { count: freeSeats });
 
-	const emptySeat = (
-		<>
-			<svg className={styles.chair} viewBox="0 0 100 100" aria-hidden="true">
-				<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
-			</svg>
-			<span className={styles.table}>
-				<span className={`${styles.card} ${styles.free}`}>
+	const chair = (
+		<svg className={styles.chair} viewBox="0 0 100 100" aria-hidden="true">
+			<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
+		</svg>
+	);
+
+	const renderHeldSeat = (held: PendingInvite) => (
+		<li key={`invite-${held.id}`}>
+			<div className={styles.seat}>
+				{chair}
+				<div className={styles.table}>
+					<div className={`${styles.card} ${styles.held}`}>
+						<span className={styles.name}>{held.name}</span>
+						<span className={styles.waiting}>{t("rooms:waitingRoom.invitacionEnviada")}</span>
+						{canWithdraw(held) && (
+							<button
+								type="button"
+								className={styles.action}
+								aria-label={t("rooms:waitingRoom.retirarInvitacionDe", { name: held.name })}
+								onClick={() => seat(() => withdraw(held.id), t("rooms:waitingRoom.noHemosPodidoRetirarla"))}
+							>
+								<FaTimes size={12} aria-hidden="true" />{t("rooms:waitingRoom.retirar")}
+							</button>
+						)}
+					</div>
+				</div>
+			</div>
+		</li>
+	);
+
+	const renderFreeSeat = (isLast: boolean) => (
+		<div className={styles.seat}>
+			{chair}
+			<div className={styles.table}>
+				<div className={`${styles.card} ${styles.free}`}>
 					{t("rooms:waitingRoom.libre")}
-					{isOwner && (
-						<span className={styles.edit}>
-							<FaPlus size={11} aria-hidden="true" />{" "}{t("rooms:waitingRoom.bot")}</span>
+					{isLast && waitingFor.length > 0 && (
+						<span className={styles.waiting}>
+							{waitingFor.length === 1
+								? t("rooms:waitingRoom.esperandoA", { name: waitingFor[0].name })
+								: t("rooms:waitingRoom.esperandoAVarios", { count: waitingFor.length })}
+						</span>
 					)}
-				</span>
-			</span>
-		</>
+					{(canInvite || isOwner) && (
+						<div className={styles.actions}>
+							{canInvite && (
+								<button
+									type="button"
+									className={`${styles.action} ${styles.invite}`}
+									aria-label={t("rooms:waitingRoom.invitarAUnAmigo")}
+									aria-haspopup="dialog"
+									onClick={() => setShowInvite(true)}
+								>{t("rooms:waitingRoom.invitar")}</button>
+							)}
+							{isOwner && (
+								<button
+									type="button"
+									className={styles.action}
+									aria-label={t("rooms:waitingRoom.sentarBot")}
+									onClick={() => seat(addBot, t("rooms:waitingRoom.noHemosPodidoSentarBot"))}
+								>
+									<FaPlus size={11} aria-hidden="true" />{t("rooms:waitingRoom.bot")}
+								</button>
+							)}
+						</div>
+					)}
+				</div>
+			</div>
+		</div>
 	);
 
 	const canStart = isOwner && missing === 0;
+	const closeInvite = useCallback(() => setShowInvite(false), []);
 
 	return (
 		<div className="pb-6">
@@ -310,21 +387,9 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					aria-label={t("rooms:waitingRoom.jugadoresDe", { count: seats.length, max_players: room.max_players })}
 				>
 					{seats.map(renderSeat)}
-					{Array.from({ length: freeSeats }, (_, i) => (
-						<li key={`free-${i}`}>
-							{isOwner ? (
-								<button
-									type="button"
-									className={styles.seat}
-									aria-label={t("rooms:waitingRoom.sentarBot")}
-									onClick={() => seat(addBot, t("rooms:waitingRoom.noHemosPodidoSentarBot"))}
-								>
-									{emptySeat}
-								</button>
-							) : (
-								<div className={styles.seat}>{emptySeat}</div>
-							)}
-						</li>
+					{heldSeats.map(renderHeldSeat)}
+					{Array.from({ length: freeSeats - heldSeats.length }, (_, i) => (
+						<li key={`free-${i}`}>{renderFreeSeat(i === 0)}</li>
 					))}
 				</ul>
 
@@ -359,6 +424,9 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 								{t("rooms:waitingRoom.experienciaSegunPersonas", { count: people, share: room.xp_share })}
 							</span>
 						)}
+						{!isOwner && !isGuest && !room.can_invite && freeSeats > 0 && (
+							<span className={styles.share}>{t("rooms:waitingRoom.soloInvita", { owner_name: room.owner_name })}</span>
+						)}
 					</p>
 					{isOwner && (
 						<button
@@ -371,6 +439,19 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					)}
 				</footer>
 			</div>
+
+			{showInvite && canInvite && freeSeats > 0 && (
+				<InviteFriendsDialog
+					roomId={room.room_id}
+					pending={pending}
+					canWithdraw={canWithdraw}
+					onInvite={invite}
+					onWithdraw={withdraw}
+					onShareLink={shareLink}
+					isLinkCopied={copied}
+					onClose={closeInvite}
+				/>
+			)}
 
 			{showSettings && <EditRoomModal room={room} onClose={() => setShowSettings(false)} />}
 		</div>

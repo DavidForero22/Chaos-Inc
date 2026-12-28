@@ -204,15 +204,16 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 
 		const privateChannel = echo.private(`users.${userId}`);
 
-		privateChannel.listen(".GameFinalized", (data: { xp_summary: any }) => {
+		const handler = (data: { xp_summary: any }) => {
 			if (data?.xp_summary) {
 				useGameStore.getState().setXpSummary(data.xp_summary);
 			}
-		});
+		};
+		privateChannel.listen(".GameFinalized", handler);
 
 		return () => {
-			privateChannel.stopListening(".GameFinalized");
-			echo.leave(`users.${userId}`);
+			// Sin cerrar el canal: por él llegan también los avisos del buzón (useInboxSocket)
+			privateChannel.stopListening(".GameFinalized", handler);
 		};
 	}, [userId, isGuest]);
 }
