@@ -64,6 +64,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 - Los logros de **fin de partida** solo se evalúan para quien **ha ganado** (el bloque está dentro de `if ($player['has_won'])`), salvo que el nuevo logro se coloque fuera de ese bloque.
 - Los logros de la partida **no son retroactivos**: se conceden al jugar a partir de que existan. Los de [progreso](#logros-fuera-de-la-partida) sí: quien ya cumpla los recibe al entrar.
 - Las partidas **canceladas** no evalúan logros.
+- **Con bots se consiguen igual**, también jugando a solas. *¿Tú También, Bruto?* sigue pidiendo un amigo de verdad.
 - Algunos se consiguen [fuera de la partida](#logros-fuera-de-la-partida).
 
 ---

@@ -44,6 +44,7 @@ class PerformanceTest extends TestCase
             }
             $table->timestamps();
         });
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_28_100000_mark_games_with_bots.php'])->assertSuccessful();
     }
 
     private function play(User $user, int $games): void

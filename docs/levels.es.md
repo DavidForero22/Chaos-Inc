@@ -42,6 +42,7 @@ Este documento explica cómo ganan experiencia (XP) los jugadores de Chaos Resou
 - El **nivel máximo es el 50**. Pasado ese punto la XP sigue acumulándose, pero el nivel no sube.
 - Solo los **usuarios registrados** ganan XP. Los invitados no reciben nada: en su pantalla de fin de partida se les invita a crear una cuenta para ganar XP.
 - La XP se concede **exclusivamente al terminar una partida con resultado** (no en partidas canceladas).
+- Con [bots en la mesa](#experiencia-con-bots) se gana menos: cuantas más personas, más experiencia.
 
 ```mermaid
 flowchart LR
@@ -80,13 +81,30 @@ XP total = (100 si gana, 30 si pierde) + 20 × eliminaciones + (15 si es MVP)
 | Gana, 1 eliminación y MVP | 100 + 20 + 15 | 135 |
 | Pierde pero es MVP con 1 eliminación | 30 + 20 + 15 | 65 |
 
+### Experiencia con bots
+
+Lo que cuenta es **cuántas personas** hay en la mesa, no cuántos bots (`SHARE_BY_PEOPLE`):
+
+| Personas | Porcentaje | Victoria | Derrota | Eliminación | MVP |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | 30 % | 30 | 9 | +6 | +5 |
+| 2 | 65 % | 65 | 20 | +13 | +10 |
+| 3 o más | 100 % | 100 | 30 | +20 | +15 |
+
+- Cada concepto se redondea por separado, para que el desglose sume lo que dice el total.
+- Los **invitados cuentan como personas**, aunque ellos no guarden experiencia.
+- Quien se va a mitad de partida sigue contando: el porcentaje es el de la mesa que empezó.
+- La sala de espera avisa del porcentaje (`xp_share`) y el recibo del final lo recuerda si no es el 100 %.
+- No hay límite diario.
+
 **Quién es el MVP.** `resolveMvp` recorre a los jugadores y elige al de mayor `damage_dealt`; en caso de **empate** gana quien tenga más eliminaciones y, si siguen iguales, quien haya recibido menos daño. Si **nadie causó daño** (todos con 0), **no hay MVP**.
 
 **Quién *no* recibe XP**
 
+- Los **bots**.
 - Los **invitados** (el resumen se calcula internamente pero no se guarda ni se les envía).
 - Los jugadores que **abandonaron vivos** antes del final: se les omite del recuento de la partida.
-- Todos, si la partida se **cancela** o si no queda nadie conectado al terminar.
+- Todos, si la partida se **cancela** o si no queda nadie conectado al terminar (con bots en la mesa, se guarda igual).
 
 ---
 
@@ -190,7 +208,7 @@ sequenceDiagram
 
     F->>X: resolveMvp(playersData)
     loop cada jugador
-        F->>X: processPlayer(player, mvpId)
+        F->>X: processPlayer(player, mvpId, share)
         X->>X: calcula base, eliminaciones y MVP
         alt usuario registrado
             X->>DB: UPDATE users SET total_xp = total_xp + XP
@@ -219,6 +237,7 @@ Detalles importantes:
     "mvp": 15
   },
   "total_earned": 135,
+  "share": 100,
   "account": {
     "total_xp": 5600,
     "level": 10,
@@ -234,6 +253,7 @@ Detalles importantes:
 | `breakdown.eliminations` | Nº de eliminaciones y la XP que aportan. |
 | `breakdown.mvp` | 15 si fue MVP; 0 si no. |
 | `total_earned` | Suma de todo lo anterior. |
+| `share` | Porcentaje aplicado según las personas de la mesa. Los importes ya lo llevan descontado. |
 | `account` | Estado de la cuenta **después** de sumar. Es `null` para invitados. |
 | `account.xp_current` | XP acumulada dentro del nivel actual. |
 | `account.xp_needed` | Coste total del nivel actual (para dibujar la barra). |
@@ -269,7 +289,8 @@ Cualquier dato de nivel que llegue del servidor está calculado con la misma fó
 | `static levelFromXp(int $totalXp): int` | Nivel correspondiente a una XP total (máximo 50). |
 | `static totalXpForLevel(int $level): int` | XP total acumulada necesaria para **estar** en ese nivel. |
 | `resolveMvp(array $playersData): ?string` | ID del jugador con más daño causado, o `null`. |
-| `processPlayer(array $player, ?string $mvpPlayerId): array` | Calcula la XP de un jugador, la guarda si no es invitado y devuelve el resumen. |
+| `static shareFor(int $people): int` | Porcentaje de experiencia con esas personas en la mesa. |
+| `processPlayer(array $player, ?string $mvpPlayerId, int $share = 100): array` | Calcula la XP de un jugador, la guarda si no es invitado y devuelve el resumen. |
 
 Uso típico:
 
@@ -288,6 +309,8 @@ El frontend tiene una **copia en TypeScript** de la fórmula en [`utils/experien
 ### 7.1 Cambiar cuánta XP se concede
 
 Edita las constantes de [`ExperienceService`](../backend/app/Services/Game/Engine/ExperienceService.php) (`XP_WIN`, `XP_LOSS`, `XP_ELIMINATION`, `XP_MVP`). Solo afecta a las partidas **futuras**; el XP ya concedido no se recalcula. No hace falta tocar el frontend: el desglose viene del servidor.
+
+El reparto con bots está en `SHARE_BY_PEOPLE`. Si cambias el de una sola persona, cambia también `SOLO_XP_SHARE` en [`utils/experience.ts`](../frontend/src/utils/experience.ts), que es el que anuncia la ventana «Jugar contra bots».
 
 ### 7.2 Cambiar la curva o el nivel máximo
 

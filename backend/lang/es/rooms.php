@@ -18,5 +18,8 @@ return [
     'sala_esta_llena'           => 'La sala está llena.',
     'ya_estas_otra_salapartida' => 'Ya estás en otra sala/partida.',
     'partida_contra_bots'       => 'Partida contra bots',
+    'solo_lider_sienta_bots'    => 'Solo quien lidera la sala puede sentar o quitar bots.',
+    'bots_antes_de_empezar'     => 'Los bots se sientan o se quitan antes de empezar la partida.',
+    'bot_no_esta'               => 'Ese bot ya no está en la sala.',
     'sala_esta_ocupada_vuelve'  => 'La sala está ocupada. Vuelve a intentarlo.',
 ];

@@ -25,7 +25,7 @@ export interface Overview {
 	days: number;
 	kpis: {
 		users: { value: number; delta: number; prev: number; series: number[] };
-		games: { value: number; prev: number; series: number[] };
+		games: { value: number; prev: number; withBots: number; series: number[] };
 		duration: { value: number | null; prev: number | null; series: (number | null)[] };
 		playingNow: { value: number; rooms: number; inGame: number };
 	};
@@ -42,6 +42,7 @@ export interface LivePlayer {
 	name: string;
 	isDead: boolean;
 	isGuest: boolean;
+	isBot: boolean;
 }
 
 export interface LiveRoom {

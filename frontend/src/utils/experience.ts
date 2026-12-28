@@ -4,6 +4,8 @@ import { t } from "../i18n";
 const LEVEL_BASE = 50;
 const LEVEL_EXPONENT = 1.5;
 const MAX_LEVEL = 50;
+/** Porcentaje de experiencia de una sola persona contra bots. En una sala lo manda el servidor (xp_share) */
+export const SOLO_XP_SHARE = 30;
 
 export function xpRequiredForLevel(level: number): number {
 	return Math.round(LEVEL_BASE * Math.pow(level, LEVEL_EXPONENT));

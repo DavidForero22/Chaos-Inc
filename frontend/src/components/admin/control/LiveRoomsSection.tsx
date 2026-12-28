@@ -75,7 +75,7 @@ function RoomRow({ room, now, onClose }: { room: LiveRoom; now: number; onClose:
 						</button>
 					) : (
 						<span key={p.id} className={`${s.chip} ${s.muted}`} style={{ textDecoration: p.isDead ? "line-through" : undefined }}>
-							{p.name} · invitado
+							{p.name} · {p.isBot ? "bot" : "invitado"}
 						</span>
 					),
 				)}
@@ -95,7 +95,7 @@ export default function LiveRoomsSection() {
 	const rooms = data?.data ?? [];
 	const inGame = rooms.filter((r) => r.status === "in_game");
 	const waiting = rooms.filter((r) => r.status !== "in_game");
-	const players = rooms.reduce((n, r) => n + r.players.length, 0);
+	const players = rooms.reduce((n, r) => n + r.players.filter((p) => !p.isBot).length, 0);
 
 	const confirmClose = async (e: React.FormEvent) => {
 		e.preventDefault();

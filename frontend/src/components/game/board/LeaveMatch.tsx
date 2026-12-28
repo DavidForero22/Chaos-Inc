@@ -74,7 +74,7 @@ export function LeaveMatch() {
 					</div>
 					<div className={styles.body}>
 						<p id="leave-match-desc">
-							{isSolo ? (
+							{isSolo && !isDead ? (
 								t("game:leaveMatch.contraBotsSeAcaba")
 							) : isDead ? (
 								t("game:leaveMatch.yaNoJuegasTuResultadoSe")

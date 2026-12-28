@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Models\PlayerReport;
 use App\Models\User;
 use App\Support\CastHelper;
+use App\Support\SoloRoom;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
@@ -49,8 +50,8 @@ class DashboardService
             return $acc;
         }, $dates);
 
-        // --- Partidas ---
-        $gamesDaily = Game::where('created_at', '>=', $start)
+        // --- Partidas entre personas. Las que tienen bots van aparte ---
+        $gamesDaily = Game::withoutBots()->where('created_at', '>=', $start)
             ->select(
                 DB::raw('DATE(created_at) as date'),
                 DB::raw("SUM(CASE WHEN winner_role = 'canceled' THEN 0 ELSE 1 END) as finished"),
@@ -61,8 +62,9 @@ class DashboardService
             ->get()
             ->keyBy('date');
 
-        $games     = Game::where('created_at', '>=', $start)->count();
-        $prevGames = Game::whereBetween('created_at', [$prevStart, $start])->count();
+        $games     = Game::withoutBots()->where('created_at', '>=', $start)->count();
+        $prevGames = Game::withoutBots()->whereBetween('created_at', [$prevStart, $start])->count();
+        $botGames  = Game::where('bots', '>', 0)->where('created_at', '>=', $start)->count();
 
         $gamesPerDay = array_map(fn($date) => [
             'date'     => $date,
@@ -71,8 +73,8 @@ class DashboardService
         ], $dates);
 
         // --- Duración media (solo partidas con duración registrada) ---
-        $duration     = Game::where('created_at', '>=', $start)->whereNotNull('duration_seconds')->avg('duration_seconds');
-        $prevDuration = Game::whereBetween('created_at', [$prevStart, $start])->whereNotNull('duration_seconds')->avg('duration_seconds');
+        $duration     = Game::withoutBots()->where('created_at', '>=', $start)->whereNotNull('duration_seconds')->avg('duration_seconds');
+        $prevDuration = Game::withoutBots()->whereBetween('created_at', [$prevStart, $start])->whereNotNull('duration_seconds')->avg('duration_seconds');
         $durationSeries = array_map(
             fn($date) => isset($gamesDaily[$date]) && $gamesDaily[$date]->duration !== null
                 ? (int) round($gamesDaily[$date]->duration)
@@ -81,7 +83,7 @@ class DashboardService
         );
 
         // --- Victorias por rol en el periodo ---
-        $wins = Game::where('created_at', '>=', $start)
+        $wins = Game::withoutBots()->where('created_at', '>=', $start)
             ->select('winner_role', DB::raw('count(*) as total'))
             ->groupBy('winner_role')
             ->pluck('total', 'winner_role');
@@ -92,7 +94,7 @@ class DashboardService
 
         // --- Ahora mismo ---
         $live = $this->getLiveRooms();
-        $playingNow = array_sum(array_map(fn($r) => count($r['players']), $live));
+        $playingNow = array_sum(array_map(fn($r) => count(array_filter($r['players'], fn($p) => !$p['isBot'])), $live));
 
         return [
             'days' => $days,
@@ -106,6 +108,7 @@ class DashboardService
                 'games' => [
                     'value'  => $games,
                     'prev'   => $prevGames,
+                    'withBots' => $botGames,
                     'series' => array_map(fn($d) => $d['finished'] + $d['canceled'], $gamesPerDay),
                 ],
                 'duration' => [
@@ -222,6 +225,7 @@ class DashboardService
                         'name'    => $name ?: "ID_{$pid}",
                         'isDead'  => CastHelper::toBool($dead ?? 0),
                         'isGuest' => CastHelper::toBool($guest ?? 0),
+                        'isBot'   => SoloRoom::isBotId($pid),
                     ];
                 }
             }

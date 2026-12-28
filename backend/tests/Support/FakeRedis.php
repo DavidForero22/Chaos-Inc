@@ -99,6 +99,11 @@ class FakeRedis
         return $this->data[$key][$field] ?? false;
     }
 
+    public function hmget(string $key, array $fields): array
+    {
+        return array_combine($fields, array_map(fn($field) => $this->hget($key, $field), $fields));
+    }
+
     public function hset(string $key, string $field, mixed $value): int
     {
         $isNew = !isset($this->data[$key][$field]);
@@ -168,6 +173,11 @@ class FakeRedis
     public function srem(string $key, mixed $member): int
     {
         return $this->hdel($key, (string) $member);
+    }
+
+    public function scard(string $key): int
+    {
+        return count($this->data[$key] ?? []);
     }
 
     public function smembers(string $key): array

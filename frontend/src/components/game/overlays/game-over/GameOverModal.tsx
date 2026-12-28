@@ -188,11 +188,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 
 						{result !== "canceled" && (
 							<div className={`${styles.xp} ${isIntro ? styles.awaited : ""}`}>
-								{game.is_solo ? (
-									<p className={styles.xpNote}>{t("game:gameOverModal.contraBotsNoHayExperiencia")}</p>
-								) : (
-									<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
-								)}
+								<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
 							</div>
 						)}
 

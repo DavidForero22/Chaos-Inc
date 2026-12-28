@@ -22,6 +22,7 @@ class GameResource extends JsonResource
             'totalEliminations' => $this->total_eliminations,
             'playedAt'          => $this->created_at->toIso8601String(),
             'durationSeconds'   => $this->duration_seconds,
+            'bots'              => (int) $this->bots,
 
             'players' => $this->whenLoaded('participants', function () {
                 return $this->participants->map(function ($participant) {
@@ -29,6 +30,7 @@ class GameResource extends JsonResource
                         'userId'      => $participant->user_id,
                         'displayName' => $participant->display_name,
                         'isGuest'     => (bool) $participant->is_guest,
+                        'isBot'       => (bool) $participant->is_bot,
 
                         'stats'       => [
                             'hasWon'          => (bool) $participant->has_won,

@@ -129,7 +129,7 @@ export default function OverviewSection() {
 			</div>
 
 			<div className={s.grid2}>
-				<Card title="Partidas por día" note={`${kpis.games.value} en ${days} días`}>
+				<Card title="Partidas por día" note={`${kpis.games.value} en ${days} días${kpis.games.withBots ? `, sin contar ${kpis.games.withBots} con bots` : ""}`}>
 					<DayColumns data={data.gamesPerDay} label={`Partidas terminadas y canceladas en los últimos ${days} días`} />
 				</Card>
 				<Card title="Quién gana" note={totalWins ? `${totalWins} partidas` : undefined}>

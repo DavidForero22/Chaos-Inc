@@ -256,7 +256,7 @@ final class BotBrain
         $lowest = -0.4;
 
         foreach ($this->rivals as $id => $rival) {
-            if ($rival['is_dead'] && ($wish = $this->wishFor((string) $id)) < $lowest) {
+            if ($rival['is_dead'] && $rival['is_online'] && ($wish = $this->wishFor((string) $id)) < $lowest) {
                 $lowest = $wish;
                 $best   = (string) $id;
             }

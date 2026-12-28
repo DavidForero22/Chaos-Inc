@@ -115,6 +115,8 @@ Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests
 | `POST /rooms/{id}/join` | Authenticated | Joins (or reconnects). Returns `game_token`. |
 | `POST /rooms/{id}/leave` | Authenticated | Leaves. |
 | `POST /rooms/{id}/kick` | Leader | Kicks a player. |
+| `POST /rooms/{id}/bots` | Leader | Seats a [bot](#bots-in-a-normal-room) before starting. |
+| `DELETE /rooms/{id}/bots/{bot}` | Leader | Removes that bot. |
 | `POST /rooms/{id}/report-disconnect` | Authenticated | A client reports another player disconnected. |
 | `POST /solo` | Authenticated (guests too) | Starts a [match against bots](#12-matches-against-bots). |
 | `POST /rooms/{id}/pace` | `game_token` | Against bots: begin, speed up or finish. |
@@ -217,7 +219,7 @@ Checks, in order:
 | Match already started (new player) | `GAME_ALREADY_STARTED` | 403 |
 | Private without password | `PASSWORD_REQUIRED` | 403 |
 | Wrong password | `INCORRECT_PASSWORD` | 403 |
-| Room full | `ROOM_FULL` | 409 |
+| Room full of people (a bot [gives up its seat](#bots-in-a-normal-room)) | `ROOM_FULL` | 409 |
 
 **Joining is idempotent**: a member calling `join` again only renews the token (or reconnects).
 
@@ -297,7 +299,7 @@ The job runs `leaveRoom` as in [4.5](#45-leaving-a-room).
 
 `DisconnectionService::processInGameDisconnection` marks the player `is_online = 0`. Then:
 
-1. **Nobody alive and connected** → room destroyed.
+1. **Nobody alive and connected, or only bots** → room destroyed. If a registered player had already been eliminated, the bots finish the match first so the result is saved.
 2. **Match already over** → nothing else.
 3. **Already eliminated player** → only logged.
 4. **It was the Boss** → [5.4](#54-inheriting-the-boss-position).
@@ -494,7 +496,7 @@ It only **counts** from **round 3**; earlier it is **cancelled**. With no possib
 
 ### 7.3 Finalisation (`GameFinalizationService::finalize`)
 
-1. If **nobody is connected**, nothing is saved and the room is cleaned.
+1. If **nobody is connected**, nothing is saved and the room is cleaned. Not checked with bots at the table.
 2. Result and statistics for each player **who did not leave**. Winners: Boss → {Boss, Secretary}; Union → {Unionists}; Intern → {Intern}.
 3. The **MVP** is chosen and end-of-match **achievements** evaluated.
 4. Saved to MySQL (`games`, `game_user`, `game_card_usage`) in a transaction, even if all were guests.
@@ -550,7 +552,7 @@ Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room
 | --- | --- | --- |
 | `active_rooms` | set | Existing room IDs. |
 | `player:{pid}:room` | string | Player's current room. |
-| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`. |
+| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (hash), `max_players`, `turn_timeout`, `is_debug`, `is_solo`, `has_bots`. |
 | `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, current turn and expiry, `cleanup_token`, `last_blow` (latest elimination) and `final_blow` (the one that ended the match, sent as `game.final_blow` for the closing panels). |
 | `room:{id}:players` | set | Player IDs. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
@@ -633,12 +635,13 @@ One person, registered or guest, against 4 or 5 bots. `POST /solo` with `{ "play
 | Part | File |
 | --- | --- |
 | Starting and speeding up | [`SoloGameService`](../backend/app/Services/Game/Bots/SoloGameService.php) |
+| Seating and removing bots | [`BotSeats`](../backend/app/Services/Game/Bots/BotSeats.php) |
 | When each bot plays | [`BotDirector`](../backend/app/Services/Game/Bots/BotDirector.php) and [`BotMoveJob`](../backend/app/Jobs/BotMoveJob.php) |
 | What it decides | [`BotBrain`](../backend/app/Services/Game/Bots/BotBrain.php) |
 | What the table remembers | [`BotMemory`](../backend/app/Services/Game/Bots/BotMemory.php) |
 | Names, tempers and pace | [`config/game/bots.php`](../backend/config/game/bots.php) |
 
-**Room flags.** `is_solo` (in `room:{id}:info`) applies the rules in this section; `has_bots` makes the bots move. They are separate so that bots can join a normal room later on. Each bot is a player with a negative ID (`-1`, `-2`…), `is_bot` and a `temper`, with no MySQL row.
+**Room flags.** `is_solo` (in `room:{id}:info`) applies the rules in this section; `has_bots` makes the bots move. They are separate because a normal room can [have bots](#bots-in-a-normal-room) too. Each bot is a player with a negative ID (`-1`, `-2`…), `is_bot` and a `temper`, with no MySQL row.
 
 **Appearance.** They wear a random character made of sheet metal: `CharacterLook::steel()` swaps the skin colour for a steel that nobody can pick or save, and [`robot.ts`](../frontend/src/components/character/robot.ts) uses it to draw the metal face and body.
 
@@ -652,5 +655,20 @@ One person, registered or guest, against 4 or 5 bots. `POST /solo` with `{ "play
 - The person's turn has **no time limit** (`turn_expires_at` = 0). Reaction windows are still 18 s.
 - Bots wait for the role sheet to be closed (`pace: "begin"`) or, failing that, 45 s.
 - Once the person is out, `pace: "fast"` speeds things up and `pace: "end"` plays the rest on the server without broadcasting each move (up to 8 s; if that is not enough, it carries on fast). Before that, the response is `422`.
-- If the person leaves, the room is deleted. Reloading the page does not count as leaving.
-- At the end only discovered cards are saved: no match, experience or achievements.
+- If the person leaves while still standing, the room is deleted. If already eliminated, the bots finish the match and the result is saved. Reloading the page does not count as leaving.
+
+### Bots in a normal room
+
+The leader can fill free seats with bots while waiting (`POST /rooms/{id}/bots`) and remove them (`DELETE /rooms/{id}/bots/{bot}`). Errors: `NOT_LEADER` 403, `GAME_ALREADY_STARTED` 409, `ROOM_FULL` 409 and `NOT_IN_ROOM` 404.
+
+- **People come first.** If someone joins a full room, the last bot gives up its seat. If they share a name with a bot, the bot changes its name.
+- A bot never leads. If only bots are left, the room closes.
+- The usual rules apply: timed turns, a listed room, and bots count towards the minimum of 3.
+- The match waits for nobody: before their first move, bots leave 12 s (`role_wait`) to look at the role.
+- If no person is left standing, bots speed up on their own.
+
+### What is saved
+
+The match is saved like any other, with achievements and with XP [based on the people](levels.md#experience-with-bots). `games.bots` holds how many bots there were and `game_user.is_bot`, which ones.
+
+In the admin panel, matches with bots are kept apart so they do not skew the data: they are left out of wins, duration, peak hours and card usage. They do count towards how many people play and return.

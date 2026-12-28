@@ -134,6 +134,11 @@ export default function GamesSection() {
 												<span className={s.stamp} style={{ color: WINNER_COLORS[w] ?? "inherit" }}>
 													{w === "canceled" ? "Cancelada" : WINNER_LABELS[w] ?? g.winnerRole}
 												</span>
+												{g.bots > 0 && (
+													<span className={`${s.chip} ${s.muted}`} style={{ marginLeft: 6 }}>
+														{g.bots} {g.bots === 1 ? "bot" : "bots"}
+													</span>
+												)}
 											</td>
 											<td>
 												<span style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>

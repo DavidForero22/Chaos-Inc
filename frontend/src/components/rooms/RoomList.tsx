@@ -21,7 +21,7 @@ function roomState(room: RoomData, isMine: boolean) {
 	if (room.status !== "waiting") return t("rooms:roomList.enPartida");
 	if (isRoomFull(room)) return t("rooms:roomList.completa");
 	const seats = room.max_players - (room.players?.length ?? 0);
-	return t("rooms:roomList.quedanSitios", { count: seats });
+	return seats > 0 ? t("rooms:roomList.quedanSitios", { count: seats }) : t("rooms:roomList.unBotTeCedeElSitio");
 }
 
 const Chair = () => (
@@ -90,7 +90,7 @@ export default function RoomList({
 							<h2 className={styles.name}>{room.name}</h2>
 							<p className={styles.players}>
 								<span className="sr-only">{t("rooms:roomList.jugadores")}{" "}</span>
-								{players.map((player) => player.name).join(", ")}
+								{players.map((player) => (player.is_bot ? t("rooms:roomList.nombreDeBot", { name: player.name }) : player.name)).join(", ")}
 							</p>
 							<p className={styles.facts}>
 								<strong>{roomState(room, isMine)}</strong>

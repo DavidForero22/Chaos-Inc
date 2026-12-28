@@ -9,8 +9,9 @@ import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useLobbySocket } from "./useLobbySockets";
 import { t } from "../../i18n";
 
+/** Los bots ceden su sitio: solo está completa si todos son personas */
 export const isRoomFull = (room: RoomData) =>
-	(room.players?.length ?? 0) >= room.max_players;
+	(room.players ?? []).filter((player) => !player.is_bot).length >= room.max_players;
 
 export const isRoomJoinable = (room: RoomData) =>
 	room.status === "waiting" && !isRoomFull(room);

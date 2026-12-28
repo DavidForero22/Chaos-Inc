@@ -5,13 +5,16 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Services\Game\Engine\ExperienceService;
 use App\Support\CastHelper;
+use App\Support\SoloRoom;
 
 class RoomResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         $room = $this->resource;
+        $people = SoloRoom::countPeople(array_column($room['players'] ?? [], 'id'));
 
         return [
             'room_id'     => $room['room_id'],
@@ -25,6 +28,9 @@ class RoomResource extends JsonResource
             'is_private'  => CastHelper::toBool($room['is_private'] ?? 0),
             'is_debug'    => CastHelper::toBool($room['is_debug'] ?? 0),
 
+            // Parte de la experiencia que daría la partida con las personas que hay ahora
+            'xp_share'    => ExperienceService::shareFor($people),
+
             // Los jugadores vienen formateados del servicio
             'players'     => array_map(function ($player) {
                 return [
@@ -32,6 +38,7 @@ class RoomResource extends JsonResource
                     'name'   => $player['name'],
                     'look'   => $player['look'] ?? null,
                     'level'  => (int) ($player['level'] ?? 1),
+                    'is_bot' => SoloRoom::isBotId($player['id']),
                 ];
             }, $room['players'] ?? []),
         ];

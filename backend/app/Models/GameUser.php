@@ -13,6 +13,7 @@ class GameUser extends Model
         'game_id',
         'user_id',
         'is_guest',
+        'is_bot',
         'display_name',
         'has_won',
         'role',

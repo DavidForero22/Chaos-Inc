@@ -8,6 +8,7 @@ export interface RoomPlayer {
 	name: string;
 	look: CharacterLook | null;
 	level: number;
+	is_bot: boolean;
 }
 
 /**
@@ -24,6 +25,8 @@ export interface RoomData {
 	players: RoomPlayer[];
 	is_private: boolean;
 	is_debug: boolean;
+	/** Porcentaje de la experiencia que daría la partida con las personas que hay ahora */
+	xp_share: number;
 }
 
 /**
@@ -38,6 +41,7 @@ export interface CardUsage {
 export interface GameParticipant {
 	userId: number | null;
 	isGuest: boolean;
+	isBot: boolean;
 	displayName: string;
 	stats: {
 		hasWon: boolean;
@@ -62,6 +66,8 @@ export interface GameRecord {
 	totalEliminations: number;
 	playedAt: string;
 	durationSeconds?: number | null;
+	/** Cuántos bots había en la mesa */
+	bots: number;
 	players: GameParticipant[];
 }
 

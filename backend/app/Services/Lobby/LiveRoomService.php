@@ -9,11 +9,13 @@ use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Jobs\ProcessDisconnectionJob;
 use App\Services\Auth\TokenService;
+use App\Services\Game\Bots\BotSeats;
 use App\Services\Game\Status\DisconnectionService;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Services\Game\Status\ReconnectionService;
 use App\Support\RoomLock;
 use App\Support\RoomLogger;
+use App\Support\SoloRoom;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Hash;
 
@@ -24,6 +26,7 @@ class LiveRoomService
         protected TokenService $tokenService,
         protected DisconnectionService $disconnectionService,
         protected ReconnectionService $reconnectionService,
+        protected BotSeats $botSeats,
     ) {}
 
     public function joinRoom(string $roomId, string $playerId, string $playerName, ?string $password = null): array
@@ -86,6 +89,7 @@ class LiveRoomService
                 'user_id'  => $isGuest ? '' : $playerId,
             ];
 
+            $this->botSeats->yieldName($roomId, $playerName);
             Redis::hmset("room:{$roomId}:player:{$playerId}:info", $playerInfoToSave);
 
             event(new RoomListUpdated($roomId));
@@ -184,9 +188,53 @@ class LiveRoomService
         ));
     }
 
+    /** Quien lidera la sala sienta a un bot en un sitio libre */
+    public function addBot(string $roomId, string $leaderId): void
+    {
+        $this->ensureCanSeatBots($roomId, $leaderId);
+
+        if (Redis::scard("room:{$roomId}:players") >= (int) Redis::hget("room:{$roomId}:info", 'max_players')) {
+            throw new RoomException(RoomException::ROOM_FULL, __('rooms.sala_esta_llena'), 409);
+        }
+
+        $this->botSeats->add($roomId);
+
+        event(new RoomListUpdated($roomId));
+        event(new RoomStateUpdated($roomId));
+    }
+
+    public function removeBot(string $roomId, string $leaderId, string $botId): void
+    {
+        $this->ensureCanSeatBots($roomId, $leaderId);
+
+        if (!in_array($botId, $this->botSeats->in($roomId), true)) {
+            throw new RoomException(RoomException::NOT_IN_ROOM, __('rooms.bot_no_esta'), 404);
+        }
+
+        $this->botSeats->remove($roomId, $botId);
+
+        event(new RoomListUpdated($roomId));
+        event(new RoomStateUpdated($roomId));
+    }
+
     // =========================================================================
     // MÉTODOS PRIVADOS DE VALIDACIÓN Y PROCESAMIENTO
     // =========================================================================
+
+    private function ensureCanSeatBots(string $roomId, string $leaderId): void
+    {
+        if (!Redis::exists("room:{$roomId}:info")) {
+            throw new RoomException(RoomException::ROOM_NOT_FOUND, __('rooms.sala_no_existe'), 404);
+        }
+
+        if ((string) Redis::hget("room:{$roomId}:info", 'owner_id') !== $leaderId) {
+            throw new RoomException(RoomException::NOT_LEADER, __('rooms.solo_lider_sienta_bots'), 403);
+        }
+
+        if (Redis::hget("room:{$roomId}:state", 'status') !== 'waiting') {
+            throw new GameException(GameException::GAME_ALREADY_STARTED, __('rooms.bots_antes_de_empezar'), 409);
+        }
+    }
 
     private function validateNewPlayerEntry(array $room, string $roomId, string $playerId, ?string $password): void
     {
@@ -201,9 +249,14 @@ class LiveRoomService
             if (!Hash::check($password, $room['password'])) throw new RoomException(RoomException::INCORRECT_PASSWORD, __('rooms.contrasena_incorrecta'), 403);
         }
 
-        $currentPlayersCount = Redis::scard("room:{$roomId}:players");
-        if ($currentPlayersCount >= $room['max_players']) {
-            throw new RoomException(RoomException::ROOM_FULL, __('rooms.sala_esta_llena'), 409);
+        if (Redis::scard("room:{$roomId}:players") >= $room['max_players']) {
+            $bots = $this->botSeats->in($roomId);
+            if (!$bots) {
+                throw new RoomException(RoomException::ROOM_FULL, __('rooms.sala_esta_llena'), 409);
+            }
+
+            // Las personas van primero: el último bot que se sentó le deja el sitio
+            $this->botSeats->remove($roomId, end($bots));
         }
     }
 
@@ -227,21 +280,20 @@ class LiveRoomService
         Redis::srem("room:{$roomId}:players", $playerId);
         $this->tokenService->deletePlayerToken($roomId, $playerId);
 
-        $remainingPlayersCount = Redis::scard("room:{$roomId}:players");
+        // Una sala solo con bots no espera a nadie, y tampoco pueden dirigirla
+        $people = array_values(array_filter(Redis::smembers("room:{$roomId}:players"), fn($id) => !SoloRoom::isBotId($id)));
 
-        if ($remainingPlayersCount === 0) {
+        if (!$people) {
             $this->finalizationService->destroyRoom($roomId);
         } else {
             // Reasignar dueño si se va el admin 
             if ($room['owner_id'] === $playerId) {
-                $newOwnerId = Redis::srandmember("room:{$roomId}:players");
-                if ($newOwnerId) {
-                    Redis::hset("room:{$roomId}:info", 'owner_id', $newOwnerId);
+                $newOwnerId = $people[array_rand($people)];
+                Redis::hset("room:{$roomId}:info", 'owner_id', $newOwnerId);
 
-                    $newOwnerName = Redis::hget("room:{$roomId}:player:{$newOwnerId}:info", 'username');
-                    if ($newOwnerName) {
-                        Redis::hset("room:{$roomId}:info", 'owner_name', $newOwnerName);
-                    }
+                $newOwnerName = Redis::hget("room:{$roomId}:player:{$newOwnerId}:info", 'username');
+                if ($newOwnerName) {
+                    Redis::hset("room:{$roomId}:info", 'owner_name', $newOwnerName);
                 }
             }
             event(new RoomListUpdated($roomId));

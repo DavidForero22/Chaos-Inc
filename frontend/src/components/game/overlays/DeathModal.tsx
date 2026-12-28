@@ -16,7 +16,7 @@ interface DeathModalProps {
 	onClose: () => void;
 	killerName?: string;
 	round: number;
-	/** Contra bots se puede acelerar lo que queda, y al irse se acaba la partida */
+	/** Contra bots se puede acelerar lo que queda */
 	isSolo: boolean;
 }
 
@@ -36,7 +36,7 @@ export function DeathModal({ onClose, killerName, round, isSolo }: DeathModalPro
 	};
 
 	const handleLeaveGame = async () => {
-		// Contra bots hay que avisar: sin nadie mirando, la sala se cierra
+		// Contra bots hay que avisar: sin nadie mirando, terminan la partida de un tirón
 		if (isSolo) await useRoomStore.getState().leaveRoom().catch(() => {});
 		// Limpiar la partida y salir usando useRoomStore
 		localStorage.removeItem("game_token");
@@ -85,7 +85,7 @@ export function DeathModal({ onClose, killerName, round, isSolo }: DeathModalPro
 					)}
 					<button type="button" className="ar-btn ar-btn--sec" onClick={handleLeaveGame}>{t("game:deathModal.irmeDeLaPartida")}</button>
 				</div>
-				<p className={styles.hint}>{t(isSolo ? "game:deathModal.siTeVasSeAcaba" : "game:deathModal.siTeVasTuResultadoSe")}</p>
+				<p className={styles.hint}>{t("game:deathModal.siTeVasTuResultadoSe")}</p>
 			</div>
 		</div>
 	);

@@ -20,7 +20,9 @@ export function PlayerRow({ player }: PlayerRowProps) {
 			role="row"
 		>
 			<span className={styles.playerName} role="cell">
-				{player.isGuest ? (
+				{player.isBot ? (
+					`${player.displayName} ${t("profile:playerRow.bot")}`
+				) : player.isGuest ? (
 					`${player.displayName} ${t("profile:playerRow.invitado")}${isUser ? t("profile:playerRow.tu") : ""}`
 				) : (
 					<>

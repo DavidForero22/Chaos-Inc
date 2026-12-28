@@ -43,7 +43,7 @@ class AnalyticsService
      */
     private function getWinRate(): array
     {
-        $total = Game::count();
+        $total = Game::withoutBots()->count();
         if ($total === 0) {
             return [
                 'boss'      => 0,
@@ -54,7 +54,7 @@ class AnalyticsService
             ];
         }
 
-        $counts = Game::select('winner_role', DB::raw('count(*) as total'))
+        $counts = Game::withoutBots()->select('winner_role', DB::raw('count(*) as total'))
             ->groupBy('winner_role')
             ->pluck('total', 'winner_role')
             ->toArray();
@@ -75,6 +75,7 @@ class AnalyticsService
     {
         // Delegar el JOIN a la base de datos
         $top = GameCardUsage::with('card')
+            ->whereIn('game_id', Game::withoutBots()->select('id'))
             ->select('card_id', DB::raw('SUM(times_played) as total'))
             ->groupBy('card_id')
             ->orderBy('total', 'desc')
@@ -160,10 +161,10 @@ class AnalyticsService
         ];
     }
 
-    /** Consulta de partidas limitada al periodo (0 = todo) */
+    /** Consulta de partidas entre personas limitada al periodo (0 = todo) */
     private function gamesInPeriod(int $days)
     {
-        return Game::query()->when($days > 0, fn($q) => $q->where('created_at', '>=', Carbon::now()->subDays($days)));
+        return Game::withoutBots()->when($days > 0, fn($q) => $q->where('created_at', '>=', Carbon::now()->subDays($days)));
     }
 
     /**
@@ -231,6 +232,7 @@ class AnalyticsService
     /**
      * Retención: de los registrados que jugaron en el periodo, cuántos jugaron
      * en más de un día distinto y cuántos jugaban ya antes del periodo.
+     * Aquí sí cuentan las partidas con bots: se mide si la gente vuelve.
      */
     private function getRetention(int $days): array
     {
@@ -274,6 +276,7 @@ class AnalyticsService
 
         $sizes = DB::table('game_user')
             ->join('games', 'games.id', '=', 'game_user.game_id')
+            ->where('games.bots', 0)
             ->when($since, fn($q) => $q->where('games.created_at', '>=', $since))
             ->select('game_user.game_id', DB::raw('count(*) as players'))
             ->groupBy('game_user.game_id')

@@ -8,6 +8,7 @@ use App\Http\Requests\Room\JoinRoomRequest;
 use App\Http\Requests\Room\KickPlayerRequest;
 use App\Jobs\ProcessDisconnectionJob;
 use App\Services\Lobby\LiveRoomService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Log;
@@ -83,6 +84,20 @@ class LiveRoomController extends Controller
         $this->liveRoomService->kickPlayer($id, (string) $user->id, (string) $playerToKickId);
 
         return response()->json(['message' => 'Player kicked successfully.'], 200);
+    }
+
+    public function addBot(Request $request, string $id): JsonResponse
+    {
+        $this->liveRoomService->addBot($id, (string) $request->user()->id);
+
+        return response()->json(['message' => 'Bot added.'], 201);
+    }
+
+    public function removeBot(Request $request, string $id, string $bot): JsonResponse
+    {
+        $this->liveRoomService->removeBot($id, (string) $request->user()->id, $bot);
+
+        return response()->json(['message' => 'Bot removed.']);
     }
 
     public function reportDisconnect(string $roomId, Request $request)

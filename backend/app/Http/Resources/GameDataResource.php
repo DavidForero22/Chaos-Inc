@@ -111,7 +111,7 @@ class GameDataResource extends JsonResource
         return [
             'current_turn'              => $roomState['current_turn_player_id'] ?? null,
             'opponents'                => $opponents,
-            // Contra bots no hay reloj de turno ni experiencia
+            // Una persona contra bots: sin reloj de turno
             'is_solo'                  => CastHelper::toBool($roomInfo['is_solo'] ?? 0),
             'game_over'                => $isGameOver,
             'winner_role'              => $roomState['winner_role'] ?? null,

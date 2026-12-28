@@ -6,10 +6,12 @@ namespace App\Services\Game\Status;
 use App\Events\RoomStateUpdated;
 use App\Support\GameLog;
 use App\Jobs\InheritBossRoleJob;
+use App\Services\Game\Bots\BotDirector;
 use App\Services\Game\Engine\PlayerHandService;
 use App\Services\Game\Engine\TurnService;
 use App\Support\CastHelper;
 use App\Support\RoomLogger;
+use App\Support\SoloRoom;
 use Illuminate\Support\Facades\Redis;
 
 class DisconnectionService
@@ -194,6 +196,32 @@ class DisconnectionService
         }
     }
 
+    /**
+     * Solo quedan bots y hay alguien con cuenta a quien ya habían eliminado: la partida se juega de un
+     * tirón hasta el final y se guarda. Devuelve false si no hay nada que guardar o no se ha podido acabar.
+     */
+    private function finishWithoutPeople(string $roomId, int $playerId, bool $isDead): bool
+    {
+        $isOver      = fn() => Redis::hget("room:{$roomId}:state", 'game_over') === '1';
+        $isOwedAGame = fn(string $id) => Redis::hget("room:{$roomId}:player:{$id}:info", 'is_guest') === '0'
+            && Redis::hget("room:{$roomId}:player:{$id}:info", 'is_dead') === '1';
+
+        if ($isOver() || !SoloRoom::hasBots($roomId) || !array_filter(Redis::smembers("room:{$roomId}:players"), $isOwedAGame)) {
+            return false;
+        }
+
+        if (!$isDead) {
+            $this->turnService->checkAndAdvanceTurnOnDisconnect($roomId, (string) $playerId);
+        }
+
+        // Al irse quien quedaba en pie puede haber ganado ya alguien
+        if (!$this->finalizationService->checkAndFinalizeVictory($roomId)) {
+            app(BotDirector::class)->skipToEnd($roomId);
+        }
+
+        return $isOver();
+    }
+
     public function processInGameDisconnection(string $roomId, int $playerId): void
     {
         $roomStateKey = "room:{$roomId}:state";
@@ -234,6 +262,11 @@ class DisconnectionService
             $isAnyoneThere = $isAnyoneThere || ($pIsOnline && ($pData['is_bot'] ?? '0') !== '1');
 
             RoomLogger::info($roomId, "DisconnectionService.php::processInGameDisconnection: Jugador {$pUsername} ({$pId}) tiene status de online = [{$pIsOnline}].");
+        }
+
+        // Quien se fue eliminado se fue con su resultado asegurado: los bots acaban la partida antes de cerrar
+        if (!$isAnyoneThere && $this->finishWithoutPeople($roomId, $playerId, $isDead)) {
+            return;
         }
 
         // Si no queda nadie vivo y conectado, o solo quedan bots, destruir la sala al instante

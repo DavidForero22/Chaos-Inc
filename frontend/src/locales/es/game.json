@@ -24,7 +24,7 @@
 		"seguirJugando": "Seguir jugando",
 		"saliendo": "Saliendo…",
 		"irmeDeLaPartida": "Irme de la partida",
-		"contraBotsSeAcaba": "Si te vas, la partida contra bots se acaba y no podrás volver a ella."
+		"contraBotsSeAcaba": "Si te vas, la partida se acaba: no podrás volver ni ganarás experiencia."
 	},
 	"office": {
 		"herramientasDePartida": "Herramientas de partida",
@@ -154,8 +154,7 @@
 		"despedidaRonda": "Tu contrato queda rescindido en la ronda {{round}} por decisión de <0>{{killerName}}</0>. Deja la grapadora donde estaba.",
 		"despedidaRondaEstres": "Tu contrato queda rescindido en la ronda {{round}} por exceso de estrés. Deja la grapadora donde estaba.",
 		"verloACamaraRapida": "Ver el resto deprisa",
-		"saltarAlResultado": "Saltar al resultado",
-		"siTeVasSeAcaba": "Si te vas, la partida contra bots se acaba aquí."
+		"saltarAlResultado": "Saltar al resultado"
 	},
 	"luckChallengeModal": {
 		"red_name": "Roja",
@@ -228,7 +227,6 @@
 		"tuRolEra": "Tu rol era {{role}} y ha ganado {{winner}}.",
 		"acabasteDe": "Acabaste de {{role}} y ha ganado {{winner}}.",
 		"xDeY": "{{dead}} de {{total}}",
-		"contraBotsNoHayExperiencia": "Las partidas contra bots no dan experiencia ni cuentan para la clasificación.",
 		"otraContraBots": "Otra contra bots"
 	},
 	"xPSummaryCard": {
@@ -240,6 +238,7 @@
 		"eliminaciones": "Eliminaciones ({{count}})",
 		"masDano": "Más daño",
 		"experiencia": "Experiencia",
+		"pocasPersonas": "Mesa con bots: {{share}} % de la experiencia",
 		"nivel": "Nivel",
 		"nivelMaximo": "Nivel máximo",
 		"ascenso": "¡Ascenso!",

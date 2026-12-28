@@ -87,6 +87,9 @@ export default function AnalyticsSection() {
 				/>
 			</div>
 
+			<p className={s.muted} style={{ margin: "14px 0" }}>
+				Las partidas con bots solo cuentan en «Jugadores activos», «Repiten» y «Debutan».
+			</p>
 			<div className={s.grid2even}>
 				<Card title="Partidas por día">
 					{data.games_per_day.length ? (

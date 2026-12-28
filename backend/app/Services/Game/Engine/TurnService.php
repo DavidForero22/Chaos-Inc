@@ -108,7 +108,7 @@ class TurnService
                             if ($luckStreak >= 3) {
                                 $userId  = Redis::hget($pInfoKey, 'user_id');
                                 $isGuest = Redis::hget($pInfoKey, 'is_guest') === '1';
-                                if (!$isGuest && $userId && !SoloRoom::is($roomId)) {
+                                if (!$isGuest && $userId) {
                                     $newAchievements = app(AchievementService::class)
                                         ->evaluateMidGameAchievements((int) $userId, [
                                             'luck_streak' => $luckStreak,

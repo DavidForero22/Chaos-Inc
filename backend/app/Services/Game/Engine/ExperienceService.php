@@ -15,6 +15,9 @@ class ExperienceService
     const XP_ELIMINATION = 20;  // Por cada eliminación
     const XP_MVP         = 15;  // Jugador con más daño en la partida
 
+    /** Porcentaje de esa XP según cuántas personas hay en la mesa. Con tres o más se gana entera, haya bots o no */
+    private const SHARE_BY_PEOPLE = [1 => 30, 2 => 65];
+
     // -------------------------------------------------------------------------
     // Constantes de la curva de niveles
     // -------------------------------------------------------------------------
@@ -75,6 +78,11 @@ class ExperienceService
     // Cálculo y persistencia al final de partida
     // -------------------------------------------------------------------------
 
+    public static function shareFor(int $people): int
+    {
+        return self::SHARE_BY_PEOPLE[max(1, $people)] ?? 100;
+    }
+
     /**
      * Devuelve el player_id del jugador con más daño causado.
      * Si nadie hizo daño (damage_dealt = 0 en todos), no hay MVP.
@@ -103,14 +111,18 @@ class ExperienceService
 
     /**
      * Calcula, persiste y devuelve el resumen de XP de UN jugador.
+     *
+     * @param int $share Porcentaje de la XP que da esta partida (shareFor)
      */
-    public function processPlayer(array $player, ?string $mvpPlayerId): array
+    public function processPlayer(array $player, ?string $mvpPlayerId, int $share = 100): array
     {
         $isMvp   = $mvpPlayerId !== null && $player['player_id'] === $mvpPlayerId;
 
-        $xpBase  = $player['has_won'] ? self::XP_WIN : self::XP_LOSS;
-        $xpElims = $player['eliminations'] * self::XP_ELIMINATION;
-        $xpMvp   = $isMvp ? self::XP_MVP : 0;
+        // Se redondea cada concepto, para que el desglose sume justo el total
+        $part    = fn(int $xp) => (int) round($xp * $share / 100);
+        $xpBase  = $part($player['has_won'] ? self::XP_WIN : self::XP_LOSS);
+        $xpElims = $part($player['eliminations'] * self::XP_ELIMINATION);
+        $xpMvp   = $part($isMvp ? self::XP_MVP : 0);
         $xpTotal = $xpBase + $xpElims + $xpMvp;
 
         $newTotalXp = null;
@@ -124,6 +136,7 @@ class ExperienceService
             xpElims: $xpElims,
             xpMvp: $xpMvp,
             xpTotal: $xpTotal,
+            share: $share,
             newTotalXp: $newTotalXp,
         );
     }
@@ -155,6 +168,7 @@ class ExperienceService
         int   $xpElims,
         int   $xpMvp,
         int   $xpTotal,
+        int   $share,
         ?int  $newTotalXp,
     ): array {
         $level        = $newTotalXp !== null ? self::levelFromXp($newTotalXp) : null;
@@ -171,6 +185,7 @@ class ExperienceService
                 'mvp'          => $xpMvp,         // 0 si no fue MVP
             ],
             'total_earned'     => $xpTotal,
+            'share'            => $share,         // Porcentaje aplicado, según las personas de la mesa
             // null para guests — el frontend decide qué mostrar
             'account' => $newTotalXp !== null ? [
                 'total_xp'       => $newTotalXp,

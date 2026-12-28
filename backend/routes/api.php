@@ -77,6 +77,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/rooms/{id}/join', [LiveRoomController::class, 'join'])->middleware([BlockDuringMaintenance::class, SerializeRoom::class]);
             Route::post('/rooms/{id}/leave', [LiveRoomController::class, 'leave'])->middleware(SerializeRoom::class);
             Route::post('/rooms/{id}/kick', [LiveRoomController::class, 'kick'])->middleware(SerializeRoom::class);
+            Route::post('/rooms/{id}/bots', [LiveRoomController::class, 'addBot'])->middleware(SerializeRoom::class);
+            Route::delete('/rooms/{id}/bots/{bot}', [LiveRoomController::class, 'removeBot'])->middleware(SerializeRoom::class);
             Route::post('/rooms', [RoomController::class, 'store'])->middleware(BlockDuringMaintenance::class);
             Route::put('/rooms/{id}', [RoomController::class, 'update'])->middleware(SerializeRoom::class);
 

@@ -42,6 +42,7 @@ This document explains how Chaos Resources players earn experience (XP), how it 
 - The **maximum level is 50**. Beyond it XP keeps adding up but the level does not rise.
 - Only **registered users** earn XP. Guests get nothing: their end screen invites them to create an account.
 - XP is granted **only when a match ends with a result** (not on cancelled matches).
+- With [bots at the table](#experience-with-bots) you earn less: the more people, the more experience.
 
 ```mermaid
 flowchart LR
@@ -80,13 +81,30 @@ Total XP = (100 if win, 30 if loss) + 20 × eliminations + (15 if MVP)
 | Wins, 1 elimination and MVP | 100 + 20 + 15 | 135 |
 | Loses but is MVP with 1 elimination | 30 + 20 + 15 | 65 |
 
+### Experience with bots
+
+What counts is **how many people** are at the table, not how many bots (`SHARE_BY_PEOPLE`):
+
+| People | Share | Win | Loss | Elimination | MVP |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | 30% | 30 | 9 | +6 | +5 |
+| 2 | 65% | 65 | 20 | +13 | +10 |
+| 3 or more | 100% | 100 | 30 | +20 | +15 |
+
+- Each item is rounded on its own, so the breakdown adds up to the total.
+- **Guests count as people**, even though they save no XP themselves.
+- Someone who leaves mid-match still counts: the share is that of the table that started.
+- The waiting room shows the share (`xp_share`) and the final payslip repeats it when it is not 100%.
+- There is no daily limit.
+
 **Who is MVP.** `resolveMvp` picks the player with the highest `damage_dealt`; on a **tie**, more eliminations wins, then less damage received. If **nobody dealt damage**, there is no MVP.
 
 **Who gets no XP**
 
+- **Bots**.
 - **Guests** (the summary is computed but neither saved nor sent).
 - Players who **left while alive** before the end.
-- Everyone, if the match is **cancelled** or nobody is connected when it ends.
+- Everyone, if the match is **cancelled** or nobody is connected when it ends (with bots at the table it is saved anyway).
 
 ---
 
@@ -190,7 +208,7 @@ sequenceDiagram
 
     F->>X: resolveMvp(playersData)
     loop each player
-        F->>X: processPlayer(player, mvpId)
+        F->>X: processPlayer(player, mvpId, share)
         X->>X: base, eliminations and MVP
         alt registered user
             X->>DB: UPDATE users SET total_xp = total_xp + XP
@@ -221,6 +239,7 @@ sequenceDiagram
     "mvp": 15
   },
   "total_earned": 135,
+  "share": 100,
   "account": {
     "total_xp": 5600,
     "level": 10,
@@ -236,6 +255,7 @@ sequenceDiagram
 | `breakdown.eliminations` | Number of eliminations and the XP they give. |
 | `breakdown.mvp` | 15 if MVP, otherwise 0. |
 | `total_earned` | Sum of the above. |
+| `share` | Percentage applied, based on the people at the table. The amounts already include it. |
 | `account` | Account state **after** adding. `null` for guests. |
 | `account.xp_current` | XP accumulated in the current level. |
 | `account.xp_needed` | Total cost of the current level (to draw the bar). |
@@ -267,7 +287,8 @@ The level methods are **static** so they can be used anywhere (resources, other 
 | `static levelFromXp(int $totalXp): int` | Level for a total XP (max 50). |
 | `static totalXpForLevel(int $level): int` | Accumulated XP needed to **be** at that level. |
 | `resolveMvp(array $playersData): ?string` | ID of the top damage dealer, or `null`. |
-| `processPlayer(array $player, ?string $mvpPlayerId): array` | Computes a player's XP, saves it unless guest, and returns the summary. |
+| `static shareFor(int $people): int` | XP percentage with that many people at the table. |
+| `processPlayer(array $player, ?string $mvpPlayerId, int $share = 100): array` | Computes a player's XP, saves it unless guest, and returns the summary. |
 
 ```php
 use App\Services\Game\Engine\ExperienceService;
@@ -284,6 +305,8 @@ The frontend keeps a **TypeScript copy** of the formula in [`utils/experience.ts
 ### 7.1 Changing how much XP is granted
 
 Edit the constants in [`ExperienceService`](../backend/app/Services/Game/Engine/ExperienceService.php) (`XP_WIN`, `XP_LOSS`, `XP_ELIMINATION`, `XP_MVP`). Only **future** matches are affected. The frontend needs no changes: the breakdown comes from the server.
+
+The share with bots is in `SHARE_BY_PEOPLE`. If you change the single-person one, also change `SOLO_XP_SHARE` in [`utils/experience.ts`](../frontend/src/utils/experience.ts), which is what the "Jugar contra bots" window announces.
 
 ### 7.2 Changing the curve or the maximum level
 

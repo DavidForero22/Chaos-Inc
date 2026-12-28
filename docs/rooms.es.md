@@ -115,6 +115,8 @@ Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-action
 | `POST /rooms/{id}/join` | Autenticado | Entra a la sala (o se reconecta). Devuelve `game_token`. |
 | `POST /rooms/{id}/leave` | Autenticado | Sale de la sala. |
 | `POST /rooms/{id}/kick` | Líder | Expulsa a un jugador. |
+| `POST /rooms/{id}/bots` | Líder | Sienta un [bot](#bots-en-una-sala-normal) antes de empezar. |
+| `DELETE /rooms/{id}/bots/{bot}` | Líder | Quita ese bot. |
 | `POST /rooms/{id}/report-disconnect` | Autenticado | Un cliente avisa de que otro jugador se ha desconectado. |
 | `POST /solo` | Autenticado (también invitados) | Empieza una [partida contra bots](#12-partidas-contra-bots). |
 | `POST /rooms/{id}/pace` | `game_token` | Contra bots: que empiecen, que aceleren o que terminen. |
@@ -223,7 +225,7 @@ Validaciones, en orden (cada una lanza una `RoomException`/`GameException` que e
 | La partida ya empezó (jugador nuevo) | `GAME_ALREADY_STARTED` | 403 |
 | Sala privada sin contraseña | `PASSWORD_REQUIRED` | 403 |
 | Contraseña incorrecta | `INCORRECT_PASSWORD` | 403 |
-| Sala llena | `ROOM_FULL` | 409 |
+| Sala llena de personas (un bot [cede su sitio](#bots-en-una-sala-normal)) | `ROOM_FULL` | 409 |
 
 La respuesta es `"Joined."` para un jugador nuevo o `"Reconnected."` si ya pertenecía a la sala. **Unirse es idempotente**: llamar de nuevo a `join` siendo ya miembro solo renueva el token (o inicia la reconexión si hay partida).
 
@@ -305,7 +307,7 @@ El *job* ejecuta `leaveRoom`: el jugador sale de la sala como se describe en [4.
 
 `DisconnectionService::processInGameDisconnection` marca al jugador `is_online = 0` y guarda `disconnected_at`. Después:
 
-1. **Nadie vivo y conectado** → la sala se destruye al instante.
+1. **Nadie vivo y conectado, o solo bots** → la sala se destruye al instante. Si había alguien con cuenta ya eliminado, los bots terminan antes la partida para guardar su resultado.
 2. **La partida ya terminó** → no se hace nada más.
 3. **Era un jugador ya eliminado** → solo se avisa en el registro.
 4. **Era el Jefe** → ver [5.4](#54-herencia-del-cargo-de-jefe).
@@ -531,11 +533,11 @@ Para que una victoria por abandono **cuente**, la partida debe haber llegado al 
 
 ### 7.3 Finalización (`GameFinalizationService::finalize`)
 
-1. Si **no queda nadie conectado** al canal, no se guarda nada y la sala se limpia ya.
+1. Si **no queda nadie conectado** al canal, no se guarda nada y la sala se limpia ya. Con bots en la mesa no se comprueba.
 2. Se calcula, para cada jugador **que no abandonó** (los desconectados vivos se ignoran), su resultado y sus estadísticas. Los ganadores son: Jefe → {Jefe, Secretario}; Sindicato → {Sindicalistas}; Becaria → {Becaria}.
 3. Se elige el **MVP** (quien más daño causó) y se evalúan los **logros** de fin de partida.
 4. Se guarda el resultado en MySQL (`games`, `game_user` y `game_card_usage`) en una transacción, **siempre**, aunque todos fueran invitados.
-5. Para usuarios registrados: se suma la **experiencia** (victoria 100, derrota 30, +20 por eliminación, +15 de MVP), se guardan las **cartas descubiertas** y se envía `GameFinalized` por su canal privado con el desglose de XP. Los invitados no acumulan progreso.
+5. Para usuarios registrados: se suma la **experiencia** (victoria 100, derrota 30, +20 por eliminación, +15 de MVP; [menos con bots](levels.es.md#experiencia-con-bots)), se guardan las **cartas descubiertas** y se envía `GameFinalized` por su canal privado con el desglose de XP. Los invitados no acumulan progreso.
 6. Se emite un último `RoomStateUpdated` con los logros desbloqueados y se programa `CleanupRoomJob` a los 10 s.
 
 Una partida **cancelada** (`cancelAndCleanup`) se guarda con `winner_role = canceled`, marca `game_over` en Redis y se limpia a los 10 s.
@@ -589,7 +591,7 @@ Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas
 | --- | --- | --- |
 | `active_rooms` | set | IDs de las salas existentes. |
 | `player:{pid}:room` | string | Sala actual del jugador. |
-| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`. |
+| `room:{id}:info` | hash | `name`, `owner_id`, `owner_name`, `is_private`, `password` (*hash*), `max_players`, `turn_timeout`, `is_debug`, `is_solo`, `has_bots`. |
 | `room:{id}:state` | hash | `status`, `game_over`, `winner_role`, `round_number`, `current_turn_player_id`, `current_turn_id`, `turn_expires_at`, `turn_paused_time_left`, `cleanup_token`, `last_blow` (el último despido) y `final_blow` (el que cerró la partida; llega en `game.final_blow` y da paso a las viñetas del final). |
 | `room:{id}:players` | set | IDs de los jugadores. |
 | `room:{id}:token:{uuid}` | string | `game_token` → `pid`. |
@@ -674,12 +676,13 @@ Una persona, con cuenta o como invitada, contra 4 o 5 bots. `POST /solo` con `{ 
 | Pieza | Archivo |
 | --- | --- |
 | Empezar y acelerar | [`SoloGameService`](../backend/app/Services/Game/Bots/SoloGameService.php) |
+| Sentar y quitar bots | [`BotSeats`](../backend/app/Services/Game/Bots/BotSeats.php) |
 | Cuándo juega cada bot | [`BotDirector`](../backend/app/Services/Game/Bots/BotDirector.php) y [`BotMoveJob`](../backend/app/Jobs/BotMoveJob.php) |
 | Qué decide | [`BotBrain`](../backend/app/Services/Game/Bots/BotBrain.php) |
 | Lo que recuerda la mesa | [`BotMemory`](../backend/app/Services/Game/Bots/BotMemory.php) |
 | Nombres, caracteres y ritmo | [`config/game/bots.php`](../backend/config/game/bots.php) |
 
-**Marcas de la sala.** `is_solo` (en `room:{id}:info`) aplica las reglas de esta sección; `has_bots` hace que se muevan los bots. Van separadas para poder sentar bots en una sala normal más adelante. Cada bot es un jugador con identificador negativo (`-1`, `-2`…), `is_bot` y un carácter (`temper`), sin fila en MySQL.
+**Marcas de la sala.** `is_solo` (en `room:{id}:info`) aplica las reglas de esta sección; `has_bots` hace que se muevan los bots. Van separadas porque una sala normal también puede [llevar bots](#bots-en-una-sala-normal). Cada bot es un jugador con identificador negativo (`-1`, `-2`…), `is_bot` y un carácter (`temper`), sin fila en MySQL.
 
 **Aspecto.** Llevan un personaje al azar hecho de chapa: `CharacterLook::steel()` cambia el color de piel por un acero que nadie puede elegir ni guardar, y con él [`robot.ts`](../frontend/src/components/character/robot.ts) dibuja el rostro y el cuerpo de metal.
 
@@ -693,5 +696,20 @@ Una persona, con cuenta o como invitada, contra 4 o 5 bots. `POST /solo` con `{ 
 - El turno de la persona **no tiene límite** (`turn_expires_at` = 0). Las ventanas de reacción siguen siendo de 18 s.
 - Los bots esperan a que se cierre la hoja del rol (`pace: "begin"`) o, si no llega, 45 s.
 - Con la persona eliminada, `pace: "fast"` acelera y `pace: "end"` juega el resto en el servidor sin emitir cada jugada (hasta 8 s; si no basta, sigue deprisa). Antes de caer, la respuesta es `422`.
-- Si la persona se va, la sala se borra. Recargar la página no cuenta como irse.
-- Al terminar solo se guardan las cartas descubiertas: ni partida, ni experiencia, ni logros.
+- Si la persona se va estando en pie, la sala se borra. Si ya estaba eliminada, los bots terminan la partida y su resultado se guarda. Recargar la página no cuenta como irse.
+
+### Bots en una sala normal
+
+Quien lidera la sala puede llenar los sitios libres con bots mientras espera (`POST /rooms/{id}/bots`) y quitarlos (`DELETE /rooms/{id}/bots/{bot}`). Errores: `NOT_LEADER` 403, `GAME_ALREADY_STARTED` 409, `ROOM_FULL` 409 y `NOT_IN_ROOM` 404.
+
+- **Las personas van primero.** Si alguien entra en una sala llena, el último bot le cede el sitio. Si se llama igual que un bot, el bot cambia de nombre.
+- Un bot nunca lidera. Si solo quedan bots, la sala se cierra.
+- Valen las reglas de siempre: turnos con reloj, sala visible en la lista y bots que cuentan para el mínimo de 3.
+- La partida no espera a nadie: antes de su primera jugada, los bots dejan 12 s (`role_wait`) para mirar el rol.
+- Si no queda ninguna persona en pie, los bots aceleran solos.
+
+### Qué se guarda
+
+La partida se guarda como cualquier otra, con logros y con la experiencia [según las personas](levels.es.md#experiencia-con-bots). `games.bots` dice cuántos bots había y `game_user.is_bot`, quiénes eran.
+
+En administración, las partidas con bots van aparte para no torcer los datos: no entran en victorias, duración, horas punta ni uso de cartas. Sí cuentan para saber cuánta gente juega y vuelve.

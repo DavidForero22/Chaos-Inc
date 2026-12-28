@@ -50,6 +50,8 @@ interface RoomState {
 	leaveRoom: () => Promise<void>;
 	startGame: () => Promise<void>;
 	kickPlayer: (playerIdToKick: string) => Promise<void>;
+	addBot: () => Promise<void>;
+	removeBot: (botId: string) => Promise<void>;
 }
 
 export const useRoomStore = create<RoomState>((set, get) => ({
@@ -256,6 +258,20 @@ export const useRoomStore = create<RoomState>((set, get) => ({
 		await api.post(`/rooms/${encodeURIComponent(roomId)}/kick`, {
 			player_to_kick_id: playerIdToKick,
 		});
+	},
+
+	addBot: async () => {
+		const roomId = get().roomId;
+		if (!roomId) return;
+		await api.post(`/rooms/${encodeURIComponent(roomId)}/bots`, {}, { hideLoader: true } as any);
+		await get().fetchRoomData();
+	},
+
+	removeBot: async (botId) => {
+		const roomId = get().roomId;
+		if (!roomId) return;
+		await api.delete(`/rooms/${encodeURIComponent(roomId)}/bots/${encodeURIComponent(botId)}`, { hideLoader: true } as any);
+		await get().fetchRoomData();
 	},
 
 	setWasKicked: (value: boolean) => set({ wasKicked: value }),

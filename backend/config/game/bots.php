@@ -24,10 +24,13 @@ return [
     // Franqueza en las rondas 1, 2 y 3. Desde la cuarta juegan sin disimular
     'bluff' => [0.1, 0.2, 0.45],
 
-    // Segundos entre jugadas; con la persona ya eliminada, a cámara rápida
+    // Segundos entre jugadas; con las personas ya eliminadas, a cámara rápida
     'pace'      => 2,
     'fast_pace' => 1,
 
     // Si la persona no cierra la hoja de su rol, la partida arranca sola pasado este tiempo
     'start_wait' => 45,
+
+    // En una sala con más gente la partida no espera a nadie: este es el margen para mirar el rol
+    'role_wait' => 12,
 ];

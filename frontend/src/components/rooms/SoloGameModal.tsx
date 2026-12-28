@@ -9,6 +9,7 @@ import { useRoomStore } from "../../store/room/useRoomStore.ts";
 import ModalLayout from "../ui/Modals/ModalLayout.tsx";
 import layout from "../ui/Modals/ModalLayout.module.css";
 import styles from "./SoloGameModal.module.css";
+import { SOLO_XP_SHARE } from "../../utils/experience.ts";
 import { t } from "../../i18n/index.ts";
 
 const TABLE_SIZES = [5, 6];
@@ -61,7 +62,7 @@ export default function SoloGameModal({ onClose }: { onClose: () => void }) {
 			<ul className={styles.rules}>
 				<li>{t("rooms:soloGameModal.tuRolSaleAlAzar")}</li>
 				<li>{t("rooms:soloGameModal.sinLimiteDeTiempo")}</li>
-				<li>{t("rooms:soloGameModal.noDaExperiencia")}</li>
+				<li>{t("rooms:soloGameModal.experienciaEnSolitario", { share: SOLO_XP_SHARE })}</li>
 			</ul>
 
 			{error && (

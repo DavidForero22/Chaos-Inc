@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaCrown, FaPen, FaCog, FaDoorOpen, FaEllipsisH } from "react-icons/fa";
+import { FaCrown, FaPen, FaCog, FaDoorOpen, FaEllipsisH, FaPlus, FaTimes } from "react-icons/fa";
 import type { RoomData } from "../../types/api";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
@@ -44,7 +44,7 @@ function useSeats(players: Player[]) {
 
 export default function WaitingRoom({ room }: { room: RoomData }) {
 	const myId = String(useAuthStore((state) => state.id));
-	const { startGame, kickPlayer, leaveRoom } = useRoomStore.getState();
+	const { startGame, kickPlayer, leaveRoom, addBot, removeBot } = useRoomStore.getState();
 	const { startLoading, stopLoading } = useLoadingStore.getState();
 	const navigate = useNavigate();
 
@@ -52,12 +52,15 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const [notice, setNotice] = useState<Notice | null>(null);
 	const [copied, setCopied] = useState(false);
 	const [showSettings, setShowSettings] = useState(false);
+	const [isSeating, setIsSeating] = useState(false);
 	const noticeRef = useRef<HTMLDivElement>(null);
 
 	const ownerId = String(room.owner_id);
 	const isOwner = ownerId === myId;
 	const freeSeats = Math.max(0, room.max_players - seats.length);
 	const missing = Math.max(0, MIN_PLAYERS - seats.length);
+	const people = seats.filter(({ player }) => !player.is_bot).length;
+	const hasBots = people < seats.length;
 
 	useEffect(() => {
 		if (notice) noticeRef.current?.scrollIntoView({ block: "nearest" });
@@ -92,6 +95,20 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		}
 	};
 
+	/** Sentar o quitar un bot es un momento: sin pantalla de carga */
+	const seat = async (action: () => Promise<void>, fallback: string) => {
+		if (isSeating) return;
+		setNotice(null);
+		setIsSeating(true);
+		try {
+			await action();
+		} catch (error) {
+			setNotice({ text: errorText(error, fallback) });
+		} finally {
+			setIsSeating(false);
+		}
+	};
+
 	const link = `${window.location.origin}/rooms/${room.room_id}`;
 
 	const copyLink = async () => {
@@ -120,7 +137,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		if (!isOwner) return leave();
 		setNotice({
 			text:
-				seats.length === 1
+				people === 1
 					? t("rooms:waitingRoom.soloQuedasTuSiSalesLa")
 					: t("rooms:waitingRoom.siSalesOtroJugadorAlAzar"),
 			action: { label: t("rooms:waitingRoom.salir"), run: leave },
@@ -143,7 +160,8 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 
 	const renderSeat = ({ player, justArrived }: { player: Player; justArrived: boolean }) => {
 		const isMe = String(player.id) === myId;
-		const canKick = isOwner && !isMe;
+		const canKick = isOwner && !isMe && !player.is_bot;
+		const canUnseat = isOwner && player.is_bot;
 		const content: ReactNode = (
 			<>
 				<Character
@@ -158,6 +176,8 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 							{String(player.id) === ownerId ? (
 								<>
 									<FaCrown aria-hidden="true" />{" "}{t("rooms:waitingRoom.lider")}</>
+							) : player.is_bot ? (
+								t("rooms:waitingRoom.bot")
 							) : (
 								t("rooms:waitingRoom.nivel", { level: player.level || 1 })
 							)}
@@ -165,6 +185,10 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 						{isMe && (
 							<span className={styles.edit}>
 								<FaPen size={11} aria-hidden="true" />{" "}{t("rooms:waitingRoom.editar")}</span>
+						)}
+						{canUnseat && (
+							<span className={styles.edit}>
+								<FaTimes size={12} aria-hidden="true" />{" "}{t("rooms:waitingRoom.quitar")}</span>
 						)}
 						{canKick && (
 							<span className={styles.more}>
@@ -182,6 +206,15 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					<EditCharacterButton label={t("rooms:waitingRoom.editarTuPersonaje")} className={styles.seat}>
 						{content}
 					</EditCharacterButton>
+				) : canUnseat ? (
+					<button
+						type="button"
+						className={styles.seat}
+						aria-label={t("rooms:waitingRoom.quitarBot", { name: player.name })}
+						onClick={() => seat(() => removeBot(String(player.id)), t("rooms:waitingRoom.noHemosPodidoQuitarBot"))}
+					>
+						{content}
+					</button>
 				) : canKick ? (
 					<button
 						type="button"
@@ -200,12 +233,29 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 
 	const status =
 		missing > 0
-			? t("rooms:waitingRoom.faltan", { count: missing })
+			? t(isOwner ? "rooms:waitingRoom.faltanLider" : "rooms:waitingRoom.faltan", { count: missing })
 			: !isOwner
 				? t("rooms:waitingRoom.empiezaCuandoQuiera", { owner_name: room.owner_name })
 				: freeSeats === 0
 					? t("rooms:waitingRoom.estaisTodos")
 					: t("rooms:waitingRoom.podeisEmpezar", { count: freeSeats });
+
+	const emptySeat = (
+		<>
+			<svg className={styles.chair} viewBox="0 0 100 100" aria-hidden="true">
+				<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
+			</svg>
+			<span className={styles.table}>
+				<span className={`${styles.card} ${styles.free}`}>
+					{t("rooms:waitingRoom.libre")}
+					{isOwner && (
+						<span className={styles.edit}>
+							<FaPlus size={11} aria-hidden="true" />{" "}{t("rooms:waitingRoom.bot")}</span>
+					)}
+				</span>
+			</span>
+		</>
+	);
 
 	const canStart = isOwner && missing === 0;
 
@@ -262,14 +312,18 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 					{seats.map(renderSeat)}
 					{Array.from({ length: freeSeats }, (_, i) => (
 						<li key={`free-${i}`}>
-							<div className={styles.seat}>
-								<svg className={styles.chair} viewBox="0 0 100 100" aria-hidden="true">
-									<path d="M20 100V34Q20 16 38 16H62Q80 16 80 34V100M20 62H80" />
-								</svg>
-								<span className={styles.table}>
-									<span className={`${styles.card} ${styles.free}`}>{t("rooms:waitingRoom.libre")}</span>
-								</span>
-							</div>
+							{isOwner ? (
+								<button
+									type="button"
+									className={styles.seat}
+									aria-label={t("rooms:waitingRoom.sentarBot")}
+									onClick={() => seat(addBot, t("rooms:waitingRoom.noHemosPodidoSentarBot"))}
+								>
+									{emptySeat}
+								</button>
+							) : (
+								<div className={styles.seat}>{emptySeat}</div>
+							)}
 						</li>
 					))}
 				</ul>
@@ -300,6 +354,11 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 						<FaDoorOpen aria-hidden="true" />{" "}{t("rooms:waitingRoom.salir")}</button>
 					<p id="waiting-status" className={styles.status} role="status">
 						{status}
+						{hasBots && room.xp_share < 100 && (
+							<span className={styles.share}>
+								{t("rooms:waitingRoom.experienciaSegunPersonas", { count: people, share: room.xp_share })}
+							</span>
+						)}
 					</p>
 					{isOwner && (
 						<button

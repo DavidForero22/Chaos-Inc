@@ -6,7 +6,8 @@ use App\Events\RoomStateUpdated;
 use App\Exceptions\GameException;
 use App\Jobs\AutoEndTurnJob;
 use App\Jobs\BotMoveJob;
-use App\Models\User;
+use App\Models\Game;
+use App\Services\Admin\AnalyticsService;
 use App\Services\Admin\RoomService;
 use App\Services\Game\Bots\BotDirector;
 use App\Services\Game\Bots\BotMemory;
@@ -16,41 +17,15 @@ use App\Services\Game\LiveGameService;
 use App\Services\Game\Status\DisconnectionService;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CharacterLook;
-use Database\Seeders\CardSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
+use Tests\Support\BotTestCase;
 use Tests\Support\FakeRedis;
-use Tests\TestCase;
 
-/** Partidas contra bots, con el motor de verdad y Redis en memoria */
-class SoloGameTest extends TestCase
+/** Una persona contra bots, con el motor de verdad y Redis en memoria */
+class SoloGameTest extends BotTestCase
 {
-    private User $user;
-    private string $me;
-
-    /** Sin las tablas de partidas ni de logros: si algo intentara guardar el resultado, fallaría */
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Redis::swap(new FakeRedis());
-        Queue::fake();
-
-        foreach ([
-            '0001_01_01_000000_create_users_table',
-            '2026_05_07_014750_create_cards_table',
-            '2026_05_22_225709_user_discovered_cards',
-            '2026_12_23_100000_add_look_to_users_table',
-        ] as $file) {
-            $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
-        }
-        $this->seed(CardSeeder::class);
-
-        $this->user = User::create(['username' => 'Chelo', 'email' => 'chelo@correo.test', 'password' => 'secreta123', 'is_guest' => false]);
-        $this->me   = (string) $this->user->id;
-    }
-
     public function test_se_sientan_bots_con_nombre_personaje_y_caracter(): void
     {
         $id   = $this->startGame(6);
@@ -160,7 +135,7 @@ class SoloGameTest extends TestCase
         $this->assertSame([], array_diff($roles, ['boss', 'hidden']));
     }
 
-    public function test_varias_partidas_llegan_al_final_y_solo_guardan_las_cartas_descubiertas(): void
+    public function test_varias_partidas_llegan_al_final_y_se_guardan_como_partidas_con_bots(): void
     {
         foreach ([5, 6, 5, 6] as $players) {
             Redis::swap(new FakeRedis());
@@ -175,6 +150,37 @@ class SoloGameTest extends TestCase
         }
 
         $this->assertGreaterThan(0, DB::table('user_discovered_cards')->where('user_id', $this->user->id)->count());
+        $this->assertSame([4, 5, 4, 5], DB::table('games')->orderBy('id')->pluck('bots')->map(fn($n) => (int) $n)->all());
+        $this->assertSame(4, DB::table('game_user')->where('user_id', $this->user->id)->where('is_bot', false)->count());
+        $this->assertSame(18, DB::table('game_user')->whereNull('user_id')->where('is_bot', true)->count());
+        $this->assertGreaterThanOrEqual(4 * 9, $this->user->fresh()->total_xp);
+    }
+
+    public function test_da_el_30_por_ciento_de_la_experiencia_y_todos_los_logros(): void
+    {
+        $id = $this->startGame();
+        $this->giveRole($id, $this->me, 'boss');
+        Redis::hmset("room:{$id}:player:{$this->me}:stats", ['eliminations' => 2, 'damage_dealt' => 9]);
+
+        app(GameFinalizationService::class)->finalizeVictory($id, 'boss');
+
+        // 30 por ganar, 12 por dos eliminaciones y 5 (4,5) por ser quien más daño hace
+        $this->assertSame(47, $this->user->fresh()->total_xp);
+        $this->assertDatabaseHas('achievement_user', ['user_id' => $this->user->id, 'achievement_id' => 'ach_win_boss']);
+    }
+
+    public function test_no_cuentan_en_las_estadisticas_del_panel(): void
+    {
+        $id = $this->startGame();
+        app(GameFinalizationService::class)->finalizeVictory($id, 'union');
+        Game::create(['winner_role' => 'boss', 'total_rounds' => 5, 'total_eliminations' => 2, 'duration_seconds' => 700]);
+
+        $stats = app(AnalyticsService::class)->getDashboardData(0);
+        $this->assertSame([100.0, 0.0], [$stats['win_rate']['boss'], $stats['win_rate']['union']]);
+        $this->assertSame(1, $stats['duration']['count']);
+        $this->assertSame(0, array_sum(array_column($stats['players_per_game'], 'games')));
+        // Pero la persona sí ha jugado
+        $this->assertSame(1, $stats['retention']['activePlayers']);
     }
 
     public function test_se_puede_empezar_otra_nada_mas_terminar(): void
@@ -187,14 +193,16 @@ class SoloGameTest extends TestCase
         $this->assertSame($second, Redis::get("player:{$this->me}:room"));
     }
 
-    public function test_un_invitado_no_guarda_nada(): void
+    public function test_un_invitado_no_guarda_progreso(): void
     {
         $this->user->forceFill(['is_guest' => true])->save();
         $id = $this->startGame();
         Redis::sadd("room:{$id}:player:{$this->me}:new_cards", 1);
 
-        app(GameFinalizationService::class)->finalize($id);
+        app(GameFinalizationService::class)->finalizeVictory($id, 'boss');
         $this->assertSame(0, DB::table('user_discovered_cards')->count());
+        $this->assertSame(0, DB::table('achievement_user')->count());
+        $this->assertSame(0, $this->user->fresh()->total_xp);
     }
 
     public function test_solo_se_acelera_al_quedar_eliminado(): void
@@ -207,7 +215,7 @@ class SoloGameTest extends TestCase
         } catch (GameException) {
         }
 
-        $this->eliminate($id);
+        $this->eliminate($id, $this->me);
         Queue::fake();
         app(SoloGameService::class)->hurry($id, $this->me, toTheEnd: false);
         Queue::assertPushed(BotMoveJob::class, fn($job) => $job->delay === config('game.bots.fast_pace'));
@@ -216,7 +224,7 @@ class SoloGameTest extends TestCase
     public function test_saltar_al_resultado_termina_la_partida(): void
     {
         $id = $this->startGame();
-        $this->eliminate($id);
+        $this->eliminate($id, $this->me);
         $this->giveTurnTo($id, '-1');
 
         app(SoloGameService::class)->hurry($id, $this->me, toTheEnd: true);
@@ -225,13 +233,27 @@ class SoloGameTest extends TestCase
         $this->assertTrue(Redis::hget("room:{$id}:state", 'game_over') === '1' || !$this->isDead($id));
     }
 
-    public function test_si_la_persona_se_va_la_sala_desaparece(): void
+    public function test_si_la_persona_abandona_en_pie_la_sala_desaparece_sin_guardarse(): void
     {
         $id = $this->startGame();
         app(DisconnectionService::class)->processInGameDisconnection($id, (int) $this->me);
 
         $this->assertSame(0, Redis::exists("room:{$id}:state"));
         $this->assertNull(Redis::get("player:{$this->me}:room"));
+        $this->assertSame(0, DB::table('games')->count());
+    }
+
+    public function test_si_se_va_ya_eliminada_los_bots_terminan_y_se_guarda_su_resultado(): void
+    {
+        $id = $this->startGame();
+        $this->eliminate($id, $this->me);
+        $this->giveTurnTo($id, '-1');
+
+        app(DisconnectionService::class)->processInGameDisconnection($id, (int) $this->me);
+
+        $this->assertSame('1', Redis::hget("room:{$id}:state", 'game_over'));
+        $this->assertDatabaseHas('game_user', ['user_id' => $this->user->id, 'is_dead' => 1]);
+        $this->assertGreaterThanOrEqual(9, $this->user->fresh()->total_xp);
     }
 
     public function test_cerrar_una_sala_no_saca_de_la_siguiente(): void
@@ -245,9 +267,6 @@ class SoloGameTest extends TestCase
 
     public function test_por_la_web(): void
     {
-        foreach (['2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_22_100300_create_announcements_and_settings_tables', '2026_12_24_140000_add_session_version_to_users_table'] as $file) {
-            $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
-        }
         $this->user->forceFill(['is_guest' => true])->save();
         $this->actingAs($this->user, 'sanctum');
 
@@ -269,25 +288,6 @@ class SoloGameTest extends TestCase
     private function table(string $id): array
     {
         return app(LiveGameService::class)->getPlayerData($id, $this->me)['game']->resolve();
-    }
-
-    private function giveTurnTo(string $id, string $player): void
-    {
-        Redis::hset("room:{$id}:state", 'current_turn_player_id', $player);
-        app(TurnService::class)->startClock($id, $player, 60);
-    }
-
-    private function eliminate(string $id): void
-    {
-        // Con un rol que no acaba la partida al caer
-        $role  = Redis::hget("room:{$id}:player:{$this->me}:info", 'role');
-        foreach (['-1', '-2', '-3', '-4'] as $bot) {
-            if ($role !== 'secretary' && Redis::hget("room:{$id}:player:{$bot}:info", 'role') === 'secretary') {
-                Redis::hset("room:{$id}:player:{$bot}:info", 'role', $role);
-                Redis::hset("room:{$id}:player:{$this->me}:info", 'role', 'secretary');
-            }
-        }
-        Redis::hmset("room:{$id}:player:{$this->me}:info", ['is_dead' => 1, 'stress' => 4]);
     }
 
     private function isDead(string $id): bool

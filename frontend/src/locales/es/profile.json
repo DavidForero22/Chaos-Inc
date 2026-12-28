@@ -79,7 +79,8 @@
 	"playerRow": {
 		"tu": " (TÚ)",
 		"tu2": "(TÚ)",
-		"invitado": "(INVITADO)"
+		"invitado": "(INVITADO)",
+		"bot": "(BOT)"
 	},
 	"accountPanel": {
 		"google_label": "Google",

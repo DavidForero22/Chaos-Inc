@@ -39,7 +39,7 @@ class BotDirector
     /** Oye los avisos de todas las mesas; en las que no tienen bots no hace nada */
     public function onTableChanged(RoomStateUpdated $event): void
     {
-        if (!SoloRoom::hasBots($event->roomId)) {
+        if (!SoloRoom::hasBots($event->roomId) || Redis::hget("room:{$event->roomId}:state", 'status') !== 'in_game') {
             return;
         }
 
@@ -205,9 +205,31 @@ class BotDirector
 
     private function pace(string $roomId): int
     {
-        $isFast = Redis::hget("room:{$roomId}:state", 'bots_fast') === '1';
+        if (Redis::hget("room:{$roomId}:state", 'bots_fast') === '1') {
+            return config('game.bots.fast_pace');
+        }
 
-        return config($isFast ? 'game.bots.fast_pace' : 'game.bots.pace');
+        if (SoloRoom::is($roomId)) {
+            return config('game.bots.pace');
+        }
+
+        // En una sala normal nadie avisa de que ha visto su rol: se deja un margen para mirarlo
+        $dealtFor = now('UTC')->timestamp - (int) Redis::hget("room:{$roomId}:state", 'started_at');
+        $pace     = config($this->isAnyPersonStanding($roomId) ? 'game.bots.pace' : 'game.bots.fast_pace');
+
+        return max($pace, config('game.bots.role_wait') - $dealtFor);
+    }
+
+    /** Si queda alguna persona en juego. Cuando solo miran, los bots van a cámara rápida */
+    private function isAnyPersonStanding(string $roomId): bool
+    {
+        foreach (Redis::smembers("room:{$roomId}:players") as $id) {
+            if (!SoloRoom::isBotId($id) && Redis::hget("room:{$roomId}:player:{$id}:info", 'is_dead') !== '1') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function lookKey(string $roomId): string

@@ -23,7 +23,7 @@ interface PayslipProps {
 }
 
 export function Payslip({ summary, hasWon, look, counted = summary.total_earned, isTaped, ref }: PayslipProps) {
-	const { breakdown, total_earned, account } = summary;
+	const { breakdown, total_earned, share, account } = summary;
 	const before = account ? getLevelProgress(account.total_xp - total_earned) : null;
 	const now = account ? getLevelProgress(account.total_xp - total_earned + counted) : null;
 	const hasLevelledUp = !!before && !!now && now.level > before.level;
@@ -64,6 +64,8 @@ export function Payslip({ summary, hasWon, look, counted = summary.total_earned,
 						</p>
 					)}
 				</div>
+
+				{share < 100 && <p className={styles.missing} data-line>{t("game:xPSummaryCard.pocasPersonas", { share })}</p>}
 
 				{now && (
 					<>

@@ -58,6 +58,7 @@ The backend **does not know the texts or images**; the frontend **does not know 
 - **End-of-match** achievements are only evaluated for **winners** (inside `if ($player['has_won'])`), unless placed outside that block.
 - Match achievements are **not retroactive**. The [progress](#achievements-outside-a-match) ones are: anyone who already qualifies receives them on their next visit.
 - **Cancelled** matches evaluate nothing.
+- **They can be earned with bots too**, even playing alone. *¿Tú También, Bruto?* still needs a real friend.
 - Some are earned [outside a match](#achievements-outside-a-match).
 
 ---

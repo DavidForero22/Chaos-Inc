@@ -9,7 +9,6 @@ use App\Services\Admin\RoomService;
 use App\Services\Game\LiveGameService;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CastHelper;
-use App\Support\CharacterLook;
 use App\Support\SoloRoom;
 use Illuminate\Support\Facades\Redis;
 
@@ -20,6 +19,7 @@ class SoloGameService
         private readonly RoomService $rooms,
         private readonly LiveGameService $liveGame,
         private readonly BotDirector $director,
+        private readonly BotSeats $seats,
         private readonly GameFinalizationService $finalization,
     ) {}
 
@@ -41,7 +41,9 @@ class SoloGameService
         ], (string) $user->id, $user->username);
 
         $roomId = $room['room_id'];
-        $this->seatBots($roomId, $players - 1, $user->username);
+        for ($i = 1; $i < $players; $i++) {
+            $this->seats->add($roomId);
+        }
 
         // Ocupa el sitio del primer vistazo: los bots esperan a que la persona haya visto su rol
         $this->director->scheduleLook($roomId, config('game.bots.start_wait'));
@@ -75,33 +77,5 @@ class SoloGameService
 
         // Si no ha dado tiempo a terminar, siguen a cámara rápida
         $this->director->scheduleLook($roomId, config('game.bots.fast_pace'));
-    }
-
-    /**
-     * Los bots llevan números negativos: el motor trabaja con números y así no coinciden con ninguna cuenta.
-     */
-    private function seatBots(string $roomId, int $count, string $avoidedName): void
-    {
-        $tempers = array_keys(config('game.bots.tempers'));
-        shuffle($tempers);
-        $names = array_map(
-            fn(array $list) => collect($list)->reject(fn($name) => mb_strtolower($name) === mb_strtolower($avoidedName))->shuffle()->all(),
-            config('game.bots.names')
-        );
-
-        for ($i = 1; $i <= $count; $i++) {
-            $look = CharacterLook::steel(CharacterLook::forId(random_int(1, PHP_INT_MAX >> 32)));
-
-            Redis::hmset("room:{$roomId}:player:-{$i}:info", [
-                'username' => array_pop($names[$look['gender']]),
-                'user_id'  => '',
-                'look'     => json_encode($look),
-                'is_bot'   => 1,
-                'temper'   => $tempers[$i % count($tempers)],
-            ]);
-            Redis::sadd("room:{$roomId}:players", "-{$i}");
-        }
-
-        Redis::hset("room:{$roomId}:info", 'has_bots', 1);
     }
 }

@@ -37,31 +37,9 @@ class GameFinalizationService
             return;
         }
 
-        // Contra bots no se guarda la partida ni da experiencia o logros: solo cuentan las cartas descubiertas
-        if (SoloRoom::is($roomId)) {
-            foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
-                $this->saveDiscoveries($roomId, $playerId);
-            }
-            $this->scheduleCleanup($roomId);
-
-            return;
-        }
-
-        // Comprobar que realmente queden jugadores en el canal
-        $pusher = Broadcast::driver()->getPusher();
-        $channelName = "presence-room.{$roomId}";
-        $activeConnectionsCount = 0;
-
-        try {
-            $response = $pusher->get_users_info($channelName);
-            $activeConnectionsCount = count($response->users ?? []);
-        } catch (\Exception $e) {
-            // Si Reverb falla, se puede asumirr que no habian jugadores
-            $activeConnectionsCount = 0;
-        }
-
-        // Si no hay jugadores conectados, borrar la sala al instante y no guardar datos
-        if ($activeConnectionsCount === 0) {
+        // Si no hay jugadores conectados, borrar la sala al instante y no guardar datos. Con bots se guarda
+        // igual: la partida puede acabar cuando las personas ya se han ido eliminadas (DisconnectionService)
+        if (!SoloRoom::hasBots($roomId) && !$this->isAnyoneConnected($roomId)) {
             $cleanupToken = uniqid('cleanup_', true);
             Redis::hset($roomStateKey, 'cleanup_token', $cleanupToken);
             CleanupRoomJob::dispatch($roomId, $cleanupToken);
@@ -117,12 +95,14 @@ class GameFinalizationService
             $effectiveRole = $isActingBoss ? 'boss' : $role;
             $isGuest = CastHelper::toBool($pInfo['is_guest'] ?? 1);
             $displayName = $pInfo['username'] ?? "Player_{$playerId}";
-            $userId = $pInfo['user_id'] ?? $playerId;
+            $isBot = SoloRoom::isBotId($playerId);
+            $userId = $isBot ? null : ($pInfo['user_id'] ?? $playerId);
 
             $playersData[] = [
                 'player_id'       => $playerId,
                 'user_id'         => $userId,
                 'is_guest'        => $isGuest,
+                'is_bot'          => $isBot,
                 'display_name'    => $displayName,
                 'has_won'      => in_array($effectiveRole, $winningRoles),
                 'role'            => $role,
@@ -165,8 +145,14 @@ class GameFinalizationService
         ]);
 
         // ---- Persistir nuevos descubrimientos y guardar experiencia ----
+        $share = ExperienceService::shareFor(SoloRoom::countPeople($playerIds));
+
         foreach ($playersData as $player) {
-            $xpSummary = $this->experienceService->processPlayer($player, $mvpPlayerId);
+            if ($player['is_bot']) {
+                continue;
+            }
+
+            $xpSummary = $this->experienceService->processPlayer($player, $mvpPlayerId, $share);
 
             $playerId = $player['player_id'];
 
@@ -197,6 +183,18 @@ class GameFinalizationService
 
         event(new RoomStateUpdated($roomId, null, null, $achievementsUnlocked));
         $this->scheduleCleanup($roomId);
+    }
+
+    /** Si queda alguien en el canal de la sala. Si Reverb falla, se da por hecho que no */
+    private function isAnyoneConnected(string $roomId): bool
+    {
+        $pusher = Broadcast::driver()->getPusher();
+
+        try {
+            return !empty($pusher->get_users_info("presence-room.{$roomId}")->users);
+        } catch (\Exception) {
+            return false;
+        }
     }
 
     /** Las cartas que el jugador ha visto por primera vez. Los invitados y los bots no guardan progreso */
@@ -247,12 +245,14 @@ class GameFinalizationService
             $isGuest = CastHelper::toBool($pInfo['is_guest'] ?? 1);
             $isDead = CastHelper::toBool($pInfo['is_dead'] ?? 0);
             $displayName = $pInfo['username'] ?? "Player_{$playerId}";
+            $isBot = SoloRoom::isBotId($playerId);
             $userId = $pInfo['user_id'] ?? null;
             $role = $pInfo['role'] ?? 'intern';
 
             $playersData[] = [
                 'user_id'      => $userId,
                 'is_guest'     => $isGuest,
+                'is_bot'       => $isBot,
                 'display_name' => $displayName,
                 'role'         => $role,
                 'is_dead'      => $isDead,

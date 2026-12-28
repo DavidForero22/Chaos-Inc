@@ -26,11 +26,13 @@ class ContentStatsService
     {
         $catalog = collect(config('game.cards.cards', []))->keyBy('id');
 
-        // Uso de cada carta y si quien la jugó ganó esa partida
+        // Uso de cada carta y si quien la jugó ganó esa partida. Sin las partidas con bots
         $rows = DB::table('game_card_usage as u')
             ->join('game_user as gu', function ($j) {
                 $j->on('gu.game_id', '=', 'u.game_id')->on('gu.user_id', '=', 'u.user_id');
             })
+            ->join('games as g', 'g.id', '=', 'u.game_id')
+            ->where('g.bots', 0)
             ->groupBy('u.card_id')
             ->select(
                 'u.card_id',

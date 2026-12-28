@@ -49,6 +49,11 @@ class GameService
         return array_map(fn($p) => [...$p, 'display_name' => $names[$p['user_id'] ?? 0] ?? $p['display_name']], $players);
     }
 
+    private function countBots(array $players): int
+    {
+        return count(array_filter($players, fn($p) => $p['is_bot'] ?? false));
+    }
+
     /**
      * Crea una partida y vincula a los jugadores con sus estadísticas y uso de cartas.
      */
@@ -61,6 +66,7 @@ class GameService
                 'total_rounds'       => $validatedData['total_rounds'],
                 'total_eliminations' => $validatedData['total_eliminations'],
                 'duration_seconds'   => $validatedData['duration_seconds'] ?? null,
+                'bots'               => $this->countBots($validatedData['players']),
             ]);
 
             // Insertar los expedientes de cada jugador
@@ -69,6 +75,7 @@ class GameService
                     'game_id'         => $game->id,
                     'user_id'         => $player['user_id'] ?? null,
                     'is_guest'        => $player['is_guest'],
+                    'is_bot'          => $player['is_bot'] ?? false,
                     'display_name'    => $player['display_name'],
                     'has_won'         => $player['has_won'],
                     'role'            => $player['role'],
@@ -124,6 +131,7 @@ class GameService
             'total_rounds'       => $roundNumber,
             'total_eliminations' => 0,
             'duration_seconds'   => $durationSeconds,
+            'bots'               => $this->countBots($playersData),
         ]);
 
         // Crear los registros game_user para cada jugador
@@ -148,6 +156,7 @@ class GameService
                     'is_dead'     => $player['is_dead'],
                     'has_won'     => false,
                     'is_guest'    => true,
+                    'is_bot'      => $player['is_bot'] ?? false,
                     'display_name' => $player['display_name'],
                 ]);
             }

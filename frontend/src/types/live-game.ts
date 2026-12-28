@@ -143,7 +143,7 @@ export interface GameData {
 	game: {
 		current_turn: string;
 		opponents: Opponent[];
-		/** Una persona contra bots: sin reloj de turno ni experiencia */
+		/** Una persona contra bots: sin reloj de turno */
 		is_solo: boolean;
 		game_over: boolean;
 		winner_role: WinnerRole;

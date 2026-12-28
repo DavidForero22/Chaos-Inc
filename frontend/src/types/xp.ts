@@ -17,5 +17,6 @@ export interface XpAccount {
 export interface XpSummary {
 	breakdown: XpBreakdown;
 	total_earned: number;
+	share: number; // Porcentaje aplicado, según las personas de la mesa
 	account: XpAccount | null; // null para guests
 }

@@ -66,7 +66,7 @@ class ExportService
         }
 
         return $this->stream('partidas', [
-            'ID', 'Fecha', 'Ganador', 'Rondas', 'Eliminaciones', 'Duración (min)', 'Jugadores',
+            'ID', 'Fecha', 'Ganador', 'Rondas', 'Eliminaciones', 'Duración (min)', 'Bots', 'Jugadores',
         ], function ($out) use ($query) {
             $query->chunk(300, function ($games) use ($out) {
                 $names = DB::table('game_user')->whereIn('game_id', $games->pluck('id'))
@@ -85,6 +85,7 @@ class ExportService
                         $g->total_rounds,
                         $g->total_eliminations,
                         $g->duration_seconds !== null ? round($g->duration_seconds / 60, 1) : '',
+                        $g->bots,
                         $list,
                     ]);
                 }
