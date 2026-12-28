@@ -1,0 +1,117 @@
+/* El resultado, solo y encima de la mesa a oscuras. El sello es un papel claro también en el tema oscuro */
+.intro {
+	--sello-papel: #fdfcf8;
+	--sello-gana: #1f5a5e;
+	--sello-pierde: #b0221b;
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	overflow: hidden;
+	background: rgba(20, 16, 12, 0.4);
+	color: var(--sello-papel);
+	cursor: pointer;
+	transition: background 0.4s;
+	user-select: none;
+	-webkit-user-select: none;
+	animation: fade 0.3s ease-out;
+}
+
+.leaving {
+	background: transparent;
+}
+
+.stamp,
+.slip,
+.confetti {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.stamp {
+	padding: 0.45rem 0.9rem 0.3rem;
+	border: 4px solid;
+	border-radius: 5px;
+	background: var(--sello-papel);
+	box-shadow:
+		inset 0 0 0 2px var(--sello-papel),
+		inset 0 0 0 3.5px currentColor,
+		0 0 0 4px var(--sello-papel);
+	color: var(--sello-pierde);
+	font: 700 1.75rem / 1 var(--ar-titulo);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	visibility: hidden;
+	will-change: transform;
+}
+
+.won {
+	color: var(--sello-gana);
+}
+
+.reason {
+	position: absolute;
+	inset: 0 0 auto;
+	padding: 0 1.25rem;
+	font: 700 clamp(1.1rem, 2.2vw, 1.6rem) / 1.25 var(--ar-titulo);
+	text-align: center;
+	text-wrap: balance;
+	opacity: 0;
+}
+
+.slip {
+	width: min(400px, 100vw - 3.5rem);
+}
+
+.slip > div {
+	width: 100%;
+	visibility: hidden;
+	will-change: transform;
+}
+
+/* --- Impresora --- */
+.printer {
+	--carcasa: #cfc8b6;
+	--carcasa-2: #ddd6c4;
+	--borde: #16140f;
+	position: absolute;
+	left: 50%;
+	height: 22px;
+	border: 4px solid var(--borde);
+	border-radius: 6px;
+	background: linear-gradient(var(--borde) 0 0) center / calc(100% - 18px) 8px no-repeat, var(--carcasa);
+	visibility: hidden;
+}
+
+.printer::after {
+	content: "";
+	position: absolute;
+	inset: 14px -10px auto;
+	height: 50vh;
+	border: 4px solid var(--borde);
+	border-radius: 4px;
+	background: var(--carcasa-2);
+}
+
+.skip {
+	position: absolute;
+	right: 0.9rem;
+	bottom: calc(0.8rem + env(safe-area-inset-bottom));
+	padding: 0.5rem 0.75rem;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.7);
+	font: 700 1rem / 1 var(--ar-titulo);
+}
+
+.confetti {
+	width: 9px;
+	height: 14px;
+	pointer-events: none;
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}

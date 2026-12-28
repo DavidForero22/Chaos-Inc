@@ -109,59 +109,146 @@
 	color: var(--ar-jefe);
 }
 
-.level {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin-top: 12px;
-	max-width: 420px;
-}
-
-.levelChip {
-	flex: none;
-	width: 54px;
-	height: 54px;
-	border-radius: 50%;
-	background: var(--ar-relleno);
-	color: var(--ar-sobre-relleno);
+/* --- Placa de despacho: el nivel, el rango y la experiencia. Es un objeto: no cambia con el tema --- */
+.plate {
+	--material: #d3a56c;
+	--canto: #9a6f3e;
+	--grabado: #2b1a0c;
+	--relieve: none;
+	--linea: #16140f;
+	--tornillo: linear-gradient(45deg, #ddd 42%, #333 43% 57%, #ddd 58%);
+	--celo: #f6edc8d9;
+	position: relative;
 	display: grid;
-	place-content: center;
-	text-align: center;
-	font: 700 1.4rem / 1 var(--ar-titulo);
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 18px;
+	align-items: center;
+	max-width: 430px;
+	margin: 14px 3px 8px;
+	padding: 11px 28px 13px;
+	border: 3px solid var(--linea);
+	background: var(--material);
+	box-shadow: 0 5px 0 var(--canto), 0 5px 0 3px var(--linea);
+	color: var(--grabado);
 }
 
-.levelChip small {
+/* Los tornillos de los lados */
+.plate::before,
+.plate::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 11px;
+	height: 11px;
+	margin-top: -6px;
+	border: 2px solid var(--linea);
+	border-radius: 50%;
+	background: var(--tornillo);
+}
+
+.plate::before {
+	left: 7px;
+}
+
+.plate::after {
+	right: 7px;
+}
+
+/* La primera es un cartón pegado con celo */
+.plate[data-material="cardboard"] {
+	transform: rotate(-1deg);
+}
+
+.plate[data-material="cardboard"]::before,
+.plate[data-material="cardboard"]::after {
+	top: 0;
+	width: 34px;
+	height: 17px;
+	border: 0;
+	border-radius: 0;
+	background: var(--celo);
+	transform: rotate(-38deg);
+}
+
+.plate[data-material="cardboard"]::before {
+	left: -10px;
+}
+
+.plate[data-material="cardboard"]::after {
+	right: -10px;
+	transform: rotate(38deg);
+}
+
+.plate[data-material="plastic"] {
+	--material: linear-gradient(100deg, #0000 30%, #ffffff2e 31% 42%, #0000 43%), #1f4e8c;
+	--canto: #12305a;
+	--grabado: #fff;
+	--relieve: 0 2px 0 #0006;
+}
+
+.plate[data-material="wood"] {
+	--material: repeating-linear-gradient(92deg, #0000 0 17px, #0002 18px 20px, #0000 21px 31px, #fff1 32px), #7c4527;
+	--canto: #4a2714;
+	--grabado: #ffe9b8;
+	--relieve: 0 2px 0 #000a;
+}
+
+.plate[data-material="steel"] {
+	--material: linear-gradient(105deg, #4b575d, #66747b 34%, #525f66 36%, #414c52);
+	--canto: #2b3438;
+	--grabado: #fff;
+	--relieve: 0 2px 0 #0009;
+}
+
+.plate[data-material="marble"] {
+	--material:
+		radial-gradient(ellipse 60% 14% at 24% 22%, #ffffff30, #0000),
+		radial-gradient(ellipse 50% 9% at 74% 78%, #ffffff2b, #0000),
+		linear-gradient(160deg, #0000 47%, #ffffff26 48% 49%, #0000 50%),
+		#123b34;
+	--canto: #07211d;
+	--grabado: #ffd65c;
+	--relieve: 0 2px 0 #000;
+}
+
+.levelNumber {
+	min-width: 1em;
+	text-align: center;
+	font: 900 4rem / 0.86 "Londrina Solid", Impact, var(--ar-titulo);
+	text-shadow: var(--relieve);
+}
+
+.levelNumber small {
 	display: block;
-	font: 700 0.69rem var(--ar-maquina);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	margin-bottom: 4px;
+	font: 700 0.85rem / 1 var(--ar-titulo);
+	text-shadow: none;
 }
 
 .levelInfo {
-	flex: 1;
 	min-width: 0;
 }
 
-.levelText {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 0 8px;
-	margin-bottom: 5px;
-	font: 0.8rem var(--ar-maquina);
-	color: var(--ar-tinta);
+.rank {
+	display: block;
+	font: 900 1.6rem / 1.05 "Londrina Solid", Impact, var(--ar-titulo);
+	text-shadow: var(--relieve);
 }
 
 .bar {
-	height: 10px;
-	background: var(--ar-campo);
-	box-shadow: inset 0 0 0 2px var(--ar-tinta);
+	height: 16px;
+	margin: 7px 0 5px;
+	border: 2px solid currentColor;
 }
 
 .bar i {
 	display: block;
 	height: 100%;
-	background: var(--ar-teal);
+	background: currentColor;
+}
+
+.xp {
+	font: 700 0.95rem / 1.2 var(--ar-titulo);
 }
 
 .actions {
@@ -194,39 +281,71 @@
 	}
 }
 
+/* En móvil, la placa y los botones van a todo el ancho debajo de la foto y el nombre */
 @media (max-width: 640px) {
 	.header {
-		grid-template-columns: 112px minmax(0, 1fr);
-		gap: 16px;
+		grid-template: auto 1fr / 112px minmax(0, 1fr);
+		gap: 0 16px;
 		align-items: start;
 	}
 
+	.data {
+		display: contents;
+	}
+
 	.polaroid {
+		grid-row: 1 / span 2;
 		padding: 5px;
+	}
+
+	.kicker,
+	.nameRow {
+		grid-column: 2;
+	}
+
+	.plate,
+	.actions,
+	.withTrophy > :last-child {
+		grid-column: 1 / -1;
 	}
 
 	.name {
 		font-size: 2rem;
 	}
 
-	.levelChip {
-		width: 44px;
-		height: 44px;
-		font-size: 1.1rem;
+	.plate {
+		width: calc(100% - 6px);
+		margin-top: 20px;
 	}
 }
 
-/* Pantallas diminutas: la foto encima y los datos debajo, a todo el ancho */
+/* Pantallas diminutas: la foto encima y los datos debajo */
 @media (max-width: 340px) {
 	.header {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template: none / minmax(0, 1fr);
 	}
 
-	.withTrophy .data {
-		grid-area: auto;
+	.kicker,
+	.nameRow {
+		grid-column: 1;
 	}
 
 	.polaroid {
+		grid-row: auto;
 		width: 112px;
+		margin-bottom: 14px;
+	}
+
+	.plate {
+		gap: 12px;
+		padding-inline: 24px;
+	}
+
+	.levelNumber {
+		font-size: 3.4rem;
+	}
+
+	.rank {
+		font-size: 1.4rem;
 	}
 }

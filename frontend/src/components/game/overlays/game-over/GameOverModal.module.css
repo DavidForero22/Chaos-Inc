@@ -25,6 +25,25 @@
 	animation: cae 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Detrás de la presentación: ya ocupa su sitio, pero no se ve */
+.unseen {
+	opacity: 0;
+}
+
+.arrives {
+	animation: llega 0.48s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* El sello y la nómina, mientras vienen volando */
+.awaited {
+	visibility: hidden;
+}
+
+/* El celofán se pega cuando ya se ve */
+.awaited i {
+	animation: none;
+}
+
 .paper:focus {
 	outline: none;
 }
@@ -122,6 +141,10 @@
 	animation: sella 0.35s 0.35s ease-out backwards;
 }
 
+.stamp.landed {
+	animation: none;
+}
+
 .won {
 	color: var(--ar-teal);
 }
@@ -203,47 +226,8 @@
 
 /* --- Experiencia --- */
 .xp {
-	order: 5;
-}
-
-.xpList > div {
-	display: flex;
-	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.12rem 0;
-}
-
-.xpList dd {
-	font-weight: 700;
-}
-
-.xpList .xpTotal {
-	margin-top: 0.25rem;
-	padding-top: 0.4rem;
-	border-top: 2px solid var(--ar-tinta);
-	font: 700 1.3rem / 1.1 var(--ar-titulo);
-}
-
-.level {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 0 1rem;
-	margin: 0.45rem 0 0.25rem;
-	font-size: 0.875rem;
-}
-
-.bar {
-	height: 12px;
-	border: 2px solid var(--ar-tinta);
-	border-radius: 3px;
-	background: var(--ar-campo);
-	overflow: hidden;
-}
-
-.bar > div {
-	height: 100%;
-	background: var(--ar-teal);
+	order: 3;
+	margin: 0.3rem 0 0.8rem;
 }
 
 .xpNote {
@@ -268,7 +252,7 @@
 
 .staff li {
 	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr) 5.6rem minmax(0, 7.6rem) 44px;
+	grid-template-columns: 36px minmax(0, 1fr) 5.6rem 44px;
 	align-items: center;
 	column-gap: 0.5rem;
 	min-height: 40px;
@@ -320,16 +304,6 @@
 
 .union {
 	background: var(--ar-relleno-sind);
-}
-
-.fate {
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
-	font-size: 0.82rem;
-	line-height: 1.2;
-	overflow-wrap: break-word;
 }
 
 .report {
@@ -391,35 +365,15 @@
 	white-space: nowrap;
 }
 
-/* En móvil, lo que le pasó a cada uno va debajo de su nombre */
 @media (max-width: 640px) {
 	.staff li {
-		grid-template: auto auto / 40px minmax(0, 1fr) 5.6rem 44px;
-		grid-template-areas: "face name role flag" "face fate role flag";
-		align-content: center;
+		grid-template-columns: 40px minmax(0, 1fr) 5.6rem 44px;
 		min-height: 48px;
 	}
 
-	.staff li > :last-child {
-		grid-area: flag;
-	}
-
 	.face {
-		grid-area: face;
 		width: 40px;
 		height: 40px;
-	}
-
-	.player {
-		grid-area: name;
-	}
-
-	.role {
-		grid-area: role;
-	}
-
-	.fate {
-		grid-area: fate;
 	}
 }
 
@@ -552,6 +506,12 @@
 	from {
 		opacity: 0;
 		transform: translateY(-30px) scale(1.04);
+	}
+}
+
+@keyframes llega {
+	from {
+		transform: translateY(105vh) rotate(-7deg);
 	}
 }
 

@@ -6,6 +6,7 @@
 import { dark, INK, light, mix } from "./paint";
 import type { CharacterLook, Mood } from "./pieces";
 import { bunnyEars, christmasSweater, HOOD_TOP, leprechaunHat, specterMask, seasonalCuffs, TANG, tangJacket, type Tools } from "./seasonal";
+import { levelOutfit, type Body } from "./wardrobe";
 import { balaclava, chadFace, chadJaw, cigar, confidentFace, dazedFace, jowls, MASK, sadFace, TINY, traumaFace, type Face, type Pen } from "./special";
 
 export { INK };
@@ -48,18 +49,21 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 	const ARM = "M112 272Q94 290 87 318L89 344L108 343L109 312Z", HAND = "M90 343Q82 351 84 361Q86 371 95 371Q107 371 108 360L107 343Z", T = woman ? "M111 279Q116 264 132 261Q150 258 168 261Q184 264 189 279Q196 295 196 308Q195 319 190 327Q190 341 193 354Q150 359 107 354Q110 341 110 327Q105 319 104 308Q104 295 111 279Z" : "M107 279Q113 264 132 261Q150 258 168 261Q187 264 193 279Q197 318 194 354Q150 359 106 354Q103 318 107 279Z";
 	const bust = woman ? both("M107 316Q122 327 143 317Q128 337 110 329Z", (d) => F(d, "#1a1030", 0.2), CX) + both("M108 318Q117 325 129 322", (d) => L(d, 2.3), CX) : "";
 	const TEE = "#e4e0d2", WHITE = "#f6f4ec", GLOVE = "#ffd935", gloved = l.outfit === "limpieza";
+	/** Traje de los que se ganan subiendo de nivel: trae sus mangas, sus piernas y sus puños */
+	const suit = levelOutfit(l.outfit), pants = suit?.legs === "suit" ? dark(c, 0.42) : suit?.legs;
 	// El peto y el mono llegan hasta los pies: las piernas van del mismo color
-	const legs = P("M111 348L114 388L145 388L150 366L155 388L186 388L189 348Z", l.outfit === "peto" || gloved ? base : "#39435c") + both("M114 386L145 386L145 401L97 401Q98 389 114 386Z", (d) => P(d, "#2a2320", 4, 1), CX);
+	const legs = P("M111 348L114 388L145 388L150 366L155 388L186 388L189 348Z", l.outfit === "peto" || gloved ? base : pants ?? "#39435c") + both("M114 386L145 386L145 401L97 401Q98 389 114 386Z", (d) => P(d, "#2a2320", 4, 1), CX);
 	const hands = both(HAND, (d) => P(d, gloved ? GLOVE : l.skin, 4), CX) + both("M92 361L92 367", (d) => L(d, 2.4), CX) + both("M99 361L99 368", (d) => L(d, 2.4), CX);
-	const sleeve = l.outfit === "peto" ? TEE : l.outfit === "laboratorio" ? WHITE : base;
+	const sleeve = l.outfit === "peto" ? TEE : l.outfit === "laboratorio" ? WHITE : suit?.sleeve?.(base) ?? base;
 	const arms = P(ARM, sleeve) + P(mir(ARM, CX), dark(sleeve, 0.12));
 	const shortSleeve = () => both("M88 315Q99 319 110 314L108 344L89 345Z", (d) => P(d, l.skin, 4), CX) + both("M88 315Q99 319 110 314", (d) => L(d, 4), CX);
 	const flower = (x: number, y: number, k: number, f: string) => `<g transform="translate(${x} ${y}) scale(${k})">` + F("M-9 5Q-20 9-19 18Q-9 16-5 8ZM9 5Q21 6 22 15Q11 17 5 9Z", "#2f7d4a") + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7.5" rx="5.4" ry="7" transform="rotate(${a})" fill="${f}" stroke-width="1.8"/>`).join("") + `<circle r="3.4" fill="#ffd935" stroke-width="1.6"/></g>`;
 	const cuffs = l.outfit === "tang" || l.outfit === "navidad" ? seasonalCuffs(tools, l.outfit, base, CX) : l.outfit === "peto" ? shortSleeve() : gloved ? both("M87 331L111 330L108 347L89 348Z", (d) => P(d, GLOVE, 3.6, 0.8), CX) + both("M89 337L109 336", (d) => L(d, 2.2), CX) : l.outfit === "laboratorio" ? both("M89 334L109 333", (d) => L(d, 2.4), CX) : l.outfit === "hawaiana" ? both("M88 315Q99 319 110 314L108 344L89 345Z", (d) => P(d, l.skin, 4), CX) + inside(ARM, flower(100, 299, 0.72, "#fffdf4")) + inside(mir(ARM, CX), flower(201, 297, 0.72, "#ffb03a")) + both("M88 315Q99 319 110 314", (d) => L(d, 4), CX) : l.outfit === "sudadera" ? both("M88 336L109 335L108 345L89 346Z", (d) => P(d, dark(base, 0.16), 3.4, 0.6), CX) : l.outfit === "traje" ? both("M90 341L108 340L108 346L90 347Z", (d) => P(d, BONE, 3, 0.4), CX) : "";
 	const collar = both("M150 271L133 258L126 268L139 287Z", (d) => P(d, l.outfit === "camisa" ? light(base, 0.3) : BONE, 3.6, 0.8), CX), knot = P("M144 270L156 270L155 281L145 281Z", tie, 3.4, 0.6) + P("M145 281L155 281L162 318L151 330L139 319Z", tie, 3.6, 1) + F("M151 282L155 283L161 317L152 327Z", dark(tie, 0.2));
+	const wear: Body = { ...tools, T, bust, CX, base, skin: l.skin, collar, knot, shortSleeve, arms: [ARM, mir(ARM, CX)] };
 	const outline = (d: string) => `<path d="${d}" fill="none" stroke-width="4.4"/>`;
 	const disc = (x: number, y: number, r: number, f: string, w = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke-width="${w}"/>`;
-	const torso = {
+	const torso = suit ? suit.torso(wear) : ({
 		laboratorio: () => {
 			const half = woman ? "M111 279Q116 264 129 262L150 328L147 378Q124 379 102 374Q108 352 110 327Q105 319 104 308Q104 295 111 279Z" : "M108 279Q113 264 128 262L150 328L147 378Q122 379 100 374Q104 325 108 279Z";
 			const pocket = "M113 325L138 326L137 348L115 347Z";
@@ -98,7 +102,7 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 		hawaiana: () => vol(T, base, "M166 250H210V370H176Z") + inside(T, ([[121, 292, 1, "#fffdf4"], [181, 286, 0.9, "#ffb03a"], [174, 322, 1.05, "#fffdf4"], [126, 331, 0.95, "#ffb03a"], [154, 349, 0.8, "#ff8fb3"], [146, 312, 0.7, "#ff8fb3"]] as const).map(([x, y, k, f]) => flower(x, y, k, f)).join("")) + bust + P("M134 262Q150 268 166 262L151 300Z", l.skin, 3.4, 0) + L("M151 300L151 356", 2.6) + [314, 332, 348].map((y) => `<circle cx="156" cy="${y}" r="2" fill="${BONE}" stroke-width="1.6"/>`).join("") + both("M134 258L120 268L127 288L151 302Z", (d) => P(d, light(base, 0.26), 3.6, 0.8), CX) + `<path d="${T}" fill="none" stroke-width="4.4"/>`,
 		tang: () => tangJacket(tools, { T, bust, CX }),
 		navidad: () => christmasSweater(tools, { T, bust, CX }, base),
-	}[l.outfit]();
+	} as Record<string, () => string>)[l.outfit]();
 	const neck = P("M137 246L163 246L165 268Q150 276 135 268Z", dark(l.skin, 0.16));
 
 	/* ---- pelo: se dibuja para una cabeza de 35 de medio ancho y se ajusta a cada una ---- */
@@ -205,7 +209,7 @@ export function drawCharacter(l: Omit<CharacterLook, "mood"> & { mood: Mood }): 
 	const curls = (w: number, color: string) => l.facial === "manillar" ? [-1, 1].map((s) => L(`M${m(s * 35, -16)}Q${m(s * 35, -25)} ${m(s * 28, -23)}Q${m(s * 24, -19)} ${m(s * 29, -17)}`, w, color)).join("") : "";
 	const sideburns = () => inside(H.d, `<path d="${facial}" fill="${hc}" stroke-width="4"/>` + both(`M${inNose + 5} ${H.nose - 8}l-2 8M${inNose + 4} ${H.nose + 6}l-3 7M${inTip + 8} ${my - 7}l-3 5`, (d) => L(d, 2.2, light(hc, 0.28)))) + `<path d="${H.d}" fill="none" stroke-width="4.8"/>`;
 	const stash = facial && onLip ? curls(7.4, INK) + P(facial, hc, 3.4, 0.6) + curls(3.2, hc) : "", hairy = facial && !onLip && !covered ? (l.facial === "patillas" ? sideburns() : P(facial, hc, 4, 1) + (l.facial === "barbon" ? L(`M${-jaw * 0.5} ${low + 4}Q${-jaw * 0.45} ${low + 16} ${-jaw * 0.25} ${low + 24}M0 ${low + 10}Q-2 ${low + 24} 1 ${low + 34}M${jaw * 0.52} ${low + 4}Q${jaw * 0.48} ${low + 16} ${jaw * 0.28} ${low + 24}`, 2.4, l.tint === "#211814" ? light(hc, 0.3) : dark(hc, 0.42)) : "")) : "";
-	const body = `<g ${at}>${covered ? "" : wrap(hair.b?.())}</g><g data-legs>${legs}</g>${neck}${arms}${hands}${cuffs}${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : ""}</g>`;
+	const body = `<g ${at}>${covered ? "" : wrap(hair.b?.())}</g><g data-legs>${suit?.feet?.(wear) ?? legs}</g>${neck}${arms}${hands}${suit ? suit.cuffs?.(wear) ?? "" : cuffs}${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : ""}</g>`;
 	return `<defs>${defs.join("")}</defs>${body}`;
 }
 

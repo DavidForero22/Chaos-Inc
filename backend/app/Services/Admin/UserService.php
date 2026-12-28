@@ -110,13 +110,6 @@ class UserService
             }
 
             $user->achievements()->sync($syncData);
-
-            // Al retirar un logro, su pieza deja de estar disponible
-            $missing = CharacterLook::missing($user->look, $user);
-            if ($missing) {
-                $basic = array_map(fn($options) => $options[0], array_intersect_key(CharacterLook::PIECES, $missing));
-                $data['look'] = [...$user->look, ...$basic];
-            }
         }
 
         // PROCESAR ACCIONES DE SEGURIDAD Y PROGRESO
@@ -129,7 +122,14 @@ class UserService
         }
 
         if ($resetXp) {
-            $data['total_xp'] = 0;
+            $data['total_xp'] = $user->total_xp = 0;
+        }
+
+        // Al retirar un logro o la experiencia, sus piezas dejan de estar disponibles
+        $missing = isset($activeAchievements) || $resetXp ? CharacterLook::missing($data['look'] ?? $user->look, $user) : [];
+        if ($missing) {
+            $basic = array_map(fn($options) => $options[0], array_intersect_key(CharacterLook::PIECES, $missing));
+            $data['look'] = [...$data['look'] ?? $user->look, ...$basic];
         }
 
         // ACTUALIZAR EL RESTO DE DATOS

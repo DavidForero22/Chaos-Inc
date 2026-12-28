@@ -145,9 +145,34 @@ The frontend gives a **rank** label by level (`getRankLabel`):
 
 | Level | Rank |
 | --- | --- |
-| 1 – 10 | Principiante (beginner) |
-| 11 – 25 | Veterano (veteran) |
-| 26 – 50 | Prejubilado (early retiree) |
+| 1 – 5 | Principiante (beginner) |
+| 6 – 10 | Eventual (temporary) |
+| 11 – 15 | Eficiente (efficient) |
+| 16 – 20 | Competente (competent) |
+| 21 – 25 | Solvente (dependable) |
+| 26 – 30 | Influyente (influential) |
+| 31 – 35 | Imponente (imposing) |
+| 36 – 40 | Imprescindible (indispensable) |
+| 41 – 45 | Intocable (untouchable) |
+| 46 – 50 | Prejubilable (ready for early retirement) |
+
+In the profile, the level plate changes material every 10 levels: cardboard, plastic, wood, steel and marble.
+
+### Level outfits
+
+Every new rank unlocks an outfit for the character. The list that rules is `BY_LEVEL`, in [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, in [`pieces.ts`](../frontend/src/components/character/pieces.ts), repeats it to draw the padlocks. In the editor they have a teal background (achievement ones are purple) and do not count for `ach_three_pieces`.
+
+| Level | Rank | Outfit |
+| --- | --- | --- |
+| 6 | Eventual | Company polo shirt |
+| 11 | Eficiente | Rolled-up shirt |
+| 16 | Competente | Argyle vest |
+| 21 | Solvente | Puffer vest |
+| 26 | Influyente | Blazer and turtleneck |
+| 31 | Imponente | Double-breasted suit |
+| 36 | Imprescindible | Tuxedo |
+| 41 | Intocable | Fur coat |
+| 46 | Prejubilable | Dressing gown and slippers |
 
 ---
 
@@ -282,7 +307,7 @@ For example, "+10 XP for healing 5 points or more":
 1. A new **constant** in `ExperienceService` (e.g. `XP_HEALER = 10`).
 2. In **`processPlayer`**, compute it from the player data (`$player['healing_done']`, …) and add it to `$xpTotal`. If the data does not exist in `$playersData`, add it as explained in [`achievements.md`](achievements.md#82-needing-new-data).
 3. **Add it to the summary** in `buildSummary` (`breakdown`).
-4. **Frontend:** extend `XpBreakdown` in `types/xp.ts` and show it as another line in [`XPSummaryCard.tsx`](../frontend/src/components/game/overlays/game-over/XPSummaryCard.tsx).
+4. **Frontend:** extend `XpBreakdown` in `types/xp.ts` and show it as another line in [`Payslip.tsx`](../frontend/src/components/game/overlays/game-over/Payslip.tsx).
 
 ### 7.4 Changing the ranks
 

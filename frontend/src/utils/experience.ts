@@ -51,8 +51,20 @@ export function getLevelProgress(totalXp: number): {
 	return { level, xpCurrent, xpNeeded, percent, isMaxLevel };
 }
 
+/** Un rango cada 5 niveles. Son adjetivos que valen para cualquiera, sin género */
+const RANKS = [
+	() => t("common:experience.principiante"),
+	() => t("common:experience.eventual"),
+	() => t("common:experience.eficiente"),
+	() => t("common:experience.competente"),
+	() => t("common:experience.solvente"),
+	() => t("common:experience.influyente"),
+	() => t("common:experience.imponente"),
+	() => t("common:experience.imprescindible"),
+	() => t("common:experience.intocable"),
+	() => t("common:experience.prejubilable"),
+];
+
 export function getRankLabel(level: number): string {
-	if (level <= 10) return t("common:experience.principiante");
-	if (level <= 25) return t("common:experience.veterano");
-	return t("common:experience.prejubilado");
+	return RANKS[Math.min(RANKS.length, Math.ceil(level / 5)) - 1]();
 }

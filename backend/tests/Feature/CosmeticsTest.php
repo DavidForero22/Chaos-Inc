@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Admin\UserService;
 use App\Services\Game\Engine\AchievementService;
 use App\Services\Game\Engine\AchievementTracker;
+use App\Services\Game\Engine\ExperienceService;
 use App\Support\CharacterLook;
 use App\Support\Festivity;
 use Database\Seeders\AchievementSeeder;
@@ -239,6 +240,38 @@ class CosmeticsTest extends TestCase
         $this->wear($user, ['hat' => 'gorra'])->assertOk();
     }
 
+    public function test_cada_traje_de_nivel_se_abre_al_llegar_a_su_nivel(): void
+    {
+        foreach (CharacterLook::BY_LEVEL as $piece => $options) {
+            foreach ($options as $value => $level) {
+                $this->assertContains($value, CharacterLook::PIECES[$piece]);
+                $user = $this->user("n{$value}");
+                $xp   = ExperienceService::totalXpForLevel($level);
+
+                $user->forceFill(['total_xp' => $xp - 1])->save();
+                $this->wear($user, [$piece => $value])->assertForbidden();
+
+                $user->forceFill(['total_xp' => $xp])->save();
+                $this->wear($user, [$piece => $value])->assertOk()->assertJsonPath("look.{$piece}", $value);
+                $open = array_map(fn($v) => "{$piece}.{$v}", array_keys(array_filter($options, fn($l) => $l <= $level)));
+                $this->getJson('/api/v1/me/pieces')->assertExactJson(['unlocked' => $open]);
+                $this->assertSame(0, CharacterLook::countSpecial($user->fresh()->look));
+            }
+        }
+    }
+
+    public function test_al_poner_la_experiencia_a_cero_se_pierde_el_traje_de_nivel(): void
+    {
+        $user = $this->user();
+        $user->forceFill(['total_xp' => ExperienceService::totalXpForLevel(50)])->save();
+        $this->wear($user, ['outfit' => 'batin', 'hair' => 'coleta'])->assertOk();
+
+        app(UserService::class)->updateUser($user->id, ['resetXp' => true]);
+
+        $this->assertSame(0, (int) $user->fresh()->total_xp);
+        $this->assertEquals($this->look(['hair' => 'coleta']), $user->fresh()->look);
+    }
+
     public function test_los_invitados_no_tienen_piezas_especiales(): void
     {
         $guest = $this->user('invitado', true);
@@ -255,6 +288,7 @@ class CosmeticsTest extends TestCase
             foreach (CharacterLook::LOCKED as $piece => $options) {
                 $this->assertArrayNotHasKey($look[$piece], $options, "id {$id}");
             }
+            $this->assertArrayNotHasKey($look['outfit'], CharacterLook::BY_LEVEL['outfit'], "id {$id}");
         }
     }
 

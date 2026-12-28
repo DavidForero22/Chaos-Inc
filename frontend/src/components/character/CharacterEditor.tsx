@@ -14,7 +14,7 @@ import { useRoomStore } from "../../store/room/useRoomStore";
 import { useToastStore } from "../../store/ui/useToastStore";
 import { announceAchievements } from "../../store/ui/useAchievementNotificationStore";
 import { Character, type CharacterView } from "./Character";
-import { canWear, labelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
+import { canWear, labelOf, levelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
 import styles from "./CharacterEditor.module.css";
 import { t } from "../../i18n";
 
@@ -46,10 +46,10 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 
 /** Cómo se consigue una pieza bloqueada */
 function howToUnlock(piece: Piece, value: string, isGuest: boolean) {
-	const lock = lockOf(piece, value);
+	const lock = lockOf(piece, value), level = levelOf(piece, value);
 	const achievement = ACHIEVEMENTS.find((a) => a.id === lock);
 	const goals: Record<string, string> = { win: t("character:characterEditor.ganaUnaPartidaConCualquierRol"), platinum: t("character:characterEditor.consigueElPlatinoTodosLosLogros") };
-	const how = goals[lock ?? ""] ?? (achievement && t("character:characterEditor.logro", { title: achievement.title, technicalDescription: achievement.technicalDescription }));
+	const how = (level && t("character:characterEditor.llegaAlNivel", { level })) ?? goals[lock ?? ""] ?? (achievement && t("character:characterEditor.logro", { title: achievement.title, technicalDescription: achievement.technicalDescription }));
 	return `${how ?? t("character:characterEditor.todaviaNoSePuedeConseguir")}${isGuest ? t("character:characterEditor.losInvitadosNoGuardanSuProgreso") : ""}`;
 }
 
@@ -233,7 +233,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 								<div className={view ? styles.grid : styles.colors}>
 									{optionsOf(piece).map((value) => {
 										const name = labelOf(piece, value, look.gender);
-										const locked = isLocked(piece, value);
+										const locked = isLocked(piece, value), level = levelOf(piece, value);
 										const props = {
 											type: "button" as const,
 											"aria-pressed": look[piece] === value,
@@ -243,11 +243,16 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 											},
 										};
 										return view ? (
-											<button key={value} {...props} className={lockOf(piece, value) && `${styles.special} ${locked ? styles.locked : ""}`}>
+											<button key={value} {...props} className={level || lockOf(piece, value) ? `${styles.special} ${level ? styles.byLevel : ""} ${locked ? styles.locked : ""}` : undefined}>
 												<Character look={preview(look, piece, value)} view={view} />
-												{locked && <FaLock className={styles.lock} aria-hidden="true" />}
+												{locked && (
+													<span className={styles.lock} aria-hidden="true">
+														<FaLock />
+														{level}
+													</span>
+												)}
 												{name}
-												{locked && <span className="sr-only">{t("character:characterEditor.sinDesbloquear")}</span>}
+												{locked && <span className="sr-only">{level ? t("character:characterEditor.sinDesbloquearHastaNivel", { level }) : t("character:characterEditor.sinDesbloquear")}</span>}
 											</button>
 										) : (
 											<button key={value} {...props} aria-label={name} title={name}>

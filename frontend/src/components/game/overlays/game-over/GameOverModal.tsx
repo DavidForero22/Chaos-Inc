@@ -12,11 +12,13 @@ import { ROLE_CONFIG } from "../../../../data/game/roles.ts";
 import { useDialogFocus } from "../../../../hooks/ui/useDialogFocus.ts";
 import { useGameUIStore } from "../../../../store/game/useGameUIStore.ts";
 import { useGameStore } from "../../../../store/game/useGameStore.ts";
+import { useAchievementNotificationStore } from "../../../../store/ui/useAchievementNotificationStore.ts";
 import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
 import { playSound } from "../../../../utils/sounds.ts";
 import type { GameData, MyData, Opponent } from "../../../../types/live-game.ts";
 import { Character } from "../../../character/Character.tsx";
 import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
+import { MatchIntro } from "./MatchIntro.tsx";
 import { XpSummaryCard } from "./XPSummaryCard.tsx";
 import { t } from "../../../../i18n/index.ts";
 
@@ -40,15 +42,6 @@ const sideOf = (p: Player) => (p.conditions?.acting_boss ? "boss" : p.role);
 
 const roleName = (role: Player["role"]) =>
 	role === "hidden" ? t("game:gameOverModal.sinRevelar") : ROLE_CONFIG[role].label;
-
-function fate(p: Player, myName: string, isMe: boolean): string {
-	if (p.is_dead) {
-		if (!p.killer_name) return t("game:gameOverModal.eliminado");
-		return !isMe && p.killer_name === myName ? t("game:gameOverModal.caeAnteTi") : t("game:gameOverModal.caeAnte", { killer_name: p.killer_name });
-	}
-	if (!p.is_online && !isMe) return t("game:gameOverModal.seFue");
-	return p.conditions?.acting_boss ? t("game:gameOverModal.heredoLaJefatura") : t("game:gameOverModal.sigueEnPie");
-}
 
 function duration(seconds: number): string {
 	return seconds < 60 ? `${seconds} s` : t("game:gameOverModal.min", { seconds: Math.round(seconds / 60) });
@@ -77,6 +70,21 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 	useEffect(() => {
 		if (sound) void playSound(sound);
 	}, [sound]);
+
+	// Primero el resultado y la nómina, a solas; luego entra el periódico, y al final cada cosa está en su sitio
+	const [stage, setStage] = useState<"intro" | "landing" | "done">(() =>
+		sound && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "intro" : "done",
+	);
+	const [hadIntro] = useState(stage === "intro");
+	const isIntro = stage !== "done";
+
+	// Los avisos de logro esperan a que acabe, para no tapar el resultado
+	useEffect(() => {
+		if (!isIntro) return;
+		const { hold, release } = useAchievementNotificationStore.getState();
+		hold();
+		return release;
+	}, [isIntro]);
 
 	const verdict = result === "canceled" ? t("game:gameOverModal.anulada") : iWon ? t("game:gameOverModal.hasGanado") : t("game:gameOverModal.hasPerdido");
 	const tone = result === "canceled" ? styles.void : iWon ? styles.won : styles.lost;
@@ -107,7 +115,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 		<div className={styles.overlay} data-archivo>
 			<div
 				ref={paperRef}
-				className={styles.paper}
+				className={`${styles.paper} ${stage === "intro" ? styles.unseen : hadIntro ? styles.arrives : ""}`}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="gameover-headline"
@@ -171,7 +179,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 					{/* Tu resultado */}
 					<div className={styles.mine}>
 						<div className={styles.verdict}>
-							<strong className={`${styles.stamp} ${tone}`}>{verdict}</strong>
+							<strong className={`${styles.stamp} ${tone} ${hadIntro ? styles.landed : ""} ${isIntro ? styles.awaited : ""}`} data-stamp>{verdict}</strong>
 							<p id="gameover-verdict">
 								<span className="sr-only">{verdict}. </span>
 								{reason}
@@ -179,8 +187,8 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 						</div>
 
 						{result !== "canceled" && (
-							<div className={styles.xp}>
-								<XpSummaryCard summary={xpSummary} hasWon={iWon} />
+							<div className={`${styles.xp} ${isIntro ? styles.awaited : ""}`}>
+								<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
 							</div>
 						)}
 
@@ -200,7 +208,6 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 											<span className={`${styles.role} ${styles[p.role]}`}>
 												{roleName(p.role)}
 											</span>
-											<span className={styles.fate}>{fate(p, me.name, isMe)}</span>
 											{!isMe && account ? (
 												<button
 													type="button"
@@ -223,10 +230,22 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 				</div>
 
 				<div className={styles.actions}>
-					<button type="button" className="ar-btn" onClick={() => onLeave("/rooms")}>{t("game:gameOverModal.buscarOtraPartida")}</button>
 					<button type="button" className="ar-btn ar-btn--sec" onClick={() => onLeave("/")}>{t("game:gameOverModal.irAlInicio")}</button>
+					<button type="button" className="ar-btn" onClick={() => onLeave("/rooms")}>{t("game:gameOverModal.buscarOtraPartida")}</button>
 				</div>
 			</div>
+
+			{isIntro && (
+				<MatchIntro
+					verdict={verdict}
+					reason={reason}
+					hasWon={iWon}
+					look={me.look}
+					paperRef={paperRef}
+					onPaper={() => setStage("landing")}
+					onEnd={() => setStage("done")}
+				/>
+			)}
 
 			{reporting && (
 				<ReportPlayerDialog

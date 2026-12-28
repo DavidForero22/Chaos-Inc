@@ -47,6 +47,8 @@
 	--suelo: #5f7378;
 	--premio: #ebe0f7;
 	--premio-2: #dccfea;
+	--ascenso: #cfe9e5;
+	--ascenso-2: #b9d9d5;
 	--fuera: translateY(100%);
 	animation: enter 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 	position: relative;
@@ -68,6 +70,8 @@
 	--suelo: #3f4f55;
 	--premio: #493a5c;
 	--premio-2: #3a3047;
+	--ascenso: #1f4f4f;
+	--ascenso-2: #1b3f40;
 }
 
 .top {
@@ -236,6 +240,12 @@
 	background: var(--premio);
 }
 
+/* Las que se ganan subiendo de nivel, en verde azulado */
+.grid .byLevel {
+	--premio: var(--ascenso);
+	--premio-2: var(--ascenso-2);
+}
+
 .grid .locked {
 	background: var(--premio-2);
 	color: var(--ar-tinta-2);
@@ -250,12 +260,21 @@
 	position: absolute;
 	top: 6px;
 	right: 6px;
-	width: 26px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: 26px;
 	height: 26px;
-	padding: 6px;
-	border-radius: 50%;
+	padding: 0 7px;
+	border-radius: 13px;
 	background: var(--ar-relleno);
 	color: var(--ar-sobre-relleno);
+}
+
+.grid .lock svg {
+	width: 12px;
+	height: 14px;
 }
 
 .how {

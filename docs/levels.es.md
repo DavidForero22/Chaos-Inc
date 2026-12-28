@@ -145,9 +145,34 @@ El frontend asigna una etiqueta de **rango** según el nivel (en `getRankLabel`)
 
 | Nivel | Rango |
 | --- | --- |
-| 1 – 10 | Principiante |
-| 11 – 25 | Veterano |
-| 26 – 50 | Prejubilado |
+| 1 – 5 | Principiante |
+| 6 – 10 | Eventual |
+| 11 – 15 | Eficiente |
+| 16 – 20 | Competente |
+| 21 – 25 | Solvente |
+| 26 – 30 | Influyente |
+| 31 – 35 | Imponente |
+| 36 – 40 | Imprescindible |
+| 41 – 45 | Intocable |
+| 46 – 50 | Prejubilable |
+
+En el perfil, la placa del nivel cambia de material cada 10 niveles: cartón, plástico, madera, acero y mármol.
+
+### Trajes por nivel
+
+Cada rango nuevo abre un traje para el personaje. La lista que manda es `BY_LEVEL`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. En el editor llevan fondo verde azulado (los de logro, morado) y no cuentan para `ach_three_pieces`.
+
+| Nivel | Rango | Traje |
+| --- | --- | --- |
+| 6 | Eventual | Polo de la empresa |
+| 11 | Eficiente | Camisa remangada |
+| 16 | Competente | Chaleco de rombos |
+| 21 | Solvente | Chaleco acolchado |
+| 26 | Influyente | Americana y cuello alto |
+| 31 | Imponente | Traje cruzado |
+| 36 | Imprescindible | Esmoquin |
+| 41 | Intocable | Abrigo de pieles |
+| 46 | Prejubilable | Batín y zapatillas |
 
 ---
 
@@ -286,7 +311,7 @@ Por ejemplo, «+10 XP por curar 5 puntos o más». Pasos:
 1. **Constante** nueva en `ExperienceService` (p. ej. `XP_HEALER = 10`).
 2. En **`processPlayer`**, calcula el concepto con los datos del jugador (`$player['healing_done']`, …) y súmalo a `$xpTotal`. Si necesitas un dato que no existe en `$playersData`, añádelo como se explica en [`achievements.md`](achievements.es.md#82-que-necesita-un-dato-nuevo).
 3. **Añádelo al resumen** en `buildSummary` (`breakdown`) para que llegue al cliente.
-4. **Frontend:** amplía `XpBreakdown` en `types/xp.ts` y muéstralo como una línea más de la lista en [`XPSummaryCard.tsx`](../frontend/src/components/game/overlays/game-over/XPSummaryCard.tsx).
+4. **Frontend:** amplía `XpBreakdown` en `types/xp.ts` y muéstralo como una línea más de la lista en [`Payslip.tsx`](../frontend/src/components/game/overlays/game-over/Payslip.tsx).
 
 ### 7.4 Cambiar los rangos
 

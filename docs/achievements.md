@@ -163,6 +163,8 @@ They live in `evaluateLoginAchievements`, `evaluateProgressAchievements` and `en
 | Christmas sweater | `ach_christmas` |
 | Chad head | Platinum: every achievement in the `all` list of [`config/game/achievements.php`](../backend/config/game/achievements.php), except those in `pending`. If another achievement is published later, players already wearing it keep it |
 
+Outfits earned by levelling up are in [levels.md](levels.md#level-outfits).
+
 The source of truth is `LOCKED` in [`CharacterLook`](../backend/app/Support/CharacterLook.php): the server refuses to save a piece that has not been earned. `LOCKS` in [`pieces.ts`](../frontend/src/components/character/pieces.ts) repeats it to draw the padlocks. If an admin revokes an achievement, its piece goes back to the basic one.
 
 The marks noted during a match are written by [`AchievementTracker`](../backend/app/Services/Game/Engine/AchievementTracker.php).

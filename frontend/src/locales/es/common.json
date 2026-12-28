@@ -325,8 +325,15 @@
 	},
 	"experience": {
 		"principiante": "Principiante",
-		"veterano": "Veterano",
-		"prejubilado": "Prejubilado"
+		"eventual": "Eventual",
+		"eficiente": "Eficiente",
+		"competente": "Competente",
+		"solvente": "Solvente",
+		"influyente": "Influyente",
+		"imponente": "Imponente",
+		"imprescindible": "Imprescindible",
+		"intocable": "Intocable",
+		"prejubilable": "Prejubilable"
 	},
 	"leaderboardPage": {
 		"losQueMasTragan": "Los que más tragan",

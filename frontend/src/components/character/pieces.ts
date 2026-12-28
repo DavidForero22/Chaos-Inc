@@ -40,7 +40,7 @@ const PIECES = {
 		return t("character:pieces.tint_#3f7f8c");
 	} },
 	facial: { get nada() { return t("character:pieces.facial_nada"); }, get bigote() { return t("character:pieces.facial_bigote"); }, get perilla() { return t("character:pieces.facial_perilla"); }, get barba() { return t("character:pieces.facial_barba"); }, get barbon() { return t("character:pieces.facial_barbon"); }, get patillas() { return t("character:pieces.facial_patillas"); }, get manillar() { return t("character:pieces.facial_manillar"); }, get uniceja() { return t("character:pieces.facial_uniceja"); } },
-	outfit: { get traje() { return t("character:pieces.outfit_traje"); }, get camisa() { return t("character:pieces.outfit_camisa"); }, get sudadera() { return t("character:pieces.outfit_sudadera"); }, get chaleco() { return t("character:pieces.outfit_chaleco"); }, get tirantes() { return t("character:pieces.outfit_tirantes"); }, get hawaiana() { return t("character:pieces.outfit_hawaiana"); }, get laboratorio() { return t("character:pieces.outfit_laboratorio"); }, get limpieza() { return t("character:pieces.outfit_limpieza"); }, get peto() { return t("character:pieces.outfit_peto"); }, get tang() { return t("character:pieces.outfit_tang"); }, get navidad() { return t("character:pieces.outfit_navidad"); } },
+	outfit: { get traje() { return t("character:pieces.outfit_traje"); }, get camisa() { return t("character:pieces.outfit_camisa"); }, get sudadera() { return t("character:pieces.outfit_sudadera"); }, get chaleco() { return t("character:pieces.outfit_chaleco"); }, get tirantes() { return t("character:pieces.outfit_tirantes"); }, get hawaiana() { return t("character:pieces.outfit_hawaiana"); }, get laboratorio() { return t("character:pieces.outfit_laboratorio"); }, get limpieza() { return t("character:pieces.outfit_limpieza"); }, get peto() { return t("character:pieces.outfit_peto"); }, get tang() { return t("character:pieces.outfit_tang"); }, get navidad() { return t("character:pieces.outfit_navidad"); }, get polo() { return t("character:pieces.outfit_polo"); }, get remangada() { return t("character:pieces.outfit_remangada"); }, get rombos() { return t("character:pieces.outfit_rombos"); }, get acolchado() { return t("character:pieces.outfit_acolchado"); }, get cuelloalto() { return t("character:pieces.outfit_cuelloalto"); }, get diplomatico() { return t("character:pieces.outfit_diplomatico"); }, get esmoquin() { return t("character:pieces.outfit_esmoquin"); }, get pieles() { return t("character:pieces.outfit_pieles"); }, get batin() { return t("character:pieces.outfit_batin"); } },
 	color: { get "#7a2f3a"() {
 		return t("character:pieces.color_#7a2f3a");
 	}, get "#33405e"() {
@@ -82,12 +82,26 @@ const LOCKS: { [P in Piece]?: Partial<Record<CharacterLook[P], string>> } = {
 	mood: { codicioso: "ach_luck", herido: "ach_one_hp", triste: "ach_fired_by_boss", empanado: "ach_no_defense", traumatizado: "ach_failed_mass_attack" },
 };
 
-/** Lo que abre una pieza, o undefined si es de las libres */
+/** Piezas que se ganan al llegar a un nivel. La lista que manda es BY_LEVEL, en CharacterLook.php */
+const LEVELS: { [P in Piece]?: Partial<Record<CharacterLook[P], number>> } = {
+	outfit: { polo: 6, remangada: 11, rombos: 16, acolchado: 21, cuelloalto: 26, diplomatico: 31, esmoquin: 36, pieles: 41, batin: 46 },
+};
+
+/** Nivel que abre una pieza, o undefined si no va por nivel */
+export const levelOf = (piece: Piece, value: string) => (LEVELS[piece] as Record<string, number> | undefined)?.[value];
+
+/** Trajes que se ganan al pasar de un nivel a otro */
+export const levelOutfits = (from: number, to: number) =>
+	(Object.entries(LEVELS.outfit ?? {}) as [CharacterLook["outfit"], number][])
+		.filter(([, level]) => level > from && level <= to)
+		.map(([value, level]) => ({ value, level, label: PIECES.outfit[value] }));
+
+/** Logro que abre una pieza, o undefined si no va por logro */
 export const lockOf = (piece: Piece, value: string) => (LOCKS[piece] as Record<string, string> | undefined)?.[value];
 
 /** Si se puede llevar: las libres siempre; las demás, cuando están entre las desbloqueadas («hat.corona») */
 export const canWear = (piece: Piece, value: string, unlocked: readonly string[] = []) =>
-	!lockOf(piece, value) || unlocked.includes(`${piece}.${value}`);
+	(!lockOf(piece, value) && !levelOf(piece, value)) || unlocked.includes(`${piece}.${value}`);
 
 export const PIECE_KEYS = Object.keys(PIECES) as Piece[];
 

@@ -21,6 +21,9 @@ import { formatDate } from "../../../i18n/format.ts";
 // Solo se descarga cuando un administrador lo abre
 const DossierPanel = lazy(() => import("../../admin/control/DossierPanel"));
 
+/** La placa del nivel cambia de material cada 10 niveles */
+const MATERIALS = ["cardboard", "plastic", "wood", "steel", "marble"];
+
 function formatJoinedAt(date?: string | null) {
 	if (!date) return null;
 	return formatDate(date, {
@@ -106,21 +109,16 @@ export default function ProfileHeader() {
 					)}
 				</div>
 
-				<div className={styles.level}>
-					<span className={styles.levelChip} aria-hidden="true">
-						{level}
+				<div className={styles.plate} data-material={MATERIALS[Math.min(MATERIALS.length, Math.ceil(level / 10)) - 1]}>
+					<span className={styles.levelNumber} aria-hidden="true">
 						<small>{t("profile:profileHeader.nivel")}</small>
+						{level}
 					</span>
 					<div className={styles.levelInfo}>
-						<div className={styles.levelText}>
-							<span>
-								<span className="sr-only">{t("profile:profileHeader.nivel2", { level })}{" "}</span>
-								{rank}
-							</span>
-							{!isMaxLevel && (
-								<span>{t("profile:profileHeader.xp", { xpCurrent, xpNeeded })}</span>
-							)}
-						</div>
+						<strong className={styles.rank}>
+							<span className="sr-only">{t("profile:profileHeader.nivel2", { level })}{" "}</span>
+							{rank}
+						</strong>
 						<div
 							className={styles.bar}
 							role="progressbar"
@@ -135,6 +133,9 @@ export default function ProfileHeader() {
 						>
 							<i style={{ width: `${percent}%` }} />
 						</div>
+						<span className={styles.xp}>
+							{isMaxLevel ? t("profile:profileHeader.nivelMaximoAlcanzado") : t("profile:profileHeader.xp", { xpCurrent, xpNeeded })}
+						</span>
 					</div>
 				</div>
 

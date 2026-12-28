@@ -1,10 +1,12 @@
 // src/utils/sounds.ts
 // Los sonidos del juego, creados con Web Audio: cosas de oficina que se oyen a la vez que se ven.
-// Reglas: suena uno a la vez, y nada se cuenta solo con sonido (siempre está también en pantalla).
+// Reglas: suena uno a la vez (menos los que acompañan a la nómina), y nada se cuenta solo con sonido (siempre está también en pantalla).
 
 import { useSettingsStore } from "../store/ui/useSettingsStore";
+import { room } from "./instruments";
+import { counterClick, defeat, levelUp, printLastLine, printLine, promotion, slide, stamp, tape, victory } from "./matchEndSounds";
 
-type Draw = (ctx: AudioContext, out: AudioNode, at: number, pitch: number) => void;
+type Draw = (ctx: AudioContext, out: AudioNode, at: number, step: number) => void;
 
 interface Sound {
 	draw: Draw;
@@ -16,6 +18,10 @@ interface Sound {
 	isAlert?: boolean;
 	/** Corta al que esté sonando en vez de esperar a que acabe */
 	cuts?: boolean;
+	/** Va con una animación: suena encima de lo que haya, sin esperar ni hacer esperar */
+	isLayered?: boolean;
+	/** Con el eco de una sala */
+	hasRoom?: boolean;
 }
 
 interface NoteOptions {
@@ -165,32 +171,25 @@ const SOUNDS = {
 	},
 	/** Carta de despido: el sello «Despedido» */
 	dismissed: { cuts: true, length: 0.7, gain: 0.62, draw: (ctx, out, at) => stampedPaper(ctx, out, at, 0.42) },
-	/** El periódico con el sello «Has ganado» */
-	won: {
-		cuts: true,
-		length: 1.5,
-		gain: 0.6,
-		draw: (ctx, out, at) => {
-			stampedPaper(ctx, out, at, 0.57);
-			[1047, 1318, 1568].forEach((hz, i) => bell(ctx, out, at + 0.72 + i * 0.13, hz, 0.8, 0.26));
-		},
-	},
-	/** El periódico con el sello «Has perdido» */
-	lost: {
-		cuts: true,
-		length: 1.4,
-		gain: 0.54,
-		draw: (ctx, out, at) => {
-			stampedPaper(ctx, out, at, 0.57);
-			note(ctx, out, at + 0.76, 330, 0.3, { volume: 0.4 });
-			note(ctx, out, at + 0.98, 262, 0.55, { volume: 0.4, to: 233 });
-		},
-	},
+	/** El sello «Has ganado» y el hilo musical */
+	won: { cuts: true, hasRoom: true, length: 3, gain: 0.42, draw: victory },
+	/** El sello «Has perdido» y el hilo musical que se para */
+	lost: { cuts: true, hasRoom: true, length: 3, gain: 0.44, draw: defeat },
+	// La nómina, al paso de MatchIntro
+	print: { isLayered: true, hasRoom: true, length: 0.2, gain: 1.3, draw: printLine },
+	printEnd: { isLayered: true, hasRoom: true, length: 0.35, gain: 1.3, draw: printLastLine },
+	count: { isLayered: true, hasRoom: true, length: 0.05, gain: 2.6, draw: counterClick },
+	levelUp: { isLayered: true, hasRoom: true, length: 0.8, gain: 0.66, draw: levelUp },
+	promotion: { isLayered: true, hasRoom: true, length: 1.5, gain: 0.48, draw: promotion },
+	slide: { isLayered: true, hasRoom: true, length: 0.3, gain: 1.4, draw: slide },
+	stamp: { isLayered: true, hasRoom: true, length: 0.2, gain: 0.3, draw: stamp },
+	tape: { isLayered: true, hasRoom: true, length: 0.6, gain: 1.3, draw: tape },
 	/** La carta de logro: un naipe que cae y dos notas */
 	achievement: {
 		length: 0.9,
 		gain: 0.93,
-		draw: (ctx, out, at, pitch) => {
+		draw: (ctx, out, at, step) => {
+			const pitch = 2 ** (SCALE[Math.min(step, SCALE.length - 1)] / 12);
 			noise(ctx, out, at, 0.2, 0.5, 700, 3800);
 			noise(ctx, out, at + 0.2, 0.03, 0.6, 2500);
 			note(ctx, out, at + 0.26, 659 * pitch, 0.35);
@@ -236,12 +235,35 @@ const isMuted = (sound: Sound) => {
 let current: { id: SoundId; startedAt: number; endsAt: number; out?: GainNode } | null = null;
 let waiting: number | undefined;
 
-/** `step` es el puesto del logro en la tanda, desde 0: cuanto más alto, más agudo */
+/** Los que acompañan a una animación, por si se salta */
+let layers: { out: GainNode; endsAt: number }[] = [];
+
+/** Si se va a oír: con sonido, la animación deja sitio a la melodía */
+export const isAudible = (id: SoundId) => !isMuted(SOUNDS[id]);
+
+/** Corta todo lo que suena o espera */
+export function stopSounds() {
+	window.clearTimeout(waiting);
+	for (const out of [current?.out, ...layers.map((l) => l.out)]) {
+		if (context) out?.gain.setTargetAtTime(0, context.currentTime, 0.03);
+	}
+	current = null;
+	layers = [];
+}
+
+/** `step` es el puesto en la tanda, desde 0: cuanto más alto, más agudo */
 export async function playSound(id: SoundId, step = 0) {
 	const sound: Sound = SOUNDS[id];
 	if (isMuted(sound)) return;
 
 	const now = performance.now();
+	if (sound.isLayered) {
+		const ctx = await wakeUp();
+		if (!ctx || performance.now() - now > 200) return;
+		layers = layers.filter((l) => l.endsAt > now);
+		layers.push({ out: start(ctx, sound, step), endsAt: now + sound.length * 1000 + 1000 });
+		return;
+	}
 	if (current && now < current.endsAt) {
 		if (current.id === id && now - current.startedAt < 400) return;
 		window.clearTimeout(waiting);
@@ -262,11 +284,16 @@ export async function playSound(id: SoundId, step = 0) {
 	}
 	if (current !== mine) return;
 
+	mine.out = start(ctx, sound, step);
+}
+
+function start(ctx: AudioContext, sound: Sound, step: number) {
 	const out = ctx.createGain();
 	out.gain.value = (useSettingsStore.getState().volume / 100) * sound.gain;
 	out.connect(ctx.destination);
-	mine.out = out;
-	sound.draw(ctx, out, ctx.currentTime + 0.02, 2 ** (SCALE[Math.min(step, SCALE.length - 1)] / 12));
+	if (sound.hasRoom) out.connect(room(ctx));
+	sound.draw(ctx, out, ctx.currentTime + 0.02, step);
+	return out;
 }
 
 /** Milisegundos que le quedan a lo que está sonando, sin contar las cartas de logro */

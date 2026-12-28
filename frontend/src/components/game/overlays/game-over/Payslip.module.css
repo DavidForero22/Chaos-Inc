@@ -1,0 +1,218 @@
+/* Un papel impreso: es claro también en el tema oscuro */
+.payslip {
+	--hoja: #fffefa;
+	--hoja-tinta: #1f2326;
+	--hoja-nivel: #f8e9a6;
+	--hoja-traje: #cfe9e5;
+	--hoja-barra: #1f5a5e;
+	--hoja-sello: #b0221b;
+	position: relative;
+	width: min(400px, 100% - 1.5rem);
+	margin: 0 auto;
+	color: var(--hoja-tinta);
+	font: 400 0.95rem / 1.4 var(--ar-texto);
+	filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+}
+
+:root[data-tema="oscuro"] .payslip {
+	--hoja: #ece5d6;
+	--hoja-nivel: #e6d17c;
+	--hoja-traje: #b5d8d3;
+}
+
+/* Cortado con sierra arriba y abajo */
+.sheet {
+	--sierra:
+		conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / 12px 6px repeat-x,
+		conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / 12px 6px repeat-x,
+		linear-gradient(#000 0 0) 0 50% / 100% calc(100% - 11px) no-repeat;
+	padding: 0.8rem 1rem 0.9rem;
+	background: var(--hoja);
+	-webkit-mask: var(--sierra);
+	mask: var(--sierra);
+}
+
+.top {
+	display: flex;
+	gap: 0.9rem;
+}
+
+.lines {
+	flex: 1;
+	min-width: 0;
+}
+
+.lines > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.lines dd {
+	font-weight: 700;
+}
+
+.lines .total {
+	margin-top: 0.15rem;
+	padding-top: 0.15rem;
+	border-top: 2px solid;
+	font: 700 1.25rem / 1.25 var(--ar-titulo);
+}
+
+.level {
+	flex: none;
+	display: grid;
+	align-content: center;
+	min-width: 6.5rem;
+	padding: 0.15rem 0.3rem 0.2rem;
+	border: 2px solid;
+	background: var(--hoja-nivel);
+	font: 700 0.875rem / 1.05 var(--ar-titulo);
+	text-align: center;
+}
+
+.level strong {
+	font-size: 2.5rem;
+	line-height: 0.95;
+}
+
+.bar {
+	height: 14px;
+	margin-top: 0.4rem;
+	border: 2px solid;
+	background: var(--hoja);
+}
+
+.bar > div {
+	height: 100%;
+	background: var(--hoja-barra);
+	transform-origin: 0 0;
+}
+
+.missing {
+	font-size: 0.875rem;
+}
+
+.outfit {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.2rem;
+	padding: 0 0.5rem;
+	background: var(--hoja-traje);
+	line-height: 1.2;
+}
+
+.unknown {
+	visibility: hidden;
+}
+
+.outfit svg {
+	flex: none;
+	width: 46px;
+	height: 34px;
+}
+
+.levelUp {
+	position: absolute;
+	right: 0.4rem;
+	bottom: 0.5rem;
+	padding: 0.05em 0.35em 0.02em;
+	border: 4px double;
+	background: var(--hoja);
+	color: var(--hoja-sello);
+	font: 700 1.3rem / 1.2 var(--ar-titulo);
+	rotate: -5deg;
+	animation: stamp 0.2s ease-in;
+}
+
+.overOutfit {
+	bottom: 3rem;
+}
+
+/* --- Celofán --- */
+.tape {
+	--giro: -34deg;
+	position: absolute;
+	top: -6px;
+	left: -22px;
+	width: 74px;
+	height: 24px;
+	background:
+		linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, 0.4) 0),
+		linear-gradient(175deg, rgba(243, 230, 168, 0.65), rgba(251, 244, 207, 0.55) 45%, rgba(234, 219, 149, 0.65));
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	transform: rotate(var(--giro));
+	animation: stick 0.13s ease-out backwards;
+}
+
+.tape:nth-of-type(2) {
+	animation-delay: 0.22s;
+	--giro: 33deg;
+	left: auto;
+	right: -22px;
+}
+
+.tape:nth-of-type(3) {
+	animation-delay: 0.44s;
+	--giro: -2deg;
+	top: auto;
+	bottom: -13px;
+	left: calc(50% - 37px);
+}
+
+.taped {
+	transform: rotate(0.8deg);
+}
+
+@media (max-width: 379px) {
+	.payslip {
+		font-size: 0.875rem;
+	}
+
+	.sheet {
+		padding-inline: 0.65rem;
+	}
+
+	.top {
+		gap: 0.5rem;
+	}
+
+	.lines .total {
+		font-size: 1.1rem;
+	}
+
+	.level {
+		min-width: 5rem;
+		font-size: 0.8125rem;
+	}
+
+	.missing {
+		font-size: 0.8125rem;
+	}
+
+	.levelUp {
+		font-size: 1.05rem;
+	}
+}
+
+@keyframes stamp {
+	from {
+		opacity: 0;
+		transform: scale(3);
+	}
+}
+
+@keyframes stick {
+	from {
+		opacity: 0;
+		transform: rotate(var(--giro)) scale(1.5);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tape,
+	.levelUp {
+		animation: none;
+	}
+}
