@@ -17,5 +17,6 @@ return [
     'contrasena_incorrecta'     => 'Contraseña incorrecta.',
     'sala_esta_llena'           => 'La sala está llena.',
     'ya_estas_otra_salapartida' => 'Ya estás en otra sala/partida.',
+    'partida_contra_bots'       => 'Partida contra bots',
     'sala_esta_ocupada_vuelve'  => 'La sala está ocupada. Vuelve a intentarlo.',
 ];

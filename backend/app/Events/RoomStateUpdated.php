@@ -14,6 +14,9 @@ class RoomStateUpdated implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    /** Sala cuyos cambios no se emiten por ahora: los bots están saltando al resultado */
+    public static ?string $mutedRoom = null;
+
     public string $roomId;
     /** Texto suelto (solo depuración) o frases de GameLog::line() */
     public string|array|null $log;
@@ -43,6 +46,11 @@ class RoomStateUpdated implements ShouldBroadcastNow
         $this->kickedPlayerId = $kickedPlayerId;
         $this->roomClosed = $roomClosed;
         $this->scene = $scene;
+    }
+
+    public function broadcastWhen(): bool
+    {
+        return $this->roomId !== self::$mutedRoom;
     }
 
     public function broadcastWith(): array

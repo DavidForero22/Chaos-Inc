@@ -48,7 +48,8 @@ class RoomService
             // Avanzar el índice de 3 en 3 (porque hay 3 consultas por sala)
             $index += 3;
 
-            if (!empty($infoData)) {
+            // Las partidas contra bots son privadas: no salen en la lista
+            if (!empty($infoData) && ($infoData['is_solo'] ?? '0') !== '1') {
                 $roomData = array_merge($infoData, $stateData);
                 $roomData['room_id'] = $id;
                 unset($roomData['password']);
@@ -207,7 +208,12 @@ class RoomService
         // Usar el ID para comprobar si el jugador ya está en una sala que siga abierta
         $currentRoom = Redis::get("player:{$ownerId}:room");
         if ($currentRoom && Redis::exists("room:{$currentRoom}:info")) {
-            throw new \Exception("Ya tienes una partida en curso en la sala {$currentRoom}.", 400);
+            throw new RoomException(
+                RoomException::ALREADY_IN_ANOTHER_ROOM,
+                __('rooms.ya_estas_otra_partida', ['currentRoom' => $currentRoom]),
+                400,
+                ['otherRoomId' => $currentRoom]
+            );
         }
 
         $roomId = Str::upper(Str::random(6));
@@ -222,6 +228,7 @@ class RoomService
             'max_players' => $data['max_players'],
             'turn_timeout' => $data['turn_timeout'],
             'is_debug'    => !empty($data['is_debug']) ? '1' : '0',
+            'is_solo'     => !empty($data['is_solo']) ? '1' : '0',
             'created_at'  => (string) now('UTC')->timestamp,
         ];
 

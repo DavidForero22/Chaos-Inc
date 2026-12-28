@@ -100,6 +100,27 @@
 	cursor: pointer;
 }
 
+/* --- Partida contra bots: siempre a mano, haya salas o no --- */
+.solo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	margin-bottom: 20px;
+	padding: 14px 18px;
+	border: 2px dashed var(--ar-tinta);
+	background: color-mix(in srgb, var(--ar-superficie) 45%, transparent);
+}
+
+.solo > div {
+	flex: 1 1 260px;
+}
+
+.solo h2 {
+	font: 700 1.3rem / 1.15 var(--ar-titulo);
+}
+
 /* --- Sin salas, sin resultados o sin conexión --- */
 .empty {
 	display: flex;

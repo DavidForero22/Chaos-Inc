@@ -3,6 +3,8 @@
 
 namespace App\Providers;
 
+use App\Events\RoomStateUpdated;
+use App\Services\Game\Bots\BotDirector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
@@ -55,8 +57,11 @@ class AppServiceProvider extends ServiceProvider
         // Límite generoso para el juego (Evita spam masivo, pero permite jugar fluido)
         RateLimiter::for('game-actions', function (Request $request) {
             // La clave la decide el servidor: nunca una cabecera que el cliente pueda cambiar
+            $who = $request->user()?->id ?? $request->ip();
+
             return [
-                Limit::perMinute(60)->by('user:' . ($request->user()?->id ?? $request->ip())),
+                // Pedir la mesa va aparte: con los bots a cámara rápida cambia casi cada segundo
+                $request->is('*/sync') ? Limit::perMinute(90)->by("sync:{$who}") : Limit::perMinute(60)->by("user:{$who}"),
                 // Techo por IP: crear muchos invitados no multiplica los intentos
                 Limit::perMinute(600)->by('ip:' . $request->ip()),
             ];
@@ -68,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
                 request()->session()->put('session_version', (int) ($event->user->session_version ?? 1));
             }
         });
+
+        // Las mesas con bots: cada cambio les hace mirar si les toca jugar
+        Event::listen(RoomStateUpdated::class, [BotDirector::class, 'onTableChanged']);
 
         Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {
             $event->extendSocialite('discord', \SocialiteProviders\Discord\Provider::class);

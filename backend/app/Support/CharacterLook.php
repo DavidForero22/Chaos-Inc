@@ -36,6 +36,12 @@ final class CharacterLook
      */
     private const NOT_DRAWN = ['bombilla', 'afro', 'trenzas', 'confiado', 'barbon', 'tirantes', 'lectura', 'obra'];
 
+    /**
+     * Aceros de los bots, en lugar del color de piel. No están en PIECES: nadie puede guardarlos.
+     * La misma lista está en pieces.ts (STEELS), que con ellos dibuja al personaje de chapa.
+     */
+    private const STEELS = ['#aab6bd', '#b7a58c', '#9fb0ae', '#bcc3c4'];
+
     /** Requisito que no es un logro: haber ganado alguna partida, con el rol que sea */
     private const ANY_WIN = 'win';
 
@@ -94,6 +100,12 @@ final class CharacterLook
         if ($chance(75) || isset(self::LOCKED['hat'][$look['hat']])) $look['hat'] = 'nada';
 
         return $look;
+    }
+
+    /** El mismo personaje, pero de chapa: así van los bots */
+    public static function steel(array $look): array
+    {
+        return [...$look, 'skin' => self::STEELS[array_rand(self::STEELS)]];
     }
 
     /**

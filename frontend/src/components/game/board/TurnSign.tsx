@@ -4,6 +4,7 @@
 // Accesibilidad comprobada: SI
 
 import { useAuth } from "../../../hooks/auth/useAuth.ts";
+import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useGameUIStore } from "../../../store/game/useGameUIStore.ts";
 import { useTimerStore } from "../../../store/game/useTimerStore.ts";
@@ -40,6 +41,7 @@ export function TurnSign({
 }: TurnSignProps) {
 	const { id: myId } = useAuth();
 	const gameData = useGameStore((state) => state.gameData);
+	const setBotPace = useGameActions((state) => state.setBotPace);
 	const singleAttack = useTimerStore((state) => state.singleAttackSecondsLeft);
 	const multiAttack = useTimerStore((state) => state.multiAttackSecondsLeft);
 	const sabotage = useTimerStore((state) => state.sabotageSecondsLeft);
@@ -139,7 +141,8 @@ export function TurnSign({
 
 	const ownClock = message.seconds !== undefined;
 	const seconds = ownClock ? message.seconds : queue.length === 0 ? turnTimeLeft : null;
-	const paused = !ownClock && isTurnPaused;
+	// Contra bots no hay reloj de turno que parar
+	const paused = !ownClock && isTurnPaused && !game.is_solo;
 	const clock = paused ? t("game:turnSign.pausa") : seconds == null ? null : ownClock ? `${seconds} s` : formatClock(seconds);
 
 	return (
@@ -157,7 +160,13 @@ export function TurnSign({
 						)}
 					</p>
 				)}
+				{game.is_solo && me.is_dead && !game.game_over && (
+					<button type="button" className={styles.skip} onClick={() => setBotPace("end")}>
+						{t("game:turnSign.saltarAlResultado")}
+					</button>
+				)}
 			</div>
+			{game.is_solo && isMyTurn && !clock && <span className={styles.free}>{t("game:turnSign.sinLimite")}</span>}
 			{clock && (
 				<span role="timer" className={`${styles.clock} ${!ownClock && !paused && seconds != null && seconds <= 10 ? styles.low : ""}`}>
 					{clock}

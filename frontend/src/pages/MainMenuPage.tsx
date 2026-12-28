@@ -64,6 +64,7 @@ export default function MainMenuPage() {
 
 					<div className={styles.actions}>
 						<NavLink to="/rooms" className="ar-btn"><RichText text="common:mainMenuPage.verSalas" parts={[<span className="ar-flecha" aria-hidden="true" />]} /></NavLink>
+						<NavLink to="/rooms?bots" className="ar-btn ar-btn--sec">{t("common:mainMenuPage.jugarContraBots")}</NavLink>
 						<NavLink to="/how-to-play" className="ar-enlace">{t("common:mainMenuPage.leerElManual")}</NavLink>
 					</div>
 

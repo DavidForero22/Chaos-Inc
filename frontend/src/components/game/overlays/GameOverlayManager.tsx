@@ -1,6 +1,7 @@
 // src/components/game/overlays/GameOverlayManager.tsx
 
 import { useNavigate } from "react-router-dom";
+import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useGameStore } from "../../../store/game/useGameStore.ts";
 import { useRoomStore } from "../../../store/room/useRoomStore.ts";
 import { RoleRevealModal } from "./RoleRevealModal.tsx";
@@ -44,6 +45,13 @@ export function GameOverlayManager({
 	);
 	const handleLuckResult = useGameUIStore((state) => state.handleLuckResult);
 
+	const setBotPace = useGameActions((state) => state.setBotPace);
+
+	const handleCloseRole = () => {
+		setIsFirstLoad(false);
+		if (game.is_solo) void setBotPace("begin");
+	};
+
 	const handleCloseGameOver = (destination: string) => {
 		localStorage.removeItem("game_token");
 		// Limpiar el roomId y resetear la sala
@@ -78,6 +86,13 @@ export function GameOverlayManager({
 		}
 	}, [me.is_dead, roomId]);
 
+	// Espera a que la mesa se calme para salir, pero ya no se esconde con la siguiente animación
+	const [isLetterOut, setIsLetterOut] = useState(false);
+	useEffect(() => {
+		if (!showDeathModal) setIsLetterOut(false);
+		else if (!isStageBusy) setIsLetterOut(true);
+	}, [showDeathModal, isStageBusy]);
+
 	return (
 		<>
 			{isFirstLoad && !gameOver && (
@@ -86,7 +101,7 @@ export function GameOverlayManager({
 					game={game}
 					isMyTurn={isMyTurn}
 					turnTimeLeft={turnTimeLeft}
-					onClose={() => setIsFirstLoad(false)}
+					onClose={handleCloseRole}
 				/>
 			)}
 
@@ -94,11 +109,12 @@ export function GameOverlayManager({
 				<ActingBossModal onClose={() => setShowActingBossModal(false)} />
 			)}
 
-			{showDeathModal && !gameOver && !isStageBusy && (
+			{showDeathModal && isLetterOut && !gameOver && (
 				<DeathModal
 					onClose={() => setShowDeathModal(false)}
 					killerName={me.killer_name ?? undefined}
 					round={game.round_number}
+					isSolo={game.is_solo}
 				/>
 			)}
 

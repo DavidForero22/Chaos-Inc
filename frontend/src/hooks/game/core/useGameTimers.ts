@@ -65,6 +65,7 @@ export function useGameTimers() {
 	const isGlobalPause =
 		bossDisconnected || actingBossDisconnected || endingSoon;
 	// Si expires_at es 0, también considerarlo una pausa
+	const isSolo = gameData?.game?.is_solo ?? false;
 	const isTurnPaused =
 		isSomeoneWaitingForReaction || isGlobalPause || turnExpiresAt === 0;
 
@@ -80,8 +81,8 @@ export function useGameTimers() {
 			return;
 		}
 
-		// Si no hay tiempo restante, matar el reloj
-		if (isTurnPaused || turnRemaining === undefined || turnRemaining === null) {
+		// Si no hay tiempo restante, matar el reloj. Contra bots no se usa: nadie espera a nadie
+		if (isSolo || isTurnPaused || turnRemaining === undefined || turnRemaining === null) {
 			setTurnTimeLeft(null);
 			return;
 		}
@@ -125,7 +126,7 @@ export function useGameTimers() {
 				loadingStore.stopLoading();
 			}
 		};
-	}, [isMyTurn, turnExpiresAt, isTurnPaused, gameOver, currentTurn]);
+	}, [isMyTurn, turnExpiresAt, isTurnPaused, gameOver, currentTurn, isSolo]);
 
 	// --- Banner de herencia ---
 	const [showInheritanceBanner, setShowInheritanceBanner] = useState(false);

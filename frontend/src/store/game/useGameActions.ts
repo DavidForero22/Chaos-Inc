@@ -39,6 +39,8 @@ interface GameActionsState {
 	discardCards: (cardIds: string[]) => Promise<void>;
 	discardPerks: (perkIds: string[]) => Promise<void>;
 	resolveSabotage: (cardId: string) => Promise<void>;
+	/** Contra bots: que empiecen, que vayan a cámara rápida o que acaben la partida */
+	setBotPace: (pace: "begin" | "fast" | "end") => Promise<void>;
 }
 
 export const useGameActions = create<GameActionsState>((set, get) => ({
@@ -226,6 +228,19 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 		} catch (error) {
 			set({ isActionLocked: false });
 			showError(error, t("game:useGameActions.noHemosPodidoDescartarLaCarta"));
+		}
+	},
+
+	setBotPace: async (pace) => {
+		const roomId = useRoomStore.getState().roomId;
+		if (!roomId) return;
+
+		try {
+			const res = await postAction(`/rooms/${encodeURIComponent(roomId)}/pace`, { pace }, { hideLoader: pace !== "end" } as any);
+			useGameStore.getState().applyGameData(res.data);
+		} catch (error) {
+			// Si no llega el aviso de empezar, los bots empiezan solos al cabo de un rato
+			if (pace !== "begin") showError(error, t("game:useGameActions.noHemosPodidoAcelerarLaPartida"));
 		}
 	},
 }));

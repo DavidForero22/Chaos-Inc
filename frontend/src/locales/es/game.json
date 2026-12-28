@@ -23,7 +23,8 @@
 		"seguirMirando": "Seguir mirando",
 		"seguirJugando": "Seguir jugando",
 		"saliendo": "Saliendo…",
-		"irmeDeLaPartida": "Irme de la partida"
+		"irmeDeLaPartida": "Irme de la partida",
+		"contraBotsSeAcaba": "Si te vas, la partida contra bots se acaba y no podrás volver a ella."
 	},
 	"office": {
 		"herramientasDePartida": "Herramientas de partida",
@@ -112,7 +113,9 @@
 		"teSobran_one": "Te sobra {{count}} carta: juega o descarta",
 		"teSobran_other": "Te sobran {{count}} cartas: juega o descarta",
 		"masAvisos_one": "(+{{count}} aviso)",
-		"masAvisos_other": "(+{{count}} avisos)"
+		"masAvisos_other": "(+{{count}} avisos)",
+		"sinLimite": "Sin límite",
+		"saltarAlResultado": "Saltar al resultado"
 	},
 	"actingBossModal": {
 		"chaosResourcesRecursosHumanos": "Chaos Resources, Recursos Humanos",
@@ -149,7 +152,10 @@
 		"despedida": "Tu contrato queda rescindido por decisión de <0>{{killerName}}</0>. Deja la grapadora donde estaba.",
 		"despedidaEstres": "Tu contrato queda rescindido por exceso de estrés. Deja la grapadora donde estaba.",
 		"despedidaRonda": "Tu contrato queda rescindido en la ronda {{round}} por decisión de <0>{{killerName}}</0>. Deja la grapadora donde estaba.",
-		"despedidaRondaEstres": "Tu contrato queda rescindido en la ronda {{round}} por exceso de estrés. Deja la grapadora donde estaba."
+		"despedidaRondaEstres": "Tu contrato queda rescindido en la ronda {{round}} por exceso de estrés. Deja la grapadora donde estaba.",
+		"verloACamaraRapida": "Ver el resto deprisa",
+		"saltarAlResultado": "Saltar al resultado",
+		"siTeVasSeAcaba": "Si te vas, la partida contra bots se acaba aquí."
 	},
 	"luckChallengeModal": {
 		"red_name": "Roja",
@@ -221,7 +227,9 @@
 		"tocaParaSaltar": "Toca para saltar",
 		"tuRolEra": "Tu rol era {{role}} y ha ganado {{winner}}.",
 		"acabasteDe": "Acabaste de {{role}} y ha ganado {{winner}}.",
-		"xDeY": "{{dead}} de {{total}}"
+		"xDeY": "{{dead}} de {{total}}",
+		"contraBotsNoHayExperiencia": "Las partidas contra bots no dan experiencia ni cuentan para la clasificación.",
+		"otraContraBots": "Otra contra bots"
 	},
 	"xPSummaryCard": {
 		"creaUnaCuentaParaGanar": "Crea una cuenta para ganar experiencia y guardar tus resultados.",
@@ -517,7 +525,8 @@
 		"noHemosPodidoTerminarElTurno": "No hemos podido terminar el turno. Vuelve a intentarlo.",
 		"noHemosPodidoDescartarLasCartas": "No hemos podido descartar las cartas.",
 		"noHemosPodidoDescartarEl": "No hemos podido descartar el equipamiento.",
-		"noHemosPodidoDescartarLaCarta": "No hemos podido descartar la carta. Vuelve a intentarlo."
+		"noHemosPodidoDescartarLaCarta": "No hemos podido descartar la carta. Vuelve a intentarlo.",
+		"noHemosPodidoAcelerarLaPartida": "No hemos podido acelerar la partida."
 	},
 	"iconGuideItems": {
 		"1_name": "Atacar",

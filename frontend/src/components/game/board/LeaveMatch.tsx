@@ -18,6 +18,7 @@ export function LeaveMatch() {
 	const [isLeaving, setIsLeaving] = useState(false);
 
 	const isDead = useGameStore((state) => state.gameData?.me.is_dead ?? false);
+	const isSolo = useGameStore((state) => state.gameData?.game.is_solo ?? false);
 	const leaveRoom = useRoomStore((state) => state.leaveRoom);
 	const navigate = useNavigate();
 
@@ -73,7 +74,9 @@ export function LeaveMatch() {
 					</div>
 					<div className={styles.body}>
 						<p id="leave-match-desc">
-							{isDead ? (
+							{isSolo ? (
+								t("game:leaveMatch.contraBotsSeAcaba")
+							) : isDead ? (
 								t("game:leaveMatch.yaNoJuegasTuResultadoSe")
 							) : (
 								<><RichText text="game:leaveMatch.laPartidaSigueSinTiPuedes" parts={[<strong />]} /></>

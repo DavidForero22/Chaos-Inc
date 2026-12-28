@@ -1,0 +1,57 @@
+/* Jugar contra bots: tamaño de la mesa y condiciones */
+
+.sizes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 0.8rem;
+	padding: 0;
+	border: 0;
+}
+
+.sizes legend {
+	margin-bottom: 0.6rem;
+}
+
+.size {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	min-height: 64px;
+	padding: 0.7rem 1rem;
+	border: 2px solid var(--ar-tinta-2);
+	color: var(--ar-tinta);
+	cursor: pointer;
+}
+
+.size:has(input:checked) {
+	border-color: var(--ar-tinta);
+	background: var(--ar-copia);
+}
+
+.size:has(input:focus-visible) {
+	outline: 3px solid var(--ar-teal);
+	outline-offset: 2px;
+}
+
+.size input {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	accent-color: var(--ar-tinta);
+}
+
+.size strong {
+	display: block;
+	font-size: 1.1rem;
+}
+
+.detail {
+	color: var(--ar-tinta-2);
+}
+
+.rules {
+	margin-top: 1.2rem;
+	padding-left: 1.2rem;
+	list-style: disc;
+	line-height: 1.6;
+}

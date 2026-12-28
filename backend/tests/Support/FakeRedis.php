@@ -35,8 +35,12 @@ class FakeRedis
         return $this->data[$key] ?? null;
     }
 
-    public function set(string $key, mixed $value): bool
+    public function set(string $key, mixed $value, mixed ...$options): bool
     {
+        if (in_array('NX', $options, true) && isset($this->data[$key])) {
+            return false;
+        }
+
         $this->data[$key] = (string) $value;
 
         return true;
@@ -50,6 +54,27 @@ class FakeRedis
     public function expire(string $key, int $seconds): bool
     {
         return isset($this->data[$key]);
+    }
+
+    /** RoomKeys pregunta qué cliente hay detrás para saber por dónde empezar */
+    public function connection(): static
+    {
+        return $this;
+    }
+
+    /** Todas las claves en una sola página. El prefijo lo pone el cliente de verdad */
+    public function scan(mixed $cursor, array $options): array
+    {
+        $prefix = (string) config('database.redis.options.prefix', '');
+        $keys   = array_filter(array_keys($this->data), fn($key) => fnmatch($options['match'], $prefix . $key));
+
+        return ['0', array_map(fn($key) => $prefix . $key, array_values($keys))];
+    }
+
+    /** Solo se usa para soltar un cerrojo si sigue siendo tuyo (RoomLock) */
+    public function eval(string $script, int $keys, string $key, string $token): int
+    {
+        return $this->get($key) === $token ? $this->del($key) : 0;
     }
 
     public function exists(string $key): int
@@ -138,6 +163,11 @@ class FakeRedis
         }
 
         return count($members);
+    }
+
+    public function srem(string $key, mixed $member): int
+    {
+        return $this->hdel($key, (string) $member);
     }
 
     public function smembers(string $key): array

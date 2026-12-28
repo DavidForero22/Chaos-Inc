@@ -10,7 +10,6 @@ use App\Exceptions\GameException;
 use App\Exceptions\RoomException;
 use App\Http\Resources\GameDataResource;
 use App\Http\Resources\MyDataResource;
-use App\Jobs\AutoEndTurnJob;
 use App\Models\User;
 use App\Models\UserDiscoveredCard;
 use App\Services\Game\Actions\GameActionService;
@@ -20,7 +19,6 @@ use App\Services\Game\Status\DisconnectionService;
 use Illuminate\Support\Facades\Redis;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLock;
-use App\Support\RoomLogger;
 use App\Support\RoomSnapshot;
 
 class LiveGameService
@@ -179,11 +177,15 @@ class LiveGameService
             $playerCards = array_splice($deck, 0, 3);
             $baseKey     = "room:{$roomId}:player:{$playerId}";
 
+            // Los bots no están en la BD: conservan el nombre y el personaje con los que se sentaron
+            $seat  = Redis::hgetall("{$baseKey}:info");
+            $isBot = ($seat['is_bot'] ?? '0') === '1';
+
             // ---- 1. Info del jugador ----
             Redis::hmset("{$baseKey}:info", [
-                'user_id'     => $playerId,
-                'username'    => $user?->username ?? '',
-                'look'        => $user ? json_encode($user->look) : '',
+                'user_id'     => $isBot ? '' : $playerId,
+                'username'    => $user?->username ?? ($isBot ? $seat['username'] : ''),
+                'look'        => $user ? json_encode($user->look) : ($isBot ? $seat['look'] : ''),
                 'role'        => $playerRole,
                 'stress'      => 0,
                 'acting_boss' => 0,
@@ -272,14 +274,7 @@ class LiveGameService
         $roomInfoKey  = "room:{$roomId}:info";
         $roomStateKey = "room:{$roomId}:state";
 
-        $timeout = (int) (Redis::hget($roomInfoKey, 'turn_timeout') ?: 30);
-        $expireAt = now('UTC')->addSeconds($timeout);
-        $turnId  = uniqid('turn_', true);
-
         Redis::hset($roomStateKey, 'current_turn_player_id', $bossPlayerId);
-        Redis::hset($roomStateKey, 'current_turn_id', $turnId);
-
-        Redis::hset($roomStateKey, 'turn_expires_at', $expireAt->timestamp);
 
         // Hora de inicio: sirve para la duración de la partida y para «Salas en vivo»
         Redis::hset($roomStateKey, 'started_at', now('UTC')->timestamp);
@@ -296,14 +291,7 @@ class LiveGameService
             json_encode($deck)
         );
 
-        RoomLogger::info($roomId, "LiveGameService.php::finalizeGameSetup - Iniciando temporizador para jugador {$bossPlayerId} para las {$expireAt}");
-
-        // El Job le da 3 segundos de gracia para tolerar latencia.
-        AutoEndTurnJob::dispatch(
-            $roomId,
-            $bossPlayerId,
-            $turnId
-        )->delay($timeout + 3);
+        $this->turnService->startClock($roomId, $bossPlayerId, (int) (Redis::hget($roomInfoKey, 'turn_timeout') ?: 30));
 
         if ($bossPlayerId !== '') {
             $this->deckService->drawCardsForPlayer($roomId, $bossPlayerId, 2);

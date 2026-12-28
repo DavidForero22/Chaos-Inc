@@ -217,6 +217,7 @@ class DisconnectionService
 
         // Contar cuántos quedan vivos y online
         $onlineAndAliveCount = 0;
+        $isAnyoneThere       = false;
 
         foreach (Redis::smembers("room:{$roomId}:players") as $pId) {
             $pInfoKey = "room:{$roomId}:player:{$pId}:info";
@@ -230,11 +231,13 @@ class DisconnectionService
                 $onlineAndAliveCount++;
             }
 
+            $isAnyoneThere = $isAnyoneThere || ($pIsOnline && ($pData['is_bot'] ?? '0') !== '1');
+
             RoomLogger::info($roomId, "DisconnectionService.php::processInGameDisconnection: Jugador {$pUsername} ({$pId}) tiene status de online = [{$pIsOnline}].");
         }
 
-        // Si no queda nadie vivo y conectado, destruir la sala al instante
-        if ($onlineAndAliveCount === 0) {
+        // Si no queda nadie vivo y conectado, o solo quedan bots, destruir la sala al instante
+        if ($onlineAndAliveCount === 0 || !$isAnyoneThere) {
             RoomLogger::info($roomId, "DisconnectionService.php::processInGameDisconnection: No quedan jugadores vivos/online. Destrucción instantánea.");
             $this->finalizationService->destroyRoom($roomId);
 

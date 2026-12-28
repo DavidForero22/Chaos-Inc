@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDialogFocus } from "../../../hooks/ui/useDialogFocus.ts";
+import { useGameActions } from "../../../store/game/useGameActions.ts";
 import { useRoomStore } from "../../../store/room/useRoomStore.ts";
 import { playSound } from "../../../utils/sounds.ts";
 import styles from "./DeathModal.module.css";
@@ -15,9 +16,11 @@ interface DeathModalProps {
 	onClose: () => void;
 	killerName?: string;
 	round: number;
+	/** Contra bots se puede acelerar lo que queda, y al irse se acaba la partida */
+	isSolo: boolean;
 }
 
-export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
+export function DeathModal({ onClose, killerName, round, isSolo }: DeathModalProps) {
 	const navigate = useNavigate();
 	const letterRef = useRef<HTMLDivElement>(null);
 	// La ronda en la que caíste: la partida sigue avanzando con la carta abierta
@@ -26,7 +29,15 @@ export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
 	useDialogFocus(letterRef);
 	useEffect(() => void playSound("dismissed"), []);
 
-	const handleLeaveGame = () => {
+	const setBotPace = useGameActions((state) => state.setBotPace);
+	const handlePace = (pace: "fast" | "end") => {
+		onClose();
+		void setBotPace(pace);
+	};
+
+	const handleLeaveGame = async () => {
+		// Contra bots hay que avisar: sin nadie mirando, la sala se cierra
+		if (isSolo) await useRoomStore.getState().leaveRoom().catch(() => {});
 		// Limpiar la partida y salir usando useRoomStore
 		localStorage.removeItem("game_token");
 		useRoomStore.getState().resetRoomStore(false);
@@ -64,10 +75,17 @@ export function DeathModal({ onClose, killerName, round }: DeathModalProps) {
 				</p>
 
 				<div className={styles.actions}>
-					<button type="button" className="ar-btn" onClick={onClose}>{t("game:deathModal.quedarmeAMirar")}</button>
+					{isSolo ? (
+						<>
+							<button type="button" className="ar-btn" onClick={() => handlePace("fast")}>{t("game:deathModal.verloACamaraRapida")}</button>
+							<button type="button" className="ar-btn ar-btn--sec" onClick={() => handlePace("end")}>{t("game:deathModal.saltarAlResultado")}</button>
+						</>
+					) : (
+						<button type="button" className="ar-btn" onClick={onClose}>{t("game:deathModal.quedarmeAMirar")}</button>
+					)}
 					<button type="button" className="ar-btn ar-btn--sec" onClick={handleLeaveGame}>{t("game:deathModal.irmeDeLaPartida")}</button>
 				</div>
-				<p className={styles.hint}>{t("game:deathModal.siTeVasTuResultadoSe")}</p>
+				<p className={styles.hint}>{t(isSolo ? "game:deathModal.siTeVasSeAcaba" : "game:deathModal.siTeVasTuResultadoSe")}</p>
 			</div>
 		</div>
 	);

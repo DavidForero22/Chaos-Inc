@@ -18,6 +18,7 @@ use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Lobby\DebugController;
 use App\Http\Controllers\Lobby\LiveGameController;
 use App\Http\Controllers\Lobby\LiveRoomController;
+use App\Http\Controllers\Lobby\SoloGameController;
 use App\Http\Middleware\BlockDuringMaintenance;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\IsAdmin;
@@ -78,6 +79,10 @@ Route::prefix('v1')->group(function () {
             Route::post('/rooms/{id}/kick', [LiveRoomController::class, 'kick'])->middleware(SerializeRoom::class);
             Route::post('/rooms', [RoomController::class, 'store'])->middleware(BlockDuringMaintenance::class);
             Route::put('/rooms/{id}', [RoomController::class, 'update'])->middleware(SerializeRoom::class);
+
+            // Contra bots
+            Route::post('/solo', [SoloGameController::class, 'store'])->middleware(BlockDuringMaintenance::class);
+            Route::post('/rooms/{id}/pace', [SoloGameController::class, 'pace'])->middleware(SerializeRoom::class);
 
             Route::post('/rooms/{id}/start', [LiveGameController::class, 'start'])->middleware(SerializeRoom::class);
             Route::post('/rooms/{id}/sync', [LiveGameController::class, 'sync']);

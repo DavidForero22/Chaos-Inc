@@ -65,4 +65,5 @@ return [
     'datos_jugador_no_encontrados'            => 'Datos del jugador no encontrados.',
     'debes_sacrificar_carta_usar'             => 'Debes sacrificar una carta para usar esta carta caótica.',
     'carta_sacrificar_no_esta'                => 'La carta a sacrificar no está en tu mano.',
+    'solo_al_quedar_eliminado'                => 'Solo puedes acelerar la partida contra bots cuando te han eliminado.',
 ];

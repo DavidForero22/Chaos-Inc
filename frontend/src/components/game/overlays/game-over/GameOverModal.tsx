@@ -188,7 +188,11 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 
 						{result !== "canceled" && (
 							<div className={`${styles.xp} ${isIntro ? styles.awaited : ""}`}>
-								<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
+								{game.is_solo ? (
+									<p className={styles.xpNote}>{t("game:gameOverModal.contraBotsNoHayExperiencia")}</p>
+								) : (
+									<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
+								)}
 							</div>
 						)}
 
@@ -231,7 +235,9 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 
 				<div className={styles.actions}>
 					<button type="button" className="ar-btn ar-btn--sec" onClick={() => onLeave("/")}>{t("game:gameOverModal.irAlInicio")}</button>
-					<button type="button" className="ar-btn" onClick={() => onLeave("/rooms")}>{t("game:gameOverModal.buscarOtraPartida")}</button>
+					<button type="button" className="ar-btn" onClick={() => onLeave(game.is_solo ? "/rooms?bots" : "/rooms")}>
+						{t(game.is_solo ? "game:gameOverModal.otraContraBots" : "game:gameOverModal.buscarOtraPartida")}
+					</button>
 				</div>
 			</div>
 

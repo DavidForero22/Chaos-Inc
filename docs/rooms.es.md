@@ -30,6 +30,7 @@ Este documento explica cómo funcionan las **salas** de Chaos Resources, desde q
 9. [Claves de Redis](#9-claves-de-redis)
 10. [Códigos de error](#10-códigos-de-error)
 11. [El lado del cliente](#11-el-lado-del-cliente)
+12. [Partidas contra bots](#12-partidas-contra-bots)
 
 ---
 
@@ -100,7 +101,7 @@ Además de la sesión (cookie), cada jugador recibe al crear la sala o unirse a 
 
 ## 3. Referencia de endpoints
 
-Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-actions` (60 peticiones/minuto por usuario y 600 por IP), salvo las dos de lectura pública y la de eliminación (administración), que usan `api` (50/minuto).
+Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-actions` (60 peticiones/minuto por usuario, con otras 90 aparte para `/sync`, y 600 por IP), salvo las dos de lectura pública y la de eliminación (administración), que usan `api` (50/minuto).
 
 ### Salas
 
@@ -115,6 +116,8 @@ Prefijo `/api/v1`. Las rutas de esta tabla están bajo el limitador `game-action
 | `POST /rooms/{id}/leave` | Autenticado | Sale de la sala. |
 | `POST /rooms/{id}/kick` | Líder | Expulsa a un jugador. |
 | `POST /rooms/{id}/report-disconnect` | Autenticado | Un cliente avisa de que otro jugador se ha desconectado. |
+| `POST /solo` | Autenticado (también invitados) | Empieza una [partida contra bots](#12-partidas-contra-bots). |
+| `POST /rooms/{id}/pace` | `game_token` | Contra bots: que empiecen, que aceleren o que terminen. |
 
 ### Partida
 
@@ -165,7 +168,7 @@ Las rutas de partida (salvo `debug`) responden con el mismo formato que `/sync`:
 
 Reglas y efectos:
 
-1. Los **invitados no pueden crear salas** (`403`).
+1. Los **invitados no pueden crear salas** (`403`). Sí pueden jugar [contra bots](#12-partidas-contra-bots).
 2. Si el usuario ya está en una sala, se rechaza (`400`).
 3. Se genera un `roomId` de 6 caracteres y un `game_token`.
 4. Se escriben en Redis `info` (con `owner_id`, `owner_name`…), `state` (`status = waiting`), el conjunto de jugadores (con el líder dentro), su ficha de jugador y el token, todo con caducidad de 24 h. La sala se añade a `active_rooms`.
@@ -606,6 +609,8 @@ Las claves principales caducan a las 24 horas; las auxiliares (bloqueos, pruebas
 | `room:{id}:boss_grace_period` / `:acting_boss_grace_period` / `:ending_grace_period` | string | Token de la ventana de gracia correspondiente. |
 | `room:{id}:disconnecting:{pid}` | string | Bloqueo anti-duplicados de la desconexión (10 s). |
 | `room:{id}:advancing_turn` | string | Bloqueo del avance de turno (3 s). |
+| `room:{id}:deeds` | string (JSON) | Con bots: quién le ha hecho qué a quién, a la vista de todos. |
+| `room:{id}:bot_look` | string | Con bots: el próximo vistazo programado; los demás se ignoran. |
 
 ---
 
@@ -659,3 +664,34 @@ Puntos a tener en cuenta:
 - El **temporizador del cliente es solo visual**: se calcula a partir de `turn_expires_at` y `turn_remaining`. Quien decide que un turno ha vencido es el servidor.
 - Cada acción bloquea la interfaz (`isActionLocked`) hasta recibir la respuesta, para evitar acciones duplicadas.
 - Los errores `ROOM_NOT_FOUND`, `ROOM_FULL`, `GAME_ALREADY_STARTED` y `ALREADY_IN_ANOTHER_ROOM` redirigen a la página de error correspondiente.
+
+---
+
+## 12. Partidas contra bots
+
+Una persona, con cuenta o como invitada, contra 4 o 5 bots. `POST /solo` con `{ "players": 5 }` (o `6`) crea la sala, sienta a los bots y reparte en la misma petición; devuelve `room_id` y `game_token`, como al crear una sala.
+
+| Pieza | Archivo |
+| --- | --- |
+| Empezar y acelerar | [`SoloGameService`](../backend/app/Services/Game/Bots/SoloGameService.php) |
+| Cuándo juega cada bot | [`BotDirector`](../backend/app/Services/Game/Bots/BotDirector.php) y [`BotMoveJob`](../backend/app/Jobs/BotMoveJob.php) |
+| Qué decide | [`BotBrain`](../backend/app/Services/Game/Bots/BotBrain.php) |
+| Lo que recuerda la mesa | [`BotMemory`](../backend/app/Services/Game/Bots/BotMemory.php) |
+| Nombres, caracteres y ritmo | [`config/game/bots.php`](../backend/config/game/bots.php) |
+
+**Marcas de la sala.** `is_solo` (en `room:{id}:info`) aplica las reglas de esta sección; `has_bots` hace que se muevan los bots. Van separadas para poder sentar bots en una sala normal más adelante. Cada bot es un jugador con identificador negativo (`-1`, `-2`…), `is_bot` y un carácter (`temper`), sin fila en MySQL.
+
+**Aspecto.** Llevan un personaje al azar hecho de chapa: `CharacterLook::steel()` cambia el color de piel por un acero que nadie puede elegir ni guardar, y con él [`robot.ts`](../frontend/src/components/character/robot.ts) dibuja el rostro y el cuerpo de metal.
+
+**Cómo juegan.** Cada `RoomStateUpdated` programa un vistazo a la mesa 2 s después. Si le toca a un bot, responde a un ataque, supera la prueba de suerte o juega **una** carta, con los mismos servicios y comprobaciones que una persona. `AutoEndTurnJob` sigue en marcha para sus turnos, por si alguno se quedara parado.
+
+**Cómo deciden.** Un bot recibe lo mismo que vería una persona en su sitio (`getPlayerData`), nunca los roles ocultos. Con eso y con lo que todos han visto, calcula la probabilidad de cada reparto de roles y elige a quién le conviene perjudicar. Las tres primeras rondas disimula, salvo que pueda ganar ya o esté a un golpe de caer.
+
+**Diferencias con una partida normal**
+
+- La sala no sale en `GET /rooms` y nadie más puede entrar.
+- El turno de la persona **no tiene límite** (`turn_expires_at` = 0). Las ventanas de reacción siguen siendo de 18 s.
+- Los bots esperan a que se cierre la hoja del rol (`pace: "begin"`) o, si no llega, 45 s.
+- Con la persona eliminada, `pace: "fast"` acelera y `pace: "end"` juega el resto en el servidor sin emitir cada jugada (hasta 8 s; si no basta, sigue deprisa). Antes de caer, la respuesta es `422`.
+- Si la persona se va, la sala se borra. Recargar la página no cuenta como irse.
+- Al terminar solo se guardan las cartas descubiertas: ni partida, ni experiencia, ni logros.

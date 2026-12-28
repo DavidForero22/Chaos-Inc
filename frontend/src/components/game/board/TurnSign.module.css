@@ -46,6 +46,33 @@
 	white-space: nowrap;
 }
 
+.free {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* Contra bots, con la persona ya eliminada */
+.skip {
+	min-height: 32px;
+	margin-top: calc(4 * var(--u));
+	padding: 2px calc(10 * var(--u));
+	border: 2px solid currentcolor;
+	font-weight: 700;
+	line-height: 1.15;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.skip:hover {
+	background: var(--ar-negro);
+	color: var(--ar-hueso);
+}
+
+.skip:focus-visible {
+	outline: 3px solid var(--ar-boli-azul);
+	outline-offset: 2px;
+}
+
 .low {
 	color: var(--rojo-texto);
 }

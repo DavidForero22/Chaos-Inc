@@ -234,6 +234,7 @@ const publish = () => {
 		game: {
 			current_turn: useLabStore.getState().ended ? "" : current().id,
 			opponents,
+			is_solo: false,
 			game_over: false,
 			winner_role: null,
 			round_number: round,

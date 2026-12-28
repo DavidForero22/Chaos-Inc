@@ -30,6 +30,7 @@ This document explains how Chaos Resources **rooms** work, from creation until t
 9. [Redis keys](#9-redis-keys)
 10. [Error codes](#10-error-codes)
 11. [The client side](#11-the-client-side)
+12. [Matches against bots](#12-matches-against-bots)
 
 ---
 
@@ -100,7 +101,7 @@ Besides the session cookie, each player receives a **`game_token`** (UUID) on cr
 
 ## 3. Endpoint reference
 
-Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests/minute per user and 600 per IP), except the two public reads and deletion, which use `api` (50/minute).
+Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests/minute per user, plus a separate 90 for `/sync`, and 600 per IP), except the two public reads and deletion, which use `api` (50/minute).
 
 ### Rooms
 
@@ -115,6 +116,8 @@ Prefix `/api/v1`. These routes are under the `game-actions` limiter (60 requests
 | `POST /rooms/{id}/leave` | Authenticated | Leaves. |
 | `POST /rooms/{id}/kick` | Leader | Kicks a player. |
 | `POST /rooms/{id}/report-disconnect` | Authenticated | A client reports another player disconnected. |
+| `POST /solo` | Authenticated (guests too) | Starts a [match against bots](#12-matches-against-bots). |
+| `POST /rooms/{id}/pace` | `game_token` | Against bots: begin, speed up or finish. |
 
 ### Match
 
@@ -163,7 +166,7 @@ Match routes (except `debug`) answer with the same format as `/sync`:
 | `turn_timeout` | Required, 60–120 seconds. |
 | `is_debug` | Optional; admins only. |
 
-1. **Guests cannot create rooms** (`403`).
+1. **Guests cannot create rooms** (`403`). They can play [against bots](#12-matches-against-bots).
 2. Already in a room → refused (`400`).
 3. A `roomId` and a `game_token` are generated.
 4. `info`, `state` (`waiting`), the player set, the leader's record and token are written to Redis (24 h), and the room joins `active_rooms`.
@@ -567,6 +570,8 @@ Main keys expire after 24 hours. All `room:{id}*` keys are deleted with the room
 | `room:{id}:boss_grace_period` / `:acting_boss_grace_period` / `:ending_grace_period` | string | Grace window tokens. |
 | `room:{id}:disconnecting:{pid}` | string | Disconnection lock (10 s). |
 | `room:{id}:advancing_turn` | string | Turn advance lock (3 s). |
+| `room:{id}:deeds` | string (JSON) | With bots: who did what to whom, as seen by the whole table. |
+| `room:{id}:bot_look` | string | With bots: the next scheduled look; any other is ignored. |
 
 ---
 
@@ -618,3 +623,34 @@ Also `401` (no valid `game_token`), `429` (rate limit) and `403` when a guest tr
 - The **client timer is only visual**; the server decides when a turn expires.
 - Every action locks the interface until the response arrives.
 - `ROOM_NOT_FOUND`, `ROOM_FULL`, `GAME_ALREADY_STARTED` and `ALREADY_IN_ANOTHER_ROOM` redirect to their error pages.
+
+---
+
+## 12. Matches against bots
+
+One person, registered or guest, against 4 or 5 bots. `POST /solo` with `{ "players": 5 }` (or `6`) creates the room, seats the bots and deals in a single request; it returns `room_id` and `game_token`, like creating a room.
+
+| Part | File |
+| --- | --- |
+| Starting and speeding up | [`SoloGameService`](../backend/app/Services/Game/Bots/SoloGameService.php) |
+| When each bot plays | [`BotDirector`](../backend/app/Services/Game/Bots/BotDirector.php) and [`BotMoveJob`](../backend/app/Jobs/BotMoveJob.php) |
+| What it decides | [`BotBrain`](../backend/app/Services/Game/Bots/BotBrain.php) |
+| What the table remembers | [`BotMemory`](../backend/app/Services/Game/Bots/BotMemory.php) |
+| Names, tempers and pace | [`config/game/bots.php`](../backend/config/game/bots.php) |
+
+**Room flags.** `is_solo` (in `room:{id}:info`) applies the rules in this section; `has_bots` makes the bots move. They are separate so that bots can join a normal room later on. Each bot is a player with a negative ID (`-1`, `-2`…), `is_bot` and a `temper`, with no MySQL row.
+
+**Appearance.** They wear a random character made of sheet metal: `CharacterLook::steel()` swaps the skin colour for a steel that nobody can pick or save, and [`robot.ts`](../frontend/src/components/character/robot.ts) uses it to draw the metal face and body.
+
+**How they play.** Every `RoomStateUpdated` schedules a look at the table 2 s later. If it is a bot's turn to act, it answers an attack, takes the luck challenge or plays **one** card, through the same services and checks as a person. `AutoEndTurnJob` still runs for their turns in case one gets stuck.
+
+**How they decide.** A bot gets what a person in its seat would see (`getPlayerData`), never the hidden roles. From that and what everybody has seen, it works out how likely each role layout is and picks whom to harm. It bluffs for the first three rounds, unless it can win now or is one hit from falling.
+
+**Differences from a normal match**
+
+- The room is not listed in `GET /rooms` and nobody else can join.
+- The person's turn has **no time limit** (`turn_expires_at` = 0). Reaction windows are still 18 s.
+- Bots wait for the role sheet to be closed (`pace: "begin"`) or, failing that, 45 s.
+- Once the person is out, `pace: "fast"` speeds things up and `pace: "end"` plays the rest on the server without broadcasting each move (up to 8 s; if that is not enough, it carries on fast). Before that, the response is `422`.
+- If the person leaves, the room is deleted. Reloading the page does not count as leaving.
+- At the end only discovered cards are saved: no match, experience or achievements.

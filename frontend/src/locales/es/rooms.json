@@ -162,9 +162,28 @@
 		"salDeLaSala_crear": "Ya estás en «{{name}}». Sal de ella para crear otra.",
 		"salDeLaSala_cambiar": "Ya estás en «{{name}}». Sal de ella para cambiar de sala.",
 		"salDeUnaSala_crear": "Ya estás en una sala. Sal de ella para crear otra.",
-		"salDeUnaSala_cambiar": "Ya estás en una sala. Sal de ella para cambiar de sala."
+		"salDeUnaSala_cambiar": "Ya estás en una sala. Sal de ella para cambiar de sala.",
+		"salDeLaSala_bots": "Ya estás en «{{name}}». Sal de ella para jugar contra bots.",
+		"salDeUnaSala_bots": "Ya estás en una sala. Sal de ella para jugar contra bots.",
+		"noTienesConQuienJugar": "¿No tienes con quién jugar?",
+		"practicaContraBots": "Practica contra bots, cada uno con su rol y su carácter. No hace falta cuenta.",
+		"jugarContraBots": "Jugar contra bots"
 	},
 	"useRoomStore": {
 		"contrasenaIncorrecta": "Contraseña incorrecta."
+	},
+	"soloGameModal": {
+		"jugarContraBots": "Jugar contra bots",
+		"solicitudDeCompaneros": "Solicitud de compañeros · Anexo B-0",
+		"cuantosSoisEnLaMesa": "¿Cuántos sois en la mesa?",
+		"jugadores_one": "{{count}} jugador",
+		"jugadores_other": "{{count}} jugadores",
+		"tuYBots": "Tú y {{bots}} bots",
+		"tuRolSaleAlAzar": "Tu rol sale al azar, como en cualquier partida.",
+		"sinLimiteDeTiempo": "En tu turno no hay límite de tiempo.",
+		"noDaExperiencia": "No da experiencia ni logros, pero descubres cartas para tu colección.",
+		"empezar": "Empezar",
+		"repartiendo": "Repartiendo…",
+		"noHemosPodidoEmpezar": "No hemos podido empezar la partida. Vuelve a intentarlo."
 	}
 }

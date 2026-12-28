@@ -63,8 +63,20 @@ const PIECES = {
 	mood: { get neutral() { return t("character:pieces.mood_neutral"); }, get enfadado() { return t("character:pieces.mood_enfadado"); }, get distraido() { return t("character:pieces.mood_distraido"); }, get tonto() { return t("character:pieces.mood_tonto"); }, get confiado() { return t("character:pieces.mood_confiado"); }, get codicioso() { return t("character:pieces.mood_codicioso"); }, get herido() { return t("character:pieces.mood_herido"); }, get triste() { return t("character:pieces.mood_triste"); }, get empanado() { return t("character:pieces.mood_empanado"); }, get traumatizado() { return t("character:pieces.mood_traumatizado"); } },
 } as const;
 
+/**
+ * Aceros de los bots, en lugar del color de piel. No salen en el editor ni se pueden guardar: los reparte
+ * el servidor con CharacterLook::steel(), que lleva la misma lista.
+ */
+const STEELS = ["#aab6bd", "#b7a58c", "#9fb0ae", "#bcc3c4"] as const;
+type Steel = (typeof STEELS)[number];
+const isSteel = (skin: string) => (STEELS as readonly string[]).includes(skin);
+
 export type Piece = keyof typeof PIECES;
-export type CharacterLook = { [P in Piece]: keyof (typeof PIECES)[P] };
+export type CharacterLook = { [P in Piece]: keyof (typeof PIECES)[P] | (P extends "skin" ? Steel : never) };
+
+/** Los de acero se dibujan de chapa y remaches (robot.ts) */
+export const isRobot = ({ skin }: Pick<CharacterLook, "skin">) => isSteel(skin);
+
 /** Las dos últimas las pone la partida: a un punto de caer y despedido */
 export type Mood = CharacterLook["mood"] | "agobiado" | "despedido";
 
@@ -143,7 +155,7 @@ export const DEFAULT_LOOK: CharacterLook = {
 export function toLook(value: unknown): CharacterLook {
 	const look = (value && typeof value === "object" ? value : {}) as Record<string, string>;
 	return Object.fromEntries(
-		PIECE_KEYS.map((piece) => [piece, Object.hasOwn(PIECES[piece], look[piece]) ? look[piece] : DEFAULT_LOOK[piece]]),
+		PIECE_KEYS.map((piece) => [piece, Object.hasOwn(PIECES[piece], look[piece]) || (piece === "skin" && isSteel(look.skin)) ? look[piece] : DEFAULT_LOOK[piece]]),
 	) as CharacterLook;
 }
 

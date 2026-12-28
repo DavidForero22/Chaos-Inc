@@ -16,6 +16,7 @@ use App\Services\Game\Engine\TurnService;
 use App\Support\CastHelper;
 use App\Support\LiveGameHelper;
 use App\Support\RoomLogger;
+use App\Support\SoloRoom;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Redis;
 
@@ -33,6 +34,16 @@ class GameFinalizationService
 
         // Una partida se cierra una sola vez: ni registro ni experiencia duplicados
         if (!Redis::hsetnx($roomStateKey, 'finalized', 1)) {
+            return;
+        }
+
+        // Contra bots no se guarda la partida ni da experiencia o logros: solo cuentan las cartas descubiertas
+        if (SoloRoom::is($roomId)) {
+            foreach (Redis::smembers("room:{$roomId}:players") as $playerId) {
+                $this->saveDiscoveries($roomId, $playerId);
+            }
+            $this->scheduleCleanup($roomId);
+
             return;
         }
 
@@ -167,21 +178,8 @@ class GameFinalizationService
             $userId = $pInfo['user_id'] ?? null;
             if (!$userId) continue;
 
-            $newKey = "room:{$roomId}:player:{$playerId}:new_cards";
-            $newCardIds = Redis::smembers($newKey);
-            if (!empty($newCardIds)) {
-                $now = now();
-                $insertData = [];
-                foreach ($newCardIds as $cardId) {
-                    $insertData[] = [
-                        'user_id'       => $userId,
-                        'card_id'       => (int) $cardId,
-                        'discovered_at' => $now,
-                    ];
-                }
-                // Usar insertOrIgnore para evitar duplicados (por si acaso)
-                UserDiscoveredCard::insertOrIgnore($insertData);
-            }
+            $this->saveDiscoveries($roomId, $playerId);
+
             // Guests no tienen canal privado donde recibir el evento
             if (!$player['is_guest']) {
                 event(new GameFinalized((int) $player['user_id'], $xpSummary));
@@ -198,8 +196,35 @@ class GameFinalizationService
         }
 
         event(new RoomStateUpdated($roomId, null, null, $achievementsUnlocked));
+        $this->scheduleCleanup($roomId);
+    }
+
+    /** Las cartas que el jugador ha visto por primera vez. Los invitados y los bots no guardan progreso */
+    private function saveDiscoveries(string $roomId, string $playerId): void
+    {
+        $info = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
+
+        if (CastHelper::toBool($info['is_guest'] ?? 1) || empty($info['user_id'])) {
+            return;
+        }
+
+        $discoveries = array_map(fn($cardId) => [
+            'user_id'       => $info['user_id'],
+            'card_id'       => (int) $cardId,
+            'discovered_at' => now(),
+        ], Redis::smembers("room:{$roomId}:player:{$playerId}:new_cards"));
+
+        if ($discoveries) {
+            // Usar insertOrIgnore para evitar duplicados (por si acaso)
+            UserDiscoveredCard::insertOrIgnore($discoveries);
+        }
+    }
+
+    /** Deja la sala 10 segundos más, para que todos vean el resultado */
+    private function scheduleCleanup(string $roomId): void
+    {
         $cleanupToken = uniqid('cleanup_', true);
-        Redis::hset($roomStateKey, 'cleanup_token', $cleanupToken);
+        Redis::hset("room:{$roomId}:state", 'cleanup_token', $cleanupToken);
 
         CleanupRoomJob::dispatch($roomId, $cleanupToken)->delay(now('UTC')->addSeconds(10));
     }
@@ -248,11 +273,7 @@ class GameFinalizationService
         // Notificar al frontend
         event(new RoomStateUpdated($roomId));
 
-        $cleanupToken = uniqid('cleanup_', true);
-        Redis::hset($roomStateKey, 'cleanup_token', $cleanupToken);
-
-        // Programar la destrucción total para dentro de 10 segundos
-        CleanupRoomJob::dispatch($roomId, $cleanupToken)->delay(now('UTC')->addSeconds(10));
+        $this->scheduleCleanup($roomId);
 
         RoomLogger::info($roomId, "GameFinalizationService.php::cancelAndCleanup: Partida marcada como cancelada. Limpieza programada en 10s.");
     }
@@ -262,7 +283,10 @@ class GameFinalizationService
         // Borrar las relaciones jugador - sala
         $playerIds = Redis::smembers("room:{$roomId}:players");
         foreach ($playerIds as $playerId) {
-            Redis::del("player:{$playerId}:room");
+            // Puede haber salido y estar ya en otra
+            if (Redis::get("player:{$playerId}:room") === $roomId) {
+                Redis::del("player:{$playerId}:room");
+            }
         }
 
         // Buscar todas las llaves de la sala

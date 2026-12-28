@@ -12,6 +12,7 @@ use App\Jobs\ResolveLuckChallengeJob;
 use App\Services\Game\Status\GameFinalizationService;
 use App\Support\CastHelper;
 use App\Support\RoomLogger;
+use App\Support\SoloRoom;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 
@@ -53,10 +54,7 @@ class TurnService
             $nextIndex = $currentIndex;
             $hasWrapped = false;
 
-            // CALCULA EL TIMEOUT UNA SOLA VEZ al inicio
             $timeout = (int) (Redis::hget($roomInfoKey, 'turn_timeout') ?: 30);
-            $expiresAt = now('UTC')->addSeconds($timeout);
-            $turnId = uniqid('turn_', true);
 
             for ($i = 0; $i < $totalPlayers; $i++) {
                 $nextIndex = ($nextIndex + 1) % $totalPlayers;
@@ -82,8 +80,8 @@ class TurnService
 
                 if ($isOnline && !$isDead) {
                     Redis::hset($roomStateKey, 'current_turn_player_id', $nextPlayerId);
-                    Redis::hset($roomStateKey, 'current_turn_id', $turnId);
-                    Redis::hset($roomStateKey, 'turn_expires_at', $expiresAt->timestamp);
+                    // Un turno nuevo: la tarea que esperaba el final del anterior deja de valer
+                    Redis::hset($roomStateKey, 'current_turn_id', uniqid('turn_', true));
 
                     // Al empezar y no al terminar: el turno anterior pudo acabar por tiempo o sin cartas
                     Redis::hset($pTurnStateKey, 'single_attack_used_this_turn', 0);
@@ -110,7 +108,7 @@ class TurnService
                             if ($luckStreak >= 3) {
                                 $userId  = Redis::hget($pInfoKey, 'user_id');
                                 $isGuest = Redis::hget($pInfoKey, 'is_guest') === '1';
-                                if (!$isGuest && $userId) {
+                                if (!$isGuest && $userId && !SoloRoom::is($roomId)) {
                                     $newAchievements = app(AchievementService::class)
                                         ->evaluateMidGameAchievements((int) $userId, [
                                             'luck_streak' => $luckStreak,
@@ -176,13 +174,7 @@ class TurnService
                         ResolveLuckChallengeJob::dispatch($roomId, $nextPlayerId, $challengeId)
                             ->delay(18);
                     } else {
-                        RoomLogger::info(
-                            $roomId,
-                            "TurnService.php::advanceTurn - Iniciando turno para jugador {$nextPlayerId}, expira a: {$expiresAt} (timeout: {$timeout}s)"
-                        );
-
-                        AutoEndTurnJob::dispatch($roomId, $nextPlayerId, $turnId)
-                            ->delay($timeout + 3);
+                        $this->startClock($roomId, $nextPlayerId, $timeout);
                     }
 
                     break;
@@ -192,6 +184,28 @@ class TurnService
             // Liberar liberar el lock, incluso si hay excepciones
             Redis::del($lockKey);
         }
+    }
+
+
+    /** Pone en marcha el reloj de un turno que empieza. Contra bots, la persona juega sin él */
+    public function startClock(string $roomId, string $playerId, int $timeout): void
+    {
+        $roomStateKey = "room:{$roomId}:state";
+        $hasNoClock   = SoloRoom::hasNoClock($roomId, $playerId);
+        $expiresAt    = now('UTC')->addSeconds($timeout);
+        $turnId       = uniqid('turn_', true);
+
+        Redis::hset($roomStateKey, 'current_turn_id', $turnId);
+        Redis::hset($roomStateKey, 'turn_expires_at', $hasNoClock ? 0 : $expiresAt->timestamp);
+
+        if ($hasNoClock) {
+            return;
+        }
+
+        RoomLogger::info($roomId, "TurnService.php::startClock - Turno del jugador {$playerId}, expira a: {$expiresAt} (timeout: {$timeout}s)");
+
+        // Tres segundos de margen para tolerar la latencia
+        AutoEndTurnJob::dispatch($roomId, $playerId, $turnId)->delay($timeout + 3);
     }
 
 
@@ -319,6 +333,8 @@ class TurnService
         $currentTurnId = Redis::hget($roomStateKey, 'current_turn_player_id');
 
         if (!$currentTurnId || Redis::hget($roomStateKey, 'game_over') === '1') return;
+
+        if (SoloRoom::hasNoClock($roomId, $currentTurnId)) return;
 
         // En marcha: es el turno de otro jugador, que no debe heredar el tiempo del anterior
         if ((int) Redis::hget($roomStateKey, 'turn_expires_at') > 0) return;

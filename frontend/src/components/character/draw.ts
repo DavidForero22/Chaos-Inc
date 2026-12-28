@@ -4,7 +4,8 @@
 // Devuelve texto SVG: las opciones deben venir ya comprobadas con toLook().
 
 import { dark, INK, light, mix } from "./paint";
-import type { CharacterLook, Mood } from "./pieces";
+import { isRobot, type CharacterLook, type Mood } from "./pieces";
+import { drawRobot, TUBE } from "./robot";
 import { bunnyEars, christmasSweater, HOOD_TOP, leprechaunHat, specterMask, seasonalCuffs, TANG, tangJacket, type Tools } from "./seasonal";
 import { levelOutfit, type Body } from "./wardrobe";
 import { balaclava, chadFace, chadJaw, cigar, confidentFace, dazedFace, jowls, MASK, sadFace, TINY, traumaFace, type Face, type Pen } from "./special";
@@ -241,11 +242,22 @@ function compose(l: Drawn) {
 	const curls = (w: number, color: string) => l.facial === "manillar" ? [-1, 1].map((s) => L(`M${m(s * 35, -16)}Q${m(s * 35, -25)} ${m(s * 28, -23)}Q${m(s * 24, -19)} ${m(s * 29, -17)}`, w, color)).join("") : "";
 	const sideburns = () => inside(H.d, `<path d="${facial}" fill="${hc}" stroke-width="4"/>` + both(`M${inNose + 5} ${H.nose - 8}l-2 8M${inNose + 4} ${H.nose + 6}l-3 7M${inTip + 8} ${my - 7}l-3 5`, (d) => L(d, 2.2, light(hc, 0.28)))) + `<path d="${H.d}" fill="none" stroke-width="4.8"/>`;
 	const stash = facial && onLip ? curls(7.4, INK) + P(facial, hc, 3.4, 0.6) + curls(3.2, hc) : "", hairy = facial && !onLip && !covered ? (l.facial === "patillas" ? sideburns() : P(facial, hc, 4, 1) + (l.facial === "barbon" ? L(`M${-jaw * 0.5} ${low + 4}Q${-jaw * 0.45} ${low + 16} ${-jaw * 0.25} ${low + 24}M0 ${low + 10}Q-2 ${low + 24} 1 ${low + 34}M${jaw * 0.52} ${low + 4}Q${jaw * 0.48} ${low + 16} ${jaw * 0.28} ${low + 24}`, 2.4, l.tint === "#211814" ? light(hc, 0.3) : dark(hc, 0.42)) : "")) : "";
+	const half = (side: Side, arms: string) => inside(side === "left" ? `M0 200H${CX}V400H0Z` : `M${CX} 200H300V400H${CX}Z`, arms);
+	const top = hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : "";
+	if (isRobot(l)) {
+		const r = drawRobot({ ...tools, head: H, ex, ey, nose: n, mouth: my, chin: low, jaw, m, mood: l.mood, steel: l.skin, coat: c, tie, T, bust, CX });
+		return {
+			defs, whole: r.arms, sleeve: c, elbow: TUBE, mouth: CHIN + (my - H.chin) * K,
+			armOf: (side: Side) => half(side, r.arms),
+			behind: `<g ${at}>${wrap(hair.b?.())}</g><g data-legs>${r.legs}</g>${r.neck}`,
+			front: `${r.torso}<g ${at}>${r.ears}${r.face}${hairy}${r.mouth}${stash}${eyes}${plaster}${r.nose}${wrap(hair.f())}${r.brows}${glasses}${r.extras}${phones}${top}</g>`,
+		};
+	}
 	const behind = `<g ${at}>${covered ? "" : wrap(hair.b?.())}</g><g data-legs>${suit?.feet?.(wear) ?? legs}</g>${neck}`;
 	const whole = arms + hands + (suit ? suit.cuffs?.(wear) ?? "" : cuffs);
-	const armOf = (side: Side) => inside(side === "left" ? `M0 200H${CX}V400H0Z` : `M${CX} 200H300V400H${CX}Z`, whole);
+	const armOf = (side: Side) => half(side, whole);
 	const isBare = ["peto", "hawaiana", "polo", "remangada"].includes(l.outfit);
-	const front = `${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${hat ? `<g transform="translate(0 ${H.top + 2}) scale(${hk})">${hats[l.hat]?.()}</g>` : ""}</g>`;
+	const front = `${torso}<g ${at}>${covered ? "" : ear(-1) + ear(1)}${face}${wounds}${under}${hairy}${lip}${near((special?.mouth ?? mouth) + stash + eyes)}${plaster}${masked ? balaclava(pen, id + "m", l.mood) : ""}${near(!masked && special?.nose || `<g transform="translate(0 ${n}) scale(1.24) translate(0 ${-n})"><path d="${nose}" fill="${masked ? MASK : dead ? mix(l.skin, "#7b8f86", 0.5) : mix(l.skin, "#d6493c", 0.2)}" stroke-width="3.3"/></g>`)}${covered ? "" : wrap(hair.f())}${near(brows + glasses)}${hooded ? specterMask(pen, dead) : ""}${drops}${phones}${top}</g>`;
 	return { defs, armOf, whole, behind, front, sleeve, elbow: isBare ? l.skin : sleeve, mouth: CHIN + (my - H.chin) * K };
 }
 

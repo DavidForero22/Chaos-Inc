@@ -1,10 +1,11 @@
 // src/pages/RoomsPage.tsx
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLobby } from "../../hooks/lobby/useLobby.ts";
 import RoomList from "../../components/rooms/RoomList";
 import CreateRoomModal from "../../components/rooms/CreateRoomModal";
+import SoloGameModal from "../../components/rooms/SoloGameModal";
 import WaitingRoom from "../../components/lobby/WaitingRoom";
 import GuestNameModal from "../../components/lobby/GuestNameModal";
 import RoomPasswordBoard from "../../components/lobby/RoomPasswordModal.tsx";
@@ -43,6 +44,9 @@ export default function RoomsPage() {
 	const navigate = useNavigate();
 
 	const [showCreateModal, setShowCreateModal] = useState(false);
+	// «/rooms?bots» abre directamente la partida contra bots (portada y final de la anterior)
+	const [searchParams, setSearchParams] = useSearchParams();
+	const [soloStep, setSoloStep] = useState<"guest" | "setup" | null>(null);
 	const [authView, setAuthView] = useState<"login" | "register" | null>(null);
 	const [notice, setNotice] = useState<Notice | null>(null);
 	const noticeRef = useRef<HTMLDivElement>(null);
@@ -52,7 +56,8 @@ export default function RoomsPage() {
 	const [step, setStep] = useState<"guest" | "password" | null>(null);
 	const [passwordError, setPasswordError] = useState("");
 
-	const activeRoom = rooms.find((room) => room.room_id === activeRoomId);
+	// Las partidas contra bots no salen en la lista
+	const activeRoom = [...rooms, ...(currentRoom ? [currentRoom] : [])].find((room) => room.room_id === activeRoomId);
 
 	// El aviso sale arriba: se acerca a la vista si se ha pulsado algo de más abajo
 	useEffect(() => {
@@ -87,7 +92,7 @@ export default function RoomsPage() {
 		}
 	};
 
-	const alreadyInRoom = (toDo: "crear" | "cambiar") =>
+	const alreadyInRoom = (toDo: "crear" | "cambiar" | "bots") =>
 		setNotice({
 			text: activeRoom
 				? t(`rooms:roomsPage.salDeLaSala_${toDo}`, { name: activeRoom.name })
@@ -112,6 +117,20 @@ export default function RoomsPage() {
 				setNotice({ text: t("rooms:roomsPage.noHemosPodidoAbrirTuSala") }),
 			);
 	};
+
+	const onSolo = () => {
+		setNotice(null);
+		if (activeRoomId) alreadyInRoom("bots");
+		else setSoloStep(user ? "setup" : "guest");
+	};
+
+	const wantsSolo = searchParams.has("bots");
+	useEffect(() => {
+		if (!wantsSolo || isValidatingRoom) return;
+		setSearchParams({}, { replace: true });
+		onSolo();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [wantsSolo, isValidatingRoom]);
 
 	const onCreate = () => {
 		setNotice(null);
@@ -237,11 +256,26 @@ export default function RoomsPage() {
 				)}
 			</div>
 
+			<section className={styles.solo} aria-labelledby="solo-title">
+				<div>
+					<h2 id="solo-title">{t("rooms:roomsPage.noTienesConQuienJugar")}</h2>
+					<p>{t("rooms:roomsPage.practicaContraBots")}</p>
+				</div>
+				<button type="button" className="ar-btn ar-btn--sec" onClick={onSolo} disabled={isValidatingRoom}>
+					{t("rooms:roomsPage.jugarContraBots")}
+				</button>
+			</section>
+
 			<section aria-label={t("rooms:roomsPage.listaDeSalas")}>{renderRooms()}</section>
 
 			{showCreateModal && user && (
 				<CreateRoomModal onClose={() => setShowCreateModal(false)} user={user} />
 			)}
+
+			{soloStep === "guest" && (
+				<GuestNameModal onClose={() => setSoloStep(null)} onSuccess={() => setSoloStep("setup")} />
+			)}
+			{soloStep === "setup" && <SoloGameModal onClose={() => setSoloStep(null)} />}
 
 			{authView === "login" && (
 				<LoginModal
