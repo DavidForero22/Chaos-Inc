@@ -71,7 +71,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 
 ## 2. Catálogo actual
 
-45 logros, **todos activos**. Los 35 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
+46 logros, **todos activos**. Los 36 más recientes en publicarse usan un [icono provisional](#iconos-provisionales).
 
 | ID | Título | Condición | Cuándo se evalúa |
 | --- | --- | --- | --- |
@@ -126,6 +126,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_level_7` | Licencia para Despedir | Llegar al nivel 7 (2.145 puntos de experiencia). | Progreso |
 | `ach_five_friends` | Hola, Don José | Tener 5 amigos. | Progreso |
 | `ach_three_pieces` | El Diablo Viste de Oficina | Guardar un personaje con 3 piezas de las que hay que desbloquear. | Progreso |
+| `ach_whole_shop` | ¡Calla y Coge mi Dinero! | Comprar todo lo que vende la [tienda](levels.es.md#piezas-de-monedas). Si después se añaden piezas, quien ya lo tenía lo conserva. | Progreso |
 | `ach_secret_room` | Creado por… | Entrar en la habitación secreta (`/archivo`). Se llega por el punto gris de la esquina del edificio, en «Saber más». | Al entrar (`POST /me/secret-room`) |
 | `ach_lunar_new_year` | En Números Rojos | Entrar en la web durante el Año Nuevo Chino: 5 días antes y 5 después. | Al iniciar sesión y al cargar la web (`GET /me`) |
 | `ach_st_patrick` | La Olla de Oro | Entrar en la web durante San Patricio, del 8 al 17 de marzo. | Al iniciar sesión y al cargar la web (`GET /me`) |
@@ -133,7 +134,7 @@ El backend **no conoce los textos ni las imágenes**; el frontend **no conoce la
 | `ach_halloween` | Truco o Contrato | Entrar en la web durante Halloween, del 26 de octubre al 4 de noviembre. | Al iniciar sesión y al cargar la web (`GET /me`) |
 | `ach_christmas` | Qué Bello Es Currar | Entrar en la web durante la Navidad, del 22 al 31 de diciembre. | Al iniciar sesión y al cargar la web (`GET /me`) |
 
-**Progreso** quiere decir `evaluateProgressAchievements`, que mira lo que ya está guardado: al entrar en la web, al abrir la galería, al guardar el personaje, al aceptar a un amigo y al terminar una partida.
+**Progreso** quiere decir `evaluateProgressAchievements`, que mira lo que ya está guardado: al entrar en la web, al abrir la galería, al guardar el personaje, al aceptar a un amigo, al comprar en la tienda y al terminar una partida.
 
 Los días de cada fiesta los calcula [`Festivity`](../backend/app/Support/Festivity.php) con la fecha del servidor en hora de Madrid. Son los mismos en que se decora la web ([`festivities.ts`](../frontend/src/utils/festivities.ts)): si cambian en un sitio, hay que cambiarlos en el otro. Vuelven cada año y cuentan para el platino.
 
@@ -168,6 +169,7 @@ Están en `evaluateLoginAchievements`, `evaluateProgressAchievements` y `enterSe
 | Orejas de conejo | `ach_easter` |
 | Máscara de espectro | `ach_halloween` |
 | Suéter de Navidad | `ach_christmas` |
+| Traje de billetes | `ach_whole_shop` |
 | Cabeza de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya la llevaba la conserva |
 
 Los marcos que se ganan subiendo de nivel están en [levels.es.md](levels.es.md#marcos-por-nivel).
@@ -305,7 +307,7 @@ Para ambos casos, el título y la imagen se buscan en `ACHIEVEMENTS` por el ID. 
 | **Perfil** (`ProfileAchievements`) | Cuadrícula de pegatinas. Desbloqueados: imagen, fecha y descripción. Bloqueados: imagen apagada, descripción y texto de ambiente. Los `active: false` (hoy ninguno) aparecen como «Próximamente…». El **porcentaje** de completado y el marco (`HonorFrame`: sin rango, cobre, plata, oro y platino, cada uno con más adornos) se calculan solo sobre los logros **activos** en `getAchievementProgress`. Con todos conseguidos aparece además la copa de platino (`PlatinumTrophy`) junto al nombre. |
 | **Aviso en partida** | Toast al desbloquear (ver arriba). |
 | **Pantalla de fin de partida** | Lista de los logros obtenidos en esa partida. |
-| **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 3, 6, 9, 12, 18, 24 y 30, de los 45 que hay). Se cuentan todas las filas de `achievement_user`. |
+| **Galería (extras)** | Los *extras* se desbloquean al **acumular un número de logros** (`achievements_required` en `config/gallery.php`: 3, 6, 9, 12, 18, 24 y 30, de los 46 que hay). Se cuentan todas las filas de `achievement_user`. |
 | **Administración** | El modal de edición de usuario permite activar o quitar logros a mano (los activos del frontend). `PUT /users/{user}` con `activeAchievements` **sincroniza** la lista con fecha actual para los nuevos. |
 
 > Al añadir logros nuevos **activos**, el 100 % del perfil exige conseguirlos también, y los *extras* de la galería se quedan como están (el último pide 30): si cambia mucho el número de logros, reajústalos en `config/gallery.php`.

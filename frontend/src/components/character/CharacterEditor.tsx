@@ -8,16 +8,19 @@ import { createPortal } from "react-dom";
 import { FaArrowLeft, FaLock, FaTimes } from "react-icons/fa";
 import api from "../../api/axios";
 import { ACHIEVEMENTS } from "../../data/app/achievements";
+import { lockScroll } from "../../hooks/ui/scrollLock";
 import { useDialogFocus } from "../../hooks/ui/useDialogFocus";
 import { useAuthStore } from "../../store/auth/useAuthStore";
-import { useRoomStore } from "../../store/room/useRoomStore";
 import { useToastStore } from "../../store/ui/useToastStore";
-import { announceAchievements } from "../../store/ui/useAchievementNotificationStore";
 import { Character, type CharacterView } from "./Character";
+import { Coin } from "./Coin";
 import { Photo } from "./Photo";
-import { canWear, costsCoins, labelOf, levelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
+import { canWear, labelOf, levelOf, lockOf, optionsOf, previewLook, priceOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
+import { saveLook } from "./saveLook";
+import { ShopButton } from "../shop/ShopButton";
 import styles from "./CharacterEditor.module.css";
 import { t } from "../../i18n";
+import { formatNumber } from "../../i18n/format";
 
 /** Pestañas. Las piezas sin encuadre son muestras de color, y las de «photo» se enseñan en la foto */
 const TABS: { name: string; rows: { piece: Piece; label: string; view?: CharacterView | "photo" }[] }[] = [
@@ -33,37 +36,16 @@ const TABS: { name: string; rows: { piece: Piece; label: string; view?: Characte
 	{ get name() { return t("character:characterEditor.10_name"); }, rows: [{ piece: "frame", get label() { return t("character:characterEditor.10_rows_1_label"); }, view: "photo" }] },
 ];
 
-/** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */
-function preview(look: CharacterLook, piece: Piece, value: string): CharacterLook {
-	const hidesGlasses = piece === "facial" || piece === "head" || piece === "mood" || (piece === "hair" && (look.glasses === "pasamontanas" || look.glasses === "espectro"));
-	return {
-		...look,
-		mood: "neutral",
-		hat: "nada",
-		glasses: hidesGlasses ? "nada" : look.glasses,
-		// La barba larga llega al pecho y taparía la ropa
-		facial: piece === "outfit" ? "nada" : look.facial,
-		[piece]: value,
-	};
-}
-
 /** Cómo se consigue una pieza bloqueada */
 function howToUnlock(piece: Piece, value: string, isGuest: boolean) {
-	if (costsCoins(piece, value)) return t("character:characterEditor.seCompraraConMonedas");
+	const price = priceOf(piece, value);
+	if (price) return t(isGuest ? "character:characterEditor.losInvitadosNoCompran" : "character:characterEditor.cuestaMonedas", { price: formatNumber(price) });
 	const lock = lockOf(piece, value), level = levelOf(piece, value);
 	const achievement = ACHIEVEMENTS.find((a) => a.id === lock);
 	const goals: Record<string, string> = { win: t("character:characterEditor.ganaUnaPartidaConCualquierRol"), platinum: t("character:characterEditor.consigueElPlatinoTodosLosLogros") };
 	const how = (level && t("character:characterEditor.llegaAlNivel", { level })) ?? goals[lock ?? ""] ?? (achievement && t("character:characterEditor.logro", { title: achievement.title, technicalDescription: achievement.technicalDescription }));
 	return `${how ?? t("character:characterEditor.todaviaNoSePuedeConseguir")}${isGuest ? t("character:characterEditor.losInvitadosNoGuardanSuProgreso") : ""}`;
 }
-
-const Coin = () => (
-	<svg viewBox="0 0 24 24" aria-hidden="true">
-		<circle cx="12" cy="12" r="10" fill="#f2b829" stroke="#14100f" strokeWidth="2.4" />
-		<circle cx="12" cy="12" r="6" fill="#ffdf7a" />
-		<path d="M12 8.5V15.5" stroke="#14100f" strokeWidth="3" strokeLinecap="round" />
-	</svg>
-);
 
 /** Lo que tarda la ventana en salir; coincide con la animación del CSS */
 const EXIT_MS = 260;
@@ -79,7 +61,6 @@ const Dice = ({ rolls }: { rolls: number }) => (
 );
 
 export default function CharacterEditor({ onClose }: { onClose: () => void }) {
-	const myId = useAuthStore((s) => s.id);
 	const [saved] = useState(() => toLook(useAuthStore.getState().look));
 	const [look, setLook] = useState(saved);
 	const [past, setPast] = useState<CharacterLook[]>([]);
@@ -91,8 +72,9 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	/** Piezas especiales ganadas. Con null no se ha podido saber: no se bloquea nada y decide el servidor al guardar */
 	const [unlocked, setUnlocked] = useState<string[] | null>([]);
 	const [asked, setAsked] = useState<{ piece: Piece; value: string } | null>(null);
-	const isLocked = (piece: Piece, value: string) => saved[piece] !== value && (costsCoins(piece, value) || (unlocked !== null && !canWear(piece, value, unlocked)));
+	const isLocked = (piece: Piece, value: string) => saved[piece] !== value && unlocked !== null && !canWear(piece, value, unlocked);
 	const boxRef = useRef<HTMLDivElement>(null);
+	const isShopping = useRef(false);
 	const askRef = useRef<HTMLDivElement>(null);
 	const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -143,19 +125,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 		if (sameLook(look, saved)) return close();
 		setStatus("saving");
 		try {
-			const res = await api.put(`/users/${myId}/look`, { look }, { hideLoader: true } as any);
-			// Con la sesión caducada la petición no falla, pero vuelve vacía
-			if (!res.data?.look) throw new Error("Sin respuesta");
-
-			useAuthStore.getState().setLook(res.data.look);
-			announceAchievements(res.data.newAchievements);
-			// Tu fila de la sala de espera, sin aguardar al aviso del servidor
-			useRoomStore.setState(({ room }) => ({
-				room: room && {
-					...room,
-					players: room.players?.map((p) => (String(p.id) === String(myId) ? { ...p, look: res.data.look } : p)),
-				},
-			}));
+			await saveLook(look);
 			close();
 		} catch (err: any) {
 			const data = err.response?.data;
@@ -170,15 +140,34 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	const escapeRef = useRef(leave);
 	escapeRef.current = () => (isAsking ? setStatus("editing") : leave());
 	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => e.key === "Escape" && escapeRef.current();
+		const handleKeyDown = (e: KeyboardEvent) => e.key === "Escape" && !isShopping.current && escapeRef.current();
 		window.addEventListener("keydown", handleKeyDown);
-		const { overflow } = document.body.style;
-		document.body.style.overflow = "hidden";
+		const unlockScroll = lockScroll();
 		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
-			document.body.style.overflow = overflow;
+			unlockScroll();
 		};
 	}, []);
+
+	/** La tienda se abre encima, con el personaje tal como está ahora */
+	const shopButton = (className: string, start?: { piece: Piece; value: string }) => (
+		<ShopButton
+			className={className}
+			look={look}
+			start={start}
+			onUnlock={setUnlocked}
+			onWear={(piece, value) => change({ ...look, [piece]: value })}
+			onToggle={(open) => {
+				isShopping.current = open;
+				if (open || !start || !unlocked?.includes(`${start.piece}.${start.value}`)) return;
+				// Ya la tiene: el aviso se va con su botón y el foco se queda en la ventana
+				setAsked(null);
+				requestAnimationFrame(() => boxRef.current?.contains(document.activeElement) || boxRef.current?.focus({ preventScroll: true }));
+			}}
+		>
+			<Coin /> <span>{t(start ? "character:shop.irAComprarla" : "character:shop.tienda")}</span>
+		</ShopButton>
+	);
 
 	const isPhotoTab = TABS[tab].rows[0].view === "photo";
 
@@ -247,8 +236,8 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 								<div className={view ? styles.grid : styles.colors}>
 									{optionsOf(piece).map((value) => {
 										const name = labelOf(piece, value, look.gender);
-										const locked = isLocked(piece, value), level = levelOf(piece, value), coins = costsCoins(piece, value);
-										const kind = coins ? styles.coins : level || lockOf(piece, value) ? `${styles.special} ${level ? styles.byLevel : ""} ${locked ? styles.locked : ""}` : "";
+										const locked = isLocked(piece, value), level = levelOf(piece, value), price = priceOf(piece, value);
+										const kind = price ? styles.coins : level || lockOf(piece, value) ? `${styles.special} ${level ? styles.byLevel : ""} ${locked ? styles.locked : ""}` : "";
 										const props = {
 											type: "button" as const,
 											"aria-pressed": look[piece] === value,
@@ -259,15 +248,15 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 										};
 										return view ? (
 											<button key={value} {...props} className={`${kind} ${piece === "frame" ? styles.framed : ""}`}>
-												{view === "photo" ? <Photo look={{ ...look, [piece]: value }} frame={piece === "frame" ? "full" : "none"} /> : <Character look={preview(look, piece, value)} view={view} />}
+												{view === "photo" ? <Photo look={{ ...look, [piece]: value }} frame={piece === "frame" ? "full" : "none"} /> : <Character look={previewLook(look, piece, value)} view={view} />}
 												{locked && (
 													<span className={styles.lock} aria-hidden="true">
-														{coins ? <Coin /> : <FaLock />}
-														{level}
+														{price ? <Coin /> : <FaLock />}
+														{price ? formatNumber(price) : level}
 													</span>
 												)}
 												{name}
-												{locked && <span className="sr-only">{coins ? t("character:characterEditor.costaraMonedas") : level ? t("character:characterEditor.sinDesbloquearHastaNivel", { level }) : t("character:characterEditor.sinDesbloquear")}</span>}
+												{locked && <span className="sr-only">{price ? t("character:characterEditor.cuestaMonedasSr", { price: formatNumber(price) }) : level ? t("character:characterEditor.sinDesbloquearHastaNivel", { level }) : t("character:characterEditor.sinDesbloquear")}</span>}
 											</button>
 										) : (
 											<button key={value} {...props} aria-label={name} title={name}>
@@ -283,16 +272,18 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 					<div role="status">
 						{asked && (
 							<p key={`${asked.piece}.${asked.value}`} className={styles.how}>
-								{costsCoins(asked.piece, asked.value) ? <Coin /> : <FaLock aria-hidden="true" />}
+								{priceOf(asked.piece, asked.value) ? <Coin /> : <FaLock aria-hidden="true" />}
 								<span>
 									<strong>{labelOf(asked.piece, asked.value, look.gender)}.</strong> {howToUnlock(asked.piece, asked.value, isGuest)}
 								</span>
+								{!isGuest && priceOf(asked.piece, asked.value) && shopButton("ar-btn ar-btn--sm", asked)}
 							</p>
 						)}
 					</div>
 
 					<div className={styles.foot}>
 						<button type="button" className="ar-btn ar-btn--sm ar-btn--sec" onClick={undo} disabled={past.length === 0}>{t("character:characterEditor.deshacer")}</button>
+						{!isGuest && shopButton(`ar-btn ar-btn--sm ar-btn--sec ${styles.shop}`)}
 						<button type="button" className={`ar-btn ${styles.save}`} onClick={save} aria-busy={status === "saving"}>
 							{status === "saving" ? t("character:characterEditor.guardando") : t("character:characterEditor.guardar")}
 						</button>

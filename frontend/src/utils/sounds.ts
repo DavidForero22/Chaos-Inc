@@ -5,6 +5,7 @@
 import { useSettingsStore } from "../store/ui/useSettingsStore";
 import { room } from "./instruments";
 import { counterClick, defeat, levelUp, printLastLine, printLine, promotion, slide, stamp, tape, victory } from "./matchEndSounds";
+import { chaChing, coilMotor, coinSlot, jam, machineBang, shopFanfare, tillKey, trayLanding } from "./shopSounds";
 import { birds, boil, boom, bounce, burst, cannon, crack, heartbeat, incoming, paperwork, shatter, smack, splat, whistle } from "./tableSounds";
 
 type Draw = (ctx: AudioContext, out: AudioNode, at: number, step: number) => void;
@@ -209,6 +210,17 @@ const SOUNDS = {
 	slide: { isLayered: true, hasRoom: true, length: 0.3, gain: 1.4, draw: slide },
 	stamp: { isLayered: true, hasRoom: true, length: 0.2, gain: 0.3, draw: stamp },
 	tape: { isLayered: true, hasRoom: true, length: 0.6, gain: 1.3, draw: tape },
+	/** Las monedas que suben y el «cha-ching» al llegar */
+	till: { isLayered: true, hasRoom: true, length: 0.05, gain: 1, draw: tillKey },
+	chaChing: { isLayered: true, hasRoom: true, length: 1.1, gain: 1, draw: chaChing },
+
+	// --- La máquina de la tienda, al paso de components/shop/vending.ts ---
+	coinSlot: { isLayered: true, hasRoom: true, length: 0.4, gain: 1.16, draw: coinSlot },
+	coil: { isLayered: true, hasRoom: true, length: 0.7, gain: 0.8, draw: (ctx, out, at) => coilMotor(ctx, out, at, 0.7) },
+	jam: { isLayered: true, hasRoom: true, length: 0.45, gain: 0.8, draw: jam },
+	machineBang: { isLayered: true, hasRoom: true, length: 0.3, gain: 0.8, draw: machineBang },
+	trayLanding: { isLayered: true, hasRoom: true, length: 0.5, gain: 0.8, draw: trayLanding },
+	shopFanfare: { isLayered: true, hasRoom: true, length: 1.4, gain: 0.8, draw: shopFanfare },
 
 	// --- Las animaciones de la mesa, al paso de components/game/animations ---
 	/** El brazo que corta el aire */

@@ -1,5 +1,5 @@
 // src/components/character/wardrobe.ts
-// Trajes que se comprarán con monedas. draw.ts pasa sus trazos y las medidas del cuerpo.
+// Los trajes de la tienda y el que se gana al comprarla entera. draw.ts pasa sus trazos y las medidas del cuerpo.
 
 import { dark, INK, light } from "./paint";
 import type { Tools } from "./seasonal";
@@ -43,7 +43,22 @@ const checks = (base: string) => {
 /** Espiga: filas de zigzag, como el paño de un traje caro */
 const herringbone = (base: string) => weave(steps(250, 372, 6).map((y) => `M81 ${y}` + "l5 -5l5 5".repeat(14)).join(""), 1.3, light(base, 0.12));
 
+const NOTE = "#a9d79a", CLOTH = "#6fae68", LAPEL = "#4d8a4e", PRINT = "#3f7f46";
+/** Paño de billetes cosidos, cada uno un poco torcido */
+const banknotes = steps(0, 7, 1).flatMap((row) => steps(0, 5, 1).map((i) =>
+	`<g transform="translate(${74 + i * 32 + (row % 2) * 16} ${258 + row * 17.5}) rotate(${((i * 7 + row * 5) % 5) * 3 - 6})"><path d="M-15-8.500H15V8.500H-15Z" fill="${NOTE}" stroke-width="1.9"/><path d="M-12-5.500H12V5.500H-12Z" fill="none" stroke="${PRINT}" stroke-width="1.1"/><circle r="3.9" fill="#e4f3d6" stroke="${PRINT}" stroke-width="1.3"/><path d="M0-2V2" stroke="${PRINT}" stroke-width="1.5"/></g>`)).join("");
+
 export const WARDROBE = {
+	/* Por comprar la tienda entera: un traje hecho de billetes */
+	billetes: {
+		sleeve: () => CLOTH,
+		legs: LAPEL,
+		cuffs: (b) => b.arms.map((a) => b.inside(a, banknotes) + outline(a)).join("") + shirtCuffs(b),
+		torso: ({ P, L, vol, inside, both, T, bust, CX, collar }) =>
+			vol(T, CLOTH, "M160 250H210V370H172Z") + inside(T, banknotes) + bust
+			+ P("M129 260Q150 256 171 260L151 333Z", BONE, 3.4, 0) + P("M144 279L156 279L160 312L150 326L140 312Z", GOLD, 3.4, 0.6) + P("M143 270H157L155 281H145Z", light(GOLD, 0.2), 3.2, 0.6)
+			+ both("M130 259L118 276L127 291L121 297L150 337L133 286Z", (d) => P(d, LAPEL, 3.6, 0.8), CX) + collar + L("M150 337L150 357", 3) + disc(157, 345, 3.6, GOLD) + outline(T),
+	},
 	/* Nivel 6, Eventual: polo de la empresa con la pegatina del primer día */
 	polo: {
 		cuffs: ({ shortSleeve, both, L, CX }) => shortSleeve() + both("M91 308Q100 312 109 307", (d) => L(d, 2.4, BONE), CX),

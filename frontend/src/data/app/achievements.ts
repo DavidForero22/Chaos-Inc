@@ -331,6 +331,14 @@ export const ACHIEVEMENTS: Achievement[] = [
 		active: true,
 	},
 	{
+		id: "ach_whole_shop",
+		get title() { return t("achievements:achievements.ach_whole_shop_title"); },
+		get technicalDescription() { return t("achievements:achievements.ach_whole_shop_technicalDescription"); },
+		get lore() { return t("achievements:achievements.ach_whole_shop_lore"); },
+		image: "/achievements/provisional/ach_whole_shop.svg",
+		active: true,
+	},
+	{
 		id: "ach_secret_room",
 		get title() { return t("achievements:achievements.ach_secret_room_title"); },
 		get technicalDescription() { return t("achievements:achievements.ach_secret_room_technicalDescription"); },

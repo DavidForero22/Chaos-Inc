@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\UserDiscoveredCard;
 use App\Services\Admin\GameService;
 use App\Services\Game\Engine\AchievementService;
+use App\Services\Game\Engine\CoinService;
 use App\Services\Game\Engine\ExperienceService;
 use App\Services\Game\Engine\TurnService;
 use App\Services\Lobby\RoomInviteService;
@@ -27,6 +28,7 @@ class GameFinalizationService
         protected GameService $gameService,
         protected AchievementService $achievementService,
         private readonly ExperienceService $experienceService,
+        private readonly CoinService $coinService,
         private readonly RoomInviteService $invites,
     ) {}
 
@@ -57,6 +59,8 @@ class GameFinalizationService
         $byAbandonment     = ($roomState['won_by_abandonment'] ?? '0') === '1';
         $totalRounds       = (int) ($roomState['round_number'] ?? 0);
         $totalEliminations = 0;
+        $seconds           = LiveGameHelper::durationSeconds($roomState['started_at'] ?? null);
+        $startedAt         = now()->subSeconds($seconds ?? 0)->startOfSecond();
 
         $winningRoles = match ($winnerRole) {
             'boss'   => ['boss', 'secretary'],
@@ -142,21 +146,21 @@ class GameFinalizationService
             'winner_role'        => $winnerRole,
             'total_rounds'       => $totalRounds,
             'total_eliminations' => $totalEliminations,
-            'duration_seconds'   => LiveGameHelper::durationSeconds($roomState['started_at'] ?? null),
+            'duration_seconds'   => $seconds,
             'players'            => $playersData,
         ]);
 
         // ---- Persistir nuevos descubrimientos y guardar experiencia ----
         $share = ExperienceService::shareFor(SoloRoom::countPeople($playerIds));
+        $xpSummaries = [];
 
         foreach ($playersData as $player) {
             if ($player['is_bot']) {
                 continue;
             }
 
-            $xpSummary = $this->experienceService->processPlayer($player, $mvpPlayerId, $share);
-
             $playerId = $player['player_id'];
+            $xpSummaries[$playerId] = $this->experienceService->processPlayer($player, $mvpPlayerId, $share);
 
             $pInfo = Redis::hgetall("room:{$roomId}:player:{$playerId}:info");
             $isGuest = CastHelper::toBool($pInfo['is_guest'] ?? 1);
@@ -167,20 +171,21 @@ class GameFinalizationService
             if (!$userId) continue;
 
             $this->saveDiscoveries($roomId, $playerId);
-
-            // Guests no tienen canal privado donde recibir el evento
-            if (!$player['is_guest']) {
-                event(new GameFinalized((int) $player['user_id'], $xpSummary));
-            }
         }
 
         // Cartas descubiertas y nivel: lo de esta partida ya está guardado
         $registered = array_filter($playersData, fn($p) => !$p['is_guest'] && !empty($p['user_id']));
         foreach ($registered as $player) {
             $user = User::find($player['user_id']);
-            foreach ($user ? $this->achievementService->evaluateProgressAchievements($user) : [] as $achievementId) {
+            if (!$user) continue;
+
+            foreach ($this->achievementService->evaluateProgressAchievements($user) as $achievementId) {
                 $achievementsUnlocked[] = ['playerId' => $player['player_id'], 'achievementId' => $achievementId];
             }
+
+            // La nómina va la última, con los logros y el nivel de esta partida. Los invitados no tienen canal privado
+            $coins = $this->coinService->payMatch($user, $player, $player['player_id'] === $mvpPlayerId, $share, $seconds, $startedAt);
+            event(new GameFinalized((int) $user->id, $xpSummaries[$player['player_id']], $coins));
         }
 
         event(new RoomStateUpdated($roomId, null, null, $achievementsUnlocked));

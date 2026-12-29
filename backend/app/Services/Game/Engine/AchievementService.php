@@ -37,7 +37,10 @@ class AchievementService
     /** Piezas especiales puestas a la vez para «El Diablo Viste de Oficina» */
     private const SPECIAL_PIECES = 3;
 
-    public function __construct(private readonly GalleryService $galleryService) {}
+    public function __construct(
+        private readonly GalleryService $galleryService,
+        private readonly CoinService $coins,
+    ) {}
 
     /**
      * Concede un logro fuera de la partida. Devuelve true solo la primera vez, aunque
@@ -51,13 +54,19 @@ class AchievementService
 
         $now = now();
 
-        return DB::table('achievement_user')->insertOrIgnore([
+        $isNew = DB::table('achievement_user')->insertOrIgnore([
             'user_id'        => $user->id,
             'achievement_id' => $achievementId,
             'unlocked_at'    => $now,
             'created_at'     => $now,
             'updated_at'     => $now,
         ]) > 0;
+
+        if ($isNew) {
+            $this->coins->payAchievement($user, $achievementId);
+        }
+
+        return $isNew;
     }
 
     /**
@@ -87,8 +96,8 @@ class AchievementService
     }
 
     /**
-     * Logros que dependen de lo que ya tiene guardado: cartas descubiertas, nivel, amigos y
-     * personaje. Quien ya cumpliera uno antes de que existiera también lo recibe. Al terminar
+     * Logros que dependen de lo que ya tiene guardado: cartas descubiertas, nivel, amigos,
+     * personaje y compras. Quien ya cumpliera uno antes de que existiera también lo recibe. Al terminar
      * una partida hay que llamarlo cuando ya esté todo guardado.
      *
      * @return string[]
@@ -99,11 +108,14 @@ class AchievementService
             return [];
         }
 
+        $forSale    = CharacterLook::forSale();
         $conditions = [
             'ach_library_rat'  => fn() => $this->galleryService->hasDiscoveredEveryCard($user),
             'ach_level_7'      => fn() => ExperienceService::levelFromXp((int) $user->total_xp) >= self::LICENSE_LEVEL,
             'ach_five_friends' => fn() => $user->friendsOfMine()->count() + $user->friendOf()->count() >= self::FRIENDS,
             'ach_three_pieces' => fn() => CharacterLook::countSpecial($user->look) >= self::SPECIAL_PIECES,
+            // Se queda aunque la tienda crezca después
+            'ach_whole_shop'   => fn() => DB::table('purchased_pieces')->where('user_id', $user->id)->whereIn('piece', $forSale)->count() === count($forSale),
         ];
 
         // Solo se comprueban los que le faltan
@@ -226,6 +238,10 @@ class AchievementService
                     }
 
                     $user->achievements()->syncWithoutDetaching($syncData);
+
+                    foreach ($newUnlocks as $achId) {
+                        $this->coins->payAchievement($user, $achId);
+                    }
                 }
             }
         }
@@ -439,6 +455,7 @@ class AchievementService
 
             if (!$alreadyHas) {
                 $user->achievements()->attach($achievementId, ['unlocked_at' => now()]);
+                $this->coins->payAchievement($user, $achievementId);
                 $unlocked[] = $achievementId;
             }
         }

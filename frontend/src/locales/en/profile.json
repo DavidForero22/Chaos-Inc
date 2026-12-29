@@ -193,6 +193,8 @@
 		"editarPersonaje": "Edit character",
 		"fichaDeEmpleadoAlta": "Employee file · Joined {{joinedAt}}",
 		"admin": "Admin",
+		"tienda": "Shop",
+		"monedas": "coins",
 		"nivel": "Level",
 		"nivel2": "Level {{level}},",
 		"xp": "{{xpCurrent}} / {{xpNeeded}} XP",

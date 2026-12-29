@@ -1,7 +1,7 @@
 // Recuento de experiencia de la partida (parte de la portada final).
 
 import { useEffect, useState } from "react";
-import type { XpSummary } from "../../../../types/xp";
+import type { CoinSummary, XpSummary } from "../../../../types/xp";
 import { useAuthStore } from "../../../../store/auth/useAuthStore";
 import type { CharacterLook } from "../../../character/pieces";
 import { Payslip } from "./Payslip";
@@ -12,11 +12,12 @@ const WAIT_MS = 8000;
 
 interface XpSummaryCardProps {
 	summary?: XpSummary | null;
+	coins?: CoinSummary | null;
 	hasWon: boolean;
 	look: CharacterLook | null | undefined;
 }
 
-export function XpSummaryCard({ summary, hasWon, look }: XpSummaryCardProps) {
+export function XpSummaryCard({ summary, coins, hasWon, look }: XpSummaryCardProps) {
 	const isGuest = useAuthStore((s) => s.isGuest);
 	const missing = !isGuest && !summary?.breakdown;
 	const [late, setLate] = useState(false);
@@ -44,5 +45,5 @@ export function XpSummaryCard({ summary, hasWon, look }: XpSummaryCardProps) {
 		);
 	}
 
-	return <Payslip summary={summary} hasWon={hasWon} look={look} isTaped />;
+	return <Payslip summary={summary} coins={coins} hasWon={hasWon} look={look} isTaped />;
 }

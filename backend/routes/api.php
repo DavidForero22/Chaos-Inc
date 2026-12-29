@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\FriendshipController;
 use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Lobby\DebugController;
 use App\Http\Controllers\Lobby\LiveGameController;
 use App\Http\Controllers\Lobby\LiveRoomController;
@@ -122,6 +123,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['throttle:api'])->group(function () {
             Route::get('/me', [AuthController::class, 'me']);
             Route::get('/me/pieces', [AuthController::class, 'pieces']);
+            Route::post('/me/purchases', [ShopController::class, 'buy']);
             Route::post('/me/secret-room', [AuthController::class, 'secretRoom']);
             Route::get('/me/games', [GameController::class, 'myGames']);
 

@@ -16,12 +16,14 @@ class GameFinalized implements ShouldBroadcastNow
     public function __construct(
         public readonly int   $userId,
         public readonly array $xpSummary,
+        public readonly ?array $coinSummary = null,
     ) {}
 
     public function broadcastWith(): array
     {
         return [
-            'xp_summary' => $this->xpSummary,
+            'xp_summary'   => $this->xpSummary,
+            'coin_summary' => $this->coinSummary,
         ];
     }
 

@@ -69,6 +69,12 @@
 	filter: brightness(0.92);
 }
 
+.coin {
+	width: 20px;
+	height: 20px;
+	margin-block: -4px;
+}
+
 /* --- Datos --- */
 .data {
 	min-width: 0;

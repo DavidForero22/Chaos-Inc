@@ -38,6 +38,7 @@ abstract class BotTestCase extends TestCase
             '2026_12_22_100300_create_announcements_and_settings_tables',
             '2026_12_23_100000_add_look_to_users_table',
             '2026_12_24_140000_add_session_version_to_users_table',
+            '2026_12_29_110000_create_economy_tables',
         );
 
         // La migración de esta tabla usa SQL propio de MySQL
@@ -94,7 +95,7 @@ abstract class BotTestCase extends TestCase
         Redis::hmset("room:{$id}:player:{$player}:info", ['is_dead' => 1, 'stress' => 4]);
     }
 
-    private function migrate(string ...$files): void
+    protected function migrate(string ...$files): void
     {
         foreach ($files as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();

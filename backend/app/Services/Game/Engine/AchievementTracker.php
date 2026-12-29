@@ -53,9 +53,15 @@ class AchievementTracker
             Redis::hset($attackerStats, 'killed_boss', 1);
         }
 
+        // Eliminar a los tuyos no se paga (CoinService)
+        $attackerInfo = Redis::hgetall("room:{$roomId}:player:{$attackerId}:info");
+        if ($this->sideOf($attackerInfo) === $this->sideOf($targetInfo)) {
+            Redis::hset($attackerStats, "killed_own:{$targetId}", 1);
+        }
+
         // Así Me lo Pagas y, para quien lo elimina, El Hombre que Vendió al Mundo: vale también el jefe interino, pero no un Secretario ya ascendido
         if (($targetInfo['role'] ?? '') === 'secretary' && !$this->isBoss($targetInfo)
-            && $this->isBoss(Redis::hgetall("room:{$roomId}:player:{$attackerId}:info"))) {
+            && $this->isBoss($attackerInfo)) {
             Redis::hset($targetStats, 'fired_by_boss', 1);
             Redis::hset($attackerStats, 'sold_secretary', 1);
         }
@@ -176,6 +182,12 @@ class AchievementTracker
     private function isBoss(array $info): bool
     {
         return ($info['role'] ?? '') === 'boss' || ($info['acting_boss'] ?? '0') === '1';
+    }
+
+    /** El Jefe, también el interino, y el Secretario van juntos */
+    private function sideOf(array $info): string
+    {
+        return $this->isBoss($info) || ($info['role'] ?? '') === 'secretary' ? 'boss' : ($info['role'] ?? '');
     }
 
     private function statsKey(string $roomId, int $playerId): string

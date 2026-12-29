@@ -42,6 +42,8 @@ export interface UserRecord {
 	joinedAt: string;
 	achievements?: UserAchievement[];
 	totalXp?: number;
+	/** Solo en la cuenta propia o para la administración */
+	coins?: number;
 	friends?: FriendSummary[];
 	lastSeenAt?: string | null;
 	suspension?: { since: string | null; until: string | null; reason: string | null };

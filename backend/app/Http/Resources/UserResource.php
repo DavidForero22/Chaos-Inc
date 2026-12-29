@@ -36,6 +36,7 @@ class UserResource extends JsonResource
             'isGuest'  => $this->is_guest,
             'look'     => $this->look,
             'totalXp'  => $this->total_xp,
+            'coins'    => $this->when($canViewSensitiveData, fn() => (int) $this->coins),
 
             'socialAccounts' => $this->whenLoaded('socialAccounts', function () {
                 return $this->socialAccounts->map(function ($account) {

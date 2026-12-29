@@ -1,0 +1,549 @@
+/* La tienda: una máquina de vending y tu personaje delante. La máquina es un objeto: no cambia con el tema */
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	display: grid;
+	background: rgba(0, 0, 0, 0.62);
+	font-family: var(--ar-texto);
+	animation: fade 0.25s ease-out;
+}
+
+.closing {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.26s ease-in;
+}
+
+.closing .box {
+	animation: leave 0.26s cubic-bezier(0.5, 0, 0.9, 0.5) both;
+}
+
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes enter {
+	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes leave {
+	to {
+		transform: translateY(100%);
+	}
+}
+
+.box {
+	--linea: #14100f;
+	--marcada: #ffffff2e;
+	--rozada: #ffffff1f;
+	--chapa: #b3271f;
+	--blanco: #ffffff;
+	--cristal: #16282b;
+	--hueco: #0b1517;
+	--metal: #8c9ea3;
+	--metal-2: #5d6b6f;
+	--precio: #ffe06a;
+	--precio-tinta: #1f2326;
+	--comprada: #cfe9e5;
+	--boton: #ffd84a;
+	--apagado: #d5cdbf;
+	--pantalla: #0f2a1c;
+	--letras: #8df0a8;
+	--ranura: #3a4144;
+	--bombilla: #7a1a14;
+	--bombilla-2: #ffe06a;
+	--pared: #a9c0c6;
+	--suelo: #5f7378;
+	--confeti-1: #ffe06a;
+	--confeti-2: #cfe9e5;
+	--confeti-3: #c4261d;
+	--confeti-4: #2f7f86;
+	--confeti-5: #fffdf4;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	width: min(1040px, 100%);
+	max-height: 100dvh;
+	margin: auto;
+	overflow: hidden;
+	background: var(--pared);
+	animation: enter 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+	outline: none;
+}
+
+:root[data-tema="oscuro"] .box {
+	--pared: #5b757e;
+	--suelo: #33474d;
+}
+
+.top {
+	padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;
+	background: var(--linea);
+}
+
+.top button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 14px;
+	border-radius: 4px;
+	background: var(--ar-papel);
+	color: var(--ar-tinta);
+	font: 700 1.05rem / 1 var(--ar-titulo);
+	cursor: pointer;
+}
+
+.top button:hover {
+	background: var(--ar-superficie);
+}
+
+.box button:focus-visible {
+	outline: 3px solid var(--blanco);
+	outline-offset: 2px;
+}
+
+.scroll {
+	display: grid;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+
+/* Recorta lo que se sale al moverse, para que no aparezcan barras de desplazamiento */
+.floor {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 250px;
+	gap: 20px;
+	align-items: end;
+	padding: 20px 20px 0;
+	overflow: clip;
+	background: linear-gradient(var(--pared) 90%, var(--linea) 90% calc(90% + 3px), var(--suelo) 0);
+}
+
+/* --- La máquina --- */
+.machine {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 220px;
+	gap: 12px 14px;
+	padding: 14px;
+	border: 4px solid var(--linea);
+	border-bottom: 0;
+	border-radius: 8px 8px 0 0;
+	background: var(--chapa);
+	color: var(--blanco);
+	transform-origin: 50% 100%;
+}
+
+.sign {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px;
+}
+
+.sign h2 {
+	font: 700 1.9rem / 1 var(--ar-titulo);
+}
+
+.bulbs {
+	display: flex;
+	gap: 9px;
+}
+
+.bulbs i {
+	width: 13px;
+	height: 13px;
+	border: 2px solid var(--linea);
+	border-radius: 50%;
+	background: var(--bombilla);
+}
+
+.glass {
+	position: relative;
+	overflow: hidden;
+	padding: 8px 10px 0;
+	border: 4px solid var(--linea);
+	background: var(--cristal);
+}
+
+.shelf {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 8px;
+	border-bottom: 7px solid var(--metal);
+}
+
+.item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+	padding: 4px 2px 0;
+	border-radius: 4px 4px 0 0;
+	cursor: pointer;
+}
+
+.item[aria-pressed="true"] {
+	background: var(--marcada);
+	box-shadow: inset 0 0 0 2px var(--precio);
+}
+
+@media (hover: hover) {
+	.item:hover {
+		background: var(--rozada);
+	}
+}
+
+.picture {
+	display: block;
+	width: 100%;
+	height: 60px;
+}
+
+.picture svg,
+.glass [data-falling] svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.owned .picture {
+	opacity: 0.5;
+}
+
+.coil {
+	position: absolute;
+	inset: auto 3px 0;
+	height: 13px;
+	overflow: hidden;
+}
+
+.coil i {
+	position: absolute;
+	inset: 0 -84px 0 0;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='13'%3E%3Cg fill='none' stroke='%23b9c6c9' stroke-width='1.8'%3E%3Cellipse cx='0' cy='6.5' rx='5.5' ry='5.4'/%3E%3Cellipse cx='7' cy='6.5' rx='5.5' ry='5.4'/%3E%3Cellipse cx='14' cy='6.5' rx='5.5' ry='5.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.tag {
+	position: relative;
+	z-index: 1;
+	margin-bottom: -4px;
+	padding: 0 5px;
+	border-radius: 2px;
+	background: var(--precio);
+	color: var(--precio-tinta);
+	font: 700 0.94rem / 1.4 var(--ar-titulo);
+	font-variant-numeric: tabular-nums;
+}
+
+.owned .tag {
+	background: var(--comprada);
+}
+
+/* El cajón: el fondo va detrás de la prenda que cae y la trampilla, delante */
+.glass::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 80px;
+	background: var(--hueco);
+}
+
+.tray {
+	position: relative;
+	z-index: 5;
+	height: 84px;
+	margin: 0 -10px;
+	border-top: 4px solid var(--linea);
+	perspective: 300px;
+	pointer-events: none;
+}
+
+.flap {
+	position: absolute;
+	inset: auto 0 0;
+	height: 28px;
+	border-top: 3px solid var(--linea);
+	background: var(--metal-2);
+	font: 700 0.94rem / 25px var(--ar-titulo);
+	letter-spacing: 0.04em;
+	text-align: center;
+	transform-origin: 50% 0;
+}
+
+.glass [data-falling] {
+	position: absolute;
+	z-index: 4;
+	transform-origin: 50% 100%;
+	pointer-events: none;
+	opacity: 1;
+}
+
+/* --- La pantalla, la ranura y el botón --- */
+.pad {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.screen {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 128px;
+	padding: 10px 12px;
+	border: 4px solid var(--linea);
+	background: var(--pantalla);
+	color: var(--letras);
+	font-size: 1.06rem;
+	line-height: 1.3;
+}
+
+.screen strong {
+	display: block;
+	margin-bottom: 4px;
+	font: 700 1.35rem / 1.15 var(--ar-titulo);
+}
+
+.wallet {
+	margin-top: auto;
+	padding-top: 6px;
+	font-variant-numeric: tabular-nums;
+}
+
+.slot {
+	position: relative;
+	height: 64px;
+	border: 4px solid var(--linea);
+	border-radius: 4px;
+	background: var(--ranura);
+}
+
+.slot::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 8px;
+	height: 28px;
+	margin: -14px 0 0 -4px;
+	border-radius: 2px;
+	background: var(--linea);
+	box-shadow: 0 0 0 3px var(--metal);
+}
+
+.slot span {
+	position: absolute;
+	z-index: 1;
+	top: 50%;
+	left: 50%;
+	width: 28px;
+	height: 28px;
+	margin: -14px 0 0 -14px;
+	opacity: 0;
+}
+
+.buy {
+	min-height: 48px;
+	padding: 0 12px;
+	border-radius: 3px;
+	background: var(--boton);
+	box-shadow: 0 4px 0 var(--linea);
+	color: var(--precio-tinta);
+	font: 700 1.15rem / 1.1 var(--ar-titulo);
+	cursor: pointer;
+}
+
+.buy:active {
+	translate: 0 3px;
+	box-shadow: 0 1px 0 var(--linea);
+}
+
+.buy[aria-disabled="true"] {
+	translate: none;
+	box-shadow: none;
+	background: var(--apagado);
+	cursor: default;
+}
+
+/* --- Tu personaje --- */
+.figure {
+	height: 400px;
+	margin-bottom: 12px;
+	transform-origin: 50% 100%;
+}
+
+.figure svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* La foto deja sitio alrededor para lo que sobresale del marco */
+.photo {
+	display: grid;
+	align-items: center;
+	padding: 24px;
+}
+
+.photo > svg {
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.floor > [data-confetti] {
+	position: absolute;
+	z-index: 6;
+	top: 0;
+	left: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.floor > [data-confetti] i {
+	display: block;
+	width: 9px;
+	height: 14px;
+}
+
+@media (max-width: 900px) {
+	.machine {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.floor {
+		grid-template-columns: minmax(0, 1fr) 180px;
+		gap: 12px;
+		padding-inline: 14px;
+	}
+
+	.screen {
+		min-height: 112px;
+	}
+
+	.figure {
+		height: 300px;
+	}
+
+	.photo {
+		padding: 14px;
+	}
+}
+
+/* Móvil: toda la pantalla, con el personaje encima de la máquina y el botón siempre a mano */
+@media (max-width: 680px) {
+	.box {
+		height: 100dvh;
+	}
+
+	.floor {
+		grid-template: minmax(150px, 1fr) auto / minmax(0, 1fr);
+		gap: 0;
+		padding: 8px 8px 0;
+	}
+
+	.figure {
+		order: -1;
+		align-self: end;
+		height: 150px;
+		margin: 0;
+	}
+
+	.photo {
+		justify-items: center;
+		padding: 22px 0 10px;
+	}
+
+	.photo > svg {
+		width: auto;
+		height: 118px;
+	}
+
+	.machine {
+		gap: 8px;
+		padding: 8px 8px 0;
+	}
+
+	.sign h2 {
+		font-size: 1.5rem;
+	}
+
+	.bulbs i:nth-child(n + 8) {
+		display: none;
+	}
+
+	.glass {
+		padding: 6px 6px 0;
+	}
+
+	.shelf {
+		gap: 3px;
+		margin-bottom: 6px;
+	}
+
+	.picture {
+		height: 44px;
+	}
+
+	.tag {
+		padding: 0 3px;
+		font-size: 0.875rem;
+	}
+
+	.glass::after {
+		height: 60px;
+	}
+
+	.tray {
+		height: 64px;
+		margin: 0 -6px;
+		scroll-margin-bottom: 170px;
+	}
+
+	.pad {
+		position: sticky;
+		z-index: 7;
+		bottom: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 72px;
+		gap: 8px;
+		margin: 0 -8px;
+		padding: 0 8px calc(12px + env(safe-area-inset-bottom, 0px));
+		background: var(--chapa);
+	}
+
+	.screen {
+		min-height: 88px;
+		padding: 6px 10px;
+		font-size: 1rem;
+	}
+
+	.screen strong {
+		margin-bottom: 0;
+		font-size: 1.2rem;
+	}
+
+	.slot {
+		height: auto;
+	}
+
+	.buy {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.overlay,
+	.box,
+	.closing .box {
+		animation: none;
+	}
+}

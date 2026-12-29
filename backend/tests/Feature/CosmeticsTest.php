@@ -26,7 +26,7 @@ class CosmeticsTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_05_18_011329_friendships', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table'] as $file) {
+        foreach (['0001_01_01_000000_create_users_table', '2026_05_07_014815_create_achievements_tables', '2026_05_18_011329_friendships', '2026_12_22_100000_add_moderation_fields_to_users_table', '2026_12_23_100000_add_look_to_users_table', '2026_12_29_110000_create_economy_tables'] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }
 
@@ -128,7 +128,7 @@ class CosmeticsTest extends TestCase
                 };
 
                 $this->wear($user, [$piece => $value])->assertOk()->assertJsonPath("look.{$piece}", $value);
-                $this->getJson('/api/v1/me/pieces')->assertOk()->assertExactJson(['unlocked' => $this->opens($requirement)]);
+                $this->getJson('/api/v1/me/pieces')->assertOk()->assertExactJson(['unlocked' => $this->opens($requirement), 'coins' => 0]);
             }
         }
     }
@@ -254,7 +254,7 @@ class CosmeticsTest extends TestCase
                 $user->forceFill(['total_xp' => $xp])->save();
                 $this->wear($user, [$piece => $value])->assertOk()->assertJsonPath("look.{$piece}", $value);
                 $open = array_map(fn($v) => "{$piece}.{$v}", array_keys(array_filter($options, fn($l) => $l <= $level)));
-                $this->getJson('/api/v1/me/pieces')->assertExactJson(['unlocked' => $open]);
+                $this->getJson('/api/v1/me/pieces')->assertExactJson(['unlocked' => $open, 'coins' => 0]);
                 $this->assertSame(0, CharacterLook::countSpecial($user->fresh()->look));
             }
         }
@@ -272,14 +272,14 @@ class CosmeticsTest extends TestCase
         $this->assertEquals($this->look(['hair' => 'coleta']), $user->fresh()->look);
     }
 
-    public function test_nadie_puede_llevar_todavia_las_piezas_de_monedas(): void
+    public function test_las_piezas_de_monedas_no_se_abren_con_logros_ni_niveles(): void
     {
         $user = $this->user();
         $user->forceFill(['total_xp' => ExperienceService::totalXpForLevel(50)])->save();
         $this->unlock($user, ...config('game.achievements.all'));
 
         foreach (CharacterLook::COINS as $piece => $values) {
-            foreach ($values as $value) {
+            foreach (array_keys($values) as $value) {
                 $this->assertContains($value, CharacterLook::PIECES[$piece]);
                 $this->wear($user, [$piece => $value])->assertForbidden();
             }
@@ -308,7 +308,7 @@ class CosmeticsTest extends TestCase
         $this->play($guest, 'boss', 'boss', true);
 
         $this->wear($guest, ['hat' => 'corona'])->assertForbidden();
-        $this->getJson('/api/v1/me/pieces')->assertExactJson(['unlocked' => []]);
+        $this->getJson('/api/v1/me/pieces')->assertExactJson(['unlocked' => [], 'coins' => 0]);
     }
 
     public function test_a_nadie_le_toca_una_pieza_especial_por_defecto(): void
@@ -318,7 +318,7 @@ class CosmeticsTest extends TestCase
             foreach (CharacterLook::LOCKED as $piece => $options) {
                 $this->assertArrayNotHasKey($look[$piece], $options, "id {$id}");
             }
-            foreach (CharacterLook::COINS as $piece => $values) $this->assertNotContains($look[$piece], $values, "id {$id}");
+            foreach (CharacterLook::COINS as $piece => $values) $this->assertArrayNotHasKey($look[$piece], $values, "id {$id}");
             $this->assertSame('base', $look['frame'], "id {$id}");
         }
     }

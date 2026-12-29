@@ -30,9 +30,12 @@ class AccountAnonymizer
                 'avatar'            => null,
                 'suspension_reason' => null,
                 'last_seen_at'      => null,
+                'coins'             => 0,
             ])->save();
 
             $this->clearTraces($user->id, $name, $oldName);
+            DB::table('coin_payments')->where('user_id', $user->id)->delete();
+            DB::table('purchased_pieces')->where('user_id', $user->id)->delete();
             $user->delete();
         });
     }

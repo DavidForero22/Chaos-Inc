@@ -52,6 +52,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 	const [reading, setReading] = useState(false);
 	const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
 	const xpSummary = useGameStore((s) => s.xpSummary);
+	const coinSummary = useGameStore((s) => s.coinSummary);
 	const roomId = useRoomStore((s) => s.roomId);
 	const matchAchievements = useGameUIStore((s) => s.matchAchievements);
 
@@ -188,7 +189,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 
 						{result !== "canceled" && (
 							<div className={`${styles.xp} ${isIntro ? styles.awaited : ""}`}>
-								<XpSummaryCard summary={xpSummary} hasWon={iWon} look={me.look} />
+								<XpSummaryCard summary={xpSummary} coins={coinSummary} hasWon={iWon} look={me.look} />
 							</div>
 						)}
 

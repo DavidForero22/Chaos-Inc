@@ -103,7 +103,7 @@ The players in the screenshots are simulated.
 - **Real-time rooms:** public or password-protected rooms, a live room list, waiting room, kicking players and shareable links.
 - **Real-time matches** over WebSockets, with fault-tolerant reconnection and automatic inheritance of the Boss position if the Boss disconnects.
 - **Friend system:** send, accept, reject and remove.
-- **Progression:** experience, levels (up to 50), **45 achievements**, a gallery of collectibles and discovered cards.
+- **Progression:** experience, levels (up to 50), **46 achievements**, coins and a shop of character pieces, a gallery of collectibles and discovered cards.
 - **Profile and statistics:** match history, performance charts, custom character.
 - **Global leaderboard.**
 - **Control room** (admin): overview, analytics, users, matches, live rooms, name and report moderation, suspensions, announcements, maintenance mode, action log and CSV export.

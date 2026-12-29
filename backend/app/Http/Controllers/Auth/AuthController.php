@@ -39,7 +39,10 @@ class AuthController extends Controller
      */
     public function pieces(Request $request)
     {
-        return response()->json(['unlocked' => CharacterLook::unlockedBy($request->user())]);
+        return response()->json([
+            'unlocked' => CharacterLook::unlockedBy($request->user()),
+            'coins'    => (int) $request->user()->coins,
+        ]);
     }
 
     /**

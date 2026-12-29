@@ -26,6 +26,7 @@ class AccountTest extends TestCase
             '2026_12_22_100000_add_moderation_fields_to_users_table',
             '2026_12_23_100000_add_look_to_users_table',
             '2026_12_24_140000_add_session_version_to_users_table',
+            '2026_12_29_110000_create_economy_tables',
         ] as $file) {
             $this->artisan('migrate', ['--path' => "database/migrations/{$file}.php"])->assertSuccessful();
         }

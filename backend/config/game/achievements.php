@@ -51,6 +51,7 @@ return [
         'ach_level_7',
         'ach_five_friends',
         'ach_three_pieces',
+        'ach_whole_shop',
         'ach_secret_room',
         'ach_lunar_new_year',
         'ach_st_patrick',

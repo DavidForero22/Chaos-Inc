@@ -1,5 +1,5 @@
 // src/components/game/overlays/game-over/MatchIntro.tsx
-// Antes del periódico, una cosa cada vez: el sello de si has ganado y la nómina con tu experiencia.
+// Antes del periódico, una cosa cada vez: el sello de si has ganado y la nómina con tu experiencia y tus monedas.
 // Al final las dos vuelan a su sitio en la página. Es decorativo: el lector de pantalla lee ya el periódico.
 
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -15,6 +15,9 @@ import { t } from "../../../../i18n/index.ts";
 
 /** Lo que se espera al recuento: si tarda más, lo cuenta el periódico */
 const XP_WAIT_MS = 2500;
+/** Lo que tarda el saldo en subir y lo que hay, como poco, entre tecla y tecla de la caja */
+const COINS_MS = 1350;
+const TILL_MS = 50;
 const FLIGHT = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 /** Centro en la pantalla, tamaño y giro */
@@ -68,7 +71,9 @@ interface MatchIntroProps {
 
 export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, onEnd }: MatchIntroProps) {
 	const summary = useGameStore((s) => s.xpSummary);
+	const coins = useGameStore((s) => s.coinSummary);
 	const [counted, setCounted] = useState(0);
+	const [paid, setPaid] = useState(0);
 	const [isLeaving, setIsLeaving] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const stampRef = useRef<HTMLElement>(null);
@@ -124,6 +129,26 @@ export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, o
 				if (isTicking && Math.floor(done * 10) > tick) void playSound("count", (tick = Math.floor(done * 10)));
 			}
 		};
+		// El saldo sube deprisa y frena al llegar; suena una tecla cada vez que cambia el número
+		const pay = async (total: number) => {
+			let shown = 0, key = 0, lastKey = 0;
+			const start = performance.now();
+			for (let done = 0; done < 1; ) {
+				await new Promise(requestAnimationFrame);
+				alive();
+				const now = performance.now();
+				done = Math.min(1, (now - start) / COINS_MS);
+				const next = Math.round(total * (1 - (1 - done) ** 3));
+				if (next === shown) continue;
+				setPaid((shown = next));
+				if (now - lastKey >= TILL_MS && done < 0.95) {
+					lastKey = now;
+					void playSound("till", key++);
+				}
+			}
+			void playSound("chaChing");
+			slipRef.current?.querySelector("[data-balance] svg")?.animate([{ scale: 1 }, { scale: 1.28 }, { scale: 1 }], { duration: 280, easing: "ease-out" });
+		};
 
 		const run = async () => {
 			const W = root.clientWidth, H = root.clientHeight, x = W / 2;
@@ -166,12 +191,16 @@ export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, o
 					await play(slip, [printed(part), printed(next)], ms);
 					part = next;
 				};
-				// Si estrena traje, se para justo antes: que no asome
-				for (const line of slip.querySelectorAll<HTMLElement>("[data-line]")) {
-					const next = Math.min(1, (line.offsetTop + line.offsetHeight + 1) / h);
+				// Se para antes del marco nuevo y del saldo: que no asomen
+				const lines = slip.querySelectorAll<HTMLElement>("[data-line]");
+				// Con muchos conceptos, cada línea sale más deprisa
+				const pace = Math.min(1, 6 / lines.length);
+				for (const line of lines) {
+					const box = slip.getBoundingClientRect();
+					const next = Math.min(1, (line.getBoundingClientRect().bottom - box.top) / box.height + 1 / h);
 					void playSound(line.dataset.line === "last" ? "printEnd" : "print");
-					await printTo(next, 210);
-					await wait(120);
+					await printTo(next, 210 * pace);
+					await wait(120 * pace);
 				}
 
 				// La barra se llena y se para en cada nivel que pasa
@@ -193,8 +222,13 @@ export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, o
 				}
 				if (done < total) await count(done, total, done ? 350 : 900, !done);
 				if (part < 1) {
-					if (slip.querySelector("[data-frame]")) void playSound("printEnd");
+					if (slip.querySelector("[data-frame], [data-balance]")) void playSound("printEnd");
 					await printTo(1, 280);
+				}
+				const earnedCoins = useGameStore.getState().coinSummary?.total_earned;
+				if (earnedCoins) {
+					await wait(250);
+					await pay(earnedCoins);
 				}
 				await wait(1200);
 			}
@@ -246,7 +280,7 @@ export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, o
 			<div ref={printerRef} className={styles.printer} />
 			{summary?.breakdown && (
 				<div className={styles.slip}>
-					<Payslip ref={slipRef} summary={summary} hasWon={hasWon} look={look} counted={counted} />
+					<Payslip ref={slipRef} summary={summary} coins={coins} hasWon={hasWon} look={look} counted={counted} paid={paid} />
 				</div>
 			)}
 			<strong ref={stampRef} className={`${styles.stamp} ${hasWon ? styles.won : ""}`}>{verdict}</strong>

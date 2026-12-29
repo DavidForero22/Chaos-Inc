@@ -198,15 +198,15 @@ export function useGameSockets({ roomId }: UseGameSocketsProps) {
 		};
 	}, [roomId]);
 
-	// Suscripción al canal privado del usuario para recibir el resumen de XP
+	// Suscripción al canal privado del usuario para recibir la nómina de la partida
 	useEffect(() => {
 		if (!userId || isGuest) return;
 
 		const privateChannel = echo.private(`users.${userId}`);
 
-		const handler = (data: { xp_summary: any }) => {
+		const handler = (data: { xp_summary: any; coin_summary?: any }) => {
 			if (data?.xp_summary) {
-				useGameStore.getState().setXpSummary(data.xp_summary);
+				useGameStore.getState().setPayslip(data.xp_summary, data.coin_summary ?? null);
 			}
 		};
 		privateChannel.listen(".GameFinalized", handler);

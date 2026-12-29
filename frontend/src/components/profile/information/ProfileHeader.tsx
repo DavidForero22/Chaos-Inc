@@ -13,10 +13,15 @@ import PlatinumTrophy from "./honor/PlatinumTrophy";
 import styles from "./ProfileHeader.module.css";
 import { frameOf, Photo } from "../../character/Photo";
 import { EditCharacterButton } from "../../character/EditCharacterButton";
+import { Coin } from "../../character/Coin";
+import { toLook } from "../../character/pieces";
+import { saveLook } from "../../character/saveLook";
+import { ShopButton } from "../../shop/ShopButton";
+import { useToastStore } from "../../../store/ui/useToastStore";
 import ReportPlayerDialog from "../../report/ReportPlayerDialog";
 import { ControlRoomCtx } from "../../admin/control/context";
 import { t } from "../../../i18n";
-import { formatDate } from "../../../i18n/format.ts";
+import { formatDate, formatNumber } from "../../../i18n/format.ts";
 
 // Solo se descarga cuando un administrador lo abre
 const DossierPanel = lazy(() => import("../../admin/control/DossierPanel"));
@@ -74,6 +79,15 @@ export default function ProfileHeader() {
 	);
 	const rank = getRankLabel(level);
 	const hasPlatinum = getAchievementProgress(userRecord?.achievements).rank === "platinum";
+
+	/** Desde la tienda se pone en el momento */
+	const wear = async (piece: string, value: string) => {
+		try {
+			await saveLook(toLook({ ...toLook(myLook), [piece]: value }));
+		} catch (err: any) {
+			useToastStore.getState().showToast(err.response?.data?.message || t("character:characterEditor.noSeHaPodidoGuardarTu"), "danger");
+		}
+	};
 
 	// La polaroid es el marco por defecto; cualquier otro ocupa su sitio
 	const isFramed = frameOf(look) !== "base";
@@ -165,6 +179,14 @@ export default function ProfileHeader() {
 						<>
 							<EditCharacterButton className="ar-btn ar-btn--sm">
 								<FaPen aria-hidden="true" />{" "}{t("profile:profileHeader.editarPersonaje")}</EditCharacterButton>
+							<ShopButton className="ar-btn ar-btn--sm ar-btn--sec" look={myLook} onWear={wear} onToggle={(isOpen) => !isOpen && refreshProfile()}>
+								<Coin className={styles.coin} /> {t("profile:profileHeader.tienda")}
+								{userRecord?.coins !== undefined && (
+									<span>
+										{formatNumber(userRecord.coins)} <span className="sr-only">{t("profile:profileHeader.monedas")}</span>
+									</span>
+								)}
+							</ShopButton>
 							<button
 								type="button"
 								className="ar-btn ar-btn--sm ar-btn--sec"

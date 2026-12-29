@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import api from "../../api/axios";
 import type { GameData } from "../../types/live-game";
-import type { XpSummary } from "../../types/xp";
+import type { CoinSummary, XpSummary } from "../../types/xp";
 import { useNotificationStore } from "../ui/useNotificationStore";
 import { useRoomStore } from "../room/useRoomStore";
 import { useGameUIStore } from "./useGameUIStore";
@@ -20,6 +20,7 @@ interface GameState {
 	isConnecting: boolean;
 	gameOver: boolean;
 	xpSummary: XpSummary | null;
+	coinSummary: CoinSummary | null;
 
 	// --- ACCIONES ---
 	setGameData: (data: GameData | null) => void;
@@ -28,7 +29,8 @@ interface GameState {
 	applyGameData: (newGameData: GameData) => void;
 	syncGame: () => Promise<void>;
 	resetGameData: () => void;
-	setXpSummary: (summary: XpSummary) => void;
+	/** La nómina de la partida: experiencia y monedas llegan juntas */
+	setPayslip: (xp: XpSummary, coins: CoinSummary | null) => void;
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -37,6 +39,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 	isConnecting: true,
 	gameOver: false,
 	xpSummary: null,
+	coinSummary: null,
 
 	// --- ACCIONES SIMPLES ---
 	setGameData: (data) => set({ gameData: data }),
@@ -100,7 +103,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
 		get().applyGameData(res.data);
 	},
-	setXpSummary: (summary) => set({ xpSummary: summary }),
+	setPayslip: (xpSummary, coinSummary) => set({ xpSummary, coinSummary }),
 
 	resetGameData: () => {
 		set({
@@ -108,6 +111,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 			isConnecting: true,
 			gameOver: false,
 			xpSummary: null,
+			coinSummary: null,
 		});
 	},
 }));

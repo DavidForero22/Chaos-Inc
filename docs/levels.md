@@ -97,6 +97,25 @@ What counts is **how many people** are at the table, not how many bots (`SHARE_B
 - The waiting room shows the share (`xp_share`) and the final payslip repeats it when it is not 100%.
 - There is no daily limit.
 
+### Coins
+
+Every match also pays coins (`users.coins`), following [`CoinService`](../backend/app/Services/Game/Engine/CoinService.php). They cannot be bought with money.
+
+| Concept | Coins |
+| --- | :-: |
+| Finishing the match | 40 |
+| Winning it | +40 |
+| Each **rival** eliminated (your own side does not pay) | +10 |
+| MVP | +10 |
+| First match, once only | 100 |
+| Each new achievement, once only | 40 |
+| Each new rank, once only | 150 |
+
+- What the match pays gets the same people share as experience. One-off payments do not.
+- **Half day:** a match shorter than 5 minutes pays half.
+- One-off payments are recorded in `coin_payments`, so they are never paid twice, even if experience is reset. Whatever was earned before coins existed is recorded there with zero.
+- The summary arrives in `coin_summary`, next to `xp_summary`.
+
 **Who is MVP.** `resolveMvp` picks the player with the highest `damage_dealt`; on a **tie**, more eliminations wins, then less damage received. If **nobody dealt damage**, there is no MVP.
 
 **Who gets no XP**
@@ -197,13 +216,16 @@ The drawings are in [`frames.ts`](../frontend/src/components/character/frames.ts
 
 ### Coin pieces
 
-They will be bought with coins, which do not exist yet: the editor shows them on a yellow background and nobody can wear them. The list is `COINS`, in the same two files.
+They are bought with [coins](#coins) and kept for good. The list and the prices are `COINS`, in [`CharacterLook`](../backend/app/Support/CharacterLook.php); the one in `pieces.ts` repeats them to draw them. The server sells them through `POST /me/purchases` ([`ShopService`](../backend/app/Services/ShopService.php)) and the shop is [`ShopWindow`](../frontend/src/components/shop/ShopWindow.tsx), opened from the profile and from the character editor. Guests cannot buy.
 
-| Piece | Which |
-| --- | --- |
-| Outfits | Company polo, Rolled-up sleeves, Argyle tank top, Padded gilet, Blazer and polo neck, Double-breasted suit, Dinner jacket, Fur coat, Dressing gown and slippers |
-| Glasses | Sticky-note eyes, Cucumber slices, Virtual reality |
-| Photo backgrounds | Video-call beach, Cubicle with kitten, Unfinished green screen, Server room |
+The machine delivers in three ways ([`vending.ts`](../frontend/src/components/shop/vending.ts)): normally the piece just drops; one purchase in twelve gets stuck and the machine has to be hit, and the 1,200-coin pieces and the one that completes the shop are celebrated with lights, confetti and music. Buying everything grants `ach_whole_shop` and the suit of banknotes.
+
+| Price | Which |
+| :-: | --- |
+| 150 | Company polo, Rolled-up sleeves, Sticky-note eyes, Cucumber slices |
+| 400 | Argyle tank top, Padded gilet, Blazer and polo neck, Video-call beach, Cubicle with kitten |
+| 700 | Double-breasted suit, Dinner jacket, Virtual reality, Unfinished green screen, Server room |
+| 1,200 | Fur coat, Dressing gown and slippers |
 
 ---
 

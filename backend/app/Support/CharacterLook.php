@@ -5,6 +5,7 @@ namespace App\Support;
 
 use App\Models\User;
 use App\Services\Game\Engine\ExperienceService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -23,7 +24,7 @@ final class CharacterLook
         'hair'     => ['corto', 'pompadour', 'rizado', 'calva', 'afro', 'larga', 'rizos', 'monos', 'coleta', 'trenzas'],
         'tint'     => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
         'facial'   => ['nada', 'bigote', 'perilla', 'barba', 'barbon', 'patillas', 'manillar', 'uniceja'],
-        'outfit'   => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto', 'tang', 'navidad', 'polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin'],
+        'outfit'   => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto', 'tang', 'navidad', 'polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin', 'billetes'],
         'color'    => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
         'glasses'  => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche', 'espectro', 'ojos', 'pepino', 'vr'],
         'hat'      => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff', 'duende', 'conejo'],
@@ -57,7 +58,7 @@ final class CharacterLook
     public const LOCKED = [
         'head'    => ['papada' => 'ach_library_rat', 'chad' => self::PLATINUM],
         'facial'  => ['patillas' => 'ach_play_25', 'manillar' => 'ach_no_confidence', 'uniceja' => 'ach_grudge'],
-        'outfit'  => ['hawaiana' => 'ach_open_bar', 'laboratorio' => 'ach_middle_manager', 'limpieza' => 'ach_empty_desk', 'peto' => 'ach_win_unionist', 'tang' => 'ach_lunar_new_year', 'navidad' => 'ach_christmas'],
+        'outfit'  => ['hawaiana' => 'ach_open_bar', 'laboratorio' => 'ach_middle_manager', 'limpieza' => 'ach_empty_desk', 'peto' => 'ach_win_unionist', 'tang' => 'ach_lunar_new_year', 'navidad' => 'ach_christmas', 'billetes' => 'ach_whole_shop'],
         'glasses' => ['bigshot' => 'ach_triple_kill', 'empollon' => 'ach_library_rat', 'pasamontanas' => 'ach_clean_hands', 'puro' => 'ach_win_boss', 'parche' => 'ach_sold_world', 'espectro' => 'ach_halloween'],
         'hat'     => ['corona' => self::ANY_WIN, 'fiesta' => 'ach_company_birthday', 'sheriff' => 'ach_last_unionist', 'duende' => 'ach_st_patrick', 'conejo' => 'ach_easter'],
         'mood'    => ['codicioso' => 'ach_luck', 'herido' => 'ach_one_hp', 'triste' => 'ach_fired_by_boss', 'empanado' => 'ach_no_defense', 'traumatizado' => 'ach_failed_mass_attack'],
@@ -68,12 +69,23 @@ final class CharacterLook
         'frame' => ['fragil' => 6, 'clip' => 11, 'material' => 16, 'fajo' => 21, 'aro' => 26, 'torre' => 31, 'regleta' => 36, 'caja' => 41, 'paracaidas' => 46, 'oleo' => 50],
     ];
 
-    /** Piezas que se comprarán con monedas. Todavía no hay tienda, así que nadie puede llevarlas. La misma lista está en pieces.ts */
+    /** Piezas que se compran con monedas y su precio (ShopService). La misma lista está en pieces.ts */
     public const COINS = [
-        'outfit'   => ['polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin'],
-        'glasses'  => ['ojos', 'pepino', 'vr'],
-        'backdrop' => ['playa', 'gatito', 'croma', 'servidores'],
+        'outfit'   => ['polo' => 150, 'remangada' => 150, 'rombos' => 400, 'acolchado' => 400, 'cuelloalto' => 400, 'diplomatico' => 700, 'esmoquin' => 700, 'pieles' => 1200, 'batin' => 1200],
+        'glasses'  => ['ojos' => 150, 'pepino' => 150, 'vr' => 700],
+        'backdrop' => ['playa' => 400, 'gatito' => 400, 'croma' => 700, 'servidores' => 700],
     ];
+
+    /** Todo lo que vende la tienda, como «outfit.polo» */
+    public static function forSale(): array
+    {
+        $pieces = [];
+        foreach (self::COINS as $piece => $options) {
+            foreach (array_keys($options) as $value) $pieces[] = "{$piece}.{$value}";
+        }
+
+        return $pieces;
+    }
 
     /** Reglas para guardar un personaje entero, sin piezas de más ni de menos */
     public static function rules(): array
@@ -100,7 +112,7 @@ final class CharacterLook
         // sorteo porque antes eran libres: quitarlas le cambiaría la figura a quien ya tiene la suya
         $look = [];
         foreach (array_diff_key(self::PIECES, self::PHOTO) as $piece => $options) {
-            $locked       = array_diff([...array_keys(self::LOCKED[$piece] ?? []), ...self::COINS[$piece] ?? []], ['corona', 'fiesta']);
+            $locked       = array_diff([...array_keys(self::LOCKED[$piece] ?? []), ...array_keys(self::COINS[$piece] ?? [])], ['corona', 'fiesta']);
             $look[$piece] = $pick(array_values(array_diff($options, $locked, self::NOT_DRAWN)));
         }
         $man  = $look['gender'] === 'hombre';
@@ -121,7 +133,7 @@ final class CharacterLook
     }
 
     /**
-     * Piezas especiales que el jugador ya se ha ganado, como «hat.corona».
+     * Piezas especiales que el jugador ya se ha ganado o ha comprado, como «hat.corona».
      * Los invitados no guardan progreso, así que no tienen ninguna.
      *
      * @return string[]
@@ -158,7 +170,7 @@ final class CharacterLook
             }
         }
 
-        return $unlocked;
+        return [...$unlocked, ...DB::table('purchased_pieces')->where('user_id', $user->id)->orderBy('id')->pluck('piece')];
     }
 
     /**
@@ -168,7 +180,7 @@ final class CharacterLook
     {
         $special = array_filter(
             $look,
-            fn($value, $piece) => isset(self::LOCKED[$piece][$value]) || isset(self::BY_LEVEL[$piece][$value]) || in_array($value, self::COINS[$piece] ?? [], true),
+            fn($value, $piece) => isset(self::LOCKED[$piece][$value]) || isset(self::BY_LEVEL[$piece][$value]) || isset(self::COINS[$piece][$value]),
             ARRAY_FILTER_USE_BOTH
         );
 

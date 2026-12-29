@@ -59,4 +59,8 @@ return [
     'este_correo_electronico_ya_esta'         => 'Este correo electrónico ya está vinculado a otra cuenta.',
     'escribe_contrasena_actual_correctamente' => 'Escribe tu contraseña actual correctamente para cambiar el correo o la contraseña.',
     'formato_logros_no_valido'                => 'El formato de los logros no es válido.',
+    'pieza_no_esta_venta'                     => 'Esa pieza no está a la venta.',
+    'invitados_no_pueden_comprar'             => 'Los invitados no pueden comprar. Crea una cuenta para ganar monedas.',
+    'pieza_ya_comprada'                       => 'Esa pieza ya es tuya.',
+    'faltan_monedas'                          => 'No tienes monedas suficientes para esa pieza.',
 ];

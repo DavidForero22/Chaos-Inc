@@ -59,4 +59,8 @@ return [
     'este_correo_electronico_ya_esta'         => 'That email is already linked to another account.',
     'escribe_contrasena_actual_correctamente' => 'Enter your current password correctly to change your email or password.',
     'formato_logros_no_valido'                => 'The achievements format isn’t valid.',
+    'pieza_no_esta_venta'                     => 'That item isn’t for sale.',
+    'invitados_no_pueden_comprar'             => 'Guests can’t buy items. Create an account to earn coins.',
+    'pieza_ya_comprada'                       => 'You already own that item.',
+    'faltan_monedas'                          => 'You don’t have enough coins for that item.',
 ];

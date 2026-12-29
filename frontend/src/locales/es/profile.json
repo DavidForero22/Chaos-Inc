@@ -193,6 +193,8 @@
 		"editarPersonaje": "Editar personaje",
 		"fichaDeEmpleadoAlta": "Ficha de empleado · Alta {{joinedAt}}",
 		"admin": "Admin",
+		"tienda": "Tienda",
+		"monedas": "monedas",
 		"nivel": "Nivel",
 		"nivel2": "Nivel {{level}},",
 		"xp": "{{xpCurrent}} / {{xpNeeded}} XP",

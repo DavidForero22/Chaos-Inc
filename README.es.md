@@ -103,7 +103,7 @@ Los jugadores de las capturas son simulados.
 - **Salas en tiempo real:** crear salas públicas o privadas (con contraseña), lista de salas actualizada en vivo, sala de espera, expulsión de jugadores, enlace para compartir.
 - **Partidas en tiempo real** con WebSockets, reconexión tolerante a caídas y herencia automática del cargo de Jefe si este se desconecta.
 - **Sistema de amistades:** solicitudes, aceptación, rechazo y eliminación de amigos.
-- **Progresión:** experiencia, niveles (hasta el 50), **45 logros**, galería de coleccionables y cartas descubiertas.
+- **Progresión:** experiencia, niveles (hasta el 50), **46 logros**, monedas y una tienda de piezas para el personaje, galería de coleccionables y cartas descubiertas.
 - **Perfil y estadísticas:** historial de partidas, gráficas de rendimiento, personaje personalizable.
 - **Clasificación global** de jugadores.
 - **Sala de control** (administración): resumen, analíticas, usuarios, partidas, salas en vivo, moderación de nombres y denuncias, suspensiones, avisos, modo mantenimiento, registro de acciones y exportación a CSV.

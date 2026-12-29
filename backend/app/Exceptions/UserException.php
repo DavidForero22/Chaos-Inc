@@ -17,6 +17,10 @@ class UserException extends Exception
     public const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED';
     public const LOOK_LOCKED = 'LOOK_LOCKED';
     public const PIECE_LOCKED = 'PIECE_LOCKED';
+    public const NOT_FOR_SALE = 'NOT_FOR_SALE';
+    public const GUEST_CANNOT_BUY = 'GUEST_CANNOT_BUY';
+    public const ALREADY_BOUGHT = 'ALREADY_BOUGHT';
+    public const NOT_ENOUGH_COINS = 'NOT_ENOUGH_COINS';
 
     protected string $errorType;
 

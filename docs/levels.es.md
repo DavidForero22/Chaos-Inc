@@ -97,6 +97,25 @@ Lo que cuenta es **cuántas personas** hay en la mesa, no cuántos bots (`SHARE_
 - La sala de espera avisa del porcentaje (`xp_share`) y el recibo del final lo recuerda si no es el 100 %.
 - No hay límite diario.
 
+### Monedas
+
+Cada partida paga también monedas (`users.coins`), con las reglas de [`CoinService`](../backend/app/Services/Game/Engine/CoinService.php). No se pueden comprar con dinero.
+
+| Concepto | Monedas |
+| --- | :-: |
+| Terminar la partida | 40 |
+| Ganarla | +40 |
+| Cada **rival** eliminado (los del propio bando no se pagan) | +10 |
+| MVP | +10 |
+| Primera partida, una sola vez | 100 |
+| Cada logro nuevo, una sola vez | 40 |
+| Cada rango nuevo, una sola vez | 150 |
+
+- A lo que paga la partida se le aplica el mismo porcentaje por personas que a la experiencia. A los pagos únicos, no.
+- **Media jornada:** si la partida dura menos de 5 minutos, paga la mitad.
+- Los pagos únicos se apuntan en `coin_payments`, así que no se cobran dos veces aunque se reinicie la experiencia. Lo conseguido antes de que hubiera monedas figura ahí con cero.
+- El resumen llega en `coin_summary`, junto a `xp_summary`.
+
 **Quién es el MVP.** `resolveMvp` recorre a los jugadores y elige al de mayor `damage_dealt`; en caso de **empate** gana quien tenga más eliminaciones y, si siguen iguales, quien haya recibido menos daño. Si **nadie causó daño** (todos con 0), **no hay MVP**.
 
 **Quién *no* recibe XP**
@@ -197,13 +216,16 @@ Los dibujos están en [`frames.ts`](../frontend/src/components/character/frames.
 
 ### Piezas de monedas
 
-Se comprarán con monedas, que todavía no existen: el editor las enseña con fondo amarillo y nadie puede ponérselas. La lista es `COINS`, en los mismos dos archivos.
+Se compran con [monedas](#monedas) y se quedan para siempre. La lista y los precios son `COINS`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php); la de `pieces.ts` las repite para dibujarlas. El servidor las vende con `POST /me/purchases` ([`ShopService`](../backend/app/Services/ShopService.php)) y la tienda es [`ShopWindow`](../frontend/src/components/shop/ShopWindow.tsx), que se abre desde el perfil y desde el editor del personaje. Los invitados no compran.
 
-| Pieza | Cuáles |
-| --- | --- |
-| Trajes | Polo de la empresa, Camisa remangada, Chaleco de rombos, Chaleco acolchado, Americana y cuello alto, Traje cruzado, Esmoquin, Abrigo de pieles, Batín y zapatillas |
-| Gafas | Ojos de pósit, Rodajas de pepino, Realidad virtual |
-| Fondos de la foto | Playa de videollamada, Cubículo con gatito, Croma sin acabar, Cuarto de servidores |
+La máquina entrega de tres maneras ([`vending.ts`](../frontend/src/components/shop/vending.ts)): lo normal es que la prenda caiga; una de cada doce compras se atasca y hay que golpear la máquina, y las piezas de 1.200 y la que completa la tienda se celebran con luces, confeti y música. Comprarlo todo da el logro `ach_whole_shop` y el traje de billetes.
+
+| Precio | Cuáles |
+| :-: | --- |
+| 150 | Polo de la empresa, Camisa remangada, Ojos de pósit, Rodajas de pepino |
+| 400 | Chaleco de rombos, Chaleco acolchado, Americana y cuello alto, Playa de videollamada, Cubículo con gatito |
+| 700 | Traje cruzado, Esmoquin, Realidad virtual, Croma sin acabar, Cuarto de servidores |
+| 1.200 | Abrigo de pieles, Batín y zapatillas |
 
 ---
 
