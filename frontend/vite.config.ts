@@ -22,8 +22,23 @@ const preloadBoot = (): Plugin => ({
 	},
 });
 
+/**
+ * En desarrollo, 127.0.0.1 lleva a localhost. El servidor responde en localhost, y desde la otra dirección
+ * el navegador no comparte sus cookies: iniciar sesión daría «CSRF token mismatch».
+ */
+const redirectToLocalhost = (): Plugin => ({
+	name: "redirect-to-localhost",
+	configureServer(server) {
+		server.middlewares.use((req, res, next) => {
+			const { host, accept } = req.headers;
+			if (!host?.startsWith("127.0.0.1") || !accept?.includes("text/html")) return next();
+			res.writeHead(302, { Location: `http://${host.replace("127.0.0.1", "localhost")}${req.url}` }).end();
+		});
+	},
+});
+
 export default defineConfig({
-	plugins: [react(), tailwindcss(), preloadBoot()],
+	plugins: [react(), tailwindcss(), preloadBoot(), redirectToLocalhost()],
 	server: {
 		watch: {
 			usePolling: true,
