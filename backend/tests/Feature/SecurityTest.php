@@ -4,7 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use App\Services\Auth\LoginThrottle;
+use App\Services\Game\Engine\AchievementService;
+use App\Support\SessionLimit;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /** Sesiones, cuenta propia y administrador inicial */
@@ -99,6 +104,90 @@ class SecurityTest extends TestCase
     public function test_un_filtro_mal_formado_no_da_error(): void
     {
         $this->actingAs($this->user)->getJson('/api/v1/users?search[]=a&sortField[]=b')->assertOk();
+    }
+
+    private function login(string $password, string $ip, array $cookies = [], array $extra = []): TestResponse
+    {
+        // Los logros de fecha dependen del día en que se pasan las pruebas
+        $this->mock(AchievementService::class)->shouldReceive('evaluateLoginAchievements')->andReturn([]);
+        Auth::forgetGuards();
+        $this->flushSession();
+        $this->defaultCookies = $cookies;
+
+        return $this->withCredentials()
+            ->withHeader('Origin', config('app.frontend_url'))
+            ->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->postJson('/api/v1/login', ['email' => 'marta@correo.test', 'password' => $password, ...$extra]);
+    }
+
+    /** Lo que hace el navegador al volver: solo tiene cookies, la sesión ya no existe */
+    private function comeBack(array $cookies): TestResponse
+    {
+        Auth::forgetGuards();
+        $this->flushSession();
+        $this->defaultCookies = $cookies;
+
+        return $this->withCredentials()->withHeader('Origin', config('app.frontend_url'))->getJson('/api/v1/users');
+    }
+
+    public function test_los_fallos_se_cuentan_por_cuenta_y_no_bloquean_a_su_duena(): void
+    {
+        $device = $this->login('secreta123', '203.0.113.200')->assertOk()->getCookie(LoginThrottle::COOKIE)->getValue();
+
+        foreach (range(1, 10) as $i) {
+            $this->login('mala-mala-1', "203.0.113.{$i}")->assertUnauthorized();
+        }
+
+        // Otra IP más: ni con la contraseña buena, ni con una cookie inventada
+        $this->login('secreta123', '203.0.113.50')->assertStatus(429)->assertHeader('Retry-After')->assertJson(['errorType' => 'LOGIN_LOCKED']);
+        $this->login('secreta123', '203.0.113.51', [LoginThrottle::COOKIE => 'inventada|firma'])->assertStatus(429);
+
+        // Su navegador de siempre sigue entrando, pero tampoco tiene intentos infinitos
+        $this->login('secreta123', '203.0.113.52', [LoginThrottle::COOKIE => $device])->assertOk();
+        foreach (range(60, 69) as $i) {
+            $this->login('mala-mala-1', "203.0.113.{$i}", [LoginThrottle::COOKIE => $device])->assertUnauthorized();
+        }
+        $this->login('mala-mala-1', '203.0.113.70', [LoginThrottle::COOKIE => $device])->assertStatus(429);
+
+        $this->travel(16)->minutes();
+        $this->login('secreta123', '203.0.113.80')->assertOk();
+    }
+
+    public function test_una_contrasena_antigua_pasa_a_argon2id_al_entrar(): void
+    {
+        User::where('id', $this->user->id)->toBase()->update(['password' => password_hash('secreta123', PASSWORD_BCRYPT, ['cost' => 4])]);
+
+        $this->login('secreta123', '203.0.113.1')->assertOk();
+        $this->assertStringStartsWith('$argon2id$', $this->user->fresh()->password);
+        $this->login('secreta123', '203.0.113.2')->assertOk();
+    }
+
+    public function test_la_sesion_caduca_aunque_se_use(): void
+    {
+        $this->login('secreta123', '203.0.113.1')->assertOk();
+        $this->travel(11)->hours();
+        $this->getJson('/api/v1/users')->assertOk();
+        $this->travel(2)->hours();
+        $this->getJson('/api/v1/users')->assertUnauthorized();
+    }
+
+    public function test_recordarme_dura_30_dias_y_no_se_puede_alargar(): void
+    {
+        $response = $this->login('secreta123', '203.0.113.1', extra: ['remember' => true])->assertOk();
+        $name     = Auth::guard('web')->getRecallerName();
+        $recaller = [$name => $response->getCookie($name)->getValue()];
+        $limit    = [SessionLimit::COOKIE => $response->getCookie(SessionLimit::COOKIE)->getValue()];
+
+        $this->travel(29)->days();
+        $this->comeBack($recaller + $limit)->assertOk();
+        $this->comeBack($recaller)->assertUnauthorized();
+        $this->comeBack($recaller + [SessionLimit::COOKIE => now()->addYear()->timestamp . '|' . explode('|', $limit[SessionLimit::COOKIE])[1]])->assertUnauthorized();
+
+        // La sesión que se vuelve a abrir conserva la fecha del principio
+        $this->comeBack($recaller + $limit)->assertOk();
+        $this->travel(2)->days();
+        $this->getJson('/api/v1/users')->assertUnauthorized();
+        $this->comeBack($recaller + $limit)->assertUnauthorized();
     }
 
     public function test_el_arranque_no_restaura_al_administrador(): void

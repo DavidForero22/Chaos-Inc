@@ -5,6 +5,7 @@ namespace App\Providers;
 
 use App\Events\RoomStateUpdated;
 use App\Services\Game\Bots\BotDirector;
+use App\Support\SessionLimit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
@@ -67,10 +68,10 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
-        // Cada sesión recuerda con qué versión de la cuenta se abrió (ver EnsureAccountActive)
+        // Cada sesión recuerda con qué versión de la cuenta se abrió y cuándo caduca (ver EnsureAccountActive)
         Event::listen(Login::class, function (Login $event) {
             if (request()->hasSession()) {
-                request()->session()->put('session_version', (int) ($event->user->session_version ?? 1));
+                SessionLimit::start($event->user, $event->remember);
             }
         });
 

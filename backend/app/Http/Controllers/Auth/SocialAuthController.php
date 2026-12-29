@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\Auth\SocialAuthService;
+use App\Support\SessionLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -76,6 +77,12 @@ class SocialAuthController extends Controller
         }
 
         $currentUser = Auth::guard('web')->user();
+
+        // Una sesión caducada o cerrada no puede vincular cuentas. Estas rutas no pasan por EnsureAccountActive
+        if ($currentUser && !SessionLimit::allows(request(), $currentUser)) {
+            Auth::guard('web')->logoutCurrentDevice();
+            $currentUser = null;
+        }
 
         // Un invitado que entra con Google o Discord quiere su cuenta, no vincularla a la de invitado
         if ($currentUser?->is_guest) {

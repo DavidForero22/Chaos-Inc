@@ -66,7 +66,7 @@
 		"laWebTodaviaNoTieneUn": "the website doesn’t have a public server yet. The hosting company, the country where the data is stored and how long server logs are kept will be listed here.",
 		"cookiesYAlmacenamiento": "Cookies and storage",
 		"soloSeUsanCookiesYAlmacenamiento": "Only the cookies and browser storage needed for the website to work are used, which is why no consent banner appears:",
-		"cookiesLaDeSesionYLa": "<0>Cookies:</0> the session cookie and the form security cookie (XSRF-TOKEN), which expire after 2 hours of inactivity, and the “remember me” cookie, which lasts up to 400 days or until you log out.",
+		"cookiesLaDeSesionYLa": "<0>Cookies:</0> the session cookie and the form security cookie (XSRF-TOKEN), which expire after 2 hours of inactivity, the “remember me” cookies, which last up to 30 days, and the one that recognises a browser you have already signed in from with your password, which lasts 90 days and stops someone else from locking you out by failing with your email.",
 		"almacenamientoDelNavegadorLos": "<0>Browser storage:</0> your basic session details, the room you’re in, the volume, sounds, language and light or dark theme you choose, the cards you’ve already seen, the last notice you closed and whether you’ve seen the opening animation.",
 		"puedesBorrarlosDesdeTuNavegador": "You can clear them from your browser; you’ll have to log in again.",
 		"tusDerechos": "Your rights",

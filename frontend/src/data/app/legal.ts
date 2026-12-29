@@ -4,7 +4,7 @@ import { t } from "../../i18n";
 
 export const OWNER = "David Forero";
 export const MIN_AGE = 14;
-export const UPDATED_AT = "2026-12-28";
+export const UPDATED_AT = "2026-12-29";
 export const CONTACT = { label: "LinkedIn", href: "https://www.linkedin.com/in/david-fs/" };
 
 /** Empresa de alojamiento y país del servidor. Sin servidor público, null: OBLIGATORIO rellenarlo antes de publicar */

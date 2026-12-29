@@ -11,6 +11,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Minutos que dura «recordarme», contados desde que se escribió la contraseña
+            'remember' => 30 * 24 * 60,
         ],
     ],
 

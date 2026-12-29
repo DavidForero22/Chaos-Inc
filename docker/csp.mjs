@@ -34,10 +34,8 @@ const csp = [
 	"frame-ancestors 'none'",
 ].map((rule) => rule.replace(/\s+/g, " ").trim()).join("; ");
 
-// En pruebas: el navegador avisa en la consola, pero no bloquea nada. Cuando lleve un tiempo
-// sin avisos, cambiar el nombre por Content-Security-Policy
 const headers = {
-	"Content-Security-Policy-Report-Only": csp,
+	"Content-Security-Policy": csp,
 	"Strict-Transport-Security": "max-age=31536000",
 	"X-Content-Type-Options": "nosniff",
 	"X-Frame-Options": "DENY",

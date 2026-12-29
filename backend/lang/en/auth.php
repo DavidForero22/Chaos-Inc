@@ -25,4 +25,5 @@ return [
     'ha_ocurrido_error_registrar'            => 'Something went wrong while registering the user.',
     'correo_electronico_contrasena_son'      => 'Email and password are required.',
     'credenciales_incorrectas_si_te'         => 'Incorrect credentials. If you signed up with Google or Discord, use their button.',
+    'demasiados_intentos_cuenta'             => 'Too many attempts on this account. Try again in :minutes min or sign in with Google or Discord.',
 ];

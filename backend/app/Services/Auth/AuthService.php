@@ -14,7 +14,7 @@ class AuthService
 {
     protected $userService;
 
-    public function __construct(UserService $userService)
+    public function __construct(UserService $userService, private readonly LoginThrottle $throttle)
     {
         $this->userService = $userService;
     }
@@ -71,6 +71,8 @@ class AuthService
             );
         }
 
+        $throttleKey = $this->throttle->attempt($email);
+
         $ok = Auth::guard('web')->attempt([
             'email'    => $email,
             'password' => $password,
@@ -84,6 +86,8 @@ class AuthService
                 401
             );
         }
+
+        $this->throttle->succeeded($throttleKey, $email);
 
         $user = Auth::guard('web')->user();
 

@@ -25,4 +25,5 @@ return [
     'ha_ocurrido_error_registrar'            => 'Ha ocurrido un error al registrar el usuario.',
     'correo_electronico_contrasena_son'      => 'El correo electrónico y la contraseña son obligatorios.',
     'credenciales_incorrectas_si_te'         => 'Credenciales incorrectas. Si te registraste con Google o Discord, entra con su botón.',
+    'demasiados_intentos_cuenta'             => 'Demasiados intentos con esta cuenta. Prueba dentro de :minutes min o entra con Google o Discord.',
 ];

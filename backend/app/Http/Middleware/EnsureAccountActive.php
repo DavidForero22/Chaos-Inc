@@ -3,6 +3,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SessionLimit;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,9 +32,8 @@ class EnsureAccountActive
             ], 403);
         }
 
-        // Sesiones cerradas desde otro dispositivo o por un cambio de contraseña
-        $version = $user && $request->hasSession() ? $request->session()->get('session_version') : null;
-        if ($version !== null && (int) $version !== (int) $user->session_version) {
+        // Sesiones caducadas, cerradas desde otro dispositivo o por un cambio de contraseña
+        if ($user && !SessionLimit::allows($request, $user)) {
             // Solo esta sesión: logout() cambiaría el «recordarme» de las que siguen abiertas
             Auth::guard('web')->logoutCurrentDevice();
             $request->session()->invalidate();

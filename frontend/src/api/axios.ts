@@ -70,7 +70,8 @@ api.interceptors.response.use(
 		const url = error.config?.url ?? "";
 
 		// Los textos genéricos de Laravel vienen en inglés: sin ellos se usa el aviso de cada pantalla
-		if (status === 429) error.response.data = { message: t("common:axios.demasiadosIntentosEsperaUn") };
+		const loginLocked = error.response?.data?.errorType === "LOGIN_LOCKED"; // Ya dice cuánto hay que esperar
+		if (status === 429 && !loginLocked) error.response.data = { message: t("common:axios.demasiadosIntentosEsperaUn") };
 		else if (status >= 500 && error.response.data?.message === "Server Error") delete error.response.data.message;
 
 		const errorType = error.response?.data?.errorType;
@@ -100,7 +101,7 @@ api.interceptors.response.use(
 				error.response,
 				"warn",
 			);
-			if (!(error.config as any)?.quietRateLimit) {
+			if (!(error.config as any)?.quietRateLimit && !loginLocked) {
 				useToastStore.getState().showToast(t("common:axios.vasMuyRapidoEsperaUnMomento"), "warn");
 			}
 			return Promise.reject(error);

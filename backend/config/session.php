@@ -8,6 +8,9 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
+    // Minutos que dura como mucho sin «recordarme», aunque se use sin parar (ver SessionLimit)
+    'absolute_lifetime' => 12 * 60,
+
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     'encrypt' => env('SESSION_ENCRYPT', false),
