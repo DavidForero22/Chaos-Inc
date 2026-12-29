@@ -391,5 +391,14 @@
 		"yaSoisAmigos": "{{name}} is now on your friends list",
 		"noHemosPodidoEntrar": "We couldn’t get you into the room.",
 		"noHemosPodidoResponder": "We couldn’t send your reply."
+	},
+	"frames": {
+		"fragil": "FRAGILE",
+		"no": "DO NOT",
+		"tocar": "TOUCH",
+		"nivel50": "LEVEL 50",
+		"falta": "BEACH",
+		"playa": "HERE",
+		"aguanta": "HANG ON"
 	}
 }

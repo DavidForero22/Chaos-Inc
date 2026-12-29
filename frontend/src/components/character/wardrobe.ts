@@ -1,5 +1,5 @@
 // src/components/character/wardrobe.ts
-// Trajes que se ganan subiendo de nivel, uno por rango. draw.ts pasa sus trazos y las medidas del cuerpo.
+// Trajes que se comprarán con monedas. draw.ts pasa sus trazos y las medidas del cuerpo.
 
 import { dark, INK, light } from "./paint";
 import type { Tools } from "./seasonal";
@@ -156,6 +156,6 @@ export const WARDROBE = {
 	},
 } satisfies Record<string, Outfit>;
 
-export type LevelOutfit = keyof typeof WARDROBE;
-/** El traje, si es de los de nivel */
-export const levelOutfit = (outfit: string) => (WARDROBE as Record<string, Outfit>)[outfit] as Outfit | undefined;
+export type CoinOutfit = keyof typeof WARDROBE;
+/** El traje, si es de los de monedas */
+export const coinOutfit = (outfit: string) => (WARDROBE as Record<string, Outfit>)[outfit] as Outfit | undefined;

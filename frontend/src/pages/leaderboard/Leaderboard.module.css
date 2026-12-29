@@ -64,9 +64,15 @@
 	z-index: 2;
 }
 
-.frame {
-	display: block;
-	background: var(--ar-foto);
+/* Con marco propio no hay polaroid: la foto deja sitio alrededor para lo que sobresale */
+.board .framed[class] {
+	background: none;
+	box-shadow: none;
+}
+
+.framed .photo {
+	width: 68%;
+	margin: 26% auto 18%;
 }
 
 .polaroidText {
@@ -101,8 +107,6 @@
 	flex: none;
 	width: 44px;
 	height: 44px;
-	border-radius: 3px;
-	background: var(--ar-foto);
 }
 
 /* --- Libro de méritos --- */

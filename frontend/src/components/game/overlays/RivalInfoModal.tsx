@@ -10,6 +10,7 @@ import type { Opponent } from "../../../types/live-game.ts";
 import type { PerkSlot } from "../../../hooks/game/players/useDisplayPerks.ts";
 import { ROLE_LABELS } from "../../../data/game/roles.ts";
 import { Character } from "../../character/Character.tsx";
+import { frameOf, Photo } from "../../character/Photo.tsx";
 import type { Mood } from "../../character/pieces.ts";
 import { CloseButton, MatchDialog } from "./MatchDialog.tsx";
 import styles from "./RivalInfoModal.module.css";
@@ -71,9 +72,13 @@ export function RivalInfoModal({ player, perks, max, mood, hasTurn, isBlocked, o
 
 			<div className={styles.content}>
 				<div className={styles.who}>
-					<div className={styles.photo}>
-						<Character look={player.look} mood={mood} view="table" />
-					</div>
+					{frameOf(player.look) === "base" ? (
+						<div className={styles.photo}>
+							<Character look={player.look} mood={mood} view="table" />
+						</div>
+					) : (
+						<Photo look={player.look} mood={mood} frame="full" className={styles.framed} />
+					)}
 					<div className={styles.title}>
 						<h2 id={`${id}-title`}>{player.name}</h2>
 						<p>{role}</p>

@@ -170,7 +170,7 @@ Están en `evaluateLoginAchievements`, `evaluateProgressAchievements` y `enterSe
 | Suéter de Navidad | `ach_christmas` |
 | Cabeza de chad | Platino: todos los logros de la lista `all` de [`config/game/achievements.php`](../backend/config/game/achievements.php), menos los de `pending`. Si después se publica otro logro, quien ya la llevaba la conserva |
 
-Los trajes que se ganan subiendo de nivel están en [levels.es.md](levels.es.md#trajes-por-nivel).
+Los marcos que se ganan subiendo de nivel están en [levels.es.md](levels.es.md#marcos-por-nivel).
 
 La lista que manda es `LOCKED`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php): el servidor rechaza guardar una pieza sin ganar. `LOCKS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. Si la administración retira un logro, su pieza vuelve a la básica.
 

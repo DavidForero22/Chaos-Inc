@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLeaderboard } from "../../hooks/leaderboard/useLeaderboard";
-import { Character } from "../../components/character/Character";
+import { frameOf, Photo } from "../../components/character/Photo";
 import LoadError from "../../components/ui/LoadError";
 import PageTitle from "../../components/ui/PageTitle";
 import { useAuthStore } from "../../store/auth/useAuthStore";
@@ -20,6 +20,7 @@ const formatXp = (xp: number) => formatNumber(xp, { useGrouping: "always" });
 export default function LeaderboardPage() {
 	const { users, isLoading, loadFailed, retry } = useLeaderboard();
 	const myId = useAuthStore((state) => state.id);
+	const isFramed = users.length > 0 && frameOf(users[0].look) !== "base";
 
 	return (
 		<div className="pb-6">
@@ -44,15 +45,13 @@ export default function LeaderboardPage() {
 					<p className={styles.empty}>{t("common:leaderboardPage.aunNoHayExpedientesRegistradosEn")}</p>
 				) : (
 					<div className={styles.board}>
-						{/* Nº 1: polaroid clavada en el corcho */}
+						{/* Nº 1: polaroid clavada en el corcho, o la foto con el marco que haya elegido */}
 						<Link
 							to={`/profile/${users[0].id}`}
-							className={styles.polaroid}
+							className={`${styles.polaroid} ${isFramed ? styles.framed : ""}`}
 						>
-							<span className={styles.pin} aria-hidden="true" />
-							<span aria-hidden="true" className={styles.frame}>
-								<Character look={users[0].look} className={styles.photo} />
-							</span>
+							{!isFramed && <span className={styles.pin} aria-hidden="true" />}
+							<Photo look={users[0].look} frame={isFramed ? "full" : "none"} className={styles.photo} />
 							<span className={styles.polaroidText}>
 								<span className={styles.polaroidKicker}>{t("common:leaderboardPage.empleadoDelMesPuesto1")}</span>
 								<span className={styles.polaroidName}>
@@ -85,7 +84,7 @@ export default function LeaderboardPage() {
 												{rank}
 											</span>
 											<span className={styles.who}>
-												<Character look={user.look} className={styles.face} />
+												<Photo look={user.look} className={styles.face} />
 												<span className={styles.name}>
 													{user.username}
 													{isMe && t("common:leaderboardPage.tu")}

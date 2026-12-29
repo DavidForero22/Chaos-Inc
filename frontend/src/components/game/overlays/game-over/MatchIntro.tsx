@@ -193,7 +193,7 @@ export function MatchIntro({ verdict, reason, hasWon, look, paperRef, onPaper, o
 				}
 				if (done < total) await count(done, total, done ? 350 : 900, !done);
 				if (part < 1) {
-					if (slip.querySelector("[data-outfit]")) void playSound("printEnd");
+					if (slip.querySelector("[data-frame]")) void playSound("printEnd");
 					await printTo(1, 280);
 				}
 				await wait(1200);

@@ -1,0 +1,19 @@
+.photo {
+	--papel: #fffdf6;
+	flex: none;
+	overflow: visible;
+}
+
+:root[data-tema="oscuro"] .photo {
+	--papel: #4a433b;
+}
+
+/* Sitio a los lados para lo que sobresale en las listas */
+.mini {
+	margin-inline: 5px;
+}
+
+.wall {
+	fill: var(--ar-foto);
+	stroke: none;
+}

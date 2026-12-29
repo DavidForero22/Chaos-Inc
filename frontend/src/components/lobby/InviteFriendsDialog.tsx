@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { useInboxStore } from "../../store/inbox/useInboxStore";
 import type { InvitableFriend, PendingInvite } from "../../types/inbox";
-import { Character } from "../character/Character";
+import { Photo } from "../character/Photo";
 import { CloseButton, MatchDialog } from "../game/overlays/MatchDialog";
 import styles from "./InviteFriendsDialog.module.css";
 import { t } from "../../i18n";
@@ -125,9 +125,7 @@ export function InviteFriendsDialog({ roomId, pending, canWithdraw, onInvite, on
 
 		return (
 			<li key={friend.id} className={styles.friend}>
-				<span className={styles.face}>
-					<Character look={friend.look} />
-				</span>
+				<Photo look={friend.look} className={styles.face} />
 				<div className={styles.who}>
 					<strong>{friend.name}</strong>
 					<span className={styles.status} data-status={friend.status}>

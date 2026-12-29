@@ -1,7 +1,7 @@
 // src/components/character/pieces.ts
-// Las piezas entre las que se elige y sus nombres. Para añadir una: ponla aquí, dibújala
+// Las piezas entre las que se elige y sus nombres. Las dos últimas, el marco y el fondo, son de la foto (frames.ts). Para añadir una: ponla aquí, dibújala
 // en draw.ts y apúntala en backend/app/Support/CharacterLook.php, que es quien la valida. Si se desbloquea
-// con un logro, añádela también a LOCKS (aquí) y a LOCKED (allí).
+// con un logro, añádela también a LOCKS (aquí) y a LOCKED (allí); si va por nivel, a LEVELS y BY_LEVEL, y si costará monedas, a COINS en los dos sitios.
 
 import { t } from "../../i18n";
 import type { Gesture } from "./gestures";
@@ -59,9 +59,11 @@ const PIECES = {
 	}, get "#c79a2e"() {
 		return t("character:pieces.color_#c79a2e");
 	} },
-	glasses: { get nada() { return t("character:pieces.glasses_nada"); }, get pasta() { return t("character:pieces.glasses_pasta"); }, get monoculo() { return t("character:pieces.glasses_monoculo"); }, get sol() { return t("character:pieces.glasses_sol"); }, get lectura() { return t("character:pieces.glasses_lectura"); }, get bigshot() { return t("character:pieces.glasses_bigshot"); }, get empollon() { return t("character:pieces.glasses_empollon"); }, get pasamontanas() { return t("character:pieces.glasses_pasamontanas"); }, get puro() { return t("character:pieces.glasses_puro"); }, get parche() { return t("character:pieces.glasses_parche"); }, get espectro() { return t("character:pieces.glasses_espectro"); } },
+	glasses: { get nada() { return t("character:pieces.glasses_nada"); }, get pasta() { return t("character:pieces.glasses_pasta"); }, get monoculo() { return t("character:pieces.glasses_monoculo"); }, get sol() { return t("character:pieces.glasses_sol"); }, get lectura() { return t("character:pieces.glasses_lectura"); }, get bigshot() { return t("character:pieces.glasses_bigshot"); }, get empollon() { return t("character:pieces.glasses_empollon"); }, get pasamontanas() { return t("character:pieces.glasses_pasamontanas"); }, get puro() { return t("character:pieces.glasses_puro"); }, get parche() { return t("character:pieces.glasses_parche"); }, get espectro() { return t("character:pieces.glasses_espectro"); }, get ojos() { return t("character:pieces.glasses_ojos"); }, get pepino() { return t("character:pieces.glasses_pepino"); }, get vr() { return t("character:pieces.glasses_vr"); } },
 	hat: { get nada() { return t("character:pieces.hat_nada"); }, get gorra() { return t("character:pieces.hat_gorra"); }, get cascos() { return t("character:pieces.hat_cascos"); }, get cono() { return t("character:pieces.hat_cono"); }, get obra() { return t("character:pieces.hat_obra"); }, get corona() { return t("character:pieces.hat_corona"); }, get fiesta() { return t("character:pieces.hat_fiesta"); }, get sheriff() { return t("character:pieces.hat_sheriff"); }, get duende() { return t("character:pieces.hat_duende"); }, get conejo() { return t("character:pieces.hat_conejo"); } },
 	mood: { get neutral() { return t("character:pieces.mood_neutral"); }, get enfadado() { return t("character:pieces.mood_enfadado"); }, get distraido() { return t("character:pieces.mood_distraido"); }, get tonto() { return t("character:pieces.mood_tonto"); }, get confiado() { return t("character:pieces.mood_confiado"); }, get codicioso() { return t("character:pieces.mood_codicioso"); }, get herido() { return t("character:pieces.mood_herido"); }, get triste() { return t("character:pieces.mood_triste"); }, get empanado() { return t("character:pieces.mood_empanado"); }, get traumatizado() { return t("character:pieces.mood_traumatizado"); } },
+	frame: { get base() { return t("character:pieces.frame_base"); }, get fragil() { return t("character:pieces.frame_fragil"); }, get clip() { return t("character:pieces.frame_clip"); }, get material() { return t("character:pieces.frame_material"); }, get fajo() { return t("character:pieces.frame_fajo"); }, get aro() { return t("character:pieces.frame_aro"); }, get torre() { return t("character:pieces.frame_torre"); }, get regleta() { return t("character:pieces.frame_regleta"); }, get caja() { return t("character:pieces.frame_caja"); }, get paracaidas() { return t("character:pieces.frame_paracaidas"); }, get oleo() { return t("character:pieces.frame_oleo"); } },
+	backdrop: { get liso() { return t("character:pieces.backdrop_liso"); }, get playa() { return t("character:pieces.backdrop_playa"); }, get gatito() { return t("character:pieces.backdrop_gatito"); }, get croma() { return t("character:pieces.backdrop_croma"); }, get servidores() { return t("character:pieces.backdrop_servidores"); } },
 } as const;
 
 /**
@@ -95,26 +97,35 @@ const LOCKS: { [P in Piece]?: Partial<Record<CharacterLook[P], string>> } = {
 	mood: { codicioso: "ach_luck", herido: "ach_one_hp", triste: "ach_fired_by_boss", empanado: "ach_no_defense", traumatizado: "ach_failed_mass_attack" },
 };
 
-/** Piezas que se ganan al llegar a un nivel. La lista que manda es BY_LEVEL, en CharacterLook.php */
+/** Marcos que se ganan al llegar a un nivel. La lista que manda es BY_LEVEL, en CharacterLook.php */
 const LEVELS: { [P in Piece]?: Partial<Record<CharacterLook[P], number>> } = {
-	outfit: { polo: 6, remangada: 11, rombos: 16, acolchado: 21, cuelloalto: 26, diplomatico: 31, esmoquin: 36, pieles: 41, batin: 46 },
+	frame: { fragil: 6, clip: 11, material: 16, fajo: 21, aro: 26, torre: 31, regleta: 36, caja: 41, paracaidas: 46, oleo: 50 },
 };
+
+/** Piezas que se comprarán con monedas. Aún no hay tienda: solo se enseñan. La lista que manda es COINS, en CharacterLook.php */
+const COINS: { [P in Piece]?: CharacterLook[P][] } = {
+	outfit: ["polo", "remangada", "rombos", "acolchado", "cuelloalto", "diplomatico", "esmoquin", "pieles", "batin"],
+	glasses: ["ojos", "pepino", "vr"],
+	backdrop: ["playa", "gatito", "croma", "servidores"],
+};
+
+export const costsCoins = (piece: Piece, value: string) => !!(COINS[piece] as string[] | undefined)?.includes(value);
 
 /** Nivel que abre una pieza, o undefined si no va por nivel */
 export const levelOf = (piece: Piece, value: string) => (LEVELS[piece] as Record<string, number> | undefined)?.[value];
 
-/** Trajes que se ganan al pasar de un nivel a otro */
-export const levelOutfits = (from: number, to: number) =>
-	(Object.entries(LEVELS.outfit ?? {}) as [CharacterLook["outfit"], number][])
+/** Marcos que se ganan al pasar de un nivel a otro */
+export const levelFrames = (from: number, to: number) =>
+	(Object.entries(LEVELS.frame ?? {}) as [CharacterLook["frame"], number][])
 		.filter(([, level]) => level > from && level <= to)
-		.map(([value, level]) => ({ value, level, label: PIECES.outfit[value] }));
+		.map(([value, level]) => ({ value, level, label: PIECES.frame[value] }));
 
 /** Logro que abre una pieza, o undefined si no va por logro */
 export const lockOf = (piece: Piece, value: string) => (LOCKS[piece] as Record<string, string> | undefined)?.[value];
 
-/** Si se puede llevar: las libres siempre; las demás, cuando están entre las desbloqueadas («hat.corona») */
+/** Si se puede llevar: las libres siempre; las de monedas, todavía no; las demás, cuando están entre las desbloqueadas («hat.corona») */
 export const canWear = (piece: Piece, value: string, unlocked: readonly string[] = []) =>
-	(!lockOf(piece, value) && !levelOf(piece, value)) || unlocked.includes(`${piece}.${value}`);
+	(!lockOf(piece, value) && !levelOf(piece, value) && !costsCoins(piece, value)) || unlocked.includes(`${piece}.${value}`);
 
 export const PIECE_KEYS = Object.keys(PIECES) as Piece[];
 
@@ -150,6 +161,8 @@ export const DEFAULT_LOOK: CharacterLook = {
 	glasses: "nada",
 	hat: "nada",
 	mood: "neutral",
+	frame: "base",
+	backdrop: "liso",
 };
 
 /** Deja pasar solo piezas que existen; lo que falte o no se conozca vuelve a lo básico */
@@ -168,7 +181,7 @@ const RANDOM_HAIR: Record<CharacterLook["gender"], CharacterLook["hair"][]> = {
 
 /**
  * Un personaje al azar, gesto incluido salvo que se pida uno fijo; los complementos salen menos
- * para no recargarlo. El pelo va con el género, las mujeres salen sin vello, y las piezas especiales solo si están desbloqueadas.
+ * para no recargarlo. El marco y el fondo salen básicos: no son del personaje. El pelo va con el género, las mujeres salen sin vello, y las piezas especiales solo si están desbloqueadas.
  */
 export function randomLook(mood?: CharacterLook["mood"], unlocked: readonly string[] = []): CharacterLook {
 	const pick = (piece: Piece) => {
@@ -176,7 +189,7 @@ export function randomLook(mood?: CharacterLook["mood"], unlocked: readonly stri
 		const optional = piece === "facial" || piece === "glasses" || piece === "hat";
 		return optional && Math.random() < 0.4 ? "nada" : options[Math.floor(Math.random() * options.length)];
 	};
-	const look = toLook({ ...Object.fromEntries(PIECE_KEYS.map((piece) => [piece, pick(piece)])), ...(mood && { mood }) });
+	const look = toLook({ ...Object.fromEntries(PIECE_KEYS.map((piece) => [piece, pick(piece)])), ...(mood && { mood }), frame: DEFAULT_LOOK.frame, backdrop: DEFAULT_LOOK.backdrop });
 	const hairs = RANDOM_HAIR[look.gender];
 	const hair = hairs[Math.floor(Math.random() * hairs.length)];
 	return { ...look, hair, facial: look.gender === "mujer" ? "nada" : look.facial };

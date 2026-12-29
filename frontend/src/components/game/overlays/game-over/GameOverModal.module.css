@@ -252,10 +252,10 @@
 
 .staff li {
 	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr) 5.6rem 44px;
+	grid-template-columns: auto minmax(0, 1fr) 5.6rem 44px;
 	align-items: center;
 	column-gap: 0.5rem;
-	min-height: 40px;
+	min-height: 43px;
 	border-top: 1px solid color-mix(in srgb, var(--ar-tinta) 20%, transparent);
 }
 
@@ -268,9 +268,8 @@
 }
 
 .face {
-	width: 36px;
-	height: 36px;
-	background: var(--ar-foto);
+	width: 32px;
+	height: 32px;
 }
 
 .player {
@@ -372,8 +371,8 @@
 	}
 
 	.face {
-		width: 40px;
-		height: 40px;
+		width: 36px;
+		height: 36px;
 	}
 }
 
@@ -470,7 +469,8 @@
 		min-height: 0;
 		padding: 1rem 0 0.9rem 1.7rem;
 		border-left: 1px solid color-mix(in srgb, var(--ar-tinta) 35%, transparent);
-		overflow-y: auto;
+		/* La cinta de la nómina sobresale */
+		overflow: hidden auto;
 	}
 
 	.verdict {

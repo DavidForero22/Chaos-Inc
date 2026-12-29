@@ -1,5 +1,5 @@
 // src/components/profile/information/ProfileHeader.tsx
-// Cabecera del perfil: polaroid, nombre, nivel y acciones principales.
+// Cabecera del perfil: foto, nombre, nivel y acciones principales.
 
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
@@ -11,7 +11,7 @@ import { getAchievementProgress } from "../../../utils/achievementProgress";
 import { getLevelProgress, getRankLabel } from "../../../utils/experience";
 import PlatinumTrophy from "./honor/PlatinumTrophy";
 import styles from "./ProfileHeader.module.css";
-import { Character } from "../../character/Character";
+import { frameOf, Photo } from "../../character/Photo";
 import { EditCharacterButton } from "../../character/EditCharacterButton";
 import ReportPlayerDialog from "../../report/ReportPlayerDialog";
 import { ControlRoomCtx } from "../../admin/control/context";
@@ -75,16 +75,14 @@ export default function ProfileHeader() {
 	const rank = getRankLabel(level);
 	const hasPlatinum = getAchievementProgress(userRecord?.achievements).rank === "platinum";
 
-	const photo = (
-		<span className={styles.photo}>
-			<Character look={look} />
-		</span>
-	);
+	// La polaroid es el marco por defecto; cualquier otro ocupa su sitio
+	const isFramed = frameOf(look) !== "base";
+	const photo = <Photo look={look} frame={isFramed ? "full" : "none"} className={styles.photo} />;
 
 	return (
 		<header className={`${styles.header} ${hasPlatinum ? styles.withTrophy : ""}`}>
-			<div className={styles.polaroid}>
-				<span className={styles.pin} aria-hidden="true" />
+			<div className={isFramed ? styles.framed : styles.polaroid}>
+				{!isFramed && <span className={styles.pin} aria-hidden="true" />}
 				{notMyProfile ? (
 					<div role="img" aria-label={t("profile:profileHeader.personajeDe", { displayUser })}>
 						{photo}

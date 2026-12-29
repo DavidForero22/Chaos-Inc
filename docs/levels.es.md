@@ -176,21 +176,34 @@ El frontend asigna una etiqueta de **rango** según el nivel (en `getRankLabel`)
 
 En el perfil, la placa del nivel cambia de material cada 10 niveles: cartón, plástico, madera, acero y mármol.
 
-### Trajes por nivel
+### Marcos por nivel
 
-Cada rango nuevo abre un traje para el personaje. La lista que manda es `BY_LEVEL`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. En el editor llevan fondo verde azulado (los de logro, morado) y no cuentan para `ach_three_pieces`.
+Cada rango nuevo abre un marco para la foto, y el nivel 50, el último. La polaroid es la única que se tiene desde el principio. La lista que manda es `BY_LEVEL`, en [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, en [`pieces.ts`](../frontend/src/components/character/pieces.ts), la repite para dibujar los candados. En el editor llevan fondo verde azulado (los de logro, morado) y no cuentan para `ach_three_pieces`.
 
-| Nivel | Rango | Traje |
+| Nivel | Rango | Marco |
 | --- | --- | --- |
-| 6 | Eventual | Polo de la empresa |
-| 11 | Eficiente | Camisa remangada |
-| 16 | Competente | Chaleco de rombos |
-| 21 | Solvente | Chaleco acolchado |
-| 26 | Influyente | Americana y cuello alto |
-| 31 | Imponente | Traje cruzado |
-| 36 | Imprescindible | Esmoquin |
-| 41 | Intocable | Abrigo de pieles |
-| 46 | Prejubilable | Batín y zapatillas |
+| 6 | Eventual | Frágil |
+| 11 | Eficiente | Clip gigante |
+| 16 | Competente | Material prestado |
+| 21 | Solvente | Fajo de billetes |
+| 26 | Influyente | Aro de luz |
+| 31 | Imponente | Sede central |
+| 36 | Imprescindible | No desenchufar |
+| 41 | Intocable | Caja fuerte |
+| 46 | Prejubilable | Paracaídas de oro |
+| 50 | Prejubilable | Óleo del fundador |
+
+Los dibujos están en [`frames.ts`](../frontend/src/components/character/frames.ts), en dos versiones: entera, y simplificada para las listas. [`Photo`](../frontend/src/components/character/Photo.tsx) los pone en el perfil, la clasificación, los amigos, las invitaciones, el buzón, la ficha del rival, el resultado y la nómina.
+
+### Piezas de monedas
+
+Se comprarán con monedas, que todavía no existen: el editor las enseña con fondo amarillo y nadie puede ponérselas. La lista es `COINS`, en los mismos dos archivos.
+
+| Pieza | Cuáles |
+| --- | --- |
+| Trajes | Polo de la empresa, Camisa remangada, Chaleco de rombos, Chaleco acolchado, Americana y cuello alto, Traje cruzado, Esmoquin, Abrigo de pieles, Batín y zapatillas |
+| Gafas | Ojos de pósit, Rodajas de pepino, Realidad virtual |
+| Fondos de la foto | Playa de videollamada, Cubículo con gatito, Croma sin acabar, Cuarto de servidores |
 
 ---
 

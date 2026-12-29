@@ -240,7 +240,7 @@ class CosmeticsTest extends TestCase
         $this->wear($user, ['hat' => 'gorra'])->assertOk();
     }
 
-    public function test_cada_traje_de_nivel_se_abre_al_llegar_a_su_nivel(): void
+    public function test_cada_marco_se_abre_al_llegar_a_su_nivel(): void
     {
         foreach (CharacterLook::BY_LEVEL as $piece => $options) {
             foreach ($options as $value => $level) {
@@ -260,16 +260,46 @@ class CosmeticsTest extends TestCase
         }
     }
 
-    public function test_al_poner_la_experiencia_a_cero_se_pierde_el_traje_de_nivel(): void
+    public function test_al_poner_la_experiencia_a_cero_se_pierde_el_marco(): void
     {
         $user = $this->user();
         $user->forceFill(['total_xp' => ExperienceService::totalXpForLevel(50)])->save();
-        $this->wear($user, ['outfit' => 'batin', 'hair' => 'coleta'])->assertOk();
+        $this->wear($user, ['frame' => 'oleo', 'hair' => 'coleta'])->assertOk();
 
         app(UserService::class)->updateUser($user->id, ['resetXp' => true]);
 
         $this->assertSame(0, (int) $user->fresh()->total_xp);
         $this->assertEquals($this->look(['hair' => 'coleta']), $user->fresh()->look);
+    }
+
+    public function test_nadie_puede_llevar_todavia_las_piezas_de_monedas(): void
+    {
+        $user = $this->user();
+        $user->forceFill(['total_xp' => ExperienceService::totalXpForLevel(50)])->save();
+        $this->unlock($user, ...config('game.achievements.all'));
+
+        foreach (CharacterLook::COINS as $piece => $values) {
+            foreach ($values as $value) {
+                $this->assertContains($value, CharacterLook::PIECES[$piece]);
+                $this->wear($user, [$piece => $value])->assertForbidden();
+            }
+        }
+    }
+
+    public function test_quien_llevaba_un_traje_de_nivel_vuelve_al_basico(): void
+    {
+        // Como se guardaban antes: sin marco ni fondo
+        $old = fn(string $outfit) => json_encode(array_diff_key($this->look(['outfit' => $outfit, 'hair' => 'coleta']), ['frame' => 1, 'backdrop' => 1]));
+        $wearer = $this->user('marta');
+        $other  = $this->user('dani');
+        DB::table('users')->where('id', $wearer->id)->update(['look' => $old('batin')]);
+        DB::table('users')->where('id', $other->id)->update(['look' => $old('camisa')]);
+
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_12_29_100000_level_outfits_to_coins.php'])->assertSuccessful();
+
+        $this->assertSame(['traje', 'coleta'], [$wearer->fresh()->look['outfit'], $wearer->fresh()->look['hair']]);
+        $this->assertSame('camisa', $other->fresh()->look['outfit']);
+        $this->wear($wearer->fresh(), ['hair' => 'afro'])->assertOk()->assertJsonPath('look.frame', 'base');
     }
 
     public function test_los_invitados_no_tienen_piezas_especiales(): void
@@ -288,7 +318,8 @@ class CosmeticsTest extends TestCase
             foreach (CharacterLook::LOCKED as $piece => $options) {
                 $this->assertArrayNotHasKey($look[$piece], $options, "id {$id}");
             }
-            $this->assertArrayNotHasKey($look['outfit'], CharacterLook::BY_LEVEL['outfit'], "id {$id}");
+            foreach (CharacterLook::COINS as $piece => $values) $this->assertNotContains($look[$piece], $values, "id {$id}");
+            $this->assertSame('base', $look['frame'], "id {$id}");
         }
     }
 

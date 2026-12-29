@@ -17,18 +17,23 @@ use Random\Randomizer;
 final class CharacterLook
 {
     public const PIECES = [
-        'gender'  => ['hombre', 'mujer'],
-        'head'    => ['cuadrada', 'larga', 'ancha', 'pera', 'bombilla', 'papada', 'chad'],
-        'skin'    => ['#f0c9a8', '#d99a86', '#c98a5a', '#8a5a3c', '#5e3c2b', '#a98bb0', '#86a69c', '#e2c25a'],
-        'hair'    => ['corto', 'pompadour', 'rizado', 'calva', 'afro', 'larga', 'rizos', 'monos', 'coleta', 'trenzas'],
-        'tint'    => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
-        'facial'  => ['nada', 'bigote', 'perilla', 'barba', 'barbon', 'patillas', 'manillar', 'uniceja'],
-        'outfit'  => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto', 'tang', 'navidad', 'polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin'],
-        'color'   => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
-        'glasses' => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche', 'espectro'],
-        'hat'     => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff', 'duende', 'conejo'],
-        'mood'    => ['neutral', 'enfadado', 'distraido', 'tonto', 'confiado', 'codicioso', 'herido', 'triste', 'empanado', 'traumatizado'],
+        'gender'   => ['hombre', 'mujer'],
+        'head'     => ['cuadrada', 'larga', 'ancha', 'pera', 'bombilla', 'papada', 'chad'],
+        'skin'     => ['#f0c9a8', '#d99a86', '#c98a5a', '#8a5a3c', '#5e3c2b', '#a98bb0', '#86a69c', '#e2c25a'],
+        'hair'     => ['corto', 'pompadour', 'rizado', 'calva', 'afro', 'larga', 'rizos', 'monos', 'coleta', 'trenzas'],
+        'tint'     => ['#211814', '#5b3a22', '#b3421f', '#e2c274', '#8d8d88', '#3f7f8c'],
+        'facial'   => ['nada', 'bigote', 'perilla', 'barba', 'barbon', 'patillas', 'manillar', 'uniceja'],
+        'outfit'   => ['traje', 'camisa', 'sudadera', 'chaleco', 'tirantes', 'hawaiana', 'laboratorio', 'limpieza', 'peto', 'tang', 'navidad', 'polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin'],
+        'color'    => ['#7a2f3a', '#33405e', '#5c7a3f', '#6a4c86', '#2f6b63', '#c0562c', '#4b4b50', '#c79a2e'],
+        'glasses'  => ['nada', 'pasta', 'monoculo', 'sol', 'lectura', 'bigshot', 'empollon', 'pasamontanas', 'puro', 'parche', 'espectro', 'ojos', 'pepino', 'vr'],
+        'hat'      => ['nada', 'gorra', 'cascos', 'cono', 'obra', 'corona', 'fiesta', 'sheriff', 'duende', 'conejo'],
+        'mood'     => ['neutral', 'enfadado', 'distraido', 'tonto', 'confiado', 'codicioso', 'herido', 'triste', 'empanado', 'traumatizado'],
+        'frame'    => ['base', 'fragil', 'clip', 'material', 'fajo', 'aro', 'torre', 'regleta', 'caja', 'paracaidas', 'oleo'],
+        'backdrop' => ['liso', 'playa', 'gatito', 'croma', 'servidores'],
     ];
+
+    /** Lo que no es del cuerpo, sino de la foto. Quien no ha creado su personaje lleva lo básico */
+    private const PHOTO = ['frame' => 'base', 'backdrop' => 'liso'];
 
     /**
      * Piezas libres añadidas después de estrenar el sorteo de forId(). No entran en él: con más
@@ -58,9 +63,16 @@ final class CharacterLook
         'mood'    => ['codicioso' => 'ach_luck', 'herido' => 'ach_one_hp', 'triste' => 'ach_fired_by_boss', 'empanado' => 'ach_no_defense', 'traumatizado' => 'ach_failed_mass_attack'],
     ];
 
-    /** Piezas que se ganan al llegar a un nivel, una por rango. La misma lista está en pieces.ts */
+    /** Marcos de la foto que se ganan al llegar a un nivel: uno por rango y otro en el nivel máximo. La misma lista está en pieces.ts */
     public const BY_LEVEL = [
-        'outfit' => ['polo' => 6, 'remangada' => 11, 'rombos' => 16, 'acolchado' => 21, 'cuelloalto' => 26, 'diplomatico' => 31, 'esmoquin' => 36, 'pieles' => 41, 'batin' => 46],
+        'frame' => ['fragil' => 6, 'clip' => 11, 'material' => 16, 'fajo' => 21, 'aro' => 26, 'torre' => 31, 'regleta' => 36, 'caja' => 41, 'paracaidas' => 46, 'oleo' => 50],
+    ];
+
+    /** Piezas que se comprarán con monedas. Todavía no hay tienda, así que nadie puede llevarlas. La misma lista está en pieces.ts */
+    public const COINS = [
+        'outfit'   => ['polo', 'remangada', 'rombos', 'acolchado', 'cuelloalto', 'diplomatico', 'esmoquin', 'pieles', 'batin'],
+        'glasses'  => ['ojos', 'pepino', 'vr'],
+        'backdrop' => ['playa', 'gatito', 'croma', 'servidores'],
     ];
 
     /** Reglas para guardar un personaje entero, sin piezas de más ni de menos */
@@ -87,8 +99,8 @@ final class CharacterLook
         // Las piezas que hay que ganarse no le tocan a nadie. «corona» y «fiesta» siguen en el
         // sorteo porque antes eran libres: quitarlas le cambiaría la figura a quien ya tiene la suya
         $look = [];
-        foreach (self::PIECES as $piece => $options) {
-            $locked       = array_diff(array_keys([...self::LOCKED[$piece] ?? [], ...self::BY_LEVEL[$piece] ?? []]), ['corona', 'fiesta']);
+        foreach (array_diff_key(self::PIECES, self::PHOTO) as $piece => $options) {
+            $locked       = array_diff([...array_keys(self::LOCKED[$piece] ?? []), ...self::COINS[$piece] ?? []], ['corona', 'fiesta']);
             $look[$piece] = $pick(array_values(array_diff($options, $locked, self::NOT_DRAWN)));
         }
         $man  = $look['gender'] === 'hombre';
@@ -99,7 +111,7 @@ final class CharacterLook
         if ($chance(60)) $look['glasses'] = 'nada';
         if ($chance(75) || isset(self::LOCKED['hat'][$look['hat']])) $look['hat'] = 'nada';
 
-        return $look;
+        return [...$look, ...self::PHOTO];
     }
 
     /** El mismo personaje, pero de chapa: así van los bots */
@@ -156,7 +168,7 @@ final class CharacterLook
     {
         $special = array_filter(
             $look,
-            fn($value, $piece) => isset(self::LOCKED[$piece][$value]) || isset(self::BY_LEVEL[$piece][$value]),
+            fn($value, $piece) => isset(self::LOCKED[$piece][$value]) || isset(self::BY_LEVEL[$piece][$value]) || in_array($value, self::COINS[$piece] ?? [], true),
             ARRAY_FILTER_USE_BOTH
         );
 

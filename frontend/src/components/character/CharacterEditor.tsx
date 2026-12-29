@@ -14,12 +14,13 @@ import { useRoomStore } from "../../store/room/useRoomStore";
 import { useToastStore } from "../../store/ui/useToastStore";
 import { announceAchievements } from "../../store/ui/useAchievementNotificationStore";
 import { Character, type CharacterView } from "./Character";
-import { canWear, labelOf, levelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
+import { Photo } from "./Photo";
+import { canWear, costsCoins, labelOf, levelOf, lockOf, optionsOf, randomLook, sameLook, toLook, type CharacterLook, type Piece } from "./pieces";
 import styles from "./CharacterEditor.module.css";
 import { t } from "../../i18n";
 
-/** Pestañas. Las piezas sin encuadre son muestras de color */
-const TABS: { name: string; rows: { piece: Piece; label: string; view?: CharacterView }[] }[] = [
+/** Pestañas. Las piezas sin encuadre son muestras de color, y las de «photo» se enseñan en la foto */
+const TABS: { name: string; rows: { piece: Piece; label: string; view?: CharacterView | "photo" }[] }[] = [
 	{ get name() { return t("character:characterEditor.1_name"); }, rows: [{ piece: "gender", get label() { return t("character:characterEditor.1_rows_1_label"); }, view: "outfit" }] },
 	{ get name() { return t("character:characterEditor.2_name"); }, rows: [{ piece: "head", get label() { return t("character:characterEditor.2_rows_1_label"); }, view: "face" }, { piece: "skin", get label() { return t("character:characterEditor.2_rows_2_label"); } }] },
 	{ get name() { return t("character:characterEditor.3_name"); }, rows: [{ piece: "hair", get label() { return t("character:characterEditor.3_rows_1_label"); }, view: "hat" }, { piece: "tint", get label() { return t("character:characterEditor.3_rows_2_label"); } }] },
@@ -28,6 +29,8 @@ const TABS: { name: string; rows: { piece: Piece; label: string; view?: Characte
 	{ get name() { return t("character:characterEditor.6_name"); }, rows: [{ piece: "glasses", get label() { return t("character:characterEditor.6_rows_1_label"); }, view: "face" }] },
 	{ get name() { return t("character:characterEditor.7_name"); }, rows: [{ piece: "hat", get label() { return t("character:characterEditor.7_rows_1_label"); }, view: "hat" }] },
 	{ get name() { return t("character:characterEditor.8_name"); }, rows: [{ piece: "mood", get label() { return t("character:characterEditor.8_rows_1_label"); }, view: "face" }] },
+	{ get name() { return t("character:characterEditor.9_name"); }, rows: [{ piece: "backdrop", get label() { return t("character:characterEditor.9_rows_1_label"); }, view: "photo" }] },
+	{ get name() { return t("character:characterEditor.10_name"); }, rows: [{ piece: "frame", get label() { return t("character:characterEditor.10_rows_1_label"); }, view: "photo" }] },
 ];
 
 /** Lo que enseña la miniatura de una opción, sin complementos que tapen lo que se elige */
@@ -46,12 +49,21 @@ function preview(look: CharacterLook, piece: Piece, value: string): CharacterLoo
 
 /** Cómo se consigue una pieza bloqueada */
 function howToUnlock(piece: Piece, value: string, isGuest: boolean) {
+	if (costsCoins(piece, value)) return t("character:characterEditor.seCompraraConMonedas");
 	const lock = lockOf(piece, value), level = levelOf(piece, value);
 	const achievement = ACHIEVEMENTS.find((a) => a.id === lock);
 	const goals: Record<string, string> = { win: t("character:characterEditor.ganaUnaPartidaConCualquierRol"), platinum: t("character:characterEditor.consigueElPlatinoTodosLosLogros") };
 	const how = (level && t("character:characterEditor.llegaAlNivel", { level })) ?? goals[lock ?? ""] ?? (achievement && t("character:characterEditor.logro", { title: achievement.title, technicalDescription: achievement.technicalDescription }));
 	return `${how ?? t("character:characterEditor.todaviaNoSePuedeConseguir")}${isGuest ? t("character:characterEditor.losInvitadosNoGuardanSuProgreso") : ""}`;
 }
+
+const Coin = () => (
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<circle cx="12" cy="12" r="10" fill="#f2b829" stroke="#14100f" strokeWidth="2.4" />
+		<circle cx="12" cy="12" r="6" fill="#ffdf7a" />
+		<path d="M12 8.5V15.5" stroke="#14100f" strokeWidth="3" strokeLinecap="round" />
+	</svg>
+);
 
 /** Lo que tarda la ventana en salir; coincide con la animación del CSS */
 const EXIT_MS = 260;
@@ -79,7 +91,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 	/** Piezas especiales ganadas. Con null no se ha podido saber: no se bloquea nada y decide el servidor al guardar */
 	const [unlocked, setUnlocked] = useState<string[] | null>([]);
 	const [asked, setAsked] = useState<{ piece: Piece; value: string } | null>(null);
-	const isLocked = (piece: Piece, value: string) => unlocked !== null && saved[piece] !== value && !canWear(piece, value, unlocked);
+	const isLocked = (piece: Piece, value: string) => saved[piece] !== value && (costsCoins(piece, value) || (unlocked !== null && !canWear(piece, value, unlocked)));
 	const boxRef = useRef<HTMLDivElement>(null);
 	const askRef = useRef<HTMLDivElement>(null);
 	const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -168,6 +180,8 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 		};
 	}, []);
 
+	const isPhotoTab = TABS[tab].rows[0].view === "photo";
+
 	const goToTab = (index: number) => {
 		const next = (index + TABS.length) % TABS.length;
 		setTab(next);
@@ -194,15 +208,15 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 						type="button"
 						className={styles.random}
 						onClick={() => {
-							change(randomLook(undefined, unlocked ?? []));
+							change({ ...randomLook(undefined, unlocked ?? []), frame: look.frame, backdrop: look.backdrop });
 							setRolls(rolls + 1);
 						}}
 					>
 						<Dice rolls={rolls} />{" "}{t("character:characterEditor.alAzar")}</button>
 				</header>
 
-				<div className={styles.stage}>
-					<Character look={look} view="full" className={styles.figure} />
+				<div className={`${styles.stage} ${isPhotoTab ? styles.wall : ""}`}>
+					{isPhotoTab ? <Photo look={look} frame="full" className={styles.photo} /> : <Character look={look} view="full" className={styles.figure} />}
 				</div>
 
 				<div className={styles.panel} inert={isAsking}>
@@ -233,7 +247,8 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 								<div className={view ? styles.grid : styles.colors}>
 									{optionsOf(piece).map((value) => {
 										const name = labelOf(piece, value, look.gender);
-										const locked = isLocked(piece, value), level = levelOf(piece, value);
+										const locked = isLocked(piece, value), level = levelOf(piece, value), coins = costsCoins(piece, value);
+										const kind = coins ? styles.coins : level || lockOf(piece, value) ? `${styles.special} ${level ? styles.byLevel : ""} ${locked ? styles.locked : ""}` : "";
 										const props = {
 											type: "button" as const,
 											"aria-pressed": look[piece] === value,
@@ -243,16 +258,16 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 											},
 										};
 										return view ? (
-											<button key={value} {...props} className={level || lockOf(piece, value) ? `${styles.special} ${level ? styles.byLevel : ""} ${locked ? styles.locked : ""}` : undefined}>
-												<Character look={preview(look, piece, value)} view={view} />
+											<button key={value} {...props} className={`${kind} ${piece === "frame" ? styles.framed : ""}`}>
+												{view === "photo" ? <Photo look={{ ...look, [piece]: value }} frame={piece === "frame" ? "full" : "none"} /> : <Character look={preview(look, piece, value)} view={view} />}
 												{locked && (
 													<span className={styles.lock} aria-hidden="true">
-														<FaLock />
+														{coins ? <Coin /> : <FaLock />}
 														{level}
 													</span>
 												)}
 												{name}
-												{locked && <span className="sr-only">{level ? t("character:characterEditor.sinDesbloquearHastaNivel", { level }) : t("character:characterEditor.sinDesbloquear")}</span>}
+												{locked && <span className="sr-only">{coins ? t("character:characterEditor.costaraMonedas") : level ? t("character:characterEditor.sinDesbloquearHastaNivel", { level }) : t("character:characterEditor.sinDesbloquear")}</span>}
 											</button>
 										) : (
 											<button key={value} {...props} aria-label={name} title={name}>
@@ -268,7 +283,7 @@ export default function CharacterEditor({ onClose }: { onClose: () => void }) {
 					<div role="status">
 						{asked && (
 							<p key={`${asked.piece}.${asked.value}`} className={styles.how}>
-								<FaLock aria-hidden="true" />
+								{costsCoins(asked.piece, asked.value) ? <Coin /> : <FaLock aria-hidden="true" />}
 								<span>
 									<strong>{labelOf(asked.piece, asked.value, look.gender)}.</strong> {howToUnlock(asked.piece, asked.value, isGuest)}
 								</span>
@@ -328,12 +343,12 @@ function LeaveQuestion({
 				</header>
 				<div className={styles.compare} aria-hidden="true">
 					<figure>
-						<Character look={before} />
+						<Photo look={before} frame="full" />
 						<figcaption>{t("character:characterEditor.antes")}</figcaption>
 					</figure>
 					<FaArrowLeft />
 					<figure>
-						<Character look={after} />
+						<Photo look={after} frame="full" />
 						<figcaption>{t("character:characterEditor.ahora")}</figcaption>
 					</figure>
 				</div>

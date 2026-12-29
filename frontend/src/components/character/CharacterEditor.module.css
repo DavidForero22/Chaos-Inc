@@ -49,6 +49,7 @@
 	--premio-2: #dccfea;
 	--ascenso: #cfe9e5;
 	--ascenso-2: #b9d9d5;
+	--monedas: #ffe06a;
 	--fuera: translateY(100%);
 	animation: enter 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 	position: relative;
@@ -72,6 +73,7 @@
 	--premio-2: #3a3047;
 	--ascenso: #1f4f4f;
 	--ascenso-2: #1b3f40;
+	--monedas: #6b5413;
 }
 
 .top {
@@ -164,6 +166,19 @@
 	height: 100%;
 }
 
+/* En las pestañas del marco y del fondo se ve la foto, con sitio para lo que sobresale */
+.wall {
+	display: grid;
+	place-items: center;
+	padding: 6% 0 0;
+	background: var(--cartulina-2);
+}
+
+.photo {
+	width: 56%;
+	height: 54%;
+}
+
 .panel {
 	grid-area: panel;
 	display: flex;
@@ -225,9 +240,18 @@
 	cursor: pointer;
 }
 
-.grid svg {
+.grid button > svg {
 	width: 100%;
 	height: 80px;
+}
+
+.grid .framed {
+	justify-content: flex-end;
+}
+
+.grid .framed > svg {
+	height: 60px;
+	margin: 34px 0 17px;
 }
 
 .grid [aria-pressed="true"] {
@@ -244,6 +268,12 @@
 .grid .byLevel {
 	--premio: var(--ascenso);
 	--premio-2: var(--ascenso-2);
+}
+
+/* Las que se comprarán con monedas */
+.grid .coins {
+	position: relative;
+	background: var(--monedas);
 }
 
 .grid .locked {
@@ -277,6 +307,11 @@
 	height: 14px;
 }
 
+.grid .coins .lock svg {
+	width: 16px;
+	height: 16px;
+}
+
 .how {
 	display: flex;
 	align-items: center;
@@ -290,6 +325,8 @@
 
 .how svg {
 	flex: none;
+	width: 20px;
+	height: 20px;
 }
 
 .label {
@@ -422,15 +459,13 @@
 	font: 700 0.95rem / 1 var(--ar-titulo);
 }
 
-.compare figure svg {
+.compare figure > svg {
 	width: 100%;
-	height: 112px;
-	margin-bottom: 8px;
-	border-radius: 4px;
-	background: var(--ar-foto);
+	height: 84px;
+	margin: 34px 0 24px;
 }
 
-.compare figure:first-child svg {
+.compare figure:first-child > svg {
 	opacity: 0.6;
 }
 
@@ -473,8 +508,9 @@
 		width: 72px;
 	}
 
-	.compare figure svg {
-		height: 72px;
+	.compare figure > svg {
+		height: 56px;
+		margin: 24px 0 16px;
 	}
 }
 
@@ -501,8 +537,19 @@
 		grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
 	}
 
-	.grid svg {
+	.grid button > svg {
 		height: 104px;
+	}
+
+	.grid .framed > svg {
+		height: 74px;
+		margin: 40px 0 21px;
+	}
+
+	/* Las diez caben sin desplazarlas */
+	.tabs button {
+		flex: 1 0 auto;
+		padding: 0 6px;
 	}
 }
 

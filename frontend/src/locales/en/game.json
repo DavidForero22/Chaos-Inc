@@ -241,7 +241,7 @@
 		"nivelMaximo": "Top level",
 		"ascenso": "Promotion!",
 		"subesDeNivel": "Level up!",
-		"nuevoTraje": "New:",
+		"nuevoMarco": "New frame:",
 		"faltanParaElNivel": "{{xp_needed}} to go for level {{level}}",
 		"progresoAlNivel": "Progress to level {{level}}"
 	},

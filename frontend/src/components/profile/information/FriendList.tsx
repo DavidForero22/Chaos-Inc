@@ -8,7 +8,7 @@ import { IoClose } from "react-icons/io5";
 import type { FriendRequest, FriendSummary } from "../../../types/user";
 import { useInboxStore } from "../../../store/inbox/useInboxStore";
 import { useProfileStore } from "../../../store/profile/useProfileStore";
-import { Character } from "../../character/Character";
+import { Photo } from "../../character/Photo";
 import { levelFromXp } from "../../../utils/experience";
 import styles from "./FriendList.module.css";
 import { RichText } from "../../../i18n/RichText.tsx";
@@ -26,9 +26,7 @@ interface FriendListProps {
 
 function Avatar({ user, size }: { user: FriendSummary; size?: "sm" }) {
 	return (
-		<span className={`${styles.avatar} ${size === "sm" ? styles.avatarSm : ""}`}>
-			<Character look={user.look} />
-		</span>
+		<Photo look={user.look} className={size === "sm" ? styles.avatarSm : styles.avatar} />
 	);
 }
 

@@ -8,7 +8,7 @@ import { useAchievementNotificationStore } from "../../store/ui/useAchievementNo
 import { useInboxStore, type InboxCard as Card } from "../../store/inbox/useInboxStore";
 import { levelFromXp } from "../../utils/experience";
 import { playAlert } from "../../utils/playAlert";
-import { Character } from "../character/Character";
+import { frameOf, Photo } from "../character/Photo";
 import styles from "./InboxCard.module.css";
 import { t } from "../../i18n";
 
@@ -100,9 +100,7 @@ function AlertCard({ card, waiting }: { card: Card; waiting: number }) {
 				<span aria-hidden="true">×</span>
 			</button>
 			<div className={styles.body}>
-				<span className={styles.face}>
-					<Character look={info.look} />
-				</span>
+				<Photo look={info.look} frame="full" className={`${styles.face} ${frameOf(info.look) === "base" ? "" : styles.framed}`} />
 				<div>
 					<strong>{info.title}</strong>
 					<p>{info.detail}</p>

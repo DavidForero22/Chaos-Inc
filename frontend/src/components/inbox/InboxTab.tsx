@@ -8,7 +8,7 @@ import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useInboxStore } from "../../store/inbox/useInboxStore";
 import type { CharacterLook } from "../character/pieces";
 import { levelFromXp } from "../../utils/experience";
-import { Character } from "../character/Character";
+import { Photo } from "../character/Photo";
 import navbar from "../ui/Navbar/Navbar.module.css";
 import styles from "./InboxTab.module.css";
 import { t } from "../../i18n";
@@ -35,9 +35,7 @@ interface ItemProps {
 function Item({ look, name, children, yes, yesLabel, noLabel, disabled, onYes, onNo }: ItemProps) {
 	return (
 		<li className={styles.item}>
-			<span className={styles.face}>
-				<Character look={look} />
-			</span>
+			<Photo look={look} className={styles.face} />
 			<div className={styles.text}>
 				<strong>{name}</strong>
 				{children}

@@ -6,7 +6,7 @@ import { drawCharacter, faceView } from "../components/character/draw";
 import type { CharacterLook, Mood } from "../components/character/pieces";
 import { layer, rnd, svg, TAU } from "./stage";
 
-const base = { facial: "nada", glasses: "nada", hat: "nada", mood: "enfadado", gender: "hombre" } as const;
+const base = { facial: "nada", glasses: "nada", hat: "nada", mood: "enfadado", gender: "hombre", frame: "base", backdrop: "liso" } as const;
 export const CAST: CharacterLook[] = [
 	{ ...base, head: "cuadrada", skin: "#d99a86", hair: "pompadour", tint: "#211814", facial: "barba", outfit: "traje", color: "#33405e" },
 	{ ...base, head: "larga", skin: "#86a69c", hair: "corto", tint: "#5b3a22", glasses: "pasta", outfit: "camisa", color: "#5c7a3f" },

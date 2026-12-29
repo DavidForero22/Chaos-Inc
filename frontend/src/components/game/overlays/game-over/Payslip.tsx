@@ -5,8 +5,8 @@
 import type { Ref } from "react";
 import type { XpSummary } from "../../../../types/xp";
 import { getLevelProgress, getRankLabel } from "../../../../utils/experience";
-import { Character } from "../../../character/Character";
-import { levelOutfits, type CharacterLook } from "../../../character/pieces";
+import { Photo } from "../../../character/Photo";
+import { levelFrames, toLook, type CharacterLook } from "../../../character/pieces";
 import styles from "./Payslip.module.css";
 import { t } from "../../../../i18n";
 import { formatNumber } from "../../../../i18n/format.ts";
@@ -28,7 +28,7 @@ export function Payslip({ summary, hasWon, look, counted = summary.total_earned,
 	const now = account ? getLevelProgress(account.total_xp - total_earned + counted) : null;
 	const hasLevelledUp = !!before && !!now && now.level > before.level;
 	const hasNewRank = hasLevelledUp && getRankLabel(now.level) !== getRankLabel(before.level);
-	const outfits = before && account ? levelOutfits(before.level, getLevelProgress(account.total_xp).level) : [];
+	const frames = before && account ? levelFrames(before.level, getLevelProgress(account.total_xp).level) : [];
 
 	return (
 		<div ref={ref} className={`${styles.payslip} ${isTaped ? styles.taped : ""}`} data-payslip>
@@ -88,18 +88,18 @@ export function Payslip({ summary, hasWon, look, counted = summary.total_earned,
 				)}
 
 				{/* Hasta que la barra no llega a su nivel, el papel sale en blanco: es una sorpresa */}
-				{outfits.map(({ value, label, level }) => (
-					<p key={value} data-outfit className={`${styles.outfit} ${now && now.level < level ? styles.unknown : ""}`}>
-						<Character look={look && { ...look, outfit: value }} view="outfit" />
+				{frames.map(({ value, label, level }) => (
+					<p key={value} data-frame className={`${styles.frame} ${now && now.level < level ? styles.unknown : ""}`}>
+						<Photo look={{ ...toLook(look), frame: value }} frame="full" />
 						<span>
-							{t("game:xPSummaryCard.nuevoTraje")} <strong>{label}</strong>
+							{t("game:xPSummaryCard.nuevoMarco")} <strong>{label}</strong>
 						</span>
 					</p>
 				))}
 			</div>
 
 			{hasLevelledUp && (
-				<strong key={now.level} className={`${styles.levelUp} ${outfits.length ? styles.overOutfit : ""}`}>
+				<strong key={now.level} className={`${styles.levelUp} ${frames.length ? styles.overFrame : ""}`}>
 					{hasNewRank ? t("game:xPSummaryCard.ascenso") : t("game:xPSummaryCard.subesDeNivel")}
 				</strong>
 			)}

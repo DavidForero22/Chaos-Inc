@@ -176,21 +176,34 @@ The frontend gives a **rank** label by level (`getRankLabel`):
 
 In the profile, the level plate changes material every 10 levels: cardboard, plastic, wood, steel and marble.
 
-### Level outfits
+### Level frames
 
-Every new rank unlocks an outfit for the character. The list that rules is `BY_LEVEL`, in [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, in [`pieces.ts`](../frontend/src/components/character/pieces.ts), repeats it to draw the padlocks. In the editor they have a teal background (achievement ones are purple) and do not count for `ach_three_pieces`.
+Every new rank unlocks a photo frame, and level 50 the last one. The polaroid is the only one you start with. The list that rules is `BY_LEVEL`, in [`CharacterLook`](../backend/app/Support/CharacterLook.php); `LEVELS`, in [`pieces.ts`](../frontend/src/components/character/pieces.ts), repeats it to draw the padlocks. In the editor they have a teal background (achievement ones are purple) and do not count for `ach_three_pieces`.
 
-| Level | Rank | Outfit |
+| Level | Rank | Frame |
 | --- | --- | --- |
-| 6 | Eventual | Company polo shirt |
-| 11 | Eficiente | Rolled-up shirt |
-| 16 | Competente | Argyle vest |
-| 21 | Solvente | Puffer vest |
-| 26 | Influyente | Blazer and turtleneck |
-| 31 | Imponente | Double-breasted suit |
-| 36 | Imprescindible | Tuxedo |
-| 41 | Intocable | Fur coat |
-| 46 | Prejubilable | Dressing gown and slippers |
+| 6 | Eventual | Fragile |
+| 11 | Eficiente | Giant paper clip |
+| 16 | Competente | Borrowed stationery |
+| 21 | Solvente | Wad of cash |
+| 26 | Influyente | Ring light |
+| 31 | Imponente | Head office |
+| 36 | Imprescindible | Do not unplug |
+| 41 | Intocable | Safe |
+| 46 | Prejubilable | Golden parachute |
+| 50 | Prejubilable | Founder’s portrait |
+
+The drawings are in [`frames.ts`](../frontend/src/components/character/frames.ts), in two versions: full, and simplified for lists. [`Photo`](../frontend/src/components/character/Photo.tsx) puts them in the profile, leaderboard, friends, invitations, inbox, rival sheet, match result and payslip.
+
+### Coin pieces
+
+They will be bought with coins, which do not exist yet: the editor shows them on a yellow background and nobody can wear them. The list is `COINS`, in the same two files.
+
+| Piece | Which |
+| --- | --- |
+| Outfits | Company polo, Rolled-up sleeves, Argyle tank top, Padded gilet, Blazer and polo neck, Double-breasted suit, Dinner jacket, Fur coat, Dressing gown and slippers |
+| Glasses | Sticky-note eyes, Cucumber slices, Virtual reality |
+| Photo backgrounds | Video-call beach, Cubicle with kitten, Unfinished green screen, Server room |
 
 ---
 

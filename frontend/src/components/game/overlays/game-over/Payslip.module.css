@@ -3,7 +3,7 @@
 	--hoja: #fffefa;
 	--hoja-tinta: #1f2326;
 	--hoja-nivel: #f8e9a6;
-	--hoja-traje: #cfe9e5;
+	--hoja-marco: #cfe9e5;
 	--hoja-barra: #1f5a5e;
 	--hoja-sello: #b0221b;
 	position: relative;
@@ -17,7 +17,7 @@
 :root[data-tema="oscuro"] .payslip {
 	--hoja: #ece5d6;
 	--hoja-nivel: #e6d17c;
-	--hoja-traje: #b5d8d3;
+	--hoja-marco: #b5d8d3;
 }
 
 /* Cortado con sierra arriba y abajo */
@@ -93,13 +93,13 @@
 	font-size: 0.875rem;
 }
 
-.outfit {
+.frame {
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
-	margin-top: 0.2rem;
-	padding: 0 0.5rem;
-	background: var(--hoja-traje);
+	margin-top: 0.4rem;
+	padding: 0 0.6rem;
+	background: var(--hoja-marco);
 	line-height: 1.2;
 }
 
@@ -107,10 +107,10 @@
 	visibility: hidden;
 }
 
-.outfit svg {
-	flex: none;
-	width: 46px;
-	height: 34px;
+.frame > svg {
+	width: 60px;
+	height: 60px;
+	margin: 28px 16px 14px;
 }
 
 .levelUp {
@@ -126,8 +126,8 @@
 	animation: stamp 0.2s ease-in;
 }
 
-.overOutfit {
-	bottom: 3rem;
+.overFrame {
+	bottom: 7.6rem;
 }
 
 /* --- Celofán --- */

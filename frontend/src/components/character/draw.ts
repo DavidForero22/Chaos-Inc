@@ -8,7 +8,7 @@ import { dark, INK, light, mix } from "./paint";
 import { isRobot, type CharacterLook, type Mood } from "./pieces";
 import { drawRobot, TUBE } from "./robot";
 import { bunnyEars, christmasSweater, HOOD_TOP, leprechaunHat, specterMask, seasonalCuffs, TANG, tangJacket, type Tools } from "./seasonal";
-import { levelOutfit, type Body } from "./wardrobe";
+import { coinOutfit, type Body } from "./wardrobe";
 import { balaclava, chadFace, chadJaw, cigar, confidentFace, dazedFace, jowls, MASK, sadFace, TINY, traumaFace, type Face, type Pen } from "./special";
 
 export { INK };
@@ -87,8 +87,8 @@ function compose(drawn: Drawn) {
 	const ARM = "M112 272Q94 290 87 318L89 344L108 343L109 312Z", HAND = "M90 343Q82 351 84 361Q86 371 95 371Q107 371 108 360L107 343Z", T = woman ? "M111 279Q116 264 132 261Q150 258 168 261Q184 264 189 279Q196 295 196 308Q195 319 190 327Q190 341 193 354Q150 359 107 354Q110 341 110 327Q105 319 104 308Q104 295 111 279Z" : "M107 279Q113 264 132 261Q150 258 168 261Q187 264 193 279Q197 318 194 354Q150 359 106 354Q103 318 107 279Z";
 	const bust = woman ? both("M107 316Q122 327 143 317Q128 337 110 329Z", (d) => F(d, "#1a1030", 0.2), CX) + both("M108 318Q117 325 129 322", (d) => L(d, 2.3), CX) : "";
 	const TEE = "#e4e0d2", WHITE = "#f6f4ec", GLOVE = "#ffd935", gloved = l.outfit === "limpieza";
-	/** Traje de los que se ganan subiendo de nivel: trae sus mangas, sus piernas y sus puños */
-	const suit = levelOutfit(l.outfit), pants = suit?.legs === "suit" ? dark(c, 0.42) : suit?.legs;
+	/** Traje de los que se comprarán con monedas: trae sus mangas, sus piernas y sus puños */
+	const suit = coinOutfit(l.outfit), pants = suit?.legs === "suit" ? dark(c, 0.42) : suit?.legs;
 	// El peto y el mono llegan hasta los pies: las piernas van del mismo color
 	const legs = P("M111 348L114 388L145 388L150 366L155 388L186 388L189 348Z", l.outfit === "peto" || gloved ? base : pants ?? "#39435c") + both("M114 386L145 386L145 401L97 401Q98 389 114 386Z", (d) => P(d, "#2a2320", 4, 1), CX);
 	const hands = both(HAND, (d) => P(d, gloved ? GLOVE : l.skin, 4), CX) + both("M92 361L92 367", (d) => L(d, 2.4), CX) + both("M99 361L99 368", (d) => L(d, 2.4), CX);
@@ -218,6 +218,8 @@ function compose(drawn: Drawn) {
 
 	/* ---- gafas y gorros ---- */
 	const gx = Math.max(ex, 14), rim = (s: number) => [s * gx, ey], temple = `M${-gx - 13} ${ey - 3}L${-H.ear[0]} ${H.ear[1] - 8}M${gx + 13} ${ey - 3}L${H.ear[0]} ${H.ear[1] - 8}`;
+	/** Un pósit pegado en un ojo, con otro pintado */
+	const note = (s: number, turn: number, paper: string) => `<g transform="translate(${s * gx} ${ey}) rotate(${turn})"><path d="M-14.5-14.5H14.5V14.5H-14.5Z" fill="${paper}" stroke-width="2.8"/><path d="M-10.5 1Q0-11 10.5 1Q0 12-10.5 1Z" fill="#fff" stroke-width="2.2"/><circle cx="${-s}" cy="1" r="4.2" fill="${INK}" stroke="none"/>${L("M-9-7L-6.5-4.5M0-10.5V-7.5M9-7L7-4.5", 1.8)}</g>`;
 	const glasses = l.glasses === "nada" ? "" : { pasta: () => L(temple, 3.4) + [-1, 1].map((s) => { const [x, y] = rim(s); return `<path d="M${x - 13} ${y - 11}Q${x} ${y - 13} ${x + 13} ${y - 11}L${x + 12} ${y + 10}Q${x} ${y + 13} ${x - 12} ${y + 10}Z" fill="none" stroke-width="5"/>`; }).join(""), monoculo: () => { const x = gx, r = 13.6; return L(`M${x + 11} ${ey + 9}Q${x + 22} ${H.mouth - 4} ${jaw * 0.86} ${H.mouth + 9}Q${jaw * 0.7} ${low + 4} ${jaw * 0.42} ${low + 5}`, 3.6) + L(`M${x + 11} ${ey + 9}Q${x + 22} ${H.mouth - 4} ${jaw * 0.86} ${H.mouth + 9}Q${jaw * 0.7} ${low + 4} ${jaw * 0.42} ${low + 5}`, 1.5, "#e0a52a") + `<circle cx="${x}" cy="${ey}" r="${r}" fill="none" stroke-width="6.4"/><circle cx="${x}" cy="${ey}" r="${r}" fill="none" stroke="#e0a52a" stroke-width="3"/>` + L(`M${x + 3} ${ey - 9}Q${x + 8} ${ey - 7} ${x + 9} ${ey - 2}`, 2, "#fff"); },
 		bigshot: () => { const X = Math.max(gx, 17); return L(temple, 4) + L(`M-4 ${ey - 3}Q0 ${ey - 6} 4 ${ey - 3}`, 5) + ([[-1, "#ff5fa2", "#ffb3d3"], [1, "#ff9a1f", "#ffd99a"]] as const).map(([s, f, shine]) => { const x = s * X, d = `M${x - 14} ${ey - 13}Q${x} ${ey - 17} ${x + 14} ${ey - 13}Q${x + 17} ${ey} ${x + 13} ${ey + 13}Q${x} ${ey + 17} ${x - 13} ${ey + 13}Q${x - 17} ${ey} ${x - 14} ${ey - 13}Z`; return P(d, f, 5, 1) + inside(d, F(`M${x - 11} ${ey + 4}L${x + 2} ${ey - 15}L${x + 9} ${ey - 15}L${x - 8} ${ey + 11}Z`, shine)) + `<path d="${d}" fill="none" stroke-width="5"/>`; }).join(""); },
 		empollon: () => L(`M${-NERD_X - 18} ${ey - 4}L${-H.ear[0] - 3} ${H.ear[1] - 8}M${NERD_X + 18} ${ey - 4}L${H.ear[0] + 3} ${H.ear[1] - 8}`, 4) + [-1, 1].map((s) => `<circle cx="${s * NERD_X}" cy="${ey}" r="19.5" fill="#cdeaf5" fill-opacity="0.22" stroke-width="6"/>` + L(`M${s * NERD_X - 13} ${ey - 5}Q${s * NERD_X - 10} ${ey - 13} ${s * NERD_X - 3} ${ey - 14}`, 2.6, "#fff")).join("") + P(`M-5.5 ${ey - 7}L5.5 ${ey - 8}L6 ${ey + 4}L-5 ${ey + 5}Z`, "#fffdf4", 3, 0.4) + L(`M-1.5 ${ey - 7}L-1 ${ey + 4}`, 1.6),
@@ -225,6 +227,9 @@ function compose(drawn: Drawn) {
 		puro: () => cigar(pen),
 		parche: () => { const x = -gx, d = `M${x - 13} ${ey - 10}Q${x} ${ey - 14} ${x + 13} ${ey - 10}Q${x + 15} ${ey + 6} ${x} ${ey + 15}Q${x - 15} ${ey + 6} ${x - 13} ${ey - 10}Z`; return L(`M${x - 11} ${ey - 9}L${-H.ear[0] - 1} ${ey - 12}M${x + 11} ${ey - 10}Q${ex * 0.6} ${ey - 20} ${H.w + 3} ${H.top + 15}`, 4.6) + P(d, "#2b2622", 4, 1.2) + L(`M${x - 8} ${ey - 5}Q${x} ${ey - 8} ${x + 7} ${ey - 6}`, 2.4, "#746a62"); },
 		lectura: () => { const y = ey + 9, cord = both(`M${-gx - 13} ${y - 1}Q${-H.ear[0] - 9} ${H.ear[1] + 4} ${-side - 3} ${my - 2}Q${-jaw - 6} ${low - 6} ${-jaw * 0.55} ${low + 9}`, (d) => L(d, 5) + `<path d="${d}" fill="none" stroke="#e8447a" stroke-width="2.6" stroke-dasharray="0.1 5"/>`); return cord + [-1, 1].map((s) => { const x = s * gx, d = `M${x - 13} ${y - 5}L${x + 13} ${y - 5}Q${x + 13} ${y + 9} ${x} ${y + 9}Q${x - 13} ${y + 9} ${x - 13} ${y - 5}Z`; return `<path d="${d}" fill="#cdeaf5" fill-opacity="0.45" stroke-width="5.6"/><path d="${d}" fill="none" stroke="#c8281f" stroke-width="2.4"/>`; }).join("") + (gx > 14 ? L(`M${-gx + 13} ${y - 3}Q0 ${y - 7} ${gx - 13} ${y - 3}`, 3.4) : ""); },
+		ojos: () => note(-1, -7, "#fff27a") + note(1, 6, "#ff9cc8"),
+		pepino: () => [-1, 1].map((s) => `<circle cx="${s * gx}" cy="${ey}" r="14.6" fill="#3f8a3f" stroke-width="3.4"/><circle cx="${s * gx}" cy="${ey}" r="11.4" fill="#cdeaa0" stroke="none"/>` + [0, 1, 2, 3, 4, 5, 6].map((i) => `<ellipse cx="${s * gx}" cy="${ey - 6.4}" rx="1.4" ry="2.9" fill="#8cb860" stroke="none" transform="rotate(${i * 51.4 + s * 10} ${s * gx} ${ey})"/>`).join("") + L(`M${s * gx - 8.4} ${ey - 5.8}Q${s * gx - 5} ${ey - 10.3} ${s * gx} ${ey - 10.3}`, 2, "#f1fbdc")).join(""),
+		vr: () => { const x = gx + 20, y = ey - 1, glass = `M${5 - x} ${y - 15}H${x - 5}V${y + 6}H${5 - x}Z`; return L(`M${-x} ${y}L${-H.ear[0]} ${H.ear[1] - 8}M${x} ${y}L${H.ear[0]} ${H.ear[1] - 8}`, 7) + P(`M${-x} ${y - 14}Q${-x} ${y - 20} ${6 - x} ${y - 20}H${x - 6}Q${x} ${y - 20} ${x} ${y - 14}V${y + 9}Q${x} ${y + 17} ${x - 7} ${y + 17}H12Q5 ${y + 17} 3 ${y + 10}Q0 ${y + 7} -3 ${y + 10}Q-5 ${y + 17} -12 ${y + 17}H${7 - x}Q${-x} ${y + 17} ${-x} ${y + 9}Z`, "#33343d", 3.8, 1) + `<path d="${glass}" fill="#2f8fc4" stroke-width="2.4"/>` + F(`M${9 - x} ${y - 13}H-2L${-x / 2} ${y + 4}H${7 - x}V${y - 11}Z`, "#9fe0f7", 0.8) + `<circle cx="${x - 13}" cy="${y - 5}" r="3" fill="#5ad469" stroke="none"/>`; },
 		// Va debajo de la nariz: se dibuja con la cara
 		pasamontanas: () => "",
 		// Tapa también las cejas: se dibuja al final

@@ -16,7 +16,7 @@ import { useAchievementNotificationStore } from "../../../../store/ui/useAchieve
 import { useRoomStore } from "../../../../store/room/useRoomStore.ts";
 import { playSound } from "../../../../utils/sounds.ts";
 import type { GameData, MyData, Opponent } from "../../../../types/live-game.ts";
-import { Character } from "../../../character/Character.tsx";
+import { Photo } from "../../../character/Photo.tsx";
 import ReportPlayerDialog from "../../../report/ReportPlayerDialog";
 import { MatchIntro } from "./MatchIntro.tsx";
 import { XpSummaryCard } from "./XPSummaryCard.tsx";
@@ -201,7 +201,7 @@ export function GameOverModal({ me, game, onLeave }: GameOverModalProps) {
 									const account = "user_id" in p && !p.is_guest ? p.user_id : null;
 									return (
 										<li key={p.id} className={isMe ? styles.me : undefined}>
-											<Character look={p.look} mood={p.is_dead ? "despedido" : undefined} className={styles.face} />
+											<Photo look={p.look} mood={p.is_dead ? "despedido" : undefined} className={styles.face} />
 											<strong className={styles.player} title={p.name}>
 												{isMe ? t("game:gameOverModal.tu") : p.name}
 											</strong>

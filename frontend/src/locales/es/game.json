@@ -241,7 +241,7 @@
 		"nivelMaximo": "Nivel máximo",
 		"ascenso": "¡Ascenso!",
 		"subesDeNivel": "¡Subes de nivel!",
-		"nuevoTraje": "Nuevo:",
+		"nuevoMarco": "Nuevo marco:",
 		"faltanParaElNivel": "Faltan {{xp_needed}} para el {{level}}",
 		"progresoAlNivel": "Progreso al nivel {{level}}"
 	},

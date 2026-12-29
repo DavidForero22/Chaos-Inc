@@ -32,7 +32,7 @@ class CharacterLookTest extends TestCase
 
     private function look(array $changes = []): array
     {
-        return [...array_map(fn($options) => $options[1], CharacterLook::PIECES), ...$changes];
+        return [...array_map(fn($options) => $options[1], CharacterLook::PIECES), 'frame' => 'base', 'backdrop' => 'liso', ...$changes];
     }
 
     /** Simula en qué sala está el jugador, sin tocar el Redis de verdad */

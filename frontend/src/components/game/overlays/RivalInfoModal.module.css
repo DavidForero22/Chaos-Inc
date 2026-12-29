@@ -56,6 +56,13 @@
 	height: 100%;
 }
 
+/* Con marco propio: solo la cara, y sitio para lo que sobresale */
+.framed {
+	width: 136px;
+	height: 136px;
+	margin: 46px auto 28px;
+}
+
 .title {
 	min-width: 0;
 	font-weight: 700;
@@ -186,6 +193,12 @@
 		height: 190%;
 	}
 
+	.framed {
+		width: 76px;
+		height: 76px;
+		margin: 28px auto 14px;
+	}
+
 	.title h2 {
 		font-size: 1.6rem;
 	}
@@ -247,6 +260,12 @@
 
 	.photo {
 		height: 84px;
+	}
+
+	.framed {
+		width: 62px;
+		height: 62px;
+		margin: 24px auto 12px;
 	}
 
 	.title h2 {
