@@ -43,7 +43,9 @@
       document.querySelector('meta[name="theme-color"]').content = oscuro ? "#2b231e" : "#8f6c42";
     };
     try {
-      ponerTema((JSON.parse(localStorage.getItem("ajustes")) || {}).tema);
+      var ajustes = JSON.parse(localStorage.getItem("ajustes")) || {};
+      ponerTema(ajustes.tema);
+      if (ajustes.language === "en") document.documentElement.lang = "en";
     } catch (e) { ponerTema("auto"); /* sin almacenamiento o con los ajustes dañados */ }
   </script>
 

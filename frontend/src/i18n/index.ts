@@ -10,6 +10,7 @@ import { initReactI18next } from "react-i18next";
 /** Idiomas disponibles, con su nombre y el formato de sus fechas y números */
 export const LANGUAGES = {
 	es: { name: "Español", locale: "es-ES" },
+	en: { name: "English", locale: "en-GB" },
 } as const;
 
 export type Language = keyof typeof LANGUAGES;
@@ -24,6 +25,11 @@ const TEXTS = {
 		base: () => import("../locales/es/base.ts"),
 		play: () => import("../locales/es/play.ts"),
 		pages: () => import("../locales/es/pages.ts"),
+	},
+	en: {
+		base: () => import("../locales/en/base.ts"),
+		play: () => import("../locales/en/play.ts"),
+		pages: () => import("../locales/en/pages.ts"),
 	},
 } satisfies Record<Language, unknown>;
 

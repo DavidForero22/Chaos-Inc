@@ -89,21 +89,21 @@
 	cursor: not-allowed;
 }
 
-/* --- Tema, e idioma todavía sin función --- */
-.soon,
+/* --- Tema e idioma --- */
 .theme {
 	min-width: 0;
 	padding: 0 1.4rem 1.3rem;
 }
 
-.soon legend,
 .theme legend {
 	padding-bottom: 0.5rem;
 	font-weight: 700;
 }
 
 .theme .segments {
-	grid-template-columns: repeat(3, 1fr);
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	grid-template-columns: none;
 }
 
 .theme .segments label {
@@ -113,13 +113,6 @@
 .theme .segments label:has(:focus-visible) {
 	outline: 3px solid var(--ar-teal);
 	outline-offset: 2px;
-}
-
-.soon small {
-	margin-left: 0.4rem;
-	font-size: 0.875rem;
-	font-weight: 400;
-	color: var(--ar-tinta-2);
 }
 
 .segments {

@@ -7,7 +7,7 @@
 import { bareArm, burst, CAST, face, glove, holding, leg, person, PROPS, STAR } from "./drawings";
 import { BOX, flash, logoLetter } from "./logo";
 import type { Landing } from "./logo";
-import { CAP, clamp, easeOut, key, layer, rnd, shake, smoke, TAU, title } from "./stage";
+import { CAP, clamp, easeOut, inEnglish, key, layer, rnd, shake, smoke, TAU, title } from "./stage";
 import type { Letter, Puff } from "./stage";
 
 /** Segundos de la escena. El tramo LOOP se repite hasta que la web está lista */
@@ -74,16 +74,16 @@ export function createFight(world: HTMLElement, W: number, H: number, sharpness:
 		return layer(cam, PROPS[name], s, s);
 	});
 	const bursts = ([
-		["¡ZAS!", "#c8281f", -1.75, 0.95, 255, 0.66],
-		["¡PUM!", "#1f5a5e", 1.85, -1.15, -60, 0.98],
-		["¡CRAC!", "#c0562c", 0.35, 1.05, 300, 1.3],
-		["¡BONK!", "#6a4c86", -1.8, -1.15, 90, 1.62],
-		["¡ÑACA!", "#5c7a3f", 1.75, 0.95, 270, 1.9],
-	] as const).map(([text, color, x, y, yTall, from]) => ({
+		["¡ZAS!", "WHACK!", "#c8281f", -1.75, 0.95, 255, 0.66],
+		["¡PUM!", "BANG!", "#1f5a5e", 1.85, -1.15, -60, 0.98],
+		["¡CRAC!", "CRACK!", "#c0562c", 0.35, 1.05, 300, 1.3],
+		["¡BONK!", "BONK!", "#6a4c86", -1.8, -1.15, 90, 1.62],
+		["¡ÑACA!", "CHOMP!", "#5c7a3f", 1.75, 0.95, 270, 1.9],
+	] as const).map(([es, en, color, x, y, yTall, from]) => ({
 		x: x * R * (wide ? 1.25 : 0.72),
 		y: wide ? y * R : yTall,
 		from,
-		box: layer(cam, burst(text, color), wide ? 270 : 250, wide ? 180 : 167),
+		box: layer(cam, burst(inEnglish() ? en : es, color), wide ? 270 : 250, wide ? 180 : 167),
 	}));
 	const stars = Array.from({ length: 12 }, () => layer(cam, STAR, wide ? 70 : 60, wide ? 70 : 60));
 	const titleBox = document.createElement("div");

@@ -18,7 +18,7 @@ class RoomResource extends JsonResource
 
         return [
             'room_id'     => $room['room_id'],
-            'name'        => $room['name'] ?? 'Sala sin nombre',
+            'name'        => $room['name'] ?? __('common.sala_sin_nombre'),
             'max_players' => (int) ($room['max_players'] ?? 6),
             'turn_timeout' => (int) ($room['turn_timeout'] ?? 80),
             'owner_id'    => (string) ($room['owner_id'] ?? ''),

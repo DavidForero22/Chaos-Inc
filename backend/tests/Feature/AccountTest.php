@@ -151,7 +151,7 @@ class AccountTest extends TestCase
 
     public function test_lo_que_no_existe_se_explica_en_espanol(): void
     {
-        $this->actingAs($this->user('marta'))->postJson('/api/v1/friends/9999/accept')
+        $this->withHeader('Accept-Language', 'es')->actingAs($this->user('marta'))->postJson('/api/v1/friends/9999/accept')
             ->assertNotFound()->assertJsonPath('message', 'No lo hemos encontrado. Puede que ya no exista.');
     }
 }
