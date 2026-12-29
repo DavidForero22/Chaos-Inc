@@ -3,6 +3,7 @@
 // gorros; cambian el rostro, el cuerpo y los brazos. draw.ts pasa sus trazos y las medidas, y decide con isRobot().
 
 import { dark, INK, light } from "./paint";
+import type { Gesture } from "./gestures";
 import type { Mood } from "./pieces";
 import type { Tools } from "./seasonal";
 
@@ -18,6 +19,8 @@ interface Frame extends Tools {
 	/** Punto relativo a la boca */
 	m: (x: number, y: number) => string;
 	mood: Mood;
+	/** Lo que hace en la mesa: cambia la boca; las cejas van con `mood` */
+	gesture?: Gesture;
 	/** El tono del acero */
 	steel: string;
 	/** El color de la americana y el de la corbata */
@@ -49,13 +52,16 @@ export const TUBE = "#9aa7af";
 /** El de las piernas, y el latón de tuercas y codos */
 const LEG = "#8d99a1", BRASS = "#d9b45a", TEETH = "#f3efe2";
 
+/** Medio ancho y medio alto de la boca abierta en cada gesto */
+const GAPE: Partial<Record<Gesture, [number, number]>> = { grito: [20, 14], susto: [9, 12], alivio: [18, 8], dormido: [7, 6], atontado: [15, 8] };
+
 const edge = (d: string, w: number) => `<path d="${d}" fill="none" stroke-width="${w}"/>`;
 const dot = (x: number, y: number, r: number, fill = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="none"/>`;
 const disc = (x: number, y: number, r: number, fill: string, w: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${w}"/>`;
 const rivet = (x: number, y: number) => disc(+x.toFixed(1), +y.toFixed(1), 2.3, "#dfe6e8", 1.7);
 const place = (transform: string, content: string) => `<g transform="${transform}">${content}</g>`;
 
-export function drawRobot({ P, L, F, inside, both, head, ex, ey, nose: n, mouth: my, chin, jaw, m, mood, steel, coat, tie, T, bust, CX }: Frame): Robot {
+export function drawRobot({ P, L, F, inside, both, head, ex, ey, nose: n, mouth: my, chin, jaw, m, mood, gesture, steel, coat, tie, T, bust, CX }: Frame): Robot {
 	const W = head.w, mad = mood === "enfadado", worry = mood === "agobiado", dead = mood === "despedido", hurt = mood === "herido";
 
 	/** Plancha: brillos a la izquierda, sombra a la derecha y el contorno encima */
@@ -102,7 +108,13 @@ export function drawRobot({ P, L, F, inside, both, head, ex, ey, nose: n, mouth:
 		return P(d, TEETH, 3.6, 0.8) + inside(d, L([-12, -4, 4, 12].map((x) => `M${m(x, -16)}V${my + 20}`).join(""), 2.4)
 			+ (hurt ? F(`M${m(4, -16)}L${m(12, -16)}L${m(12, 20)}L${m(4, 20)}Z`, "#2b2a2c") : L(`M${m(-24, mid)}Q${m(0, mid + (mad ? -3 : 3))} ${m(24, mid)}`, 2.2))) + edge(d, 3.6);
 	};
-	const mouth = dead ? L(`M${m(-15, 6)}Q${m(0, -4)} ${m(15, 6)}`, 4.4) + P(`M${m(3, 2)}L${m(13, 5)}L${m(12, 15)}L${m(3, 13)}Z`, TEETH, 2.8)
+	/** La mandíbula se descuelga: por dentro se ve el hueco, con la fila de dientes de arriba */
+	const gape = ([half, tall]: [number, number]) => {
+		const d = `M${m(-half, -tall)}L${m(half, -tall)}L${m(half - 2, tall)}L${m(2 - half, tall)}Z`;
+		return P(d, "#2b2a2c", 3.6, 0.8) + inside(d, P(`M${m(-half - 4, -tall - 6)}L${m(half + 4, -tall - 6)}L${m(half + 4, -tall * 0.35)}L${m(-half - 4, -tall * 0.35)}Z`, TEETH, 2.4, 0) + L([-12, -4, 4, 12].map((x) => `M${m(x, -tall)}L${m(x, -tall * 0.35)}`).join(""), 2.2)) + edge(d, 3.6);
+	};
+	const opening = gesture && GAPE[gesture];
+	const mouth = opening ? gape(opening) : dead ? L(`M${m(-15, 6)}Q${m(0, -4)} ${m(15, 6)}`, 4.4) + P(`M${m(3, 2)}L${m(13, 5)}L${m(12, 15)}L${m(3, 13)}Z`, TEETH, 2.8)
 		: mad ? teeth(-8, 9, 19, -1, -5)
 			: worry ? teeth(-6, 9, 21, 3, 2)
 				: hurt ? place(`rotate(-7 0 ${my})`, teeth(-5, 7, 18, -5, -4))
@@ -116,7 +128,7 @@ export function drawRobot({ P, L, F, inside, both, head, ex, ey, nose: n, mouth:
 
 	const oil = P("M0-11Q9 2 7 7Q0 15-7 7Q-9 2 0-11Z", "#3b3330", 3, 0.6) + L("M-3 5Q-3 1-1-2", 2, "#a99c8c");
 	const steam = P("M-16 10Q-24 2-15-6Q-13-18-1-15Q8-22 15-12Q26-12 25 0Q26 11 13 11Q3 17-4 11Q-11 14-16 10Z", "#fbf4e2", 4, 0.8);
-	const extras = worry ? place(`translate(${W + 15} 10)`, oil) + place(`translate(${-W - 15} 22) scale(.8)`, oil)
+	const extras = gesture ? "" : worry ? place(`translate(${W + 15} 10)`, oil) + place(`translate(${-W - 15} 22) scale(.8)`, oil)
 		: mad ? [-1, 1].map((s) => place(`translate(${s * (earX + 19)} ${earY - 17}) scale(${s * 0.62} .62)`, steam)).join("") : "";
 
 	return { legs, neck, arms, torso, ears, face, mouth, nose: nut, brows, extras };

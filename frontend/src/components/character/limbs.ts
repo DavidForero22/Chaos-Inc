@@ -3,7 +3,6 @@
 // antebrazo: nacen en el hombro y conservan su tamaño, su manga y su mano.
 
 import type { Arms, Side } from "./draw";
-import { GEAR, type Gear } from "./gear";
 
 export interface Point {
 	x: number;
@@ -50,6 +49,47 @@ export function reach(side: Side, target: Point, elbow: "out" | "up" = "out"): L
 	};
 }
 
+/* ───────────── Posturas ───────────── */
+
+/** Dónde está la mano desde el hombro: `x` hacia fuera e `y` hacia abajo. `w` es el ángulo de lo que lleva */
+export interface Posture {
+	x: number;
+	y: number;
+	w?: number;
+}
+/** Hombro, codo y muñeca, en grados. Cero es hacia arriba y crece como las agujas del reloj; codo y muñeca, sobre lo anterior */
+export type Joints = [shoulder: number, elbow: number, wrist: number];
+
+/** El camino corto de un ángulo a otro */
+export const turnTo = (from: number, to: number) => from + ((((to - from + 180) % 360) + 360) % 360) - 180;
+
+/** El brazo colgando, justo como en el dibujo de reposo */
+export function hanging(side: Side): Joints {
+	const upper = angle(shoulderOf(side), elbowOf(side)) * DEG + 90;
+	return [upper, turnTo(0, restForearm(side) * DEG + 90 - upper), 0];
+}
+
+/** El codo se calcula solo */
+export function bend(side: Side, { x, y, w }: Posture): Joints {
+	const l = side === "right" ? 1 : -1, X = x * l;
+	const reached = Math.hypot(X, y) || 1, d = Math.min(UPPER + FOREARM - 0.5, Math.max(12, reached));
+	const upper = Math.atan2(X, -y) + l * Math.acos((UPPER ** 2 + d ** 2 - FOREARM ** 2) / (2 * UPPER * d));
+	const fore = Math.atan2((X * d) / reached - UPPER * Math.sin(upper), -((y * d) / reached + UPPER * Math.cos(upper)));
+	return [upper * DEG, turnTo(0, (fore - upper) * DEG), w === undefined ? 0 : turnTo(0, w * l - fore * DEG)];
+}
+
+/** Dónde queda cada pieza con esos giros */
+export function limbAt(side: Side, [shoulder, elbow]: Joints): Limb {
+	const from = shoulderOf(side), upper = (shoulder - 90) / DEG, fore = (shoulder + elbow - 90) / DEG;
+	const joint = { x: from.x + Math.cos(upper) * UPPER, y: from.y + Math.sin(upper) * UPPER };
+	return {
+		elbow: joint,
+		hand: { x: joint.x + Math.cos(fore) * FOREARM, y: joint.y + Math.sin(fore) * FOREARM },
+		upperTurn: (upper - angle(from, elbowOf(side))) * DEG,
+		foreTurn: (fore - restForearm(side)) * DEG,
+	};
+}
+
 /** Hacia dónde apunta el antebrazo en reposo */
 export const restForearm = (side: Side) => angle(elbowOf(side), restHand(side));
 
@@ -82,16 +122,3 @@ export function limbTransforms(side: Side, { elbow, upperTurn, foreTurn }: Limb)
 		fore: `translate(${(elbow.x - rest.x).toFixed(2)} ${(elbow.y - rest.y).toFixed(2)}) rotate(${foreTurn.toFixed(2)} ${rest.x} ${rest.y})`,
 	};
 }
-
-/** Un brazo ya colocado, para un dibujo quieto. Lo que agarra queda debajo de la mano */
-export function stillLimb(arms: Arms, side: Side, hand: Point, { elbow = "out", grip = "" }: { elbow?: "out" | "up"; grip?: string } = {}): string {
-	const { joint, upper, fore } = limbTransforms(side, reach(side, hand, elbow));
-	return limbMarkup(arms, side)
-		.replace("data-joint", `transform="${joint}"`)
-		.replace("data-upper", `transform="${upper}"`)
-		.replace("<g data-grip></g>", grip)
-		.replace("data-fore", `transform="${fore}"`);
-}
-
-export const held = (gear: Gear, { x, y }: Point, turn = 0, scale = 1, flip = 1) =>
-	`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${flip * scale} ${scale}) rotate(${turn.toFixed(2)})">${GEAR[gear]}</g>`;

@@ -1,89 +1,60 @@
 // src/components/game/animations/FinalBlow.tsx
-// Las tres viñetas del golpe que cierra la partida. La primera llena la pantalla y las otras dos entran
-// encima, ya encajadas. Se pueden saltar, y con «menos movimiento» no salen: se va directo al resultado.
+// El golpe que cierra la partida (finalBlow.ts). Se puede saltar, y con «menos movimiento» no sale: se va
+// directo al resultado. Va fuera de la mesa, porque a la mesa la mueve la cámara.
 // Accesibilidad comprobada: SI
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { BasePlayer, FinalBlow as Blow } from "../../../types/live-game.ts";
-import { playSound } from "../../../utils/sounds.ts";
-import { BLOW_COLORS, flying, rays, thrower, victim, type Weapon } from "../../character/blow.ts";
+import { stopSounds } from "../../../utils/sounds.ts";
+import { clearStage, playFinalBlow } from "./director.ts";
 import styles from "./FinalBlow.module.css";
 import { t } from "../../../i18n/index.ts";
 
 interface FinalBlowProps {
 	blow: Blow;
-	players: Pick<BasePlayer, "id" | "name" | "look">[];
+	players: Pick<BasePlayer, "id" | "name">[];
 	onDone: () => void;
 }
 
-/** Cuándo entra cada viñeta (también en FinalBlow.module.css) y cuándo se acaba */
-const SECOND_MS = 850;
-const THIRD_MS = 1550;
-const END_MS = 3300;
-/** Una viñeta suena al encajar, no al empezar a entrar */
-const SLIDE_MS = 190;
-
-const weaponOf = ({ card_id, potato }: Pick<Blow, "card_id" | "potato">): Weapon => (card_id === 7 ? "folder" : potato ? "potato" : "stapler");
-
 export function FinalBlow({ blow, players, onDone }: FinalBlowProps) {
+	const page = useRef<HTMLDivElement>(null);
 	const skip = useRef<HTMLButtonElement>(null);
 	const done = useRef(onDone);
 	done.current = onDone;
-	const weapon = weaponOf(blow);
-	const from = players.find((player) => String(player.id) === String(blow.source));
-	const to = players.find((player) => String(player.id) === String(blow.target));
-
-	const art = useMemo(() => {
-		const colors = BLOW_COLORS[weapon];
-		return [
-			{ back: rays(colors[0], 50, 60), front: thrower(weapon, from?.look) },
-			{ back: rays(colors[1], 100, 50), front: flying(weapon) },
-			{ back: rays(colors[2], 30, 45), front: victim(weapon, to?.look) },
-		].map(({ back, front }) => ({ back: { __html: back }, front: { __html: front } }));
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- los personajes no cambian durante las viñetas
-	}, [weapon]);
+	const { card_id, potato, source, target } = blow;
+	const nameOf = (id: string | number) => players.find((player) => String(player.id) === String(id))?.name ?? "";
 
 	useEffect(() => {
+		let isGone = false;
 		skip.current?.focus({ preventScroll: true });
-		const at = (ms: number, act: () => void) => window.setTimeout(act, ms);
-		void playSound("panel", 0);
-		const timers = [
-			at(160, () => void playSound(weapon === "potato" ? "launch" : "throw")),
-			at(SECOND_MS + SLIDE_MS, () => {
-				void playSound("panel", 1);
-				void playSound("miss");
-			}),
-			at(THIRD_MS + SLIDE_MS, () => {
-				void playSound("panel", 2);
-				void playSound("hit");
-			}),
-			at(END_MS, () => done.current()),
-		];
+		// Acabe, falle o se corte, siempre se pasa al resultado
+		void playFinalBlow({ card_id, potato, source, target }, page.current!).finally(() => !isGone && done.current());
 		const onKey = (event: KeyboardEvent) => event.key === "Escape" && done.current();
 		window.addEventListener("keydown", onKey);
 		return () => {
-			timers.forEach((timer) => window.clearTimeout(timer));
+			isGone = true;
 			window.removeEventListener("keydown", onKey);
+			clearStage();
 		};
-	}, [weapon]);
+	}, [card_id, potato, source, target]);
 
-	return (
+	const leave = () => {
+		stopSounds();
+		onDone();
+	};
+
+	return createPortal(
 		<div className={styles.page}>
 			<p className="sr-only" role="status">
-				{t("game:finalBlow.summary", { source: from?.name ?? "", target: to?.name ?? "" })}
+				{t("game:finalBlow.summary", { source: nameOf(source), target: nameOf(target) })}
 			</p>
-			{art.map(({ back, front }, i) => (
-				<div key={i} className={styles.panel} data-panel={i + 1} aria-hidden="true">
-					<div className={styles.paper}>
-						<div className={styles.back} dangerouslySetInnerHTML={back} />
-						<div className={styles.front} dangerouslySetInnerHTML={front} />
-					</div>
-				</div>
-			))}
+			<div ref={page} className={styles.scene} aria-hidden="true" />
 			{/* Se pulsa en cualquier sitio: el botón ocupa toda la pantalla */}
-			<button ref={skip} type="button" className={styles.skip} onClick={onDone}>
+			<button ref={skip} type="button" className={styles.skip} onClick={leave}>
 				{t("game:finalBlow.skip")}
 			</button>
-		</div>
+		</div>,
+		document.body,
 	);
 }

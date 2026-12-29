@@ -1,226 +1,208 @@
 // src/components/game/animations/scenes.ts
-// Las animaciones de la mesa, cada una como un dibujo que depende solo del tiempo (en milisegundos).
+// Las animaciones de la mesa, cada una apuntada en su línea de tiempo (timeline.ts). Los instantes van en
+// milisegundos, las distancias en unidades de la mesa y las posturas de los brazos, desde el hombro (limbs.ts).
 
-import { clamp, key, layer, type Layer } from "../../../intro/stage";
+import { key } from "../../../intro/stage";
 import type { AttackTarget } from "../../../types/live-game";
-import { t as text } from "../../../i18n";
 import { playSound } from "../../../utils/sounds";
 import type { Side } from "../../character/draw";
-import { GEAR, gearSvg, type Gear } from "../../character/gear";
-import { FOREARM, forearm, restForearm, restHand, shoulderOf, type Point } from "../../character/limbs";
+import { DRINKS, FX, GEAR, gearIn, gearSvg, grabbingHand, type Gear } from "../../character/gear";
+import { reach, restHand, shoulderOf, type Point } from "../../character/limbs";
 import { INK } from "../../character/paint";
 import type { Actor } from "./actor";
+import { disc, duck, DUCK_MS, elementTarget, hurt, HURT_MS, nudge, ring, shake, shield, sparks, type SceneTools } from "./effects";
+import { arc, createTimeline, IN, LINEAR, OUT, SOFT, STILL, type Frame, type Target, type Timeline } from "./timeline";
 import styles from "./Stage.module.css";
+
+export type { SceneTools } from "./effects";
 
 export interface Scene {
 	length: number;
 	draw: (t: number) => void;
-	/** Lo que pasa una vez en su momento: sonidos y cambios en las fichas */
+	/** Lo que pasa una vez en su momento: sonidos, caras y cambios en las fichas */
 	cues?: [number, () => void][];
 	/** Deja como estaba lo que no es suyo, acabe o se corte */
 	dispose?: () => void;
 }
 
-export interface SceneTools {
-	/** La capa donde se dibuja lo que vuela, en píxeles de pantalla */
-	stage: HTMLElement;
-	actor: (id: string) => Actor | null;
-	/** Deja de retener a alguien: ya se puede ver lo que le ha pasado */
-	reveal: (id: string) => void;
-}
+export type Weapon = "stapler" | "potato" | "folder";
 
-/** Lo que se levanta el personaje para usar los brazos, en sus medidas */
-const LIFT = 42;
 const DEG = 180 / Math.PI;
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const mixPoint = (a: Point, b: Point, k: number): Point => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
-const angleOf = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x);
-/** La cara, que es donde se apunta */
-const HEAD: Point = { x: 150, y: 200 };
-const chestOf = (actor: Actor) => actor.toScreen(HEAD);
+/** Lo que se levanta el personaje para que se le vean los hombros */
+const RAISE = 36;
+/** La mano agarra por debajo del centro de lo que lleva */
+const PALM = -4;
 
-/** Un dibujo suelto sobre la mesa, del tamaño que tendría en la mano de `actor` */
-const prop = (stage: HTMLElement, gear: Gear, k: number, scale = 1): Layer => {
-	const size = 130 * k * scale;
-	return layer(stage, gearSvg(gear, 130), size, size, 0.5, 0.5, "position:absolute;left:0;top:0");
-};
+export const raise = (line: Timeline, actor: Actor, at: number) => line.play(actor.lift, at, 200, [{ y: 0 }, { y: -RAISE }], { hold: true });
+export const lower = (line: Timeline, actor: Actor, at: number, ms = 200) => line.play(actor.lift, at, ms, [{ y: -RAISE }, { y: 0 }], { ease: SOFT });
+const sideOf = (from: Actor, to: Point): 1 | -1 => (to.x < from.plate.x ? -1 : 1);
+const armOf = (flip: number): Side => (flip > 0 ? "right" : "left");
+/** Lo que lleva en la mano: el dibujo, y su centro desde la palma */
+export const inHand = (gear: Gear, width: number, flip: number, dx = 0, dy = 0) => ({ markup: gearIn(gear, width, dx * flip, dy + PALM, flip), center: { x: dx * flip, y: dy + PALM } });
 
-/* ───────────── Atacar y esquivar ───────────── */
+const finish = (line: Timeline, length: number, dispose?: () => void): Scene => ({ length, draw: line.draw, cues: line.cues, dispose });
 
-const THROW = { up: 140, wound: 470, release: 560, down: 1010, end: 1200 };
-/** Quien esquiva ya está abajo antes de que salga de la mano */
-const DUCK = { start: 190, down: THROW.release - 70 };
-const flightTime = (a: Point, b: Point) => clamp(Math.hypot(b.x - a.x, b.y - a.y) * 0.55, 230, 420);
+/* ───────────── Atacar con la grapadora ───────────── */
 
-/** El lanzamiento: atrás con el brazo y una sola inclinación hacia delante, justo al soltar */
-function thrower(actor: Actor, aim: Point, gear: Gear) {
-	const from = chestOf(actor);
-	const flip = aim.x >= from.x ? 1 : -1;
-	const side: Side = flip > 0 ? "right" : "left";
-	const shoulder = shoulderOf(side);
-	const rest = restHand(side);
-	const wound: Point = { x: shoulder.x + flip * 36, y: shoulder.y - 54 };
-	// Hacia abajo el brazo se perdería detrás del cartel: suelta por encima de la mesa
-	const slope = clamp(Math.atan2(aim.y - from.y, Math.abs(aim.x - from.x)), -1.25, -0.22);
-	const out: Point = { x: shoulder.x + flip * Math.cos(slope) * 73, y: shoulder.y + Math.sin(slope) * 73 };
+const READY = { x: 44, y: -6, w: 0 }, WOUND = { x: 50, y: -43, w: -32 }, LOOSE = { x: 60, y: -40, w: 52 }, FOLLOW = { x: 58, y: 22, w: 100 };
+/** Coge impulso, suelta y llega */
+const THROW = { wind: 180, go: 510, loose: 586, hit: 876 };
 
-	const pose = (t: number) =>
-		actor.pose({
-			x: flip * key(t, [THROW.up, 0], [THROW.wound, -9, "out"], [THROW.release, 11, "in"], [THROW.release + 170, 11], [THROW.down, 0]),
-			y: key(t, [0, 0], [THROW.up, -LIFT, "out"], [THROW.release + 170, -LIFT], [THROW.down, 0]),
-			turn: flip * key(t, [THROW.up, 0], [THROW.wound, -9, "out"], [THROW.release, 11, "in"], [THROW.release + 170, 11], [THROW.down, 0]),
-		});
-	const hand = (t: number): Point => ({
-		x: key(t, [0, rest.x], [THROW.up, rest.x + flip * 8], [THROW.wound, wound.x, "out"], [THROW.release, out.x, "in"], [THROW.release + 170, out.x], [THROW.down, rest.x]),
-		y: key(t, [0, rest.y], [THROW.up, rest.y - 30], [THROW.wound, wound.y, "out"], [THROW.release, out.y, "in"], [THROW.release + 170, out.y], [THROW.down, rest.y]),
+function throwStapler(line: Timeline, from: Actor, to: Actor, result: AttackTarget["result"]) {
+	const { u } = from, l = sideOf(from, to.plate), side = armOf(l), held = inHand("stapler", 88, l, 0, -10);
+	const arm = line.arm(from, side, 0, { grip: held.markup });
+	raise(line, from, 0);
+	line.face(from, 0, "enfadado");
+	arm.to(0, 180, [READY]);
+	// El cuerpo acompaña al brazo: una sola inclinación, justo al lanzar
+	line.play(from.body, THROW.wind, 260, [{}, { r: -l * 10, x: -l * 8 }], { ease: SOFT, hold: true });
+	arm.to(THROW.wind, 230, [WOUND]);
+	line.face(from, THROW.go, "grito");
+	line.play(from.body, THROW.go, 520, [{ r: -l * 10, x: -l * 8, e: OUT }, { r: l * 11, x: l * 12, t: 0.26 }, { r: l * 11, x: l * 12, t: 0.5, e: SOFT }, {}]);
+
+	arm.to(THROW.go, 260, [{ ...LOOSE, t: 0.36, e: OUT }, FOLLOW], LINEAR);
+	const p = line.measure(THROW.loose, () => from.gripToScreen(side, held.center)), q = to.face;
+	arm.release(THROW.loose);
+	arm.drop(THROW.hit);
+	lower(line, from, THROW.hit, 210);
+	line.cue(THROW.go - 40, () => void playSound("throw"));
+
+	const stapler = line.sprite(gearSvg("stapler"), 74 * u, 2);
+	line.play(stapler, THROW.loose, THROW.hit - THROW.loose, arc(p, q, 50 * u, { r0: l * 40, r1: l * 720, s0: 0.66 }), { ease: LINEAR });
+	if (result === "dodged") line.play(stapler, THROW.hit, 260, [{ ...q }, { x: q.x + l * 190 * u, y: q.y - 50 * u, r: l * 300, o: 0 }], { ease: LINEAR });
+	if (result === "shielded") line.play(stapler, THROW.hit, 520, arc(q, { x: q.x - l * 130 * u, y: q.y + 200 * u }, 70 * u, { r1: -l * 540, s1: 0.8, fades: true }), { ease: LINEAR });
+	return { hitAt: THROW.hit, duckAt: THROW.wind, side: l };
+}
+
+/* ───────────── El Lanzapatatas ───────────── */
+
+const SHOT = { aim: 210, fire: 330, hit: 580 };
+
+/** Lo sujeta con las dos manos contra el pecho; el arma, los brazos y él van por detrás del cartel */
+export function holdLauncher(line: Timeline, actor: Actor, l: number, until: number) {
+	const near = line.arm(actor, armOf(l), 0), far = line.arm(actor, armOf(-l), 0);
+	const gun = gearIn("launcher", 214, 0, 0, -l), size = { w: 214, h: (214 * GEAR.launcher.h) / GEAR.launcher.w };
+	const spot = { x: 150 + l * 50, y: 278 };
+	const target: Target = {
+		set: ({ x, y }) => actor.carry(gun, `translate(${(spot.x + x).toFixed(1)} ${(spot.y + y).toFixed(1)})`),
+		clear: () => actor.carry(""),
+	};
+	raise(line, actor, 0);
+	line.play(target, 0, 210, [{ y: 150 }, { y: 0 }], { hold: true });
+	far.to(0, 210, [{ x: -34, y: 26 }]);
+	near.to(0, 210, [{ x: 26, y: 44 }]);
+	far.drop(until);
+	near.drop(until);
+	line.play(target, until, 200, [{ y: 0 }, { y: 170 }], { ease: IN });
+	lower(line, actor, until, 210);
+	return {
+		/** El retroceso. Devuelve la boca del tubo */
+		fire(at: number): Point {
+			const muzzle = line.measure(at, () => actor.toScreen({ x: spot.x + l * size.w * 0.36, y: spot.y - size.h * 0.24 }));
+			line.play(target, at, 260, [{ x: 0 }, { x: -l * 26, y: -6, t: 0.25 }, { x: 0 }], { hold: true });
+			near.to(at, 260, [{ x: 14, y: 38, t: 0.25 }, { x: 26, y: 44 }]);
+			far.to(at, 260, [{ x: -24, y: 24, t: 0.25 }, { x: -34, y: 26 }]);
+			line.play(actor.body, at, 260, [{}, { x: -l * 14, r: -l * 7, t: 0.25 }, {}]);
+			sparks(line, actor.u, at, muzzle, 5, gearSvg("puff"), 34, { reach: 55, spin: 0 });
+			return muzzle;
+		},
+	};
+}
+
+function firePotato(line: Timeline, from: Actor, to: Actor, result: AttackTarget["result"]) {
+	const { u } = from, l = sideOf(from, to.plate), q = to.face;
+	line.face(from, 0, "enfadado");
+	const gun = holdLauncher(line, from, l, SHOT.hit + 420);
+	line.face(from, SHOT.aim, "grito");
+	const muzzle = gun.fire(SHOT.fire);
+	line.cue(SHOT.fire - 90, () => void playSound("launch"));
+	const potato = line.sprite(gearSvg("potato"), 52 * u, 2);
+	line.play(potato, SHOT.fire, SHOT.hit - SHOT.fire, arc(muzzle, q, 26 * u, { r1: l * 540 }), { ease: LINEAR });
+	if (result === "dodged") line.play(potato, SHOT.hit, 260, [{ ...q }, { x: q.x + l * 260 * u, y: q.y - 20 * u, r: l * 400, o: 0 }], { ease: LINEAR });
+	else {
+		sparks(line, u, SHOT.hit, q, 10, disc("blob", FX.mash), 20, { reach: 120, fall: 50 });
+		ring(line, u, SHOT.hit, q, 220, FX.mash);
+		shake(line, SHOT.hit, 7 * u, 260);
+	}
+	return { hitAt: SHOT.hit, duckAt: 0, side: l };
+}
+
+/** Lo que le pasa a cada objetivo cuando llega el golpe. Devuelve cuándo ha acabado */
+function receive(line: Timeline, tools: SceneTools, target: Actor, result: AttackTarget["result"], { hitAt, duckAt, side }: { hitAt: number; duckAt: number; side: number }) {
+	line.face(target, 0, "susto");
+	line.cue(hitAt - (result === "dodged" ? 60 : 0), () => void playSound(result === "hit" ? "hit" : result === "shielded" ? "blocked" : "miss"));
+	if (result === "hit") {
+		hurt(line, tools, target, hitAt, side);
+		return hitAt + HURT_MS + 120;
+	}
+	if (result === "shielded") {
+		shield(line, tools, target, hitAt - 240, hitAt, side);
+		return hitAt + 670;
+	}
+	duck(line, target, duckAt, hitAt + 250);
+	line.cue(hitAt, () => tools.reveal(target.id));
+	return hitAt + 1060;
+}
+
+/* ───────────── Inspección: a todos les cae un expediente ───────────── */
+
+function inspect(line: Timeline, tools: SceneTools, from: Actor, targets: { target: Actor; result: AttackTarget["result"] }[]) {
+	const { u } = from;
+	raise(line, from, 0);
+	line.face(from, 0, "grito");
+	const arm = line.arm(from, "right", 0, { grip: inHand("sheet", 44, 1, 0, -18).markup });
+	arm.to(0, 150, [{ x: 38, y: -12, w: -20 }]);
+	arm.to(150, 380, [{ x: 34, y: -62, w: 14, t: 0.4 }, { x: 24, y: -58, w: -14, t: 0.7 }, { x: 34, y: -62, w: 12 }], SOFT);
+	line.cue(180, () => void playSound("throw"));
+
+	const ends = targets.map(({ target, result }, i) => {
+		// A quien se agacha le da tiempo antes de que caiga el suyo
+		const at = 300 + i * 70 + (result === "dodged" ? 130 : 0), hitAt = at + 230;
+		const isAway = result === "dodged";
+		const q = { x: target.plate.x, y: isAway ? target.edge - 20 * u : target.edge - 128 * u };
+		const folder = line.sprite(gearSvg("folder"), 116 * u, 2);
+		line.play(folder, at, 230, [{ x: q.x, y: -70 * u, r: -14 }, { ...q, r: 5 }], { ease: IN });
+		const way = i % 2 ? 1 : -1;
+		line.play(folder, hitAt, 460, arc(q, { x: q.x + way * 90 * u, y: target.edge + 130 * u }, 40 * u, { r1: way * 200, fades: true }), { ease: LINEAR });
+		sparks(line, u, hitAt, q, 4, gearSvg("sheet"), 26, { reach: 110, fall: 60 });
+		if (isAway) nudge(line, target, hitAt);
+		return receive(line, tools, target, result, { hitAt, duckAt: hitAt - DUCK_MS - 20, side: 0 });
 	});
-	const drawing = `<g transform="scale(0.86)">${GEAR[gear]}</g>`;
-
-	pose(THROW.release);
-	const muzzle = actor.toScreen(out);
-	pose(0);
-	return {
-		muzzle,
-		draw(t: number) {
-			pose(t);
-			const limb = actor.limb(side, t < THROW.end - 60 ? hand(t) : null);
-			const turn = key(t, [THROW.up, 0], [THROW.wound, -32, "out"], [THROW.release, 5, "in"]);
-			actor.grip(side, t < THROW.release ? drawing : "", limb ? `translate(${limb.hand.x.toFixed(1)} ${limb.hand.y.toFixed(1)}) scale(${flip} 1) rotate(${turn.toFixed(1)})` : "");
-		},
-	};
+	const done = Math.max(...ends);
+	arm.drop(done - 330);
+	lower(line, from, done - 330, 210);
+	return done;
 }
 
-/** El Lanzapatatas, al hombro y con las dos manos */
-function launcher(actor: Actor, aim: Point) {
-	const from = chestOf(actor);
-	const flip = aim.x >= from.x ? 1 : -1;
-	const slope = clamp(Math.atan2(aim.y - from.y, Math.abs(aim.x - from.x)), -0.9, 0.16);
-	const front: Side = flip > 0 ? "right" : "left", back: Side = flip > 0 ? "left" : "right";
-	const at = (t: number) => {
-		const kick = key(t, [THROW.release, 0], [THROW.release + 50, 15, "out"], [THROW.release + 260, 0]);
-		const turn = key(t, [THROW.up, 0.5], [THROW.wound - 60, slope, "out"], [THROW.release + 170, slope], [THROW.down, 0.5]);
-		return {
-			x: 150 + flip * (16 - Math.cos(turn) * kick),
-			y: key(t, [0, 390], [THROW.up + 120, 270, "out"], [THROW.release + 200, 270], [THROW.down, 390]) - Math.sin(turn) * kick,
-			turn,
-		};
-	};
-	/** De las medidas del tubo a las del personaje */
-	const point = (t: number, x: number, y: number): Point => {
-		const tube = at(t), c = Math.cos(tube.turn), s = Math.sin(tube.turn);
-		return { x: tube.x + flip * (x * c - y * s), y: tube.y + x * s + y * c };
-	};
-	const pose = (t: number) =>
-		actor.pose({
-			x: flip * key(t, [THROW.up, 0], [THROW.wound, -7, "out"], [THROW.release, 9, "in"], [THROW.release + 170, 9], [THROW.down, 0]),
-			y: key(t, [0, 0], [THROW.up, -LIFT, "out"], [THROW.release + 200, -LIFT], [THROW.down, 0]),
-			turn: flip * key(t, [THROW.up, 0], [THROW.wound, -6, "out"], [THROW.release, 7, "in"], [THROW.release + 170, 7], [THROW.down, 0]),
-		});
-
-	pose(THROW.release);
-	const muzzle = actor.toScreen(point(THROW.release, 72, 0));
-	pose(0);
-	return {
-		muzzle,
-		draw(t: number) {
-			pose(t);
-			const tube = at(t), isUp = t > 40 && t < THROW.end - 60;
-			actor.grip("body", isUp ? GEAR.launcher : "", `translate(${tube.x.toFixed(1)} ${tube.y.toFixed(1)}) scale(${flip} 1) rotate(${(tube.turn * DEG).toFixed(1)})`);
-			actor.limb(front, isUp ? point(t, 36, 26) : null);
-			actor.limb(back, isUp ? point(t, -16, 26) : null);
-		},
-	};
-}
-
-export function attackScene({ stage, actor, reveal }: SceneTools, source: string, weapon: "stapler" | "potato" | "folder", targets: AttackTarget[]): Scene | null {
-	const from = actor(source);
+export function attackScene(tools: SceneTools, source: string, weapon: Weapon, targets: AttackTarget[]): Scene | null {
+	const from = tools.actor(source);
 	const marks = targets.flatMap(({ id, result }) => {
-		const target = id === source ? null : actor(id);
-		return target ? [{ id, result, target, at: chestOf(target) }] : [];
+		const target = id === source ? null : tools.actor(id);
+		return target ? [{ target, result }] : [];
 	});
 	if (!from || !marks.length) return null;
 
-	const aim: Point = { x: marks.reduce((sum, mark) => sum + mark.at.x, 0) / marks.length, y: marks.reduce((sum, mark) => sum + mark.at.y, 0) / marks.length };
-	const shooter = weapon === "potato" ? launcher(from, aim) : thrower(from, aim, weapon);
-	const smoke = weapon === "potato" ? prop(stage, "puff", from.k, 1.5) : null;
-	const cues: [number, () => void][] = [
-		[THROW.wound - 60, () => void playSound(weapon === "potato" ? "launch" : "throw")],
-	];
-
-	const shots = marks.map((mark) => {
-		const { target, at, result } = mark;
-		const flight = flightTime(shooter.muzzle, at);
-		const hitAt = THROW.release + flight;
-		const flip = at.x >= shooter.muzzle.x ? 1 : -1;
-		const item = prop(stage, weapon, mix(from.k, target.k, 0.5), 0.8);
-		const splash = result === "dodged" ? null : prop(stage, result === "shielded" ? "shield" : "burst", target.k, result === "shielded" ? 1.5 : 1.35);
-		const arc = Math.min(70, Math.hypot(at.x - shooter.muzzle.x, at.y - shooter.muzzle.y) * 0.16);
-		// La que falla sigue recta hasta salir de la pantalla
-		const past = 1 + Math.max(1, (window.innerWidth + 200) / Math.max(200, Math.hypot(at.x - shooter.muzzle.x, at.y - shooter.muzzle.y)));
-		cues.push([hitAt - (result === "dodged" ? 40 : 0), () => {
-			void playSound(result === "hit" ? "hit" : result === "shielded" ? "blocked" : "miss");
-			reveal(mark.id);
-		}]);
-
-		return {
-			ends: result === "dodged" ? hitAt + 820 : hitAt + 620,
-			draw(t: number) {
-				const k = (t - THROW.release) / flight;
-				const spin = weapon === "potato" ? k * 520 : k * 340;
-				if (t < THROW.release) item.hide();
-				else if (k <= 1 || result === "dodged") {
-					const p = mixPoint(shooter.muzzle, at, k);
-					if (k > past) item.hide();
-					else item.put(p.x, p.y - Math.sin(clamp(k) * Math.PI) * arc, flip * spin);
-				} else {
-					// Rebota y cae a la mesa
-					const fall = (t - hitAt) / 1000;
-					item.put(at.x - flip * 150 * fall, at.y - 190 * fall + 900 * fall * fall, flip * (340 - fall * 420), 1, 1, key(fall, [0.2, 1], [0.42, 0]));
-				}
-
-				if (result === "dodged") {
-					const down = target.depth;
-					target.pose({ y: key(t, [DUCK.start, 0], [DUCK.start + 70, -10, "out"], [DUCK.down, down, "in"], [hitAt + 330, down], [hitAt + 640, 0, "back"]) });
-					return;
-				}
-				const since = t - hitAt;
-				if (result === "shielded") {
-					target.pose({ x: flip * key(since, [0, 0], [60, 5, "out"], [260, 0]) });
-					const size = key(t, [hitAt - 130, 0], [hitAt - 20, 1, "back"], [hitAt, 1], [hitAt + 60, 1.12], [hitAt + 180, 1], [hitAt + 430, 1], [hitAt + 560, 0, "in"]);
-					splash!.put(at.x, at.y + 26 * target.k, 0, size);
-					return;
-				}
-				target.pose({
-					x: flip * key(since, [0, 0], [70, 17, "out"], [240, -5], [380, 0]),
-					y: key(since, [0, 0], [70, -4, "out"], [240, 0]),
-					turn: flip * key(since, [0, 0], [70, 13, "out"], [240, -4], [400, 0]),
-				});
-				splash!.put(at.x, at.y, flip * 8, key(since, [0, 0.4], [80, 1.1, "out"], [150, 1]), undefined, since < 0 ? 0 : key(since, [190, 1], [330, 0]));
-			},
-		};
-	});
-
-	return {
-		length: Math.max(THROW.end, ...shots.map((shot) => shot.ends)),
-		cues,
-		draw(t) {
-			shooter.draw(t);
-			const since = t - THROW.release;
-			smoke?.put(shooter.muzzle.x, shooter.muzzle.y - since * 0.03, since * 0.05, key(since, [0, 0.4], [240, 1.2, "out"]), undefined, since < 0 ? 0 : key(since, [60, 0.95], [420, 0]));
-			shots.forEach((shot) => shot.draw(t));
-		},
-	};
+	const line = createTimeline(tools.stage, tools.face);
+	from.bringToFront();
+	if (weapon === "folder") return finish(line, inspect(line, tools, from, marks));
+	const [{ target, result }] = marks;
+	const blow = (weapon === "potato" ? firePotato : throwStapler)(line, from, target, result);
+	return finish(line, Math.max(receive(line, tools, target, result, blow), blow.hitAt + 640));
 }
 
-/* ───────────── Beber ───────────── */
+/* ───────────── Beber: el té y las cañas ───────────── */
 
 const DRINK = { up: 180, mouth: 470, sip: 1080, down: 1380, end: 1460 };
+/** Lo que se levanta al beber, en las medidas del personaje */
+const DRINK_LIFT = 42;
 
+/** Se lleva la taza o la jarra a la boca, da dos tragos y vuelve a su sitio */
 export function drinkScene({ actor, reveal }: SceneTools, drinkers: string[], gear: "cup" | "mug"): Scene | null {
 	const cast = drinkers.flatMap((id) => actor(id) ?? []);
 	if (!cast.length) return null;
-	const rest = restHand("right");
+	const rest = restHand("right"), from = shoulderOf("right");
 	const height = gear === "mug" ? 14 : 4;
+	const turnOf = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x) * DEG + 90;
 	return {
 		length: DRINK.end,
 		cues: [
@@ -229,18 +211,22 @@ export function drinkScene({ actor, reveal }: SceneTools, drinkers: string[], ge
 		],
 		draw(t) {
 			for (const one of cast) {
-				const mouth: Point = { x: 150 + 42, y: one.arms.mouth + height };
+				const mouth: Point = { x: 150 + 42, y: one.arms.mouth + height }, unit = one.k / one.u;
 				const gulp = t > DRINK.mouth && t < DRINK.sip ? Math.sin(((t - DRINK.mouth) / (DRINK.sip - DRINK.mouth)) * Math.PI * 4) : 0;
-				one.pose({
-					y: key(t, [0, 0], [DRINK.up, -LIFT, "out"], [DRINK.sip + 40, -LIFT], [DRINK.end, 0]) + Math.abs(gulp) * -2.5,
-					turn: key(t, [DRINK.up, 0], [DRINK.mouth, -6], [DRINK.sip, -6], [DRINK.sip + 160, 0]),
-				});
-				const limb = one.limb("right", t < DRINK.down + 40 ? {
+				const lift = key(t, [0, 0], [DRINK.up, -DRINK_LIFT, "out"], [DRINK.sip + 40, -DRINK_LIFT], [DRINK.end, 0]) - Math.abs(gulp) * 2.5;
+				const lean = key(t, [DRINK.up, 0], [DRINK.mouth, -6], [DRINK.sip, -6], [DRINK.sip + 160, 0]);
+				one.body.set({ ...STILL, x: -Math.sin(lean / DEG) * 29 * unit, y: lift * unit, r: lean }, t);
+				if (t >= DRINK.down + 40) {
+					one.limb("right", null);
+					continue;
+				}
+				const { elbow, hand } = reach("right", {
 					x: key(t, [0, rest.x], [DRINK.up, rest.x + 8], [DRINK.mouth, mouth.x], [DRINK.sip, mouth.x], [DRINK.down, rest.x]),
 					y: key(t, [0, rest.y], [DRINK.up, 318], [DRINK.mouth, mouth.y], [DRINK.sip, mouth.y], [DRINK.down, rest.y]),
-				} : null);
+				});
+				const upper = turnOf(from, elbow), fore = turnOf(elbow, hand);
 				const tilt = key(t, [DRINK.up, 0], [DRINK.mouth, -18], [DRINK.sip - 60, -40], [DRINK.sip + 120, 0]);
-				one.grip("right", limb ? `<g transform="translate(-26 0)">${GEAR[gear]}</g>` : "", limb ? `translate(${limb.hand.x.toFixed(1)} ${limb.hand.y.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(1.2)` : "");
+				one.limb("right", [upper, fore - upper, tilt - fore], DRINKS[gear]);
 			}
 		},
 	};
@@ -248,170 +234,177 @@ export function drinkScene({ actor, reveal }: SceneTools, drinkers: string[], ge
 
 /* ───────────── Equiparse una pasiva ───────────── */
 
-const EQUIP = { show: 170, go: 330, stick: 660, hop: 860, end: 1040 };
+/** Lo que vuela la carta hasta clavarse */
+const STICK = 780;
 
-export function equipScene({ stage, actor }: SceneTools, id: string, slot: HTMLElement, image?: string): Scene | null {
+/** La carta da una vuelta en el aire encogiéndose, se queda un instante brillando y se clava en su hueco de un golpe */
+export function equipScene(tools: SceneTools, id: string, slot: HTMLElement, image: string): Scene | null {
+	const { stage } = tools;
 	const seat = slot.closest<HTMLElement>("[data-lab-player]");
 	if (!seat) return null;
-	const body = actor(id);
-	const face = body ? null : seat.querySelector<SVGSVGElement>("svg[data-face]");
+	const line = createTimeline(stage, tools.face), actor = tools.actor(id), isMe = !actor;
 	const box = slot.getBoundingClientRect(), place = seat.getBoundingClientRect();
-	const goal: Point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-	// Sale de su cartel, sin taparle la cara
-	const start: Point = { x: place.left + place.width / 2, y: place.top + place.height * 0.45 };
-	const width = clamp(place.width * 0.34, 38, 76);
-	const card = layer(stage, image ? `<div class="${styles.card}"><img src="${image}" alt=""></div>` : `<div class="${styles.card}"></div>`, width, width * 1.3, 0.5, 0.5, "position:absolute;left:0;top:0");
-	const small = box.height / (width * 1.3);
-	const nail = layer(stage, `<svg viewBox="-50 -50 100 100" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"><path d="M0-34V-47M24-24L33-33M34 0H47M24 24L33 33M0 34V47M-24 24L-33 33M-34 0H-47M-24-24L-33-33"/></svg>`, box.width * 2.3, box.width * 2.3, 0.5, 0.5, "position:absolute;left:0;top:0");
-	return {
-		length: EQUIP.end,
-		cues: [[EQUIP.stick - 20, () => void playSound("equip")]],
-		draw(t) {
-			const k = key(t, [EQUIP.go, 0], [EQUIP.stick, 1, "in"]);
-			const p = mixPoint(start, goal, k);
-			card.put(p.x, p.y - Math.sin(k * Math.PI) * 26, key(t, [0, -10], [EQUIP.show, 4], [EQUIP.go, -3], [EQUIP.stick, 0]), t < EQUIP.go ? key(t, [0, 0], [EQUIP.show, 1.12, "back"], [EQUIP.go, 1.12]) : key(t, [EQUIP.go, 1.12], [EQUIP.stick, small, "in"]), undefined, t < EQUIP.stick + 40 ? 1 : 0);
-			nail.put(goal.x, goal.y, 0, key(t, [EQUIP.stick, 0.6], [EQUIP.stick + 130, 1.05, "out"]), undefined, t < EQUIP.stick ? 0 : key(t, [EQUIP.stick + 90, 1], [EQUIP.stick + 230, 0]));
+	const face = isMe ? seat.querySelector<HTMLElement>("[data-face]") : null;
+	const u = actor?.u ?? place.width / 212;
+	const goal = { x: box.left + box.width / 2, y: box.top + box.height / 2, w: box.width, h: box.height };
+	const cards = isMe ? [...document.querySelectorAll("#mi-lado [data-slot]")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.top < window.innerHeight - 20) : [];
+	const mine = cards[Math.floor(cards.length / 2)];
+	const start = mine ? { x: mine.left + mine.width / 2, y: mine.top + mine.height / 2, w: mine.width, h: mine.height } : { x: place.left + place.width / 2, y: place.top + place.height * 0.55, w: 40 * u, h: 57 * u };
+	const l = goal.x < start.x ? -1 : 1, size = 100 * u;
+	const up = mine ? { x: start.x, y: start.y - 62 * u, w: start.w * 1.1, h: start.h * 1.1 } : { x: place.left + place.width / 2, y: place.top + place.height * 0.6, w: 96 * u, h: 134 * u };
+	const high = isMe ? { x: goal.x + 34 * u, y: goal.y - 104 * u } : { x: goal.x, y: goal.y + 34 * u };
+	const middle = { x: (up.x + high.x) / 2, y: Math.min(up.y, high.y) - (isMe ? 46 : 4) * u, w: (up.w + size) / 2, h: (up.h + size) / 2 };
 
-			// Un solo bote, al clavarse
-			const hop = t > EQUIP.stick && t < EQUIP.hop ? Math.sin(((t - EQUIP.stick) / (EQUIP.hop - EQUIP.stick)) * Math.PI) : 0;
-			const squash = key(t, [EQUIP.hop, 0], [EQUIP.hop + 50, 1, "out"], [EQUIP.end, 0]);
-			body?.pose({ y: -24 * hop, sx: 1 + 0.035 * squash, sy: 1 - 0.05 * squash });
-			if (face) face.style.transform = `translateY(${(-face.clientHeight * 0.26 * hop).toFixed(1)}px) scale(${(1 + 0.05 * squash).toFixed(3)}, ${(1 - 0.07 * squash).toFixed(3)})`;
-			// La ficha solo enseña la pasiva cuando la carta ha llegado
-			slot.toggleAttribute("data-stuck", t >= EQUIP.stick);
+	const card = document.createElement("div");
+	card.className = styles.card;
+	card.innerHTML = `<i></i><img src="${image}" alt=""><div class="${styles.back}">${gearSvg("card")}</div><div class="${styles.shine}"></div>`;
+	stage.append(card);
+	const [strip, , back, shine] = card.children as unknown as HTMLElement[];
+	const flying: Target = {
+		set({ x, y, w, h, r, sx, sy, o, flip }, t) {
+			const p = t / STICK;
+			card.style.cssText = `visibility:visible;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;opacity:${o};transform:translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) perspective(900px) rotate(${r.toFixed(1)}deg) rotateY(${flip.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+			back.style.visibility = Math.abs(flip) > 90 && Math.abs(flip) < 270 ? "visible" : "hidden";
+			strip.style.height = `${(16 * Math.min(1, Math.max(0, (0.6 - p) / 0.27))).toFixed(1)}%`;
+			shine.style.transform = `translateX(${(-130 + 360 * Math.min(1, Math.max(0, (t - STICK * 0.6) / 230))).toFixed(0)}%) skewX(-18deg)`;
 		},
-		dispose() {
+		clear: () => (card.style.visibility = "hidden"),
+	};
+	line.play(flying, 0, STICK, [
+		{ ...start, o: mine ? 1 : 0, e: OUT },
+		{ ...up, r: -l * 7, t: 0.2, e: IN },
+		{ ...middle, r: l * 9, flip: l * 180, t: 0.4, e: OUT },
+		{ ...high, w: size, h: size, flip: l * 360, t: 0.62, e: SOFT },
+		{ x: high.x + 2 * u, y: high.y - 12 * u, w: size * 1.1, h: size * 1.1, flip: l * 360, r: l * 4, t: 0.82, e: IN },
+		{ ...goal, flip: l * 360, sx: 0.86, sy: 1.16 },
+	]);
+	for (let i = 0; i < 9; i++) {
+		const at = STICK * (0.16 + i * 0.055);
+		const p = line.measure(at, () => card.getBoundingClientRect());
+		const o = { x: p.left + p.width * (0.2 + ((i * 0.37) % 0.6)), y: p.top + p.height * (0.2 + ((i * 0.53) % 0.6)) };
+		line.fly(disc("speck", FX.spark), (6 + (i % 3) * 3) * u, at, 420, [{ ...o }, { x: o.x, y: o.y + 26 * u, s: 0.2, o: 0 }]);
+	}
+
+	// Se clava: el hueco bota, las demás pasivas saltan y el cartel lo nota
+	const bump = elementTarget(slot);
+	line.play(bump, STICK, 400, [{ sx: 1.7, sy: 0.7 }, { sx: 0.82, sy: 1.3, t: 0.28 }, { s: 1.16, t: 0.55 }, { s: 0.96, t: 0.78 }, { s: 1 }]);
+	[...seat.querySelectorAll<HTMLElement>("[data-perk]")].filter((other) => other !== slot).reverse().forEach((other, i) =>
+		line.play(elementTarget(other), STICK + 30 + i * 60, 300, [{ y: 0 }, { y: -11 * u, r: -8, t: 0.4 }, { y: 2 * u, t: 0.75 }, { y: 0 }]));
+	ring(line, u, STICK, goal, 170, FX.spark);
+	ring(line, u, STICK, goal, 90, FX.air, 240);
+	sparks(line, u, STICK, goal, 9, gearSvg("star"), 19, { reach: 82, ms: 520, fall: 14 });
+	shake(line, STICK, 3 * u, 130);
+	const hop = { ms: 320, frames: (height: number): Frame[] => [{ y: 0, e: OUT }, { y: -height, t: 0.42, e: IN }, { y: 0 }] };
+	if (actor) {
+		nudge(line, actor, STICK, 9);
+		line.play(actor.body, STICK, hop.ms, hop.frames(16));
+	}
+	if (face) line.play(elementTarget(face), STICK, hop.ms, hop.frames(face.clientHeight * 0.26));
+	line.cue(0, () => tools.face(id, "confiado"));
+	line.cue(STICK - 20, () => void playSound("equip"));
+
+	return {
+		...finish(line, STICK + 560, () => {
 			slot.removeAttribute("data-stuck");
-			if (face) face.style.transform = "";
+			slot.style.zIndex = "";
+		}),
+		draw(t) {
+			line.draw(t);
+			// La ficha solo enseña la pasiva cuando la carta ha llegado
+			slot.toggleAttribute("data-stuck", t >= STICK);
+			slot.style.zIndex = t >= STICK ? "4" : "";
 		},
 	};
 }
 
 /* ───────────── Robar una carta ───────────── */
 
-const STEAL = { up: 140, arrive: 500, grab: 610, cock: 860, flick: 940, back: 1060, home: 1360, end: 1520 };
-const CARD_FLIGHT = 430;
+/** Sale, agarra, carga la muñeca, lanza, la carta vuela, el brazo se recoge */
+const STEAL = { out: 130, grab: 430, cock: 580, flick: 770, thrown: 815, back: 1105, home: 1375 };
 
-export function stealScene({ stage, actor }: SceneTools, source: string, target: string): Scene | null {
-	const thief = actor(source), victim = actor(target);
-	if (!thief || !victim) return null;
-	const { k, arms } = thief;
-	const spot: Point = { x: victim.plate.x, y: victim.edge + (victim.plate.y - victim.edge) * 0.9 };
-	const flip = spot.x >= thief.plate.x ? 1 : -1;
-	const side: Side = flip > 0 ? "right" : "left";
-	const shoulder = shoulderOf(side);
-	const card = prop(stage, "card", k, 1.05);
-	const arm = layer(stage, `<svg width="100%" height="100%" overflow="visible" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"><defs>${arms.defs}</defs><g data-tube><path/><path stroke="${arms.elbow}"/></g><g data-fore>${forearm(arms, side)}</g></svg>`, 1, 1, 0, 0, "position:absolute;left:0;top:0;overflow:visible");
-	const [outline, inside] = arm.el.querySelectorAll<SVGPathElement>("[data-tube] path");
-	const fore = arm.el.querySelector<SVGGElement>("[data-fore]")!;
-	outline.setAttribute("stroke-width", String(26.4 * k));
-	inside.setAttribute("stroke-width", String(17.6 * k));
-	// El antebrazo empieza en el codo: desde ahí gira
-	const elbow = { x: restHand(side).x + (side === "left" ? 2.5 : -2.5), y: 315 };
-	const pose = (t: number) =>
-		thief.pose({
-			x: flip * key(t, [0, 0], [STEAL.arrive, 10, "out"], [STEAL.back, 10], [STEAL.home, 0]),
-			y: key(t, [0, 0], [STEAL.up, -LIFT, "out"], [STEAL.home, -LIFT], [STEAL.end, 0]),
-			turn: flip * key(t, [STEAL.up, 0], [STEAL.arrive, 9, "out"], [STEAL.back, 9], [STEAL.home, 0]),
-		});
-	const landing: Point = { x: thief.plate.x, y: thief.plate.y };
-	/** Donde estaba la mano al soltar la carta */
-	let thrownFrom = spot;
-
-	return {
-		length: STEAL.end,
-		cues: [
-			[STEAL.up, () => void playSound("throw")],
-			[STEAL.arrive, () => void playSound("grab")],
-			[STEAL.flick - 30, () => void playSound("flick")],
-			[STEAL.flick + CARD_FLIGHT - 20, () => void playSound("grab")],
-		],
-		draw(t) {
-			pose(t);
-			const root = thief.toScreen(shoulder);
-			const reachOut = key(t, [STEAL.up - 40, 0], [STEAL.arrive, 1, "out"], [STEAL.back, 1], [STEAL.home, 0, "io"]);
-			const isOut = t > STEAL.up - 40 && t < STEAL.home;
-			thief.hideArm(side, isOut);
-			if (isOut) {
-				const near = thief.toScreen({ x: shoulder.x + flip * 30, y: shoulder.y + 6 });
-				const aim = angleOf(root, spot);
-				// Tira de la carta un poco hacia arriba antes de lanzarla
-				const lift = key(t, [STEAL.grab, 0], [STEAL.cock, 26 * k, "out"], [STEAL.flick, 12 * k, "in"], [STEAL.back, 0]);
-				const wrist = mixPoint(near, { x: spot.x - Math.cos(aim) * FOREARM * k * 0.4, y: spot.y - Math.sin(aim) * FOREARM * k * 0.4 - lift }, reachOut);
-				// La muñeca se carga hacia el rival y suelta hacia quien roba
-				const bend = flip * key(t, [STEAL.grab, 0], [STEAL.cock, 34, "out"], [STEAL.flick, -62, "in"], [STEAL.back, -30], [STEAL.home, 0]);
-				const joint: Point = { x: wrist.x - Math.cos(aim) * FOREARM * k, y: wrist.y - Math.sin(aim) * FOREARM * k };
-				const sag = Math.hypot(joint.x - root.x, joint.y - root.y) * 0.08;
-				const middle: Point = { x: (root.x + joint.x) / 2, y: (root.y + joint.y) / 2 - sag };
-				const d = `M${root.x.toFixed(1)} ${root.y.toFixed(1)}Q${middle.x.toFixed(1)} ${middle.y.toFixed(1)} ${joint.x.toFixed(1)} ${joint.y.toFixed(1)}`;
-				outline.setAttribute("d", d);
-				inside.setAttribute("d", d);
-				const turn = (angleOf(middle, joint) - restForearm(side)) * DEG + bend;
-				fore.setAttribute("transform", `translate(${joint.x.toFixed(1)} ${joint.y.toFixed(1)}) scale(${k.toFixed(4)}) rotate(${turn.toFixed(1)}) translate(${-elbow.x} ${-elbow.y})`);
-				arm.put(0, 0);
-
-				const hand = angleOf(middle, joint) + bend / DEG;
-				const held: Point = { x: joint.x + Math.cos(hand) * (FOREARM + 13) * k, y: joint.y + Math.sin(hand) * (FOREARM + 13) * k };
-				if (t >= STEAL.arrive && t < STEAL.flick) card.put(held.x, held.y, hand * DEG + 90);
-				if (t < STEAL.flick) thrownFrom = held;
-			} else arm.hide();
-
-			if (t >= STEAL.flick) {
-				const p = clamp((t - STEAL.flick) / CARD_FLIGHT);
-				const at = mixPoint(thrownFrom, landing, key(p, [0, 0], [1, 1, "lin"]));
-				const height = Math.min(110, Math.hypot(landing.x - thrownFrom.x, landing.y - thrownFrom.y) * 0.22);
-				if (p < 1) card.put(at.x, at.y - Math.sin(p * Math.PI) * height, -flip * p * 540, key(p, [0.8, 1], [1, 0.7]));
-				else card.hide();
-			}
-			// A quien roban se le va la mano detrás de la carta
-			victim.pose({ x: -flip * key(t, [STEAL.grab, 0], [STEAL.cock, 5], [STEAL.back, 0]), y: key(t, [STEAL.arrive, 0], [STEAL.arrive + 80, -6, "out"], [STEAL.arrive + 220, 0]) });
-		},
-	};
+/** El centro de las cartas de tu mano, si se ven */
+function handSpot() {
+	const cards = [...document.querySelectorAll("#mi-lado [data-slot]")].map((el) => el.getBoundingClientRect()).filter((box) => box.width && box.top < window.innerHeight - 20);
+	const box = cards[Math.floor(cards.length / 2)];
+	return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, top: box.top, width: box.width } : null;
 }
 
-/* ───────────── La olla a presión ───────────── */
+/** El brazo se estira hasta el rival, le quita la carta, se la lanza desde allí a quien roba y, con la carta ya en camino, se recoge */
+export function stealScene(tools: SceneTools, source: string, target: string): Scene | null {
+	const thief = tools.actor(source), victim = tools.actor(target);
+	if (!thief || !victim) return null;
+	const line = createTimeline(tools.stage, tools.face), { u, arms } = thief;
+	const mine = victim.isMe || thief.isMe ? handSpot() : null;
+	const l = sideOf(thief, victim.plate), side = armOf(l);
+	const q = victim.isMe && mine ? { x: mine.x, y: mine.top + 8 * u } : { x: victim.plate.x - l * 30 * u, y: victim.edge + 14 * u };
+	thief.bringToFront();
+	line.face(thief, 0, "picaro");
+	raise(line, thief, 0);
+	const p = line.measure(210, () => thief.toScreen(shoulderOf(side)));
 
-const QUIT = { sign: 900, planted: 1080, hide: 1750, gone: 2030, out: 2380, end: 2700 };
-
-/** Suena la olla, pone el cartel y se esconde. Quien se va no hace nada más */
-export function quitScene({ stage, actor, reveal }: SceneTools, ids: string[]): Scene | null {
-	const cast = ids.flatMap((id) => actor(id) ?? []);
-	if (!cast.length) return null;
-	const signs = cast.map((one) => {
-		const width = Math.max(58, 190 * one.k);
-		const sign = layer(stage, "", width, width * 0.44, 0.5, 1, "position:absolute;left:0;top:0");
-		const label = document.createElement("div");
-		label.className = styles.sign;
-		label.style.fontSize = `${width * 0.255}px`;
-		label.textContent = text("game:stage.quit");
-		sign.el.append(label);
-		return { one, sign, width };
-	});
-	return {
-		length: QUIT.end,
-		cues: [
-			[0, () => void playSound("pressure")],
-			[QUIT.planted - 20, () => void playSound("plant")],
-			[QUIT.gone + 40, () => cast.forEach((one) => reveal(one.id))],
-		],
-		draw(t) {
-			for (const { one, sign, width } of signs) {
-				const planted = one.edge + width * 0.13;
-				// Lo justo para plantarlo de golpe, sin taparse la cara
-				const above = one.edge - 14 * one.k;
-				// El borde del cartel en las medidas del personaje, para que las manos lo sigan
-				const bottom = key(t, [QUIT.sign - 260, one.edge + width * 0.5], [QUIT.sign, above, "out"], [QUIT.planted, planted, "in"]);
-				one.pose({
-					y: key(t, [QUIT.sign - 260, 0], [QUIT.sign, -LIFT, "out"], [QUIT.planted + 200, -LIFT], [QUIT.hide, -LIFT + 12], [QUIT.gone, one.depth, "in"], [QUIT.out, one.depth], [QUIT.end, 0, "out"]),
-				});
-				const isHeld = t > QUIT.sign - 240 && t < QUIT.planted + 240;
-				for (const side of ["left", "right"] as const) {
-					const hand = one.toBody({ x: one.plate.x + (side === "left" ? -1 : 1) * width * 0.36, y: bottom - width * 0.4 });
-					one.limb(side, isHeld ? hand : null);
-				}
-				if (t < QUIT.sign - 240) sign.hide();
-				else sign.put(one.plate.x, bottom, key(t, [QUIT.sign, -5], [QUIT.planted, -2, "in"]), 1, key(t, [QUIT.planted, 1], [QUIT.planted + 50, 0.88, "out"], [QUIT.planted + 160, 1]), key(t, [QUIT.out - 160, 1], [QUIT.out, 0]));
-			}
+	// La manga: una curva que se dibuja desde el hombro
+	const bend = { x: (p.x + q.x) / 2, y: Math.min(p.y, q.y) - 70 * u };
+	const d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${bend.x.toFixed(1)} ${bend.y.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+	const sleeve = document.createElement("div");
+	sleeve.className = styles.sleeve;
+	sleeve.innerHTML = `<svg fill="none" stroke-linecap="round"><path d="${d}" stroke="${INK}" stroke-width="${23 * u}"/><path d="${d}" stroke="${arms.sleeve}" stroke-width="${15 * u}"/></svg>`;
+	tools.stage.append(sleeve);
+	const paths = [...sleeve.querySelectorAll("path")], long = paths[0].getTotalLength();
+	paths.forEach((path) => (path.style.strokeDasharray = `${long} ${long + 60}`));
+	const cloth: Target = {
+		set({ o }) {
+			sleeve.style.visibility = "visible";
+			paths.forEach((path) => (path.style.strokeDashoffset = (long * (1 - o)).toFixed(1)));
 		},
+		clear: () => (sleeve.style.visibility = "hidden"),
 	};
+	const steps = Array.from({ length: 25 }, (_, i) => paths[0].getPointAtLength((long * i) / 24));
+	const points = steps.map((at, i) => {
+		const next = steps[Math.min(24, i + 1)], last = steps[Math.max(0, i - 1)];
+		return { x: at.x, y: at.y, r: Math.atan2(next.y - last.y, next.x - last.x) * DEG };
+	});
+	// Los giros seguidos: sin saltos al pasar de 180 a −180
+	for (let i = 1; i < 25; i++) points[i].r += Math.round((points[i - 1].r - points[i].r) / 360) * 360;
+	const end = points[24], up = Math.abs(points[12].r) > 90 ? -1 : 1;
+	const at = (point: Frame, more: Frame = {}): Frame => ({ x: point.x, y: point.y, r: point.r, sx: 1, sy: up, ...more });
+
+	/** El brazo de reposo se esconde mientras el largo está fuera */
+	const stump: Target = { set: () => thief.limb(side, [180, 0, 0]), clear: () => thief.limb(side, null) };
+	line.play(stump, STEAL.out, STEAL.home - STEAL.out, [{}, {}]);
+	line.play(cloth, STEAL.out, 300, [{ o: 0 }, { o: 1 }], { ease: LINEAR, hold: true });
+	line.play(cloth, STEAL.back, 270, [{ o: 1 }, { o: 0 }], { ease: LINEAR });
+
+	const hand = line.sprite(grabbingHand(arms.skin), 44 * u, 3);
+	line.play(hand, STEAL.out, 300, points.map((point) => at(point)), { ease: LINEAR, hold: true });
+	line.play(hand, STEAL.grab, 150, [at(end), at(end, { sx: 1.16, sy: up * 0.74, t: 0.4 }), at(end)], { hold: true });
+	line.play(hand, STEAL.cock, 190, [at(end), at(end, { r: end.r + 34 * l })], { ease: SOFT, hold: true });
+	line.play(hand, STEAL.flick, 200, [at(end, { r: end.r + 34 * l }), at(end, { r: end.r - 46 * l, t: 0.4 }), at(end, { r: end.r - 38 * l })], { hold: true });
+	line.play(hand, STEAL.back, 270, [...points].reverse().map((point) => at(point)), { ease: LINEAR });
+
+
+	const width = 46 * u, big = victim.isMe && mine ? mine.width / width : 1, held = victim.isMe && mine ? 0.62 * big : 1;
+	const card = line.sprite(gearSvg("card"), width, 1);
+	const taken = { x: end.x, y: end.y + (big > 1 ? 40 * u : 0) }, grip = { x: end.x + Math.cos(end.r / DEG) * 12 * u, y: end.y + Math.sin(end.r / DEG) * 12 * u };
+	line.play(card, STEAL.grab, 150, [{ ...taken, s: big }, { ...grip, s: (big + held) / 2, r: l * 4 }]);
+	const cocked = { x: grip.x + l * 9 * u, y: grip.y + 5 * u, s: held, r: l * 30 };
+	line.play(card, STEAL.cock, 235, [{ ...grip, s: (big + held) / 2, r: l * 4 }, { ...cocked, t: 0.81 }, cocked], { ease: SOFT });
+	const goal = thief.isMe && mine ? { x: mine.x, y: mine.y, s: mine.width / width } : { x: thief.plate.x, y: thief.plate.y, s: 40 / 46 };
+	const flight = thief.isMe ? 640 : 480, landed = STEAL.thrown + flight, spin = thief.isMe ? 360 : 200;
+	line.play(card, STEAL.thrown, flight, Array.from({ length: 19 }, (_, i) => {
+		const t = i / 18, v = SOFT(t);
+		return { x: grip.x + (goal.x - grip.x) * v, y: grip.y + (goal.y - grip.y) * v - 4 * 58 * u * t * (1 - t), r: l * 30 * (1 - v) + spin * v, s: held + (goal.s - held) * v, o: i === 18 ? 0 : 1 };
+	}), { ease: LINEAR });
+
+	line.face(victim, STEAL.grab, "susto");
+	line.play(victim.body, STEAL.grab, 260, [{ y: 0 }, { y: -12, t: 0.4 }, { y: 0 }]);
+	line.face(victim, STEAL.flick, "enfadado");
+	line.play(thief.body, STEAL.flick, 420, [{}, { r: l * 5, t: 0.3 }, { r: -l * 5, t: 0.6 }, {}]);
+	lower(line, thief, STEAL.home);
+	line.face(thief, landed, "alivio");
+	if (!thief.isMe) nudge(line, thief, landed, 3);
+	line.cue(STEAL.out, () => void playSound("throw"));
+	line.cue(STEAL.grab, () => void playSound("grab"));
+	line.cue(STEAL.flick, () => void playSound("flick"));
+	line.cue(landed - 20, () => void playSound("grab"));
+	return finish(line, landed + 420);
 }

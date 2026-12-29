@@ -75,17 +75,21 @@ function newActionId() {
 		: `a-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-/** Envía una jugada marcada con un identificador, que vuelve en el aviso del socket */
-export async function postAction(url: string, body: unknown, config: AxiosRequestConfig = {}) {
+/**
+ * Envía una jugada marcada con un identificador, que vuelve en el aviso del socket. Sin la pantalla de
+ * «Cargando…», que taparía el principio de la animación; de las dobles pulsaciones se ocupa isActionLocked.
+ */
+export async function postAction(url: string, body: unknown, config: AxiosRequestConfig & { hideLoader?: boolean } = {}) {
 	const id = newActionId();
 	const action: OwnAction = { status: "pending", notified: false, overlapped: false };
 	ownActions.set(id, action);
 
 	try {
 		const res = await api.post(url, body, {
+			hideLoader: true,
 			...config,
 			headers: { ...config.headers, "X-Action-Id": id },
-		});
+		} as AxiosRequestConfig);
 		action.status = res?.data ? "ok" : "failed";
 		return res;
 	} catch (error) {

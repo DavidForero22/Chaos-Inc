@@ -5,6 +5,7 @@
 import { useSettingsStore } from "../store/ui/useSettingsStore";
 import { room } from "./instruments";
 import { counterClick, defeat, levelUp, printLastLine, printLine, promotion, slide, stamp, tape, victory } from "./matchEndSounds";
+import { birds, boil, boom, bounce, burst, cannon, crack, heartbeat, incoming, paperwork, shatter, smack, splat, whistle } from "./tableSounds";
 
 type Draw = (ctx: AudioContext, out: AudioNode, at: number, step: number) => void;
 
@@ -254,32 +255,22 @@ const SOUNDS = {
 	/** Una carta que cambia de manos */
 	grab: { isLayered: true, length: 0.12, gain: 1.3, draw: (ctx, out, at) => noise(ctx, out, at, 0.09, 0.7, 2600, 1300, 1.2) },
 	flick: { isLayered: true, length: 0.2, gain: 1.6, draw: (ctx, out, at) => noise(ctx, out, at, 0.16, 0.6, 1200, 4200, 2) },
-	/** La olla a presión: el vapor empieza bajo y acaba en silbido */
-	pressure: {
-		isLayered: true,
-		length: 1.05,
-		gain: 0.7,
-		draw: (ctx, out, at) => {
-			noise(ctx, out, at, 1, 0.35, 2400, 5200, 1.2);
-			// El pitorro que gira
-			for (let i = 0; i < 9; i++) noise(ctx, out, at + i * 0.1, 0.06, 0.18 + i * 0.03, 3600, undefined, 4);
-			note(ctx, out, at + 0.25, 1250, 0.75, { volume: 0.3, type: "sine", to: 2350 });
-			note(ctx, out, at + 0.3, 1262, 0.7, { volume: 0.2, type: "sine", to: 2390 });
-		},
-	},
-	/** El cartel, plantado en la mesa */
-	plant: { isLayered: true, length: 0.25, gain: 0.35, draw: (ctx, out, at) => { note(ctx, out, at, 170, 0.18, { volume: 1, type: "sine", to: 60 }); noise(ctx, out, at, 0.06, 0.7, 1100, 600); } },
-	/** Una viñeta que encaja; cada una más grave */
-	panel: {
-		isLayered: true,
-		hasRoom: true,
-		length: 0.3,
-		gain: 0.32,
-		draw: (ctx, out, at, step) => {
-			note(ctx, out, at, 170 - step * 30, 0.26, { volume: 1, type: "sine", to: 45 });
-			noise(ctx, out, at, 0.08, 0.6, 1300 - step * 250, 500);
-		},
-	},
+	/** Quedarse fuera: rompe a hervir, pita como una olla y revienta */
+	boil: { isLayered: true, length: 1.05, gain: 0.55, draw: boil },
+	whistle: { isLayered: true, length: 1.85, gain: 0.6, draw: (ctx, out, at) => whistle(ctx, out, at, 0.58) },
+	burst: { isLayered: true, length: 1.4, gain: 0.45, draw: burst },
+	// El golpe final, al paso de FinalBlow
+	heartbeat: { isLayered: true, length: 0.4, gain: 0.5, draw: heartbeat },
+	incoming: { isLayered: true, length: 1.2, gain: 0.5, draw: incoming },
+	cannon: { isLayered: true, length: 0.5, gain: 0.45, draw: cannon },
+	boom: { isLayered: true, length: 1.2, gain: 0.42, draw: boom },
+	bounce: { isLayered: true, length: 0.8, gain: 0.5, draw: bounce },
+	splat: { isLayered: true, length: 0.5, gain: 0.5, draw: splat },
+	paperwork: { isLayered: true, length: 1, gain: 0.5, draw: paperwork },
+	birds: { isLayered: true, length: 0.7, gain: 0.6, draw: birds },
+	smack: { isLayered: true, length: 0.6, gain: 0.45, draw: smack },
+	crack: { isLayered: true, length: 0.4, gain: 0.5, draw: crack },
+	shatter: { isLayered: true, length: 1.2, gain: 0.45, draw: shatter },
 	/** La carta de logro: un naipe que cae y dos notas */
 	achievement: {
 		length: 0.9,

@@ -15,8 +15,8 @@ const CASTS: [DemoCast, string][] = [
 ];
 
 const GROUPS: { title: string; demos: [Demo, string][] }[] = [
-	{ title: "Atacar y brazos", demos: [["attack", "Atacar"], ["tea", "Beber"], ["potato", "Lanzapatatas"], ["inspection", "Inspección"]] },
-	{ title: "En la mesa", demos: [["equip", "Equiparse"], ["quit", "Olla a presión"], ["dodge", "Esquivar"], ["steal", "Robar"]] },
+	{ title: "Atacar y brazos", demos: [["attack", "Atacar"], ["toast", "Cañas"], ["potato", "Lanzapatatas"], ["inspection", "Inspección"]] },
+	{ title: "En la mesa", demos: [["equip", "Equiparse"], ["tea", "Té"], ["quit", "Morir"], ["dodge", "Esquivar"], ["shield", "Escudo"], ["steal", "Robar"]] },
 	{ title: "Golpe final", demos: [["blow-stapler", "Grapadora"], ["blow-potato", "Lanzapatatas"], ["blow-folder", "Inspección"]] },
 ];
 

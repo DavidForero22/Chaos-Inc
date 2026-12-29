@@ -30,7 +30,7 @@ export function Office({ label, children }: OfficeProps) {
 				</svg>
 				<div className={styles.floor} />
 				<OfficeDecor />
-				<div className={styles.table} />
+				<div data-shakes className={styles.table} />
 			</div>
 			{children}
 		</main>

@@ -69,6 +69,7 @@ export function PlayerStats({ me: actual }: { me: MyData }) {
 		<section
 			aria-label={t("game:playerStats.estadisticasDeTuPersonaje")}
 			data-lab-player={me.id}
+			data-shakes
 			className={`${styles.sheet} ${me.is_dead ? styles.dead : ""}`}
 		>
 			{states.length > 0 && (

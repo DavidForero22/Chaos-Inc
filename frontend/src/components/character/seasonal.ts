@@ -82,9 +82,9 @@ export function bunnyEars({ L, F, vol }: Tools): string {
 /** Lo que sobresale la capucha por encima de la cabeza */
 export const HOOD_TOP = 20;
 
-export function specterMask({ P, L, F, inside, both, head, ex, ey, mouth: my, chin, jaw }: Pen, dead: boolean): string {
+export function specterMask({ P, L, F, inside, both, head, ex, ey, mouth: my, chin, jaw }: Pen, dead: boolean, isRed = false): string {
 	const w = Math.max(head.w, head.ear[0], jaw) + 13, top = head.top - HOOD_TOP, low = chin + 6, k = Math.max(head.w, jaw * 0.9) + 1;
-	const x = Math.max(ex, 14) + 2, g = k * 0.62, hood = "#5b3f73", bone = "#dfe9c4";
+	const x = Math.max(ex, 14) + 2, g = k * 0.62, hood = "#5b3f73", bone = isRed ? "#e2503f" : "#dfe9c4";
 	const cloth = `M4 ${top}Q${-w - 6} ${top + 2} ${-w - 2} ${ey + 14}Q${-w - 3} ${chin - 14} ${-w - 9} ${chin + 6}L${-w * 0.6} ${chin + 12}L${-w * 0.3} ${chin + 19}L0 ${chin + 13}L${w * 0.3} ${chin + 19}L${w * 0.6} ${chin + 12}L${w + 9} ${chin + 6}Q${w + 3} ${chin - 14} ${w + 2} ${ey + 14}Q${w + 6} ${top + 2} 4 ${top}Z`;
 	// Cara ancha, de calabaza sin color
 	const face = `M0 ${head.top}Q${-k} ${head.top - 6} ${-k - 2} ${ey + 6}Q${-k - 2} ${low - 4} ${-k * 0.45} ${low}Q0 ${low - 5} ${k * 0.45} ${low}Q${k + 2} ${low - 4} ${k + 2} ${ey + 6}Q${k} ${head.top - 6} 0 ${head.top}Z`;

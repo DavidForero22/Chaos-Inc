@@ -149,7 +149,7 @@ export function OpponentCard({ player: actual, isMyTurn, selectedCard, onAction 
 
 			<SeatedCharacter look={player.look} mood={mood} className={styles.figure} />
 
-			<div className={styles.plate}>
+			<div data-plate className={styles.plate}>
 				<div className={styles.row}>
 					<h2 className={styles.name}>{player.name}</h2>
 					{player.role === "boss" && <span className={styles.boss}>{t("game:opponentCard.jefe")}</span>}

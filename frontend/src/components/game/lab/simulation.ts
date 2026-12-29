@@ -10,7 +10,7 @@ import { useGameActions } from "../../../store/game/useGameActions";
 import { useGameUIStore } from "../../../store/game/useGameUIStore";
 import { useNotificationStore } from "../../../store/ui/useNotificationStore";
 import { useAuthStore } from "../../../store/auth/useAuthStore";
-import { playAttack, playCard as showCard, playQuit, play } from "../animations/director";
+import { playAttack, playCard as showCard, play } from "../animations/director";
 import { randomLook, type CharacterLook } from "../../character/pieces";
 import type { CardInstance, FinalBlow, GameData, Opponent, PlayerPerks, PlayerRole } from "../../../types/live-game";
 
@@ -569,19 +569,39 @@ const playBot = async (bot: SimPlayer) => {
 
 /* ───────────── Ver una animación suelta ───────────── */
 
-export type Demo = "attack" | "tea" | "potato" | "inspection" | "equip" | "quit" | "dodge" | "steal" | "blow-stapler" | "blow-potato" | "blow-folder";
+export type Demo = "attack" | "tea" | "toast" | "shield" | "potato" | "inspection" | "equip" | "quit" | "dodge" | "steal" | "blow-stapler" | "blow-potato" | "blow-folder";
 /** Tú · Contra ti · Entre ellos */
 export type DemoCast = "me" | "against" | "others";
 
 /** Enseña la animación sin tocar la partida simulada (salvo la pasiva, que se queda puesta) */
+let dismissed: SimPlayer | null = null;
+
 export const showDemo = (demo: Demo, cast: DemoCast) => {
 	if (!running) return;
+	// Quien murió en la prueba anterior vuelve a su sitio
+	if (dismissed) Object.assign(dismissed, { dead: false, stress: 0 });
+	dismissed = null;
+	publish();
+	/** Con un punto que recuperar, para que se vea */
+	const recover = (cured: SimPlayer[]) => {
+		cured.forEach((p) => (p.stress = Math.max(1, p.stress)));
+		publish();
+		play({ kind: "drink", drinkers: cured.map((p) => p.id), gear: cured.length > 1 ? "mug" : "cup" });
+		cured.forEach((p) => p.stress--);
+		publish();
+	};
 	const rivals = players.filter((p) => p.id !== myId && !p.dead);
 	const [near, far] = [rivals[0] ?? me(), rivals.at(-1) ?? me()];
 	const source = cast === "me" ? me() : cast === "against" ? far : near;
 	const target = cast === "me" ? far : cast === "against" ? me() : far;
-	const attackWith = (cardId: number, potato: boolean, result: "hit" | "dodged", targets = [target]) =>
+	const attackWith = (cardId: number, potato: boolean, result: "hit" | "dodged" | "shielded", targets = [target]) => {
+		const hurt = result === "hit" ? targets : [];
+		hurt.filter((p) => p.stress >= p.max - 1).forEach((p) => (p.stress = 0));
+		publish();
 		playAttack({ card_id: cardId, source: source.id, potato, targets: targets.map((p) => ({ id: p.id, result })) });
+		hurt.forEach((p) => p.stress++);
+		publish();
+	};
 	// Quien actúa solo: si es «contra ti», te pasa a ti
 	const solo = cast === "others" ? near : cast === "against" ? far : me();
 
@@ -594,12 +614,19 @@ export const showDemo = (demo: Demo, cast: DemoCast) => {
 			return attackWith(7, false, "hit", alive().filter((p) => p.id !== source.id));
 		case "dodge":
 			return attackWith(1, false, "dodged");
+		case "shield":
+			return attackWith(1, false, "shielded");
 		case "tea":
-			return play({ kind: "drink", source: solo.id, drinkers: [solo.id], gear: "cup" });
+			return recover([solo]);
+		case "toast":
+			return recover(alive());
 		case "steal":
 			return play({ kind: "steal", source: source.id, target: target.id });
 		case "quit":
-			return playQuit([solo.id]);
+			solo.stress = solo.max;
+			publish();
+			dismissed = Object.assign(solo, { dead: true });
+			return publish();
 		case "equip":
 			solo.perks = { ...NO_PERKS, has_luck: true };
 			publish();

@@ -31,12 +31,10 @@
 		"informacionGeneralDeLaPartida": "General match information",
 		"rondaMazo": "<0>{{room}}. </0>Round {{round}}, deck {{deck}}"
 	},
-	"stage": {
-		"quit": "I QUIT"
-	},
 	"finalBlow": {
 		"summary": "The final blow: {{source}} knocks {{target}} out.",
-		"skip": "Skip"
+		"skip": "Skip",
+		"sanction": "WARNING"
 	},
 	"opponentCard": {
 		"sinPasivas": "No passives",

@@ -65,7 +65,6 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 					...(perkKey && { perk_key: perkKey }),
 					...(sacrificeCardId && { sacrifice_card_id: sacrificeCardId }),
 				},
-				{ hideLoader: true } as any,
 			);
 			applyGameData(res.data);
 			set({ isActionLocked: false });
@@ -236,7 +235,7 @@ export const useGameActions = create<GameActionsState>((set, get) => ({
 		if (!roomId) return;
 
 		try {
-			const res = await postAction(`/rooms/${encodeURIComponent(roomId)}/pace`, { pace }, { hideLoader: pace !== "end" } as any);
+			const res = await postAction(`/rooms/${encodeURIComponent(roomId)}/pace`, { pace }, { hideLoader: pace !== "end" });
 			useGameStore.getState().applyGameData(res.data);
 		} catch (error) {
 			// Si no llega el aviso de empezar, los bots empiezan solos al cabo de un rato

@@ -1,108 +1,176 @@
-/* Las viñetas del golpe final. Los tiempos van con FinalBlow.tsx.
-   Cada viñeta es del tamaño de la pantalla y se recorta con su forma. Las formas comparten los bordes, así
-   que al encajar no queda hueco; el papel va recortado un poco más adentro, y lo que asoma es la línea. */
-.page {
-	--linea: 5px;
-	/* Los puntos donde se cruzan las viñetas */
-	--arriba: 47%;
-	--abajo: 34%;
-	--cruce-x: 40.5%;
-	--cruce-y: 50%;
-	--derecha: 42%;
-	position: fixed;
-	inset: 0;
-	z-index: 100;
-	overflow: hidden;
-	background: var(--ar-negro);
-}
-
+/* El golpe final. Los movimientos los calcula finalBlow.ts; aquí, solo cómo es cada cosa */
+.page,
+.scene,
+.dim,
+.flash,
+.book,
 .panel,
-.paper,
-.back,
-.front {
+.frame,
+.glass {
 	position: absolute;
 	inset: 0;
 }
 
-.panel {
-	background: var(--ar-negro);
+.page {
+	--noche: #0c0907;
+	--luz: #fff;
+	--rotulo: "Londrina Solid", "Bahnschrift", Impact, sans-serif;
+	position: fixed;
+	z-index: 100;
+	overflow: hidden;
 }
 
-.back svg {
+.scene svg {
+	display: block;
 	width: 100%;
-	height: 100%;
-}
-
-.front svg {
-	width: 100%;
-	height: 100%;
+	height: auto;
 	overflow: visible;
 }
 
-.panel[data-panel="1"] .back,
-.panel[data-panel="1"] .front {
-	animation: grow 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+.dim {
+	background: var(--noche);
+	opacity: 0;
 }
 
-/* Al entrar las otras, quien lanza se aparta a su lado */
-.panel[data-panel="1"] .paper {
-	--hueco: translate(-29%, 4%) scale(0.92);
+.flash {
+	z-index: 10;
+	background: var(--luz);
+	opacity: 0;
 }
 
-.panel[data-panel="1"] .front svg {
-	animation: aside 0.24s 0.86s ease-in-out both;
+/* Las bandas de cine */
+.bar {
+	position: absolute;
+	inset-inline: 0;
+	z-index: 5;
+	height: 11%;
+	background: var(--noche);
+	transform: scaleY(0);
 }
 
-.panel[data-panel="2"] {
-	clip-path: polygon(var(--arriba) 0, 100% 0, 100% var(--derecha), var(--cruce-x) var(--cruce-y));
-	animation: from-right 0.22s 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+.bar[data-edge="up"] {
+	top: 0;
+	transform-origin: 0 0;
 }
 
-.panel[data-panel="2"] .paper {
-	clip-path: polygon(
-		calc(var(--arriba) + 2 * var(--linea)) 0,
-		100% 0,
-		100% calc(var(--derecha) - var(--linea)),
-		calc(var(--cruce-x) + 2 * var(--linea)) calc(var(--cruce-y) - var(--linea))
-	);
+.bar[data-edge="down"] {
+	bottom: 0;
+	transform-origin: 0 100%;
 }
 
-.panel[data-panel="2"] .front {
-	inset: 0 0 54% 42%;
+.eyes {
+	--tela: repeating-linear-gradient(90deg, #c8281f 0 26px, #b0201a 26px 40px);
+	position: absolute;
+	inset: auto 0 16%;
+	z-index: 3;
+	height: 36%;
+	overflow: hidden;
+	border-block: 6px solid var(--ar-negro);
+	background: var(--tela);
+	transform: translateX(120%);
 }
 
-.panel[data-panel="3"] {
-	/* Un píxel por encima de la otra, para que no se vea la junta */
-	clip-path: polygon(var(--cruce-x) calc(var(--cruce-y) - 1px), 100% calc(var(--derecha) - 1px), 100% 100%, var(--abajo) 100%);
-	animation: from-below 0.22s 1.55s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+.eyes svg {
+	height: 100%;
 }
 
-.panel[data-panel="3"] .paper {
-	clip-path: polygon(
-		calc(var(--cruce-x) + 2 * var(--linea)) calc(var(--cruce-y) + var(--linea)),
-		100% calc(var(--derecha) + var(--linea)),
-		100% 100%,
-		calc(var(--abajo) + 2 * var(--linea)) 100%
-	);
+/* --- Las viñetas --- */
+.book {
+	z-index: 8;
+	overflow: hidden;
+	visibility: hidden;
 }
 
-.panel[data-panel="3"] .front {
-	inset: 47% 0 0 38%;
+.panel {
+	overflow: hidden;
+	background: radial-gradient(circle at var(--x) var(--y), var(--tono));
 }
 
-/* Lo de dentro se mueve; la viñeta, ya encajada, no */
-.panel[data-panel="2"] .front svg {
-	animation: fly 0.5s 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+.panel[data-tone="yellow"] {
+	--tono: #ffd935, #e07a14 75%;
 }
 
-.panel[data-panel="3"] .front svg {
-	animation: jolt 0.4s 1.74s ease-out both;
+.panel[data-tone="blue"] {
+	--tono: #8fd3ff, #1d3f8f 70%;
+}
+
+.panel[data-tone="green"] {
+	--tono: #c4ecab, #2f6f24 75%;
+}
+
+.center {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.rays {
+	--rayo: #fff4e0;
+	position: absolute;
+	top: -220vmax;
+	left: -220vmax;
+	width: 440vmax;
+	height: 440vmax;
+	background: repeating-conic-gradient(var(--rayo) 0 3deg, transparent 3deg 11deg, var(--rayo) 11deg 12deg, transparent 12deg 21deg);
+	mask: radial-gradient(transparent 3%, black 9%);
+	opacity: 0.9;
+}
+
+.piece {
+	position: absolute;
+	translate: -50% -50%;
+}
+
+.piece[data-piece="head"] {
+	transform-origin: 50% 66%;
+}
+
+.frame {
+	height: 100%;
+}
+
+.mash {
+	--pure: #f3d68a;
+	aspect-ratio: 1;
+	border: 2px solid var(--ar-negro);
+	border-radius: 50%;
+	background: var(--pure);
+}
+
+.stamp {
+	--tinta: #c8281f;
+	--papel: #fdfcf8;
+	border: 0.14em solid;
+	background: var(--papel);
+	box-shadow: 0 0 0 0.09em var(--papel);
+	color: var(--tinta);
+	font-family: var(--rotulo);
+	font-weight: 900;
+	line-height: 1.3;
+	text-align: center;
+	white-space: nowrap;
+}
+
+/* --- Contra el cristal --- */
+.glass {
+	z-index: 7;
+	width: 100%;
+	height: 100%;
+}
+
+.body {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 8;
+	visibility: hidden;
 }
 
 .skip {
 	position: absolute;
 	right: max(14px, env(safe-area-inset-right));
 	bottom: max(14px, env(safe-area-inset-bottom));
+	z-index: 11;
 	min-height: 44px;
 	padding: 8px 18px;
 	border: 3px solid var(--ar-negro);
@@ -120,77 +188,7 @@
 }
 
 .skip:focus-visible {
+	--foco: #1f63e6;
 	outline: 3px solid var(--foco);
 	outline-offset: 3px;
-}
-
-/* En vertical, tres bandas */
-@media (max-aspect-ratio: 1/1) {
-	.panel[data-panel="1"] .paper {
-		--hueco: translate(0, -33%) scale(0.62);
-	}
-
-	.panel[data-panel="2"] {
-		clip-path: polygon(0 36%, 100% 30%, 100% 60%, 0 66%);
-	}
-
-	.panel[data-panel="2"] .paper {
-		clip-path: polygon(0 calc(36% + 2 * var(--linea)), 100% calc(30% + 2 * var(--linea)), 100% calc(60% - var(--linea)), 0 calc(66% - var(--linea)));
-	}
-
-	.panel[data-panel="2"] .front {
-		inset: 34% 0;
-	}
-
-	.panel[data-panel="3"] {
-		clip-path: polygon(0 calc(66% - 1px), 100% calc(60% - 1px), 100% 100%, 0 100%);
-	}
-
-	.panel[data-panel="3"] .paper {
-		clip-path: polygon(0 calc(66% + var(--linea)), 100% calc(60% + var(--linea)), 100% 100%, 0 100%);
-	}
-
-	.panel[data-panel="3"] .front {
-		inset: 64% 0 0;
-	}
-}
-
-@keyframes grow {
-	from {
-		transform: scale(1.35);
-	}
-}
-
-@keyframes aside {
-	to {
-		transform: var(--hueco);
-	}
-}
-
-@keyframes from-right {
-	from {
-		transform: translateX(100%);
-	}
-}
-
-@keyframes from-below {
-	from {
-		transform: translateY(100%);
-	}
-}
-
-@keyframes fly {
-	from {
-		transform: translateX(-55%) scale(0.6);
-	}
-}
-
-@keyframes jolt {
-	0% {
-		transform: translate(5%, 3%) rotate(5deg) scale(1.12);
-	}
-
-	35% {
-		transform: translate(-2%, -1%) rotate(-3deg);
-	}
 }

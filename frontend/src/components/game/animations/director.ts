@@ -4,14 +4,18 @@
 
 import { useGameStore } from "../../../store/game/useGameStore";
 import { holdOf, useStageStore, type Hold } from "../../../store/game/useStageStore";
-import type { AttackScene, AttackTarget } from "../../../types/live-game";
+import type { AttackScene, AttackTarget, FinalBlow } from "../../../types/live-game";
 import { PERKS_DICTIONARY, VISION_PERK } from "../../../data/game/perks";
+import type { Mood } from "../../character/pieces";
 import { createActor, type Actor } from "./actor";
-import { attackScene, drinkScene, equipScene, quitScene, stealScene, type Scene, type SceneTools } from "./scenes";
+import { IN, OUT, STILL } from "./timeline";
+import { finalBlowScene } from "./finalBlow";
+import { deathScene } from "./moments";
+import { attackScene, drinkScene, equipScene, stealScene, type Scene, type SceneTools, type Weapon } from "./scenes";
 
 export type Request =
-	| { kind: "attack"; source: string; weapon: "stapler" | "potato" | "folder"; targets: AttackTarget[] }
-	| { kind: "drink"; source: string; drinkers: string[]; gear: "cup" | "mug" }
+	| { kind: "attack"; source: string; weapon: Weapon; targets: AttackTarget[] }
+	| { kind: "drink"; drinkers: string[]; gear: "cup" | "mug" }
 	| { kind: "equip"; id: string; perk: string }
 	| { kind: "steal"; source: string; target: string }
 	| { kind: "quit"; ids: string[] };
@@ -19,9 +23,11 @@ export type Request =
 /** Si se acumulan más, sobran las viejas: la mesa no puede ir por detrás de la partida */
 const MAX_WAITING = 2;
 /** Lo que tarda tu personaje en asomar, y en irse */
-const ENTER_MS = 240;
+const ENTER_MS = 190;
 /** Una pasiva recién jugada tarda un poco en llegar del servidor */
 const SLOT_WAIT_MS = 1500;
+/** Al responder tú, la mesa llega antes que el aviso del golpe: la muerte lo espera para ir detrás */
+const BLOW_WAIT_MS = 600;
 /** Sin fotogramas en este tiempo, la ventana está tapada: se corta para no retener las fichas */
 const STALL_MS = 1001;
 
@@ -30,8 +36,14 @@ const perkOf = (cardId: number) =>
 	cardId === VISION_PERK.cardType ? "vision_bonus" : Object.keys(PERKS_DICTIONARY).find((perk) => PERKS_DICTIONARY[perk].cardType === cardId);
 
 let layer: HTMLElement | null = null;
-let waiting: { key: number; request: Request }[] = [];
-let running: { key: number; request: Request } | null = null;
+interface Waiting {
+	key: number;
+	request: Request;
+	/** Antes de este momento no empieza */
+	from?: number;
+}
+let waiting: Waiting[] = [];
+let running: Waiting | null = null;
 let keys = 0;
 /** Cambia al cortar todo: lo que estuviera en marcha se da por terminado */
 let take = 0;
@@ -83,8 +95,16 @@ function hold(key: number, ids: string[], first = false) {
 	useStageStore.setState({ holds: first ? [...added, ...holds] : [...holds, ...added] });
 }
 
+const isDying = (id: string) => waiting.some(({ request }) => request.kind === "quit" && request.ids.includes(id));
+
 /** Pone una animación en la fila */
 export function play(request: Request) {
+	// Un golpe que llega tarde no mueve a quien ya ha explotado
+	if (request.kind === "attack") {
+		const targets = request.targets.filter(({ id }) => !playerOf(id)?.is_dead || isDying(id));
+		if (!targets.length) return;
+		request = { ...request, targets };
+	}
 	if (!layer || !canAnimate() || !castOf(request).length || !castOf(request).every(playerOf)) return;
 
 	// En una Inspección cada uno responde a su ritmo: si aún no ha empezado, se juntan
@@ -98,13 +118,13 @@ export function play(request: Request) {
 	}
 
 	const item = { key: ++keys, request };
-	// El golpe va antes que la dimisión que provoca, aunque llegue después
+	// El golpe va antes que la muerte que provoca, aunque llegue después
 	const before = request.kind === "attack" ? waiting.findIndex((other) => other.request.kind === "quit" && other.request.ids.some((id) => request.targets.some((target) => target.id === id))) : -1;
 	if (before >= 0) waiting.splice(before, 0, item);
 	else waiting.push(item);
 	hold(item.key, affectedBy(request), before >= 0);
 
-	// Una dimisión no se salta: es la única vez que se ve
+	// Una muerte no se salta: es la única vez que se ve
 	while (waiting.filter((other) => other.request.kind !== "quit").length > MAX_WAITING) {
 		const old = waiting.findIndex((other) => other.request.kind !== "quit");
 		release(waiting[old].key);
@@ -114,11 +134,11 @@ export function play(request: Request) {
 	if (!running) void next();
 }
 
-/** Quien acaba de quedar fuera de la partida sigue en su sitio hasta que lo deja */
+/** Quien acaba de quedar fuera de la partida sigue entero hasta que explota */
 export function playQuit(ids: string[]) {
 	if (!layer || !canAnimate() || !ids.length) return;
 	const key = ++keys;
-	waiting.push({ key, request: { kind: "quit", ids } });
+	waiting.push({ key, request: { kind: "quit", ids }, from: performance.now() + BLOW_WAIT_MS });
 	const holds = ids.map((id): Hold => ({ scene: key, id, stress: playerOf(id)?.stress ?? 0, is_dead: false, mood: "enfadado" }));
 	useStageStore.setState((state) => ({ holds: [...state.holds, ...holds], isBusy: true }));
 	if (!running) void next();
@@ -128,10 +148,14 @@ export function playQuit(ids: string[]) {
 export function clearStage() {
 	take++;
 	waiting = [];
-	useStageStore.setState({ holds: [], landing: null, isMyBodyOut: false, isBusy: false });
+	useStageStore.setState({ holds: [], faces: {}, landing: null, isMyBodyOut: false, isBusy: false });
 }
 
 async function next() {
+	while (waiting[0]?.from && performance.now() < waiting[0].from) {
+		running = waiting[0];
+		await frame();
+	}
 	const item = waiting.shift();
 	running = item ?? null;
 	if (!item) {
@@ -177,14 +201,20 @@ async function run(length: number, mine: number, draw: (t: number) => void, cues
 	}
 }
 
-function findActor(id: string): Actor | null {
+export function findActor(id: string, mood?: Mood): Actor | null {
 	const mine = isMe(id);
 	const seat = [...document.querySelectorAll<HTMLElement>("[data-lab-player]")].find((element) => element.dataset.labPlayer === id);
 	const body = mine ? layer?.parentElement?.querySelector<HTMLElement>("[data-body='me']") : seat?.querySelector<HTMLElement>("[data-body]");
 	if (!seat || !body) return null;
-	const box = seat.getBoundingClientRect();
-	return createActor({ id, isMe: mine, look: playerOf(id)?.look ?? null, body, cover: box, plate: box });
+	return createActor({ id, isMe: mine, look: playerOf(id)?.look ?? null, mood, body, plate: seat.querySelector<HTMLElement>("[data-plate]") ?? seat });
 }
+
+/** Tu personaje asoma con un pequeño bote y se vuelve a esconder detrás de tu ficha */
+const enter = (me: Actor, t: number) => me.seat.set({ ...STILL, y: t < 0.75 ? me.depth - (me.depth + 10) * OUT(t / 0.75) : -10 * (1 - (t - 0.75) * 4) }, 0);
+const leave = (me: Actor, t: number) => me.seat.set({ ...STILL, y: me.depth * IN(t) }, 0);
+
+/** Una cara para el personaje y para su retrato; sin ella, la que le toca por cómo va la partida */
+export const setFace = (id: string, mood: Mood) => useStageStore.setState((state) => ({ faces: { ...state.faces, [id]: mood } }));
 
 async function waitForSlot(id: string, perk: string, mine: number) {
 	const until = performance.now() + SLOT_WAIT_MS;
@@ -221,7 +251,7 @@ async function perform(key: number, request: Request, mine: number) {
 
 		for (const id of cast) {
 			if (request.kind === "equip" && isMe(id)) continue;
-			const actor = findActor(id);
+			const actor = findActor(id, request.kind === "quit" ? "furioso" : undefined);
 			if (actor) actors.set(id, actor);
 		}
 		const me = [...actors.values()].find((actor) => actor.isMe);
@@ -229,21 +259,31 @@ async function perform(key: number, request: Request, mine: number) {
 		const tools: SceneTools = {
 			stage,
 			actor: (id) => actors.get(id) ?? null,
-			reveal: (id) => release(key, id),
+			reveal(id) {
+				const seen = () => holdOf(useStageStore.getState().holds, id) ?? playerOf(id);
+				const before = seen();
+				release(key, id);
+				return (before?.stress ?? 0) - (seen()?.stress ?? 0);
+			},
+			face: setFace,
 		};
 		// Se mide con tu personaje en su sitio, y luego se esconde para que asome
 		scene = sceneFor(request, tools, slot);
-		me?.sink(1);
+		scene?.draw(0);
+		if (me) enter(me, 0);
 		if (!scene) return;
 
-		if (me && !(await run(ENTER_MS, mine, (t) => me.sink((1 - t / ENTER_MS) ** 2)))) return;
+		if (me && !(await run(ENTER_MS, mine, (t) => enter(me, t / ENTER_MS)))) return;
 		if (!(await run(scene.length, mine, scene.draw, scene.cues))) return;
-		if (me) await run(ENTER_MS, mine, (t) => me.sink((t / ENTER_MS) ** 2));
+		if (me) {
+			useStageStore.setState({ faces: {} });
+			await run(ENTER_MS, mine, (t) => leave(me, t / ENTER_MS));
+		}
 	} finally {
 		scene?.dispose?.();
 		actors.forEach((actor) => actor.reset());
 		stage.replaceChildren();
-		if (mine === take) useStageStore.setState({ landing: null, isMyBodyOut: false });
+		if (mine === take) useStageStore.setState({ faces: {}, landing: null, isMyBodyOut: false });
 	}
 }
 
@@ -256,24 +296,73 @@ function sceneFor(request: Request, tools: SceneTools, slot: HTMLElement | null)
 		case "steal":
 			return stealScene(tools, request.source, request.target);
 		case "quit":
-			return quitScene(tools, request.ids);
+			return deathScene(tools, request.ids);
 		case "equip":
 			return slot && equipScene(tools, request.id, slot, (PERKS_DICTIONARY[request.perk] ?? VISION_PERK).image);
 	}
 }
 
+/** El último golpe, con la mesa quieta: quien lo recibe sigue en su sitio hasta que sale volando */
+export async function playFinalBlow(blow: FinalBlow, page: HTMLElement) {
+	const stage = layer, office = document.getElementById("contenido");
+	clearStage();
+	page.replaceChildren();
+	if (!stage || !office) return;
+	const mine = take, key = ++keys, source = String(blow.source), target = String(blow.target);
+	const cast = everyone().filter((player) => !player.is_dead || String(player.id) === target || String(player.id) === source).map((player) => String(player.id));
+	const isIn = [source, target].some(isMe), hit = playerOf(target);
+	useStageStore.setState({ holds: hit ? [{ scene: key, id: target, stress: hit.stress, is_dead: false }] : [], faces: { [target]: "susto" }, isMyBodyOut: isIn, isBusy: true });
+
+	const actors = new Map<string, Actor>();
+	// Al mover la mesa, lo que va fijo dentro de ella se coloca respecto a ella
+	const root = stage.parentElement!;
+	let scene: Scene | null = null;
+	try {
+		await frame();
+		await frame();
+		if (mine !== take) return;
+		for (const id of cast) {
+			if (isMe(id) && !isIn) continue;
+			const actor = findActor(id);
+			if (actor) actors.set(id, actor);
+		}
+		root.style.left = `${-office.getBoundingClientRect().left}px`;
+		root.style.right = "auto";
+		root.style.width = "100vw";
+		// Al acercarse, la mesa se sale de la ventana
+		office.style.transformOrigin = "0 0";
+		document.documentElement.style.overflow = "hidden";
+		scene = finalBlowScene(
+			{ stage, actor: (id) => actors.get(id) ?? null, reveal: (id) => (release(key, id), 0), face: setFace },
+			{ page, office, source, target, targetLook: hit?.look ?? null, weapon: weaponOf(blow), others: cast.filter((id) => id !== source && id !== target) },
+		);
+		await run(scene.length, mine, scene.draw, scene.cues);
+	} catch (error) {
+		console.error("No se ha podido animar el golpe final", error);
+	} finally {
+		scene?.dispose?.();
+		root.style.left = root.style.right = root.style.width = office.style.transformOrigin = document.documentElement.style.overflow = "";
+		actors.forEach((actor) => actor.reset());
+		stage.replaceChildren();
+		page.replaceChildren();
+		if (mine === take) clearStage();
+	}
+}
+
 /* ───────────── De lo que cuenta el servidor a lo que se ve ───────────── */
+
+const weaponOf = ({ card_id, potato }: Pick<FinalBlow, "card_id" | "potato">): Weapon => (card_id === 7 ? "folder" : potato ? "potato" : "stapler");
 
 /** Un ataque ya resuelto */
 export const playAttack = ({ card_id, source, potato, targets }: AttackScene) =>
-	play({ kind: "attack", source: String(source), weapon: card_id === 7 ? "folder" : potato ? "potato" : "stapler", targets: targets.map((target) => ({ ...target, id: String(target.id) })) });
+	play({ kind: "attack", source: String(source), weapon: weaponOf({ card_id, potato }), targets: targets.map((target) => ({ ...target, id: String(target.id) })) });
 
 /** Una carta que se ve en la mesa sin que nadie la tenga que responder */
 export function playCard(cardId: number, source: string | number, target?: string | number | null) {
 	const from = String(source);
 	const perk = perkOf(cardId);
-	if (cardId === 2) play({ kind: "drink", source: from, drinkers: [from], gear: "cup" });
-	else if (cardId === 8) play({ kind: "drink", source: from, drinkers: everyone().filter((player) => !player.is_dead).map((player) => String(player.id)), gear: "mug" });
+	if (cardId === 2) play({ kind: "drink", drinkers: [from], gear: "cup" });
+	else if (cardId === 8) play({ kind: "drink", drinkers: everyone().filter((player) => !player.is_dead).map((player) => String(player.id)), gear: "mug" });
 	else if (cardId === 4 && target != null && String(target) !== from) play({ kind: "steal", source: from, target: String(target) });
 	else if (perk) play({ kind: "equip", id: from, perk });
 }
@@ -281,7 +370,12 @@ export function playCard(cardId: number, source: string | number, target?: strin
 /** Quien pasa a estar fuera entre dos estados de la partida */
 export function watchQuits() {
 	return useGameStore.subscribe((now, before) => {
-		if (now.gameOver || now.gameData?.game.game_over) return clearStage();
+		const isOver = (state: typeof now) => !!state.gameOver || !!state.gameData?.game.game_over;
+		if (isOver(now)) {
+			// Solo una vez: lo que venga después no corta el golpe final
+			if (!isOver(before)) clearStage();
+			return;
+		}
 		if (!now.gameData || !before.gameData || now.gameData === before.gameData) return;
 		const wasDead = new Map([before.gameData.me, ...before.gameData.game.opponents].map((player) => [String(player.id), player.is_dead]));
 		playQuit(everyone().filter((player) => player.is_dead && wasDead.get(String(player.id)) === false).map((player) => String(player.id)));

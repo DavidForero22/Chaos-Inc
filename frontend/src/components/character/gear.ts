@@ -1,48 +1,74 @@
 // src/components/character/gear.ts
-// Lo que los personajes agarran, lanzan y reciben en las animaciones de la mesa. Cada dibujo va centrado
-// en (0, 0), por donde se coge, y mirando a la derecha, en las medidas del personaje (draw.ts).
+// Lo que los personajes agarran, lanzan y reciben en las animaciones de la mesa, cada cosa en su caja.
+// Contorno de 5, como el resto de dibujos de la mesa.
 
 import { INK } from "./paint";
 
-const spot = (x: number, y: number, r = 1.8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7a4a1e" stroke="none"/>`;
+interface Drawing {
+	w: number;
+	h: number;
+	body: string;
+}
 
 export const GEAR = {
-	stapler:
-		'<path d="M-40 15Q4 7 44 13L43 23H-40Z" fill="#33424d"/><path d="M-37 3H41V12H-37Z" fill="#d6dedc"/>'
-		+ '<path d="M-41 3Q-46-22-26-23L35-13Q46-10 42 3Z" fill="#1f4fc0"/><path d="M-22-15L28-7" stroke="#8fb0f5" stroke-width="4"/>',
-	potato:
-		'<path d="M-25-6Q-22-22-3-21Q19-23 26-7Q31 11 12 19Q-9 24-22 13Q-29 5-25-6Z" fill="#cf9a52"/>'
-		+ `<path d="M-14-11Q-6-16 4-14" stroke="#efc98c" stroke-width="4"/>${spot(-10, 6)}${spot(6, 0)}${spot(14, 9)}${spot(0, 13, 1.4)}`,
-	folder:
-		'<path d="M-30-24H-8L-2-17H30V24H-30Z" fill="#c8281f"/><path d="M-25-14L27-13L26 19L-26 18Z" fill="#fffdf4" stroke-width="3"/>'
-		+ '<path d="M-30-8H30V24H-30Z" fill="#e0483b"/><path d="M-17 1H17V14H-17Z" fill="#fffdf4" stroke-width="3"/><path d="M-10 7.500H10" stroke-width="3"/>',
-	cup:
-		'<path d="M17-9Q33-10 30 3Q28 13 15 11" stroke-width="9.500"/><path d="M17-9Q33-10 30 3Q28 13 15 11" stroke="#fffdf6" stroke-width="3"/>'
-		+ '<path d="M-20-17H20L15 17Q0 22-15 17Z" fill="#fffdf6"/><path d="M-20-17H20L18.500-7H-18.500Z" fill="#a8432c"/>',
-	mug:
-		'<path d="M16-12H29Q33 0 28 12H16" stroke-width="9.500"/><path d="M16-12H29Q33 0 28 12H16" stroke="#e9f1f2" stroke-width="3"/>'
-		+ '<path d="M-18-16H18L16 22H-16Z" fill="#ffb92e"/><path d="M-8-4V14M4-4V14" stroke="#ffe08a" stroke-width="4"/>'
-		+ '<path d="M-21-13Q-27-24-15-25Q-10-34 0-28Q11-34 15-25Q27-23 21-13Q10-8 0-13Q-11-8-21-13Z" fill="#fffdf6"/>',
-	/** Al hombro: (0, 0) es el centro del tubo, y la boca queda a 66 */
-	launcher:
-		'<path d="M-14 12L-20 34L-9 36L-2 13ZM30 12L28 33L39 33L42 12Z" fill="#8b3a2a"/>'
-		+ '<path d="M-62-15L-76-23V23L-62 15Z" fill="#7a2f22"/><path d="M-62-13H46V13H-62Z" fill="#4b545b"/><path d="M-40-6H34" stroke="#8b979e" stroke-width="4"/>'
-		+ '<path d="M46-17L66-23V23L46 17Z" fill="#33424d"/><path d="M-2-13V-24H20V-13" fill="#33424d"/>',
-	shield: '<path d="M0-44Q17-33 36-34Q40 16 0 44Q-40 16-36-34Q-17-33 0-44Z" fill="#6cbcf0"/><path d="M20-27Q28-27 29-26Q30 8 4 32Q22 2 20-27Z" fill="#3f93cf" stroke="none"/>',
+	/** La grapadora de «Atacar» */
+	stapler: { w: 120, h: 80, body: '<path d="M10 58h98v12H10z" fill="#33405e"/><path d="M22 48 104 40v16H22z" fill="#c9ced1"/><path d="M12 44Q10 22 34 20L98 8q14 0 14 14t-10 16L22 50q-9 2-10-6z" fill="#2563c9"/><path d="M34 29 96 17" stroke="#8fb6ff" stroke-width="5"/><circle cx="20" cy="54" r="5" fill="#ffd935"/>' },
+	potato: { w: 70, h: 54, body: '<path d="M8 28Q8 8 30 7t34 16q4 22-18 25T8 28z" fill="#c9953f"/><path d="M44 10q18 6 16 22-4 12-20 14 14-14 4-36z" fill="#9b6d28" stroke="none"/><path d="M22 20l4 2M34 32l4-1M26 36l3 2M42 20l3 1" stroke-width="3.5"/><path d="M8 28Q8 8 30 7t34 16q4 22-18 25T8 28z"/>' },
+	/** El expediente de «Inspección», y uno de sus folios */
+	folder: { w: 120, h: 100, body: '<path d="M8 16h40l10 12h54v64H8z" fill="#d9a24f"/><path d="M20 22h80v60H20z" fill="#fffdf4"/><path d="M30 34h50M30 46h56" stroke="#8a857a" stroke-width="4"/><path d="M8 40h104v52H8z" fill="#f0c274"/><path d="M36 58h48v18H36z" fill="#fffdf4" stroke-width="4"/>' },
+	sheet: { w: 70, h: 90, body: '<path d="M6 6h58v78H6z" fill="#fffdf4"/><path d="M16 22h38M16 34h38M16 46h28" stroke="#8a857a" stroke-width="4"/>' },
+	star: { w: 40, h: 40, body: '<path d="m20 3 5 12 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#ffd935" stroke-width="3.5"/>' },
+	puff: { w: 60, h: 50, body: '<path d="M14 42Q2 40 6 28 4 14 18 16 24 4 36 10q14-4 14 10 10 8 2 18-8 8-18 4-10 6-20 0z" fill="#fffdf4" stroke-width="3.5"/>' },
+	staple: { w: 60, h: 30, body: `<path d="M8 26V8h44v18" stroke="${INK}" stroke-width="12"/><path d="M8 26V8h44v18" stroke="#dfe5e8" stroke-width="5"/>` },
+	/** El mismo dibujo que lleva su carta */
+	launcher: { w: 102, h: 76, body: '<image href="/cards/potato_launcher.png" width="102" height="76"/>' },
 	/** El dorso de una carta de la mano */
-	card: '<path d="M-19-27H19V27H-19Z" fill="#1f5a5e"/><path d="M-13-21H13V21H-13Z" stroke="#ffd935" stroke-width="2.500"/><path d="M-6 0L0-8L6 0L0 8Z" fill="#ffd935" stroke="none"/>',
-	burst: '<path d="M0-44L10-20L34-34L24-10L48-4L26 8L38 30L13 21L4 46L-8 22L-32 34L-23 10L-47 2L-23-9L-34-32L-11-20Z" fill="#ffd935"/><path d="M0-20L6-7L20-4L9 4L11 18L0 10L-12 17L-9 3L-20-5L-6-7Z" fill="#fffdf6" stroke="none"/>',
-	puff: '<path d="M-24 8Q-36 2-28-10Q-24-22-10-18Q-2-30 10-20Q26-22 26-8Q38 2 26 12Q18 24 4 17Q-12 24-24 8Z" fill="#fbf4e2"/>',
-} as const;
+	card: {
+		w: 70,
+		h: 100,
+		body: '<path d="M4 4h62v92H4z" fill="#1f5a5e"/><path d="M10 10h50v80H10z" stroke="#fdf6e6" stroke-width="3"/><text x="35" y="59" text-anchor="middle" font-family="Londrina Solid" font-weight="900" font-size="26" fill="#ffd935" stroke="none">CR</text>',
+	},
+} satisfies Record<string, Drawing>;
 
 export type Gear = keyof typeof GEAR;
 
-/** Un dibujo suelto, en una caja de lado `size` con el centro en medio */
-export const gearSvg = (gear: Gear, size = 120) =>
-	`<svg viewBox="${-size / 2} ${-size / 2} ${size} ${size}" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round">${GEAR[gear]}</svg>`;
+const STROKE = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"`;
 
-/** Un inspector de la carta Inspección, de medio cuerpo y con los pies en y = 100 */
-export const INSPECTOR =
-	'<path d="M-62 100Q-60 28-26 16L26 16Q60 28 62 100Z" fill="#1d1b22"/><path d="M-16 14L0 46L16 14Z" fill="#fffdf6"/><path d="M-6 22H6L9 60L0 72L-9 60Z" fill="#c8281f"/>'
-	+ '<path d="M-31-32Q-33-74 0-75Q33-74 31-32Q29 8 0 18Q-29 8-31-32Z" fill="#fbf6e6"/><path d="M-34-40Q-38-80 0-83Q38-80 34-40Q22-62 0-60Q-22-62-34-40Z" fill="#1d1b22"/>'
-	+ `<path d="M-33-38L-3-35Q-4-15-17-15Q-31-16-33-38ZM33-38L3-35Q4-15 17-15Q31-16 33-38Z" fill="${INK}"/><path d="M-26-32L-18-31M8-31L17-32" stroke="#fffdf6" stroke-width="3"/><path d="M-10 2L11 0" stroke-width="4"/>`;
+/** Un dibujo suelto, que ocupa todo el ancho de donde se ponga */
+export const drawing = (w: number, h: number, body: string) => `<svg viewBox="0 0 ${w} ${h}" ${STROKE}>${body}</svg>`;
+export const gearSvg = (gear: Gear) => drawing(GEAR[gear].w, GEAR[gear].h, GEAR[gear].body);
+
+/** El dibujo dentro del personaje: `width` de ancho, centrado en (x, y) y mirando hacia `flip` */
+export function gearIn(gear: Gear | Drawing, width: number, x = 0, y = 0, flip = 1): string {
+	const { w, h, body } = typeof gear === "string" ? GEAR[gear] : gear;
+	const k = width / w;
+	return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(flip * k).toFixed(4)} ${k.toFixed(4)}) translate(${-w / 2} ${-h / 2})" ${STROKE}>${body}</g>`;
+}
+
+/** La taza y la jarra, en la mano de quien bebe: el (0, 0) es la palma */
+const hold = (body: string) => `<g transform="scale(1.2) translate(-26 0)">${body}</g>`;
+export const DRINKS = {
+	cup: hold(
+		'<path d="M17-9Q33-10 30 3Q28 13 15 11" stroke-width="9.500"/><path d="M17-9Q33-10 30 3Q28 13 15 11" stroke="#fffdf6" stroke-width="3"/>'
+		+ '<path d="M-20-17H20L15 17Q0 22-15 17Z" fill="#fffdf6"/><path d="M-20-17H20L18.500-7H-18.500Z" fill="#a8432c"/>'),
+	mug: hold(
+		'<path d="M16-12H29Q33 0 28 12H16" stroke-width="9.500"/><path d="M16-12H29Q33 0 28 12H16" stroke="#e9f1f2" stroke-width="3"/>'
+		+ '<path d="M-18-16H18L16 22H-16Z" fill="#ffb92e"/><path d="M-8-4V14M4-4V14" stroke="#ffe08a" stroke-width="4"/>'
+		+ '<path d="M-21-13Q-27-24-15-25Q-10-34 0-28Q11-34 15-25Q27-23 21-13Q10-8 0-13Q-11-8-21-13Z" fill="#fffdf6"/>'),
+};
+
+/** El fogonazo de quien explota */
+export const blast = drawing(200, 200, (() => {
+	const star = (far: number, near: number) => "M" + Array.from({ length: 24 }, (_, i) => {
+		const a = (i / 24) * Math.PI * 2, r = i % 2 ? near : far * (i % 4 ? 0.86 : 1);
+		return `${(100 + Math.cos(a) * r).toFixed(1)} ${(100 + Math.sin(a) * r).toFixed(1)}`;
+	}).join("L") + "Z";
+	return `<path d="${star(96, 62)}" fill="#e23b2e"/><path d="${star(72, 46)}" fill="#ffb92e" stroke="none"/><path d="${star(46, 30)}" fill="#fffdf4" stroke="none"/>`;
+})());
+
+/** La mano que se estira para robar, con la palma hacia abajo */
+export const grabbingHand = (skin: string) =>
+	drawing(80, 70, `<path d="M10 20Q24 8 44 12l24 4q8 2 6 9t-10 5q10 3 8 10t-11 4q6 4 3 9t-11 2Q40 60 24 58L8 52z" fill="${skin}"/><path d="M46 30h16M44 43h16" stroke-width="3.5"/>`);
+
+/** Colores de los efectos */
+export const FX = { spark: "#ffd935", air: "#fff", shield: "#8fd3ff", mash: "#ffe9a8", hurt: "#e23b2e", heal: "#57b53e", paper: "#fbf6e6" };

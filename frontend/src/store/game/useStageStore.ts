@@ -16,6 +16,8 @@ export interface Hold {
 
 interface StageState {
 	holds: Hold[];
+	/** La cara que pone cada uno mientras actúa */
+	faces: Record<string, Mood>;
 	/** Pasiva que está volando hacia su hueco */
 	landing: { id: string; perk: string } | null;
 	/** Tu personaje, que solo se sienta a la mesa para actuar */
@@ -28,6 +30,7 @@ interface StageState {
 
 export const useStageStore = create<StageState>(() => ({
 	holds: [],
+	faces: {},
 	landing: null,
 	isMyBodyOut: false,
 	isBusy: false,
@@ -40,7 +43,8 @@ export const holdOf = (holds: Hold[], id: string) => holds.find((hold) => hold.i
 /** El jugador tal como se tiene que ver ahora mismo */
 export function useShown<P extends { id: string; stress: number; is_dead: boolean }>(player: P): P & { stageMood?: Mood } {
 	const hold = useStageStore((state) => holdOf(state.holds, player.id));
-	return hold ? { ...player, stress: hold.stress, is_dead: hold.is_dead, stageMood: hold.mood } : player;
+	const face = useStageStore((state) => state.faces[player.id]);
+	return hold || face ? { ...player, stress: (hold ?? player).stress, is_dead: (hold ?? player).is_dead, stageMood: face ?? hold?.mood } : player;
 }
 
 /** La pasiva de este jugador que aún no se ha clavado */

@@ -112,6 +112,11 @@
 	grid-template-columns: repeat(2, auto);
 	gap: calc(3 * var(--u));
 	direction: rtl;
+	transition: opacity 0.12s;
+}
+
+:global([data-acting]) .perks {
+	opacity: 0;
 }
 
 .perk {
@@ -218,9 +223,10 @@
 	outline-offset: 3px;
 }
 
+/* Por debajo del cartel: encima taparía los brazos de quien actúa */
 .tag {
 	position: absolute;
-	bottom: calc(100% + 1px);
+	top: calc(100% + 2 * var(--u));
 	left: 50%;
 	z-index: 1;
 	padding: calc(4 * var(--u)) calc(11 * var(--u)) calc(5 * var(--u));
@@ -232,10 +238,6 @@
 	pointer-events: none;
 }
 
-/* Si hay etiqueta, las pasivas le dejan sitio subiendo */
-.plate:has(.tag) :is(.perks, .count) {
-	bottom: calc(100% + max(20px, 33 * var(--u)));
-}
 
 .valid {
 	--foco: var(--azul);
@@ -386,11 +388,6 @@
 	}
 }
 
-@media (max-width: 1099px), (max-height: 619px) {
-	.plate:has(.tag) :is(.perks, .count) {
-		bottom: calc(100% + 29 * var(--u));
-	}
-}
 
 /* En vertical cada rival es más grande y sus pasivas (tres como mucho) van bajo el cartel */
 @media (max-width: 759px) and (orientation: portrait) {
@@ -398,8 +395,7 @@
 		--u: min(0.239vw, 0.135dvh);
 	}
 
-	.plate .perks,
-	.plate:has(.tag) .perks {
+	.plate .perks {
 		top: calc(100% + 11 * var(--u));
 		right: 0;
 		bottom: auto;
@@ -408,6 +404,11 @@
 		justify-content: center;
 		gap: 3px;
 		direction: ltr;
+	}
+
+	/* Y si las lleva, la etiqueta va debajo de ellas */
+	.plate:has(.perks) .tag {
+		top: calc(100% + 13 * var(--u) + max(24px, 28 * var(--u)));
 	}
 
 	.perk {

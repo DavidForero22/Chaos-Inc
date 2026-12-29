@@ -4,6 +4,7 @@
 // con un logro, añádela también a LOCKS (aquí) y a LOCKED (allí).
 
 import { t } from "../../i18n";
+import type { Gesture } from "./gestures";
 
 const PIECES = {
 	gender: { get hombre() { return t("character:pieces.gender_hombre"); }, get mujer() { return t("character:pieces.gender_mujer"); } },
@@ -77,8 +78,8 @@ export type CharacterLook = { [P in Piece]: keyof (typeof PIECES)[P] | (P extend
 /** Los de acero se dibujan de chapa y remaches (robot.ts) */
 export const isRobot = ({ skin }: Pick<CharacterLook, "skin">) => isSteel(skin);
 
-/** Las dos últimas las pone la partida: a un punto de caer y despedido */
-export type Mood = CharacterLook["mood"] | "agobiado" | "despedido";
+/** A un punto de caer y despedido los pone la partida; los gestos, las animaciones de la mesa */
+export type Mood = CharacterLook["mood"] | "agobiado" | "despedido" | Gesture;
 
 /**
  * Piezas que hay que ganarse y el logro que las abre («win» es ganar cualquier partida y
