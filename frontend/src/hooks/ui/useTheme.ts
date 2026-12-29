@@ -4,6 +4,7 @@
 
 import { useEffect } from "react";
 import { storedTheme, useSettingsStore, type Theme } from "../../store/ui/useSettingsStore.ts";
+import { fade } from "../../utils/fade.ts";
 
 declare global {
 	interface Window {
@@ -12,16 +13,26 @@ declare global {
 	}
 }
 
+const FADE_MS = 350;
+
+/** Pone el tema elegido, con un fundido si cambia algo a la vista */
+function showTheme() {
+	const theme = useSettingsStore.getState().tema;
+	const isDark = theme === "oscuro" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+	if (document.documentElement.dataset.tema === (isDark ? "oscuro" : "claro")) return;
+	// Con varios cambios seguidos, cada fundido lleva al último elegido
+	void fade(() => window.ponerTema(useSettingsStore.getState().tema), FADE_MS);
+}
+
 export function useTheme() {
 	const theme = useSettingsStore((s) => s.tema);
 
 	useEffect(() => {
-		window.ponerTema(theme);
+		showTheme();
 		if (theme !== "auto") return;
 		const device = matchMedia("(prefers-color-scheme: dark)");
-		const update = () => window.ponerTema("auto");
-		device.addEventListener("change", update);
-		return () => device.removeEventListener("change", update);
+		device.addEventListener("change", showTheme);
+		return () => device.removeEventListener("change", showTheme);
 	}, [theme]);
 
 	useEffect(() => {

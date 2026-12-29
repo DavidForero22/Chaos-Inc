@@ -158,3 +158,9 @@
 	--ar-placa: #a89c84;
 	--ar-lamina: #e6dcc8;
 }
+
+/* --- Fundido al cambiar de tema o de idioma (src/utils/fade.ts, que pone la duración) --- */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--fundido, 300ms);
+}

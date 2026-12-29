@@ -6,6 +6,7 @@
 
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
+import { fade } from "../utils/fade.ts";
 
 /** Idiomas disponibles, con su nombre y el formato de sus fechas y números */
 export const LANGUAGES = {
@@ -79,11 +80,17 @@ export async function startLanguage(language: Language) {
 	showLanguage(language);
 }
 
-/** Cambia el idioma sin recargar: descarga los textos y vuelve a pintar la web */
+const FADE_MS = 260;
+
+/** Cambia el idioma sin recargar: descarga los textos y vuelve a pintar la web, con un fundido */
 export async function changeLanguage(language: Language) {
 	await Promise.all([...wanted].map((group) => load(language, group)));
-	await i18next.changeLanguage(language);
-	showLanguage(language);
+	await fade(async () => {
+		await i18next.changeLanguage(language);
+		showLanguage(language);
+		// Que React pinte los textos nuevos antes de que empiece el fundido
+		await new Promise((resolve) => setTimeout(resolve));
+	}, FADE_MS);
 }
 
 function showLanguage(language: Language) {
