@@ -124,13 +124,10 @@
 		"2_detail": "Cuando te toca, te atacan, se acaba el tiempo o te llega una invitación.",
 		"queSuenaEnLaPartida": "Qué suena",
 		"idioma_name": "Idioma",
-		"idioma_options_1": "Español",
-		"idioma_options_2": "Inglés",
 		"tema_name": "Tema",
 		"tema_options_auto": "Automático",
 		"tema_options_1": "Claro",
 		"tema_options_2": "Oscuro",
-		"proximamente": "Próximamente",
 		"configuracion": "Configuración"
 	},
 	"skeleton": {

@@ -107,6 +107,7 @@
 		"modificaTusCredencialesDeAcceso": "Modifica tus credenciales de acceso",
 		"error": "ERROR:",
 		"nombreDeUsuario": "NOMBRE DE USUARIO",
+		"ejemploDeCorreo": "ejemplo@correo.com",
 		"nuevoNombreDeUsuario": "Nuevo nombre de usuario",
 		"correoElectronico": "CORREO ELECTRÓNICO",
 		"bloqueadoTuCuentaEstaVinculadaA": "[BLOQUEADO] Tu cuenta está vinculada a un proveedor externo. La modificación de correo no está permitida.",

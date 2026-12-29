@@ -53,7 +53,7 @@ class GameResource extends JsonResource
                                 ->map(function ($usage) {
                                     return [
                                         'cardId'      => $usage->card_id,
-                                        'name'        => $usage->card->base_name ?? 'Carta Desconocida',
+                                        'name'        => $usage->card->base_name ?? __('common.carta_desconocida'),
                                         'timesPlayed' => $usage->times_played,
                                     ];
                                 })

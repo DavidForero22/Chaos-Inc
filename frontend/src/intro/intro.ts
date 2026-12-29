@@ -6,7 +6,7 @@ import "./intro.css";
 import { findLanding } from "./logo";
 import type { Landing } from "./logo";
 import { BOOM, COVERED, createFight, EXIT, LANDED, LOOP, TITLE_END, TITLE_STILL } from "./scene";
-import { TITLE_FONT } from "./stage";
+import { inEnglish, TITLE_FONT } from "./stage";
 
 /** Lo lanza la maqueta cuando la primera página ya está pintada */
 export const PAGE_READY = "pagina-lista";
@@ -33,7 +33,8 @@ export async function playIntro() {
 
 	const overlay = document.createElement("div");
 	overlay.className = "intro";
-	overlay.innerHTML = '<div class="intro-mundo" aria-hidden="true"></div><button type="button" class="intro-saltar">Saltar</button>';
+	overlay.innerHTML = '<div class="intro-mundo" aria-hidden="true"></div><button type="button" class="intro-saltar"></button>';
+	overlay.lastElementChild!.textContent = inEnglish() ? "Skip" : "Saltar";
 	const world = overlay.firstElementChild as HTMLElement;
 
 	// Medidas de la escena: como mínimo las del diseño, y el resto de la pantalla se llena con más pared

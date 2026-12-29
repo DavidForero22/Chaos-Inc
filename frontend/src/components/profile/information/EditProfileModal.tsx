@@ -121,7 +121,7 @@ export default function EditProfileModal({
 					className={`${styles.input} ${isOAuthUser ? styles.inputDisabled : ""} ${fieldErrors.email ? styles.inputError : ""}`}
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
-					placeholder="ejemplo@correo.com"
+					placeholder={t("profile:editProfileModal.ejemploDeCorreo")}
 					disabled={isOAuthUser}
 					aria-required="true"
 					aria-invalid={!!fieldErrors.email}

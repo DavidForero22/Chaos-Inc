@@ -129,7 +129,7 @@ class FriendshipService
 
         // Solo puede eliminar si es participante de la relación
         if ($friendship->sender_id !== $auth->id && $friendship->receiver_id !== $auth->id) {
-            return ['error' => 'No autorizado.', 'status' => 403];
+            return ['error' => __('common.acceso_denegado'), 'status' => 403];
         }
 
         $friendship->delete();

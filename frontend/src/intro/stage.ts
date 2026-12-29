@@ -2,6 +2,9 @@
 // Herramientas de la animación de inicio: curvas, capas que se mueven con transform,
 // humo en canvas y letras del título. No depende de React para poder arrancar antes que él.
 
+/** La animación empieza antes de que lleguen los textos: sus pocas palabras van aquí */
+export const inEnglish = () => document.documentElement.lang === "en";
+
 export const TAU = Math.PI * 2;
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** Azar repetible: el mismo índice da siempre el mismo valor entre 0 y 1 */

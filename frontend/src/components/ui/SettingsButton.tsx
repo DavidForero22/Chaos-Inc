@@ -9,7 +9,7 @@ import { useSettingsStore } from "../../store/ui/useSettingsStore";
 import { playSound } from "../../utils/sounds";
 import { CloseButton, MatchDialog } from "../game/overlays/MatchDialog";
 import styles from "./SettingsButton.module.css";
-import { t } from "../../i18n";
+import { changeLanguage, LANGUAGES, t, type Language } from "../../i18n";
 
 function VolumeSetting() {
 	const volume = useSettingsStore((s) => s.volume);
@@ -96,32 +96,26 @@ function ThemeSetting() {
 	);
 }
 
-// TODO: el idioma todavía no hace nada; está a la vista, apagado, para no olvidarlo
-const COMING_SOON = [
-	{ id: "idioma", get name() { return t("common:settingsButton.idioma_name"); }, get options() {
-			return [
-				t("common:settingsButton.idioma_options_1"),
-				t("common:settingsButton.idioma_options_2"),
-			];
-		} },
-];
+function LanguageSetting() {
+	const current = useSettingsStore((s) => s.language);
+	const setSettings = useSettingsStore((s) => s.setSettings);
+	// Se guarda cuando los textos ya han llegado: si la descarga falla, sigue el idioma de antes
+	const choose = (language: Language) =>
+		void changeLanguage(language).then(() => setSettings({ language }), () => {});
 
-function ComingSoonSettings() {
-	return COMING_SOON.map(({ id, name, options }) => (
-		<fieldset key={id} className={styles.soon} disabled>
-			<legend>
-				{name} <small>{t("common:settingsButton.proximamente")}</small>
-			</legend>
+	return (
+		<fieldset className={styles.theme}>
+			<legend>{t("common:settingsButton.idioma_name")}</legend>
 			<div className={styles.segments}>
-				{options.map((option, i) => (
-					<label key={option}>
-						<input type="radio" name={`ajuste-${id}`} defaultChecked={i === 0} />
-						{option}
+				{(Object.keys(LANGUAGES) as Language[]).map((language) => (
+					<label key={language} lang={language}>
+						<input type="radio" name="ajuste-idioma" checked={current === language} onChange={() => choose(language)} />
+						{LANGUAGES[language].name}
 					</label>
 				))}
 			</div>
 		</fieldset>
-	));
+	);
 }
 
 export function SettingsButton({ className }: { className?: string }) {
@@ -152,7 +146,7 @@ export function SettingsButton({ className }: { className?: string }) {
 						<VolumeSetting />
 						<SoundsSetting />
 						<ThemeSetting />
-						<ComingSoonSettings />
+						<LanguageSetting />
 					</div>
 				</MatchDialog>
 			)}

@@ -81,7 +81,7 @@ return [
     'locale' => env('APP_LOCALE', 'es'),
 
     // Idiomas en los que responde la API; el primero, si no se pide ninguno de ellos
-    'locales' => ['es'],
+    'locales' => ['es', 'en'],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
     'faker_locale' => env('APP_FAKER_LOCALE', 'es_ES'),
