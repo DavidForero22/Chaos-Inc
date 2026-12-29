@@ -1,0 +1,170 @@
+/* Medidas de ProfileHeader, RegisteredProfileView y ProfileAchievements */
+
+.profile {
+	--cartulina: #f7ebcd;
+	--cartulina-2: #e6d3ac;
+	gap: 0;
+}
+
+:root[data-tema="oscuro"] .profile {
+	--cartulina: #4c3c29;
+	--cartulina-2: #382c20;
+}
+
+/* --- Cabecera --- */
+.header {
+	display: grid;
+	grid-template: "foto titulo" auto "foto placa" auto "foto botones" auto / 150px minmax(0, 1fr);
+	column-gap: 28px;
+	padding-bottom: 26px;
+}
+
+.polaroid {
+	grid-area: foto;
+	align-self: center;
+	padding: 8px;
+	background: var(--ar-superficie);
+	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+	transform: rotate(-3deg);
+}
+
+:root[data-tema="oscuro"] .polaroid {
+	background: #4a433b;
+}
+
+.photo {
+	aspect-ratio: 1;
+}
+
+.title {
+	grid-area: titulo;
+	min-width: 0;
+}
+
+.name {
+	margin-top: 8px;
+}
+
+.plate {
+	grid-area: placa;
+	max-width: 430px;
+	margin: 14px 3px 0;
+}
+
+.actions {
+	grid-area: botones;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 28px;
+}
+
+/* --- Carpeta --- */
+.tabs {
+	display: flex;
+	gap: 4px;
+	padding-left: 10px;
+}
+
+.tab {
+	display: grid;
+	align-items: center;
+	height: 41px;
+	padding: 0 18px;
+	border-radius: 8px 8px 0 0;
+	background: var(--cartulina-2);
+	transform: translateY(4px);
+}
+
+.tab:first-child {
+	background: var(--cartulina);
+	transform: none;
+}
+
+.folder {
+	position: relative;
+	padding: 26px 26px 30px;
+	background: var(--ar-grano), var(--cartulina);
+	box-shadow: 0 4px 10px rgba(80, 50, 15, 0.18);
+}
+
+.frame {
+	padding: 22px 22px 24px;
+	border: 16px solid color-mix(in srgb, var(--ar-tinta) 14%, transparent);
+	background: var(--ar-grano), var(--ar-ficha);
+	background-clip: padding-box;
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.filters {
+	min-height: 30px;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 72px);
+	gap: 12px;
+}
+
+.sticker {
+	aspect-ratio: 1;
+}
+
+.detail {
+	margin: 22px 0 143px;
+}
+
+@media (max-width: 640px) {
+	.header {
+		grid-template: "foto titulo" auto "placa placa" auto "botones botones" auto / 112px minmax(0, 1fr);
+		column-gap: 16px;
+	}
+
+	.polaroid {
+		align-self: start;
+		padding: 5px;
+	}
+
+	.plate {
+		margin-top: 20px;
+	}
+
+	.tabs {
+		flex-wrap: wrap;
+		gap: 3px;
+		padding-left: 0;
+	}
+
+	.tab {
+		height: 37px;
+		padding: 0 9px;
+		border-radius: 6px 6px 0 0;
+		transform: none;
+	}
+
+	.folder {
+		padding: 16px 10px 20px;
+	}
+
+	.frame {
+		padding: 14px 10px;
+		border-width: 10px;
+	}
+
+	.filters {
+		min-height: 66px;
+	}
+
+	.grid {
+		grid-template-columns: repeat(auto-fill, 60px);
+		gap: 9px;
+	}
+}

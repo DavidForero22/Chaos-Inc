@@ -9,7 +9,6 @@ import type { RoomData } from "../../types/api";
 import type { PendingInvite } from "../../types/inbox";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
-import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { Character } from "../character/Character";
 import { EditCharacterButton } from "../character/EditCharacterButton";
 import EditRoomModal from "../rooms/EditRoomModal";
@@ -49,7 +48,6 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const myId = String(useAuthStore((state) => state.id));
 	const isGuest = useAuthStore((state) => state.isGuest);
 	const { startGame, kickPlayer, leaveRoom, addBot, removeBot } = useRoomStore.getState();
-	const { startLoading, stopLoading } = useLoadingStore.getState();
 	const navigate = useNavigate();
 
 	const seats = useSeats(room.players ?? []);
@@ -57,6 +55,8 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 	const [copied, setCopied] = useState(false);
 	const [showSettings, setShowSettings] = useState(false);
 	const [isSeating, setIsSeating] = useState(false);
+	/** Lo que se está haciendo («Saliendo...»), o null */
+	const [working, setWorking] = useState<string | null>(null);
 	const [showInvite, setShowInvite] = useState(false);
 	const { pending, invite, withdraw } = useRoomInvites(room);
 	const noticeRef = useRef<HTMLDivElement>(null);
@@ -94,20 +94,21 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 		});
 	}, [ownerId, isOwner, room.owner_name]);
 
-	/** Pantalla de carga mientras dura, y si falla se cuenta aquí en vez de quedarse colgada */
+	/** Mientras dura se cuenta en el estado de la sala; si falla, en el aviso */
 	const run = async (loading: string, action: () => Promise<void>, fallback: string) => {
+		if (working) return;
 		setNotice(null);
-		startLoading(loading);
+		setWorking(loading);
 		try {
 			await action();
 		} catch (error) {
 			setNotice({ text: errorText(error, fallback) });
 		} finally {
-			stopLoading();
+			setWorking(null);
 		}
 	};
 
-	/** Sentar o quitar un bot es un momento: sin pantalla de carga */
+	/** Sentar o quitar un bot es un momento: no se cuenta */
 	const seat = async (action: () => Promise<void>, fallback: string) => {
 		if (isSeating) return;
 		setNotice(null);
@@ -415,10 +416,10 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 						)}
 					</div>
 
-					<button type="button" className={`${styles.tool} ${styles.leave}`} onClick={askLeave}>
+					<button type="button" className={`${styles.tool} ${styles.leave}`} onClick={askLeave} disabled={!!working}>
 						<FaDoorOpen aria-hidden="true" />{" "}{t("rooms:waitingRoom.salir")}</button>
 					<p id="waiting-status" className={styles.status} role="status">
-						{status}
+						{working ?? status}
 						{hasBots && room.xp_share < 100 && (
 							<span className={styles.share}>
 								{t("rooms:waitingRoom.experienciaSegunPersonas", { count: people, share: room.xp_share })}
@@ -433,7 +434,7 @@ export default function WaitingRoom({ room }: { room: RoomData }) {
 							type="button"
 							className={`ar-btn ${styles.start}`}
 							onClick={start}
-							disabled={!canStart}
+							disabled={!canStart || !!working}
 							aria-describedby="waiting-status"
 						>{t("rooms:waitingRoom.empezar")}</button>
 					)}

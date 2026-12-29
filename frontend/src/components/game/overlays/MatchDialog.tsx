@@ -21,7 +21,12 @@ interface MatchDialogProps {
 	dim?: "dark" | "light" | "none";
 	/** En false se puede seguir jugando con la ventana abierta */
 	modal?: boolean;
+	/** Animación de salida: quien la usa quita la ventana pasados DIALOG_LEAVE_MS */
+	closing?: boolean;
 }
+
+/** Lo mismo que dura «sale» en el CSS */
+export const DIALOG_LEAVE_MS = 200;
 
 export function MatchDialog({
 	children,
@@ -31,6 +36,7 @@ export function MatchDialog({
 	className = "",
 	dim = "dark",
 	modal = true,
+	closing = false,
 }: MatchDialogProps) {
 	const sheetRef = useRef<HTMLDivElement>(null);
 	useDialogFocus(sheetRef, modal);
@@ -48,7 +54,7 @@ export function MatchDialog({
 		// Con el teclado se cierra con Escape
 		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 		<div
-			className={`${styles.overlay} ${styles[dim]} ${modal ? "" : styles.free}`}
+			className={`${styles.overlay} ${styles[dim]} ${modal ? "" : styles.free} ${closing ? styles.closing : ""}`}
 			data-archivo
 			onClick={(e) => {
 				// Los clics de un portal suben por React hasta la carta que lo abrió

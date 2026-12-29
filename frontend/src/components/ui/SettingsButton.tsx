@@ -3,11 +3,11 @@
 // en la ventana, una debajo de otra.
 // Accesibilidad comprobada: SI
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FaCog, FaVolumeMute, FaVolumeUp } from "react-icons/fa";
 import { useSettingsStore } from "../../store/ui/useSettingsStore";
 import { playSound } from "../../utils/sounds";
-import { CloseButton, MatchDialog } from "../game/overlays/MatchDialog";
+import { CloseButton, DIALOG_LEAVE_MS, MatchDialog } from "../game/overlays/MatchDialog";
 import styles from "./SettingsButton.module.css";
 import { changeLanguage, LANGUAGES, t, type Language } from "../../i18n";
 
@@ -119,25 +119,31 @@ function LanguageSetting() {
 }
 
 export function SettingsButton({ className }: { className?: string }) {
-	const [isOpen, setIsOpen] = useState(false);
-	const handleClose = useCallback(() => setIsOpen(false), []);
+	const [state, setState] = useState<"closed" | "open" | "closing">("closed");
+	const handleClose = useCallback(() => setState("closing"), []);
+
+	useEffect(() => {
+		if (state !== "closing") return;
+		const timer = setTimeout(() => setState("closed"), DIALOG_LEAVE_MS);
+		return () => clearTimeout(timer);
+	}, [state]);
 
 	return (
 		<>
 			<button
 				type="button"
 				className={className}
-				onClick={() => setIsOpen(true)}
+				onClick={() => setState("open")}
 				title={t("common:settingsButton.configuracion")}
 				aria-label={t("common:settingsButton.configuracion")}
 				aria-haspopup="dialog"
-				aria-expanded={isOpen}
+				aria-expanded={state === "open"}
 			>
 				<FaCog className="w-5 h-5" aria-hidden="true" />
 			</button>
 
-			{isOpen && (
-				<MatchDialog onClose={handleClose} labelledBy="ajustes-titulo" className={styles.sheet}>
+			{state !== "closed" && (
+				<MatchDialog closing={state === "closing"} onClose={handleClose} labelledBy="ajustes-titulo" className={styles.sheet}>
 					<div className={styles.head}>
 						<h2 id="ajustes-titulo">{t("common:settingsButton.configuracion")}</h2>
 						<CloseButton onClick={handleClose} />

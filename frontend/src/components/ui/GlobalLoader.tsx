@@ -4,6 +4,7 @@ import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { LogoLoader } from "./Logo.tsx";
 import { t } from "../../i18n/index.ts";
 
+/** Solo en la partida. La web usa esqueletos y el estado de cada botón */
 export function GlobalLoader() {
 	const { requestCount, message } = useLoadingStore();
 

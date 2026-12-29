@@ -11,7 +11,8 @@ import styles from "./NotebookLayout.module.css";
 import Footer from "../components/Footer";
 import PageTransition from "../components/ui/PageTransition";
 import { FaArrowUp } from "react-icons/fa";
-import { SkeletonPage, SkeletonProfile } from "../components/ui/Skeleton/Skeleton";
+import { SkeletonPage } from "../components/ui/Skeleton/Skeleton";
+import { ProfileSkeleton } from "../components/profile/ProfileSkeleton";
 import { RoomsPageSkeleton } from "../components/rooms/RoomsSkeleton";
 import { useFestivity } from "../hooks/ui/useFestivity";
 import { t } from "../i18n";
@@ -19,7 +20,7 @@ import { t } from "../i18n";
 /** El mismo esqueleto que usa la página al pedir sus datos, para que no se vean dos seguidos */
 function PageSkeleton() {
 	const { pathname } = useLocation();
-	if (pathname.startsWith("/profile")) return <SkeletonProfile />;
+	if (pathname.startsWith("/profile")) return <ProfileSkeleton />;
 	if (pathname === "/rooms") return <RoomsPageSkeleton />;
 	return <SkeletonPage />;
 }

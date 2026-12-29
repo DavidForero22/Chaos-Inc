@@ -11,6 +11,8 @@ import { t } from "../../i18n";
 interface RoomListProps {
 	rooms: RoomData[];
 	activeRoomId: string | null;
+	/** Sala en la que se está entrando */
+	enteringId?: string | null;
 	isLoading?: boolean;
 	onEnter: (room: RoomData) => void;
 	onReturn: (room: RoomData) => void;
@@ -40,6 +42,7 @@ const Lock = () => (
 export default function RoomList({
 	rooms,
 	activeRoomId,
+	enteringId,
 	isLoading,
 	onEnter,
 	onReturn,
@@ -105,9 +108,10 @@ export default function RoomList({
 								<button
 									type="button"
 									className={`ar-btn ${styles.enter}`}
+									disabled={!!enteringId}
 									onClick={() => (isMine ? onReturn(room) : onEnter(room))}
 								>
-									{isMine ? t("rooms:roomList.volver") : t("rooms:roomList.entrar")}
+									{enteringId === room.room_id ? t("rooms:roomList.entrando") : isMine ? t("rooms:roomList.volver") : t("rooms:roomList.entrar")}
 									<span className="sr-only">{" "}{t("rooms:roomList.a", { name: room.name })}</span>
 								</button>
 							)}

@@ -260,7 +260,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
-	margin-top: 16px;
+	margin-top: 26px;
 }
 
 /* Todos ocupan 47px: el principal mide 44 más los 3 de su canto inferior */
@@ -312,6 +312,11 @@
 	.actions,
 	.withTrophy > :last-child {
 		grid-column: 1 / -1;
+	}
+
+	/* Aquí el margen se suma al de la placa */
+	.actions {
+		margin-top: 18px;
 	}
 
 	.name {

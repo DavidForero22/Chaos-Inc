@@ -95,69 +95,8 @@
 	margin: 14px 0;
 }
 
-/* --- Perfil --- */
-.profile {
-	gap: 22px;
-}
-
-.profileHead {
-	display: grid;
-	grid-template-columns: 150px 1fr;
-	gap: 28px;
-	align-items: center;
-}
-
-.polaroid {
-	aspect-ratio: 1;
-}
-
-.stack {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-	min-width: 0;
-}
-
-.level {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-}
-
-.tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin-bottom: -22px;
-}
-
-.folder {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 22px;
-	background: rgba(239, 224, 189, 0.6);
-}
-
-:root[data-tema="oscuro"] .folder {
-	background: #4c3c29;
-}
-
 @media (max-width: 640px) {
 	.cards {
 		grid-template-columns: 1fr;
-	}
-
-	.profileHead {
-		grid-template-columns: 86px 1fr;
-		gap: 16px;
-	}
-
-	.tabs {
-		margin-bottom: 0;
-	}
-
-	.folder {
-		padding: 16px;
 	}
 }

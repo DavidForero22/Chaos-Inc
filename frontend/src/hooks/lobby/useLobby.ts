@@ -3,11 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 import type { RoomData } from "../../types/api";
-import { useLoadingStore } from "../../store/ui/useLoadingStore";
 import { useRoomStore } from "../../store/room/useRoomStore";
 import { useAuthStore } from "../../store/auth/useAuthStore";
 import { useLobbySocket } from "./useLobbySockets";
-import { t } from "../../i18n";
 
 /** Los bots ceden su sitio: solo está completa si todos son personas */
 export const isRoomFull = (room: RoomData) =>
@@ -29,7 +27,6 @@ export function useLobby() {
 	const [loadFailed, setLoadFailed] = useState(false);
 
 	const navigate = useNavigate();
-	const { startLoading, stopLoading } = useLoadingStore();
 
 	// Estado global de sala activa
 	const activeRoomId = useRoomStore((state) => state.roomId);
@@ -122,7 +119,6 @@ export function useLobby() {
 
 	// Unirse a una sala
 	const handleJoinRoom = async (roomId: string, password: string = "") => {
-		startLoading(t("rooms:useLobby.entrandoALaSala"));
 		try {
 			const response = await api.post(`/rooms/${roomId}/join`, {
 				password,
@@ -133,8 +129,6 @@ export function useLobby() {
 		} catch (error: any) {
 			console.log(error.response);
 			throw error;
-		} finally {
-			stopLoading();
 		}
 	};
 

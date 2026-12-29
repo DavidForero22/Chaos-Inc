@@ -84,7 +84,7 @@ function App() {
 		<Router>
 			<RouteChange />
 
-			{/* Suspense muestra el GlobalLoader mientras se descarga el JS de la página destino */}
+			{/* Solo se ve al entrar en la partida: las páginas de la web llevan sus esqueletos (NotebookLayout) */}
 			<Suspense fallback={<PageTransitionLoader />}>
 				<Routes>
 					{/* ── Rutas con el diseño de libreta ── */}
@@ -129,8 +129,8 @@ function App() {
 
 					{/* ── Rutas con diseño propio ── */}
 					<Route path="/rooms/:id" element={<RoomJoinInterceptor />} />
-					<Route path="/game/:id" element={<GameBoardPage />} />
-					<Route path="/pruebas/partida" element={<GameLabPage />} />
+					<Route path="/game/:id" element={<><GameBoardPage /><GlobalLoader /></>} />
+					<Route path="/pruebas/partida" element={<><GameLabPage /><GlobalLoader /></>} />
 
 				</Routes>
 			</Suspense>
@@ -140,7 +140,6 @@ function App() {
 			<AchievementNotification />
 			<InboxCard />
 			<Toast />
-			<GlobalLoader />
 		</Router>
 	);
 }

@@ -203,14 +203,14 @@ Every new rank unlocks a photo frame, and level 50 the last one. The polaroid is
 | --- | --- | --- |
 | 6 | Eventual | Fragile |
 | 11 | Eficiente | Giant paper clip |
-| 16 | Competente | Borrowed stationery |
+| 16 | Competente | Stationery |
 | 21 | Solvente | Wad of cash |
 | 26 | Influyente | Ring light |
 | 31 | Imponente | Head office |
 | 36 | Imprescindible | Do not unplug |
 | 41 | Intocable | Safe |
-| 46 | Prejubilable | Golden parachute |
-| 50 | Prejubilable | Founder’s portrait |
+| 46 | Prejubilable | Parachute |
+| 50 | Prejubilable | Founder |
 
 The drawings are in [`frames.ts`](../frontend/src/components/character/frames.ts), in two versions: full, and simplified for lists. [`Photo`](../frontend/src/components/character/Photo.tsx) puts them in the profile, leaderboard, friends, invitations, inbox, rival sheet, match result and payslip.
 

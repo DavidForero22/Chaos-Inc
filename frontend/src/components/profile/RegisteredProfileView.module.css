@@ -48,6 +48,7 @@
 }
 
 .tab[aria-selected="true"] {
+	z-index: 1; /* La sombra de la carpeta no la mancha */
 	background: var(--cartulina);
 	color: var(--ar-tinta);
 	transform: none;
@@ -68,6 +69,7 @@
 
 /* --- Interior de la carpeta --- */
 .folder {
+	position: relative; /* Por delante de las pestañas, que asoman por detrás */
 	background: var(--ar-grano), var(--cartulina);
 	padding: 26px 26px 30px;
 	box-shadow: 0 4px 10px rgba(80, 50, 15, 0.18);

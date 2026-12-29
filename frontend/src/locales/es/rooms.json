@@ -22,9 +22,6 @@
 		"oSiLoPrefieres": "o si lo prefieres",
 		"entrarComoInvitadoTemporal": "Entrar como Invitado Temporal"
 	},
-	"roomJoinInterceptor": {
-		"preparandoEntrada": "Preparando entrada..."
-	},
 	"roomPasswordModal": {
 		"salaPrivada": "Sala privada",
 		"claveDeAccesoParaLaSala": "Clave de acceso para la sala: {{roomId}}",
@@ -131,6 +128,7 @@
 		"guardando": "Guardando..."
 	},
 	"roomList": {
+		"entrando": "Entrando...",
 		"estasAqui": "Estás aquí",
 		"enPartida": "En partida",
 		"completa": "Completa",
@@ -149,9 +147,6 @@
 	"roomsSkeleton": {
 		"consultandoSalas": "Consultando salas",
 		"salas": "Salas"
-	},
-	"useLobby": {
-		"entrandoALaSala": "Entrando a la sala..."
 	},
 	"useRoomSession": {
 		"elLiderDeLaSalaTe": "El líder de la sala te ha expulsado. Serás redirigido al menú principal."

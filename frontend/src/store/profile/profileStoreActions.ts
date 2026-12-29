@@ -5,6 +5,9 @@ import { useToastStore } from "../ui/useToastStore";
 import type { ProfileStore } from "./profileStoreTypes";
 import { t } from "../../i18n";
 
+/** Amistades con una petición en marcha: un doble clic no la repite */
+const answering = new Set<string | number>();
+
 export const createProfileActions = (
 	set: (
 		partial:
@@ -143,6 +146,8 @@ export const createProfileActions = (
 	},
 
 	acceptRequest: async (otherUserId) => {
+		if (answering.has(otherUserId)) return;
+		answering.add(otherUserId);
 		try {
 			const res = await api.post(`/friends/${otherUserId}/accept`);
 			announceAchievements(res.data?.newAchievements);
@@ -153,10 +158,14 @@ export const createProfileActions = (
 			useToastStore
 				.getState()
 				.showToast(err.response?.data?.message || t("profile:profileStoreActions.errorAlAceptar"), "danger");
+		} finally {
+			answering.delete(otherUserId);
 		}
 	},
 
 	rejectRequest: async (otherUserId) => {
+		if (answering.has(otherUserId)) return;
+		answering.add(otherUserId);
 		try {
 			await api.post(`/friends/${otherUserId}/reject`);
 			get().loadFriendRequests();
@@ -168,10 +177,14 @@ export const createProfileActions = (
 					err.response?.data?.message || t("profile:profileStoreActions.errorAlRechazar"),
 					"danger",
 				);
+		} finally {
+			answering.delete(otherUserId);
 		}
 	},
 
 	cancelRequest: async (otherUserId) => {
+		if (answering.has(otherUserId)) return;
+		answering.add(otherUserId);
 		try {
 			await api.post(`/friends/${otherUserId}/cancel`);
 			get().loadFriendRequests();
@@ -183,10 +196,14 @@ export const createProfileActions = (
 					err.response?.data?.message || t("profile:profileStoreActions.errorAlCancelar"),
 					"danger",
 				);
+		} finally {
+			answering.delete(otherUserId);
 		}
 	},
 
 	removeFriend: async (friendId) => {
+		if (answering.has(friendId)) return;
+		answering.add(friendId);
 		try {
 			await api.delete(`/friends/${friendId}`);
 			get().refreshProfile();
@@ -199,6 +216,8 @@ export const createProfileActions = (
 					err.response?.data?.message || t("profile:profileStoreActions.errorAlEliminarAmigo"),
 					"danger",
 				);
+		} finally {
+			answering.delete(friendId);
 		}
 	},
 });

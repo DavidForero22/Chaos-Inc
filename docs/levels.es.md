@@ -203,14 +203,14 @@ Cada rango nuevo abre un marco para la foto, y el nivel 50, el último. La polar
 | --- | --- | --- |
 | 6 | Eventual | Frágil |
 | 11 | Eficiente | Clip gigante |
-| 16 | Competente | Material prestado |
+| 16 | Competente | Materiales |
 | 21 | Solvente | Fajo de billetes |
 | 26 | Influyente | Aro de luz |
 | 31 | Imponente | Sede central |
 | 36 | Imprescindible | No desenchufar |
 | 41 | Intocable | Caja fuerte |
-| 46 | Prejubilable | Paracaídas de oro |
-| 50 | Prejubilable | Óleo del fundador |
+| 46 | Prejubilable | Paracaídas |
+| 50 | Prejubilable | Fundador |
 
 Los dibujos están en [`frames.ts`](../frontend/src/components/character/frames.ts), en dos versiones: entera, y simplificada para las listas. [`Photo`](../frontend/src/components/character/Photo.tsx) los pone en el perfil, la clasificación, los amigos, las invitaciones, el buzón, la ficha del rival, el resultado y la nómina.
 

@@ -12,9 +12,9 @@ import api from "../../api/axios";
 import LoadError from "../../components/ui/LoadError";
 import PageTitle from "../../components/ui/PageTitle";
 import { useToastStore } from "../../store/ui/useToastStore";
-import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
+import { ProfileSkeleton } from "../../components/profile/ProfileSkeleton";
 import { ProfileProvider } from "../../store/profile/useProfileStore";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { useFriends } from "../../hooks/auth/useFriends";
 import { t } from "../../i18n";
@@ -29,6 +29,7 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 	const { id: myId, logout, isGuest, setAuth } = useAuthStore();
 	const navigate = useNavigate();
 	const { updateProfile } = useAuth();
+	const isDeleting = useRef(false);
 
 	// ¿Es mi perfil o el de otro?
 	const isMe = String(myId) === userId;
@@ -98,7 +99,7 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 
 	if (loading) {
 		return (
-			<SkeletonProfile />
+			<ProfileSkeleton />
 		);
 	}
 
@@ -117,7 +118,8 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 	}
 
 	const handleDeleteAccount = async () => {
-		if (!myId) return;
+		if (!myId || isDeleting.current) return;
+		isDeleting.current = true;
 		try {
 			await api.delete(`/users/${myId}`);
 			logout();
@@ -126,6 +128,8 @@ function PublicProfile({ userId }: { userId: string | undefined }) {
 			useToastStore
 				.getState()
 				.showToast(e.response?.data?.message || t("profile:publicProfilePage.noHemosPodidoBorrarTuCuenta"), "danger");
+		} finally {
+			isDeleting.current = false;
 		}
 	};
 

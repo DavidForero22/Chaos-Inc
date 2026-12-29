@@ -128,37 +128,3 @@ export function SkeletonPage({ label = t("common:skeleton.cargandoPagina") }: { 
 		</SkeletonRegion>
 	);
 }
-
-/** Ficha de perfil: polaroid, nombre, nivel, separadores y contenido */
-export function SkeletonProfile({
-	label = t("common:skeleton.cargandoPerfil"),
-}: {
-	label?: string;
-}) {
-	return (
-		<SkeletonRegion label={label} className={styles.profile}>
-			<div className={styles.profileHead}>
-				<Skel w="100%" h="auto" className={styles.polaroid} />
-				<div className={styles.stack}>
-					<Skel w={190} h={11} />
-					<Skel w="min(320px, 90%)" h={46} />
-					<div className={styles.level}>
-						<Skel w={52} h={52} round />
-						<Skel w="min(340px, 70%)" h={10} />
-					</div>
-					<Skel w={120} h={38} />
-				</div>
-			</div>
-			<div className={styles.tabs}>
-				{[90, 104, 130, 100, 86].map((w, i) => (
-					<Skel key={i} w={w} h={38} />
-				))}
-			</div>
-			<div className={styles.folder}>
-				<Skel w={150} h={26} />
-				<SkeletonGrid count={14} size={64} fixed />
-				<Skel w="100%" h={12} />
-			</div>
-		</SkeletonRegion>
-	);
-}

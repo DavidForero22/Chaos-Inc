@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/auth/useAuthStore.ts";
 import GuestProfileView from "../../components/profile/GuestProfileView";
 import api from "../../api/axios";
-import { SkeletonProfile } from "../../components/ui/Skeleton/Skeleton";
+import { ProfileSkeleton } from "../../components/profile/ProfileSkeleton";
 import AccountRequiredPage from "../errors/AccountRequiredPage";
 
 export default function ProfilePage() {
@@ -44,6 +44,6 @@ export default function ProfilePage() {
 
 	// Mientras calcula si es invitado o hace el redirect
 	return (
-		<SkeletonProfile />
+		<ProfileSkeleton />
 	);
 }

@@ -56,6 +56,7 @@ export default function RoomsPage() {
 	const [target, setTarget] = useState<RoomData | null>(null);
 	const [step, setStep] = useState<"guest" | "password" | null>(null);
 	const [passwordError, setPasswordError] = useState("");
+	const [enteringId, setEnteringId] = useState<string | null>(null);
 
 	// Las partidas contra bots no salen en la lista
 	const activeRoom = [...rooms, ...(currentRoom ? [currentRoom] : [])].find((room) => room.room_id === activeRoomId);
@@ -66,7 +67,9 @@ export default function RoomsPage() {
 	}, [notice]);
 
 	const join = async (room: RoomData, password = "") => {
+		if (enteringId) return;
 		setPasswordError("");
+		setEnteringId(room.room_id);
 		try {
 			await handleJoinRoom(room.room_id, password);
 			setStep(null);
@@ -80,6 +83,8 @@ export default function RoomsPage() {
 				setNotice({ text: message });
 				fetchRooms(); // Lo más probable es que la sala haya cambiado
 			}
+		} finally {
+			setEnteringId(null);
 		}
 	};
 
@@ -195,6 +200,7 @@ export default function RoomsPage() {
 			<RoomList
 				rooms={filteredRooms}
 				activeRoomId={activeRoomId}
+				enteringId={enteringId}
 				isLoading={isLoadingRooms}
 				onEnter={onEnter}
 				onReturn={onReturn}
